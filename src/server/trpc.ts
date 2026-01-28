@@ -53,7 +53,7 @@ export const protectedProcedure = t.procedure.use(timingMiddleware).use(async ({
   return next({
     ctx: {
       ...ctx,
-      session,
+      user: session.user,
     },
   });
 });

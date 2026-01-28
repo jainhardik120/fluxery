@@ -2,17 +2,12 @@ import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { z } from 'zod';
 
+import { config } from '@/lib/aws-config';
 import { env } from '@/lib/env';
 
 import { createTRPCRouter, protectedProcedure } from '../trpc';
 
-const s3Client = new S3Client({
-  region: env.AWS_REGION,
-  credentials: {
-    accessKeyId: env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
-  },
-});
+const s3Client = new S3Client(config);
 
 export const filesRouter = createTRPCRouter({
   getSignedUrlForUploadingFiles: protectedProcedure
@@ -27,7 +22,7 @@ export const filesRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const uploadUrls = await Promise.all(
         input.map(async (file) => {
-          const key = `${ctx.session.user.id}/${new Date().getTime()}-${file.filename}`;
+          const key = `${ctx.user.id}/${new Date().getTime()}-${file.filename}`;
           const command = new PutObjectCommand({
             Bucket: env.AWS_BUCKET_NAME,
             Key: key,
