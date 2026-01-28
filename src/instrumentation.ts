@@ -1,5 +1,5 @@
 import { registerOTel } from '@vercel/otel';
 
 export const register = () => {
-  registerOTel({ serviceName: 'pdf-editor' });
+  registerOTel({ serviceName: 'flow-editor' });
 };
