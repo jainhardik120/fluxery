@@ -1,13 +1,11 @@
-import SubscriptionTest from './subscription-test';
+import { fetchQuery } from '@/server/server';
+
+import WorkflowClientComponent from './client-component';
 
 const page = async (props: Readonly<PageProps<'/workflow/[id]'>>) => {
   const { id } = await props.params;
-  return (
-    <div>
-      {id}
-      <SubscriptionTest />
-    </div>
-  );
+  const flowData = await fetchQuery((trpc) => trpc.flow.getFlowData.queryOptions(id));
+  return <WorkflowClientComponent flowData={flowData} workflowId={id} />;
 };
 
 export default page;

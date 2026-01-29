@@ -1,0 +1,1 @@
+ALTER TABLE "flows" ADD COLUMN "s3_key" text DEFAULT '' NOT NULL;

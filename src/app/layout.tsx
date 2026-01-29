@@ -7,8 +7,6 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { TRPCReactProvider } from '@/server/react';
 
-import type { Metadata, Viewport } from 'next';
-
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-sans' });
 
 const geistSans = Geist({
@@ -21,34 +19,6 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-const APP_NAME = 'NJS App';
-const APP_DESCRIPTION = 'Next.js + Serwist PWA';
-
-export const metadata: Metadata = {
-  applicationName: APP_NAME,
-  title: {
-    default: APP_NAME,
-    template: '%s - NJS App',
-  },
-  description: APP_DESCRIPTION,
-  manifest: '/manifest.json',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'default',
-    title: APP_NAME,
-  },
-  formatDetection: {
-    telephone: false,
-  },
-  icons: {
-    shortcut: '/favicon.ico',
-    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
-  },
-};
-
-export const viewport: Viewport = {
-  themeColor: '#FFFFFF',
-};
 export default function RootLayout({
   children,
 }: Readonly<{

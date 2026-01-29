@@ -1,0 +1,159 @@
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+} from 'react';
+
+import {
+  useNodesState,
+  useEdgesState,
+  addEdge,
+  useReactFlow,
+  type OnConnect,
+  type OnEdgesChange,
+  type OnNodesChange,
+  type Connection,
+  type Edge as XYEdge,
+} from '@xyflow/react';
+
+import { validateConnection } from '@/workflow/core/validation/connection-validator';
+
+import type { Node, Edge, WorkflowData } from '../types';
+
+type FlowEditorContextType = {
+  setType: (t: string | null) => void;
+  nodes: Node[];
+  onNodesChange: OnNodesChange;
+  edges: Edge[];
+  setEdges: React.Dispatch<React.SetStateAction<Edge[]>>;
+  onEdgesChange: OnEdgesChange;
+  onConnect: OnConnect;
+  onDragOver: React.DragEventHandler<HTMLDivElement>;
+  onDrop: React.DragEventHandler<HTMLDivElement>;
+  isValidConnection: (edge: Connection | XYEdge) => boolean;
+  selectedNode: string | null;
+  workflowId: string;
+};
+
+const FlowEditorContext = createContext<FlowEditorContextType | null>(null);
+
+export const FlowContextProvider = ({
+  children,
+  initialData,
+  onDataChange,
+  workflowId,
+}: {
+  children: React.ReactNode;
+  initialData?: WorkflowData;
+  onDataChange?: (d: WorkflowData) => void;
+  workflowId: string;
+}) => {
+  const [type, setType] = useState<string | null>(null);
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
+  const { screenToFlowPosition } = useReactFlow();
+  const skipNextOnDataChangeRef = useRef(true);
+  const [dataLoaded, setDataLoaded] = useState(false);
+
+  useEffect(() => {
+    if (initialData === undefined) {
+      return;
+    }
+    if (!dataLoaded) {
+      setNodes(initialData.nodes);
+      setEdges(initialData.edges);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setDataLoaded(true);
+    }
+  }, [initialData, dataLoaded, setNodes, setEdges]);
+
+  useEffect(() => {
+    if (!dataLoaded) {
+      return;
+    }
+    if (skipNextOnDataChangeRef.current) {
+      skipNextOnDataChangeRef.current = false;
+      return;
+    }
+    onDataChange?.({ nodes, edges });
+  }, [nodes, edges, dataLoaded, onDataChange]);
+
+  const onConnect: OnConnect = useCallback(
+    (params) => {
+      const edgeType = params.targetHandle === 'trigger' ? 'conditionalEdge' : undefined;
+      setEdges((eds) => addEdge({ ...params, type: edgeType }, eds));
+    },
+    [setEdges],
+  );
+
+  const onDragOver: React.DragEventHandler<HTMLDivElement> = useCallback((event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+  }, []);
+
+  const onDrop: React.DragEventHandler<HTMLDivElement> = useCallback(
+    (event) => {
+      event.preventDefault();
+      if (type === null) {
+        return;
+      }
+      const position = screenToFlowPosition({
+        x: event.clientX,
+        y: event.clientY,
+      });
+      skipNextOnDataChangeRef.current = true;
+      const newNode: Node = {
+        id: `${type}_${Date.now()}`,
+        type,
+        position,
+        data: { label: `${type} node`, configuration: {} },
+      };
+      setNodes((nds) => nds.concat(newNode));
+    },
+    [screenToFlowPosition, type, setNodes],
+  );
+
+  const isValidConnection = useCallback(
+    (edge: Connection | XYEdge) => {
+      return validateConnection(edge, nodes, edges);
+    },
+    [edges, nodes],
+  );
+
+  const selectedNode = useMemo(() => {
+    return nodes.find((node) => node.selected === true)?.id ?? null;
+  }, [nodes]);
+
+  return (
+    <FlowEditorContext.Provider
+      value={{
+        setType,
+        nodes,
+        onNodesChange,
+        edges,
+        setEdges,
+        onEdgesChange,
+        onConnect,
+        onDragOver,
+        onDrop,
+        isValidConnection,
+        selectedNode,
+        workflowId,
+      }}
+    >
+      {children}
+    </FlowEditorContext.Provider>
+  );
+};
+
+export const useFlow = () => {
+  const context = useContext(FlowEditorContext);
+  if (context === null) {
+    throw new Error('useFlow must be used within a FlowContextProvider');
+  }
+  return context;
+};

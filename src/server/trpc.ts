@@ -37,6 +37,8 @@ export const createTRPCContext = (opts: { headers: Headers }) => {
 
 export const createTRPCRouter = t.router;
 
+export const { createCallerFactory } = t;
+
 export const publicProcedure = t.procedure.use(timingMiddleware).use(async ({ ctx, next }) => {
   return next({
     ctx: {

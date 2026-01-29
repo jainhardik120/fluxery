@@ -1,0 +1,102 @@
+import type { JSONSchema } from 'zod/v4/core';
+
+export const isJsonSchemaSubset = (
+  schemaA_: JSONSchema._JSONSchema,
+  schemaB_: JSONSchema._JSONSchema,
+): boolean => {
+  if (typeof schemaA_ === 'boolean' && typeof schemaB_ === 'boolean') {
+    return schemaA_ === schemaB_;
+  }
+  const schemaA = schemaA_ as JSONSchema.JSONSchema;
+  const schemaB = schemaB_ as JSONSchema.JSONSchema;
+  if (schemaB.anyOf !== undefined || schemaB.oneOf !== undefined) {
+    const options = schemaB.anyOf ?? schemaB.oneOf;
+    if (options === undefined) {
+      return false;
+    }
+    return options.some((opt) => isJsonSchemaSubset(schemaA, opt));
+  }
+
+  if (schemaA.const !== undefined) {
+    if (schemaB.const !== undefined) {
+      return schemaA.const === schemaB.const;
+    }
+    if (schemaB.enum !== undefined) {
+      return schemaB.enum.includes(schemaA.const);
+    }
+    if (schemaB.type !== undefined) {
+      return typeof schemaA.const === schemaB.type;
+    }
+  }
+
+  if (schemaA.enum !== undefined) {
+    if (schemaB.enum !== undefined) {
+      return schemaA.enum.every((v) => schemaB.enum?.includes(v) === true);
+    }
+    if (schemaB.const !== undefined) {
+      return false;
+    }
+    if (schemaB.type !== undefined) {
+      return typeof schemaA.type === schemaB.type;
+    }
+  }
+
+  if (schemaB.enum !== undefined || schemaB.const !== undefined) {
+    return false;
+  }
+
+  if (schemaA.type !== undefined && schemaB.type !== undefined && schemaA.type !== schemaB.type) {
+    return false;
+  }
+
+  if (schemaA.type === 'object' && schemaB.type === 'object') {
+    if (schemaA.properties !== undefined && schemaB.properties !== undefined) {
+      const aProps = (schemaA.properties ?? {}) as Partial<Record<string, JSONSchema._JSONSchema>>;
+      const bProps = (schemaB.properties ?? {}) as Partial<Record<string, JSONSchema._JSONSchema>>;
+      for (const [key, propB] of Object.entries(bProps)) {
+        const propA = aProps[key];
+        if (propA === undefined) {
+          return false;
+        }
+        if (propB === undefined) {
+          return true;
+        }
+        if (!isJsonSchemaSubset(propA, propB)) {
+          return false;
+        }
+      }
+      return true;
+    }
+    if (
+      schemaA.propertyNames !== undefined &&
+      schemaB.propertyNames !== undefined &&
+      schemaA.additionalProperties !== undefined &&
+      schemaB.additionalProperties !== undefined
+    ) {
+      return (
+        isJsonSchemaSubset(schemaA.propertyNames, schemaB.propertyNames) &&
+        isJsonSchemaSubset(schemaA.additionalProperties, schemaB.additionalProperties)
+      );
+    }
+    return false;
+  }
+
+  if (schemaA.type === 'array' && schemaB.type === 'array') {
+    if (
+      schemaA.items !== undefined &&
+      schemaB.items !== undefined &&
+      !Array.isArray(schemaA.items) &&
+      !Array.isArray(schemaB.items)
+    ) {
+      return isJsonSchemaSubset(schemaA.items, schemaB.items);
+    }
+    return false;
+  }
+  if (schemaA.type === schemaB.type) {
+    return true;
+  }
+  if (schemaB.type === undefined && schemaB.properties === undefined) {
+    return true;
+  }
+  return false;
+};

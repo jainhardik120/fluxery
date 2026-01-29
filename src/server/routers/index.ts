@@ -1,4 +1,4 @@
-import { createTRPCRouter } from '@/server/trpc';
+import { createCallerFactory, createTRPCRouter } from '@/server/trpc';
 
 import { filesRouter } from './files';
 import { flowRouter } from './flow';
@@ -15,3 +15,5 @@ export const appRouter = createTRPCRouter({
 export type AppRouter = typeof appRouter;
 export type RouterInput = inferRouterInputs<AppRouter>;
 export type RouterOutput = inferRouterOutputs<AppRouter>;
+
+export const createCaller = createCallerFactory(appRouter);

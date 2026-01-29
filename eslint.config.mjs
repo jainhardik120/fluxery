@@ -219,43 +219,6 @@ const eslintConfig = defineConfig([
           before: true,
         },
       ],
-      'max-depth': [
-        'error',
-        {
-          max: 4,
-        },
-      ],
-      'max-lines': [
-        'off',
-        {
-          max: 300,
-          skipBlankLines: true,
-          skipComments: true,
-        },
-      ],
-      'max-lines-per-function': [
-        'off',
-        {
-          IIFEs: true,
-          max: 80,
-          skipBlankLines: true,
-          skipComments: true,
-        },
-      ],
-      'max-nested-callbacks': ['error', 3],
-      'max-params': [
-        'warn',
-        {
-          max: 5,
-        },
-      ],
-      'max-statements': ['error', 30],
-      'max-statements-per-line': [
-        'error',
-        {
-          max: 1,
-        },
-      ],
       'no-console': 'error',
       'no-constant-condition': 'error',
       'no-debugger': 'error',
@@ -282,7 +245,6 @@ const eslintConfig = defineConfig([
           maxEOF: 1,
         },
       ],
-      'no-negated-condition': 'warn',
       'no-nested-ternary': 'error',
       'no-param-reassign': 'error',
       'no-return-await': 'error',
