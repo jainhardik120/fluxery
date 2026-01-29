@@ -13,7 +13,7 @@ import {
   type UndefinedInitialDataOptions,
   useQuery,
 } from '@tanstack/react-query';
-import { createTRPCClient } from '@trpc/react-query';
+import { createTRPCReact } from '@trpc/react-query';
 import { createTRPCContext } from '@trpc/tanstack-react-query';
 
 import { type AppRouter } from '@/server/routers';
@@ -30,19 +30,23 @@ const getQueryClient = (): QueryClient => {
   return clientQueryClientSingleton;
 };
 
+export const trpc = createTRPCReact<AppRouter>();
+
 export const TRPCReactProvider = (props: { readonly children: React.ReactNode }) => {
   const queryClient = getQueryClient();
 
   const [trpcClient] = useState(() =>
-    createTRPCClient<AppRouter>({
-      links: links,
+    trpc.createClient({
+      links,
     }),
   );
 
   return (
     <QueryClientProvider client={queryClient}>
       <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
-        {props.children}
+        <trpc.Provider client={trpcClient} queryClient={queryClient}>
+          {props.children}
+        </trpc.Provider>
       </TRPCProvider>
     </QueryClientProvider>
   );
@@ -92,3 +96,5 @@ export const useTRPCQuery = <
   const queryOptions = options(trpc);
   return useQuery(queryOptions);
 };
+
+export const useTRPCSubscription = () => {};

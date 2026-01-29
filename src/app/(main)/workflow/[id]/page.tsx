@@ -1,8 +1,13 @@
-import React from 'react';
+import SubscriptionTest from './subscription-test';
 
 const page = async (props: Readonly<PageProps<'/workflow/[id]'>>) => {
   const { id } = await props.params;
-  return <div>{id}</div>;
+  return (
+    <div>
+      {id}
+      <SubscriptionTest />
+    </div>
+  );
 };
 
 export default page;
