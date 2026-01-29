@@ -1,5 +1,5 @@
 import { defaultShouldDehydrateQuery, QueryClient } from '@tanstack/react-query';
-import { loggerLink, httpBatchStreamLink } from '@trpc/client';
+import { loggerLink, httpBatchStreamLink, splitLink, httpSubscriptionLink } from '@trpc/client';
 import { SuperJSON } from 'superjson';
 
 import { MILLISECONDS_IN_SECONDS, SECONDS_IN_MINUTE } from '@/lib/constants';
@@ -28,14 +28,21 @@ export const links = [
       process.env.NODE_ENV === 'development' ||
       (op.direction === 'down' && op.result instanceof Error),
   }),
-  httpBatchStreamLink({
-    transformer: SuperJSON,
-    url: `${getBaseUrl()}/api/trpc`,
-    headers: () => {
-      const headers = new Headers();
-      headers.set('x-trpc-source', 'nextjs-react');
+  splitLink({
+    condition: (op) => op.type === 'subscription',
+    true: httpSubscriptionLink({
+      transformer: SuperJSON,
+      url: `/api/trpc`,
+    }),
+    false: httpBatchStreamLink({
+      transformer: SuperJSON,
+      url: `${getBaseUrl()}/api/trpc`,
+      headers: () => {
+        const headers = new Headers();
+        headers.set('x-trpc-source', 'nextjs-react');
 
-      return headers;
-    },
+        return headers;
+      },
+    }),
   }),
 ];

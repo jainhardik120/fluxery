@@ -14,10 +14,20 @@ import {
   useQuery,
 } from '@tanstack/react-query';
 import { createTRPCClient } from '@trpc/react-query';
-import { createTRPCContext } from '@trpc/tanstack-react-query';
+import {
+  createTRPCContext,
+  useSubscription,
+  type FeatureFlags,
+  type TRPCQueryKey,
+  type TRPCQueryOptionsResult,
+} from '@trpc/tanstack-react-query';
 
 import { type AppRouter } from '@/server/routers';
 import { createQueryClient, links } from '@/server/utils';
+
+import type { TRPCConnectionState } from '@trpc/client/unstable-internals';
+import type { Unsubscribable } from '@trpc/server/observable';
+import type { inferAsyncIterableYield } from '@trpc/server/unstable-core-do-not-import';
 
 const { TRPCProvider, useTRPC } = createTRPCContext<AppRouter>();
 
@@ -30,12 +40,28 @@ const getQueryClient = (): QueryClient => {
   return clientQueryClientSingleton;
 };
 
+interface UnusedSkipTokenTRPCSubscriptionOptionsIn<TOutput, TError> {
+  onStarted?: () => void;
+  onData?: (data: inferAsyncIterableYield<TOutput>) => void;
+  onError?: (err: TError) => void;
+  onConnectionStateChange?: (state: TRPCConnectionState<TError>) => void;
+}
+
+interface TRPCSubscriptionOptionsOut<TOutput, TError, TFeatureFlags extends FeatureFlags>
+  extends UnusedSkipTokenTRPCSubscriptionOptionsIn<TOutput, TError>, TRPCQueryOptionsResult {
+  enabled: boolean;
+  queryKey: TRPCQueryKey<TFeatureFlags['keyPrefix']>;
+  subscribe: (
+    innerOpts: UnusedSkipTokenTRPCSubscriptionOptionsIn<TOutput, TError>,
+  ) => Unsubscribable;
+}
+
 export const TRPCReactProvider = (props: { readonly children: React.ReactNode }) => {
   const queryClient = getQueryClient();
 
   const [trpcClient] = useState(() =>
     createTRPCClient<AppRouter>({
-      links: links,
+      links,
     }),
   );
 
@@ -91,4 +117,14 @@ export const useTRPCQuery = <
   const trpc = useTRPC();
   const queryOptions = options(trpc);
   return useQuery(queryOptions);
+};
+
+export const useTRPCSubscription = <TOutput, TError, TFeatureFlags extends FeatureFlags>(
+  options: (
+    api: ReturnType<typeof useTRPC>,
+  ) => TRPCSubscriptionOptionsOut<TOutput, TError, TFeatureFlags>,
+) => {
+  const trpc = useTRPC();
+  const queryOptions = options(trpc);
+  return useSubscription(queryOptions);
 };
