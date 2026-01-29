@@ -58,9 +58,10 @@ const WorkflowClientComponent = ({
     [workflowId, getUploadUrlMutation],
   );
 
+  const DEBOUNCE_DELAY = 2000;
   const debouncedSave = useDebouncedCallback((data: WorkflowData) => {
     void saveToS3(data);
-  }, 2000);
+  }, DEBOUNCE_DELAY);
 
   const onDataChange = useCallback(
     (data: WorkflowData) => {

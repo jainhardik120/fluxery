@@ -1,25 +1,45 @@
-import { tracked } from '@trpc/server';
 import { z } from 'zod';
+
+import {
+  FunctionRunStatus,
+  GetRunsDocument,
+  RunsV2OrderByField,
+  type GetRunsQuery,
+  type GetRunsQueryVariables,
+} from '@/lib/graphql/graphql';
+import { inngestGraphQLClient } from '@/lib/graphql-client';
 
 import { createTRPCRouter, protectedProcedure } from '../trpc';
 
 export const flowRunRouter = createTRPCRouter({
-  createFlow: protectedProcedure
+  getRuns: protectedProcedure
     .input(
       z.object({
-        id: z.string(),
-        lastEventId: z.string().optional(),
+        appIDs: z.array(z.string()).optional(),
+        startTime: z.string(),
+        status: z.array(z.enum(FunctionRunStatus)).optional(),
+        timeField: z.enum(RunsV2OrderByField),
+        functionRunCursor: z.string().optional().nullable(),
+        celQuery: z.string().optional().nullable(),
+        preview: z.boolean().optional().default(false),
       }),
     )
-    .subscription(async function* (opts) {
-      let index = parseInt(opts.input.lastEventId ?? '0', 10);
-      while (opts.signal?.aborted !== true) {
-        const idx = index++;
-        if (idx > 1000) {
-          return;
-        }
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        yield tracked(idx.toString(), `event-${idx}`);
-      }
+    .query(async ({ input }) => {
+      const variables: GetRunsQueryVariables = {
+        appIDs: input.appIDs ?? null,
+        startTime: input.startTime,
+        status: input.status ?? null,
+        timeField: input.timeField,
+        functionRunCursor: input.functionRunCursor ?? null,
+        celQuery: input.celQuery ?? null,
+        preview: input.preview,
+      };
+
+      const result = await inngestGraphQLClient.request<GetRunsQuery, GetRunsQueryVariables>(
+        GetRunsDocument,
+        variables,
+      );
+
+      return result.runs;
     }),
 });

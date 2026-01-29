@@ -1,0 +1,13 @@
+import type { CodegenConfig } from '@graphql-codegen/cli';
+
+const config: CodegenConfig = {
+  schema: 'http://localhost:8288/v0/gql',
+  documents: ['src/**/*.graphql.ts'],
+  generates: {
+    './src/lib/graphql/graphql.ts': {
+      plugins: ['typescript', 'typescript-operations', 'typed-document-node'],
+    },
+  },
+};
+
+export default config;

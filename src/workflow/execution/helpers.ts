@@ -24,8 +24,9 @@ export const downloadFromS3 = async (key: string): Promise<string | null> => {
     return await response.Body.transformToString();
   } catch (error: unknown) {
     if (error instanceof Error) {
+      const HTTP_NOT_FOUND = 404;
       const err = error as Error & Partial<{ $metadata?: { httpStatusCode?: number } }>;
-      if (error.name === 'NoSuchKey' || err.$metadata?.httpStatusCode === 404) {
+      if (error.name === 'NoSuchKey' || err.$metadata?.httpStatusCode === HTTP_NOT_FOUND) {
         return null;
       }
       throw error;

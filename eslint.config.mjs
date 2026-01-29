@@ -22,7 +22,14 @@ const compat = new FlatCompat({
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'postcss.config.mjs']),
+  globalIgnores([
+    '.next/**',
+    'out/**',
+    'build/**',
+    'next-env.d.ts',
+    'postcss.config.mjs',
+    'src/lib/graphql/graphql.ts',
+  ]),
   {
     plugins: {
       'prefer-arrow-functions': preferArrowFunctions,
