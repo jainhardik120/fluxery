@@ -7,15 +7,8 @@ export const BaseNode = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement
     <div
       ref={ref}
       className={cn(
-        'bg-card text-card-foreground relative border',
-        'hover:ring-1',
-        // React Flow displays node elements inside of a `NodeWrapper` component,
-        // which compiles down to a div with the class `react-flow__node`.
-        // When a node is selected, the class `selected` is added to the
-        // `react-flow__node` element. This allows us to style the node when it
-        // is selected, using Tailwind's `&` selector.
-        '[.react-flow\\_\\_node.selected_&]:border-muted-foreground',
-        '[.react-flow\\_\\_node.selected_&]:shadow-lg',
+        'base-node bg-card text-card-foreground relative border',
+        'hover:border-muted-foreground',
         className,
       )}
       tabIndex={0}
@@ -24,14 +17,9 @@ export const BaseNode = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement
   ),
 );
 BaseNode.displayName = 'BaseNode';
-
-/**
- * A container for a consistent header layout intended to be used inside the
- * `<BaseNode />` component.
- */
-export const BaseNodeHeader = forwardRef<HTMLElement, HTMLAttributes<HTMLElement>>(
+export const BaseNodeHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <header
+    <div
       ref={ref}
       {...props}
       className={cn(
@@ -45,10 +33,6 @@ export const BaseNodeHeader = forwardRef<HTMLElement, HTMLAttributes<HTMLElement
 );
 BaseNodeHeader.displayName = 'BaseNodeHeader';
 
-/**
- * The title text for the node. To maintain a native application feel, the title
- * text is not selectable.
- */
 export const BaseNodeHeaderTitle = forwardRef<
   HTMLHeadingElement,
   HTMLAttributes<HTMLHeadingElement>

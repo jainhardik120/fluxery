@@ -124,3 +124,7 @@
     @apply bg-background text-foreground;
   }
 }
+
+.react-flow__node.selected .base-node {
+  @apply border-muted-foreground shadow-lg;
+}

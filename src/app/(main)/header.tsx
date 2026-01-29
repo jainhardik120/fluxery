@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { ArrowLeft } from 'lucide-react';
 
+import { HeaderPortalTarget } from '@/components/header-portal';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useHeaderTextStore } from '@/hooks/use-header-store';
 import { cn } from '@/lib/utils';
@@ -35,6 +36,7 @@ const Header = () => {
         >
           {state.secondaryText}
         </p>
+        <HeaderPortalTarget />
         <ThemeToggle />
         <UserButton />
       </div>

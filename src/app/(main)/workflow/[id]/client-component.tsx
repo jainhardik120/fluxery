@@ -4,8 +4,12 @@ import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
 import dynamic from 'next/dynamic';
 
+import { Play } from 'lucide-react';
+import { toast } from 'sonner';
 import { useDebouncedCallback } from 'use-debounce';
 
+import { HeaderPortal } from '@/components/header-portal';
+import { Button } from '@/components/ui/button';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
 import { useTRPCMutation } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
@@ -13,7 +17,7 @@ import { validateWorkflow } from '@/workflow/core/validation/workflow-validator'
 import type { WorkflowData } from '@/workflow/types';
 
 const FlowEditor = dynamic(() => import('@/workflow/editor/flow-editor'), { ssr: false });
-type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string };
+type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
 
 const WorkflowClientComponent = ({
   workflowId,
@@ -31,7 +35,8 @@ const WorkflowClientComponent = ({
       try {
         const validationResult = validateWorkflow(data.nodes, data.edges);
         if (!validationResult.valid) {
-          throw new Error(`Invalid workflow: ${validationResult.errors.join(', ')}`);
+          setSaveStatus({ error: validationResult.errors });
+          return;
         }
         const { uploadUrl } = await getUploadUrlMutation.mutateAsync({ workflowId });
         const response = await fetch(uploadUrl, {
@@ -47,7 +52,7 @@ const WorkflowClientComponent = ({
         }
         setSaveStatus('Saved');
       } catch (error) {
-        setSaveStatus({ error: (error as Error).message });
+        setSaveStatus({ error: [(error as Error).message] });
       }
     },
     [workflowId, getUploadUrlMutation],
@@ -71,8 +76,16 @@ const WorkflowClientComponent = ({
   });
 
   useEffect(() => {
+    let secondaryText: string = '';
+    if (typeof saveStatus === 'string') {
+      secondaryText = saveStatus;
+    } else if (saveStatus.error.length > 1) {
+      secondaryText = `${saveStatus.error.length} Errors`;
+    } else {
+      secondaryText = `Error: ${saveStatus.error[0]}`;
+    }
     setHeaderState({
-      secondaryText: typeof saveStatus === 'string' ? saveStatus : `Error: ${saveStatus.error}`,
+      secondaryText: secondaryText,
     });
   }, [saveStatus]);
 
@@ -82,12 +95,35 @@ const WorkflowClientComponent = ({
     });
   }, [flowData.existingWorkflow.title]);
 
+  const onRunClick = async () => {
+    try {
+      await fetch('/api/workflow', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ id: workflowId }),
+      });
+      toast.success('Workflow run successfully');
+    } catch {
+      toast.error('Failed to run workflow');
+    }
+  };
+
   return (
-    <FlowEditor
-      initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
-      workflowId={workflowId}
-      onDataChange={onDataChange}
-    />
+    <>
+      <HeaderPortal>
+        <Button variant="default" onClick={onRunClick}>
+          <Play className="mr-2 size-4" />
+          Run
+        </Button>
+      </HeaderPortal>
+      <FlowEditor
+        initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
+        workflowId={workflowId}
+        onDataChange={onDataChange}
+      />
+    </>
   );
 };
 
