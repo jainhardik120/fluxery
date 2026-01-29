@@ -2,8 +2,11 @@ import { z } from 'zod';
 
 import {
   FunctionRunStatus,
+  GetRunDocument,
   GetRunsDocument,
   RunsV2OrderByField,
+  type GetRunQuery,
+  type GetRunQueryVariables,
   type GetRunsQuery,
   type GetRunsQueryVariables,
 } from '@/lib/graphql/graphql';
@@ -41,5 +44,26 @@ export const flowRunRouter = createTRPCRouter({
       );
 
       return result.runs;
+    }),
+
+  getRun: protectedProcedure
+    .input(
+      z.object({
+        runID: z.string(),
+        preview: z.boolean().optional(),
+      }),
+    )
+    .query(async ({ input }) => {
+      const variables: GetRunQueryVariables = {
+        runID: input.runID,
+        preview: input.preview ?? null,
+      };
+
+      const result = await inngestGraphQLClient.request<GetRunQuery, GetRunQueryVariables>(
+        GetRunDocument,
+        variables,
+      );
+
+      return result.run;
     }),
 });

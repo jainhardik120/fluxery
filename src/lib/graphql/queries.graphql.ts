@@ -52,3 +52,91 @@ export const GetRunsDocument = gql`
     }
   }
 `;
+
+export const GetRunDocument = gql`
+  fragment TraceDetails on RunTraceSpan {
+    name
+    status
+    attempts
+    queuedAt
+    startedAt
+    endedAt
+    isRoot
+    isUserland
+    userlandSpan {
+      spanName
+      spanKind
+      serviceName
+      scopeName
+      scopeVersion
+      spanAttrs
+      resourceAttrs
+    }
+    outputID
+    debugRunID
+    debugSessionID
+    spanID
+    stepID
+    stepOp
+    stepType
+    stepInfo {
+      __typename
+      ... on InvokeStepInfo {
+        triggeringEventID
+        functionID
+        timeout
+        returnEventID
+        runID
+        timedOut
+      }
+      ... on SleepStepInfo {
+        sleepUntil
+      }
+      ... on WaitForEventStepInfo {
+        eventName
+        expression
+        timeout
+        foundEventID
+        timedOut
+      }
+      ... on RunStepInfo {
+        type
+      }
+      ... on WaitForSignalStepInfo {
+        signal
+        timeout
+        timedOut
+      }
+    }
+  }
+
+  query GetRun($runID: String!, $preview: Boolean) {
+    run(runID: $runID) {
+      function {
+        app {
+          name
+        }
+        id
+        name
+        slug
+      }
+      status
+      trace(preview: $preview) {
+        ...TraceDetails
+        childrenSpans {
+          ...TraceDetails
+          childrenSpans {
+            ...TraceDetails
+            childrenSpans {
+              ...TraceDetails
+              childrenSpans {
+                ...TraceDetails
+              }
+            }
+          }
+        }
+      }
+      hasAI
+    }
+  }
+`;
