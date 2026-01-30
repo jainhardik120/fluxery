@@ -2,10 +2,13 @@ import { z } from 'zod';
 
 import { env } from '@/lib/env';
 import {
+  GetEventV2PayloadDocument,
   GetRunDocument,
   GetRunsDocument,
   GetTraceResultDocument,
   RunsV2OrderByField,
+  type GetEventV2PayloadQuery,
+  type GetEventV2PayloadQueryVariables,
   type GetRunQuery,
   type GetRunQueryVariables,
   type GetRunsQuery,
@@ -82,5 +85,24 @@ export const flowRunRouter = createTRPCRouter({
       >(GetTraceResultDocument, variables);
 
       return result.runTraceSpanOutputByID;
+    }),
+
+  getEventV2Payload: protectedProcedure
+    .input(
+      z.object({
+        eventID: z.string(),
+      }),
+    )
+    .query(async ({ input }) => {
+      const variables: GetEventV2PayloadQueryVariables = {
+        eventID: input.eventID,
+      };
+
+      const result = await inngestGraphQLClient.request<
+        GetEventV2PayloadQuery,
+        GetEventV2PayloadQueryVariables
+      >(GetEventV2PayloadDocument, variables);
+
+      return result.eventV2;
     }),
 });

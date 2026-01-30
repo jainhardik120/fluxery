@@ -1,8 +1,6 @@
 import { useMemo } from 'react';
 
 import { format } from 'date-fns';
-import { useQueryStates } from 'nuqs';
-import { parseAsString } from 'nuqs/server';
 
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -91,12 +89,8 @@ const getStatusVariant = (status: string) => {
   }
 };
 
-const runIdParser = {
-  runId: parseAsString,
-};
 export const RunsTab = () => {
-  const { workflowRuns } = useFlow();
-  const [params, setParams] = useQueryStates(runIdParser, { shallow: false });
+  const { workflowRuns, setRunId } = useFlow();
   if (workflowRuns === undefined || workflowRuns.length === 0) {
     return (
       <div className="text-muted-foreground flex h-32 items-center justify-center p-4 text-center text-sm">
@@ -118,8 +112,8 @@ export const RunsTab = () => {
             <button
               key={run.id as string}
               className="border-border bg-card hover:bg-accent/50 w-full border p-3 transition-colors"
-              onClick={async () => {
-                await setParams({ ...params, runId: run.id as string });
+              onClick={() => {
+                setRunId(run.id as string);
               }}
             >
               <div className="space-y-2">

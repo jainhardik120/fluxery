@@ -25,13 +25,11 @@ export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
     [edges, selectedNode],
   );
 
-  // Get input schema for the selected node
   const inputSchema = useMemo(() => {
     const schema = nodeSchemas[nodeData.type as NodeType];
     return z.toJSONSchema(schema.input);
   }, [nodeData.type]);
 
-  // Get all input properties from the schema
   const allInputs = useMemo(() => {
     if (inputSchema.properties === undefined) {
       return [];
@@ -39,7 +37,6 @@ export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
     return Object.entries(inputSchema.properties);
   }, [inputSchema.properties]);
 
-  // Get inputs that have edges connected
   const inputsWithEdges = useMemo(() => {
     return allInputs.filter(([propName]) => {
       return selectedNodeEdges.some(
@@ -105,13 +102,11 @@ export const NodeConfigurationSection = ({ nodeData }: { nodeData: Node }) => {
     [edges, selectedNode],
   );
 
-  // Get input schema for the selected node
   const inputSchema = useMemo(() => {
     const schema = nodeSchemas[nodeData.type as NodeType];
     return z.toJSONSchema(schema.input);
   }, [nodeData.type]);
 
-  // Get all input properties from the schema
   const allInputs = useMemo(() => {
     if (inputSchema.properties === undefined) {
       return [];
@@ -119,11 +114,8 @@ export const NodeConfigurationSection = ({ nodeData }: { nodeData: Node }) => {
     return Object.entries(inputSchema.properties);
   }, [inputSchema.properties]);
 
-  // Get available inputs (no edges and not in configuration)
-
   const availableConfigurationInputs = useMemo(() => {
     return allInputs.filter(([propName]) => {
-      // Check if there's an edge
       const hasEdge = selectedNodeEdges.some(
         (edge) => edge.target === selectedNode && edge.targetHandle === propName,
       );
@@ -146,7 +138,6 @@ export const NodeConfigurationSection = ({ nodeData }: { nodeData: Node }) => {
     });
   }, [nodeData.data.configuration, availableConfigurationInputs]);
 
-  // Get configured inputs
   const configuredInputs = useMemo(() => {
     if (
       nodeData.data.configuration === null ||

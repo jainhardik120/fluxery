@@ -47,3 +47,12 @@ export type NodeExecutionResult =
 
 export type WorkflowRun = RouterOutput['flowRuns']['getRuns']['edges'][number];
 export type WorkflowRunData = RouterOutput['flowRuns']['getRun'];
+
+export enum NodeRunStatus {
+  Waiting = 'Waiting',
+  Completed = 'Completed',
+  Failed = 'Failed',
+  Retrying = 'Retrying',
+  Failing = 'Failing',
+  Running = 'Running',
+}

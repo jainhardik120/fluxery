@@ -155,3 +155,11 @@ export const GetTraceResultDocument = gql`
     }
   }
 `;
+
+export const GetEventV2PayloadDocument = gql`
+  query GetEventV2Payload($eventID: ULID!) {
+    eventV2(id: $eventID) {
+      raw
+    }
+  }
+`;

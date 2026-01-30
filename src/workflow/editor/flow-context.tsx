@@ -19,6 +19,8 @@ import {
   type Connection,
   type Edge as XYEdge,
 } from '@xyflow/react';
+import { useQueryStates } from 'nuqs';
+import { parseAsString } from 'nuqs/server';
 
 import { validateConnection } from '@/workflow/core/validation/connection-validator';
 
@@ -43,12 +45,15 @@ type FlowEditorContextType = {
   workflowRuns?: WorkflowRun[];
   runData?: WorkflowRunData;
   flow: FlowProps;
+  selectedRunId?: string;
+  setRunId: (runId: string | undefined) => void;
 };
 
 const FlowEditorContext = createContext<FlowEditorContextType | null>(null);
 
-const useNodeRunData = (nodeId: string) => {};
-
+const runIdParser = {
+  runId: parseAsString,
+};
 export const FlowContextProvider = ({
   children,
   initialData,
@@ -70,6 +75,8 @@ export const FlowContextProvider = ({
   const { screenToFlowPosition } = useReactFlow();
   const skipNextOnDataChangeRef = useRef(true);
   const [dataLoaded, setDataLoaded] = useState(false);
+  const [params, setParams] = useQueryStates(runIdParser, { shallow: false });
+
   useEffect(() => {
     if (initialData === undefined) {
       return;
@@ -148,6 +155,10 @@ export const FlowContextProvider = ({
         workflowId,
         workflowRuns,
         runData,
+        selectedRunId: params.runId ?? undefined,
+        setRunId: (runId: string | undefined) => {
+          void setParams({ ...params, runId: runId ?? null });
+        },
         flow: {
           nodes,
           onNodesChange,

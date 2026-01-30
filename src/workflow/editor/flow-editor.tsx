@@ -1,9 +1,11 @@
 'use client';
 
-import { ReactFlow, Controls, Background } from '@xyflow/react';
+import { ReactFlow, Controls, Background, Panel } from '@xyflow/react';
 import { useTheme } from 'next-themes';
 
 import '@xyflow/react/dist/style.css';
+
+import { Button } from '@/components/ui/button';
 
 import { useFlow } from './flow-context';
 import { ConditionalEdge } from './nodes/conditional-edge';
@@ -14,8 +16,8 @@ const edgeTypes = {
   conditionalEdge: ConditionalEdge,
 };
 
-const DnDFlow = () => {
-  const { flow } = useFlow();
+const FlowEditor = () => {
+  const { flow, selectedRunId, setRunId } = useFlow();
   const { resolvedTheme } = useTheme();
   return (
     <div className="flex h-full w-full">
@@ -30,6 +32,18 @@ const DnDFlow = () => {
         >
           <Controls />
           <Background />
+          {selectedRunId === undefined ? null : (
+            <Panel className="m-4" position="top-right">
+              <Button
+                variant="destructive"
+                onClick={() => {
+                  setRunId(undefined);
+                }}
+              >
+                Exit Run View
+              </Button>
+            </Panel>
+          )}
         </ReactFlow>
       </div>
       <div className="h-full w-80 overflow-hidden border-l">
@@ -39,4 +53,4 @@ const DnDFlow = () => {
   );
 };
 
-export default DnDFlow;
+export default FlowEditor;
