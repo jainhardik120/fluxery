@@ -22,7 +22,7 @@ import {
 
 import { validateConnection } from '@/workflow/core/validation/connection-validator';
 
-import type { Node, Edge, WorkflowData } from '../types';
+import type { Node, Edge, WorkflowData, WorkflowRun } from '../types';
 
 type FlowEditorContextType = {
   setType: (t: string | null) => void;
@@ -37,6 +37,7 @@ type FlowEditorContextType = {
   isValidConnection: (edge: Connection | XYEdge) => boolean;
   selectedNode: string | null;
   workflowId: string;
+  workflowRuns?: WorkflowRun[];
 };
 
 const FlowEditorContext = createContext<FlowEditorContextType | null>(null);
@@ -46,11 +47,13 @@ export const FlowContextProvider = ({
   initialData,
   onDataChange,
   workflowId,
+  workflowRuns,
 }: {
   children: React.ReactNode;
   initialData?: WorkflowData;
   onDataChange?: (d: WorkflowData) => void;
   workflowId: string;
+  workflowRuns?: WorkflowRun[];
 }) => {
   const [type, setType] = useState<string | null>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
@@ -143,6 +146,7 @@ export const FlowContextProvider = ({
         isValidConnection,
         selectedNode,
         workflowId,
+        workflowRuns,
       }}
     >
       {children}

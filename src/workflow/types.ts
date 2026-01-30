@@ -1,7 +1,7 @@
 import { type Node as XYNode, type Edge as XYEdge } from '@xyflow/react';
 import { z } from 'zod';
 
-import type { createCaller } from '@/server/routers';
+import type { createCaller, RouterOutput } from '@/server/routers';
 
 export type NodeDefinition<I extends z.ZodType, O extends z.ZodType> = {
   input: I;
@@ -68,3 +68,5 @@ export const workflowOutputSchema = z.object({
 });
 
 export type GeneratedWorkflow = z.infer<typeof workflowOutputSchema>;
+
+export type WorkflowRun = RouterOutput['flowRuns']['getRuns']['edges'][number];

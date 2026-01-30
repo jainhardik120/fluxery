@@ -2,17 +2,19 @@ import { useEffect, useEffectEvent, useState } from 'react';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import { NodeInfoTab, NodesTab } from './sidebar-tabs';
+import { NodeInfoTab, NodesTab, RunsTab } from './sidebar-tabs';
 
 import { useFlow } from '../flow-context';
+
+type SidebarTab = 'nodes' | 'info' | 'runs';
 
 const Sidebar = () => {
   const { selectedNode, nodes: flowNodes } = useFlow();
   const selectedNodeData = flowNodes.find((node) => node.id === selectedNode);
 
-  const [tab, setTab] = useState<'nodes' | 'info'>('nodes');
+  const [tab, setTab] = useState<SidebarTab>('nodes');
 
-  const setTabEffect = useEffectEvent((tab: 'nodes' | 'info') => {
+  const setTabEffect = useEffectEvent((tab: SidebarTab) => {
     setTab(tab);
   });
 
@@ -31,13 +33,14 @@ const Sidebar = () => {
         defaultValue="nodes"
         value={tab}
         onValueChange={(e) => {
-          setTab(e as 'nodes' | 'info');
+          setTab(e as SidebarTab);
         }}
       >
         <div className="w-full px-4">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="nodes">Nodes</TabsTrigger>
             <TabsTrigger value="info">Info</TabsTrigger>
+            <TabsTrigger value="runs">Runs</TabsTrigger>
           </TabsList>
         </div>
 
@@ -47,6 +50,10 @@ const Sidebar = () => {
 
         <TabsContent className="space-y-4 p-4" value="info">
           <NodeInfoTab selectedNodeData={selectedNodeData} />
+        </TabsContent>
+
+        <TabsContent className="h-full" value="runs">
+          <RunsTab />
         </TabsContent>
       </Tabs>
     </div>

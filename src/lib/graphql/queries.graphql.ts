@@ -140,3 +140,18 @@ export const GetRunDocument = gql`
     }
   }
 `;
+
+export const GetTraceResultDocument = gql`
+  query GetTraceResult($traceID: String!) {
+    runTraceSpanOutputByID(outputID: $traceID) {
+      input
+      data
+      error {
+        message
+        name
+        stack
+        cause
+      }
+    }
+  }
+`;

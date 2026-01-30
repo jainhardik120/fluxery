@@ -1,7 +1,7 @@
 import type { CodegenConfig } from '@graphql-codegen/cli';
 
 const config: CodegenConfig = {
-  schema: 'http://localhost:8288/v0/gql',
+  schema: `${process.env.INNGEST_BASE_URL ?? 'http://localhost:8288'}/v0/gql`,
   documents: ['src/**/*.graphql.ts'],
   generates: {
     './src/lib/graphql/graphql.ts': {

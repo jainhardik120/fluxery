@@ -11,13 +11,16 @@ import { useDebouncedCallback } from 'use-debounce';
 import { HeaderPortal } from '@/components/header-portal';
 import { Button } from '@/components/ui/button';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
-import { useTRPCMutation } from '@/server/react';
+import { useTRPCMutation, useTRPCQuery } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
 import { validateWorkflow } from '@/workflow/core/validation/workflow-validator';
 import type { WorkflowData } from '@/workflow/types';
 
 const FlowEditor = dynamic(() => import('@/workflow/editor/flow-editor'), { ssr: false });
 type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
+
+const RUN_POLL_INTERVAL = 500;
+const RUN_POLL_WAIT = 500;
 
 const WorkflowClientComponent = ({
   workflowId,
@@ -27,6 +30,20 @@ const WorkflowClientComponent = ({
   flowData: RouterOutput['flow']['getFlowData'];
 }) => {
   const getUploadUrlMutation = useTRPCMutation((api) => api.flow.getUploadUrl.mutationOptions());
+  const { data: workflowRuns, refetch } = useTRPCQuery((api) =>
+    api.flowRuns.getRuns.queryOptions(
+      {
+        startTime: new Date(0),
+        workflowId: workflowId,
+      },
+      {
+        refetchInterval: (data) =>
+          data.state.data?.edges.find((run) => run.node.status === 'RUNNING') !== undefined
+            ? RUN_POLL_INTERVAL
+            : false,
+      },
+    ),
+  );
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('Saved');
 
   const saveToS3 = useCallback(
@@ -106,6 +123,8 @@ const WorkflowClientComponent = ({
         body: JSON.stringify({ id: workflowId }),
       });
       toast.success('Workflow run successfully');
+      await new Promise((resolve) => setTimeout(resolve, RUN_POLL_WAIT));
+      await refetch();
     } catch {
       toast.error('Failed to run workflow');
     }
@@ -122,6 +141,7 @@ const WorkflowClientComponent = ({
       <FlowEditor
         initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
         workflowId={workflowId}
+        workflowRuns={workflowRuns?.edges ?? []}
         onDataChange={onDataChange}
       />
     </>

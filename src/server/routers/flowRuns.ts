@@ -1,14 +1,16 @@
 import { z } from 'zod';
 
 import {
-  FunctionRunStatus,
   GetRunDocument,
   GetRunsDocument,
+  GetTraceResultDocument,
   RunsV2OrderByField,
   type GetRunQuery,
   type GetRunQueryVariables,
   type GetRunsQuery,
   type GetRunsQueryVariables,
+  type GetTraceResultQuery,
+  type GetTraceResultQueryVariables,
 } from '@/lib/graphql/graphql';
 import { inngestGraphQLClient } from '@/lib/graphql-client';
 
@@ -18,24 +20,19 @@ export const flowRunRouter = createTRPCRouter({
   getRuns: protectedProcedure
     .input(
       z.object({
-        appIDs: z.array(z.string()).optional(),
-        startTime: z.string(),
-        status: z.array(z.enum(FunctionRunStatus)).optional(),
-        timeField: z.enum(RunsV2OrderByField),
-        functionRunCursor: z.string().optional().nullable(),
-        celQuery: z.string().optional().nullable(),
-        preview: z.boolean().optional().default(false),
+        startTime: z.date(),
+        workflowId: z.string(),
       }),
     )
     .query(async ({ input }) => {
       const variables: GetRunsQueryVariables = {
-        appIDs: input.appIDs ?? null,
-        startTime: input.startTime,
-        status: input.status ?? null,
-        timeField: input.timeField,
-        functionRunCursor: input.functionRunCursor ?? null,
-        celQuery: input.celQuery ?? null,
-        preview: input.preview,
+        appIDs: null,
+        startTime: input.startTime.toISOString(),
+        status: null,
+        timeField: RunsV2OrderByField.QueuedAt,
+        functionRunCursor: null,
+        celQuery: `event.data.workflowId == "${input.workflowId}"`,
+        preview: false,
       };
 
       const result = await inngestGraphQLClient.request<GetRunsQuery, GetRunsQueryVariables>(
@@ -45,18 +42,16 @@ export const flowRunRouter = createTRPCRouter({
 
       return result.runs;
     }),
-
   getRun: protectedProcedure
     .input(
       z.object({
         runID: z.string(),
-        preview: z.boolean().optional(),
       }),
     )
     .query(async ({ input }) => {
       const variables: GetRunQueryVariables = {
         runID: input.runID,
-        preview: input.preview ?? null,
+        preview: true,
       };
 
       const result = await inngestGraphQLClient.request<GetRunQuery, GetRunQueryVariables>(
@@ -65,5 +60,24 @@ export const flowRunRouter = createTRPCRouter({
       );
 
       return result.run;
+    }),
+
+  getTraceResult: protectedProcedure
+    .input(
+      z.object({
+        traceID: z.string(),
+      }),
+    )
+    .query(async ({ input }) => {
+      const variables: GetTraceResultQueryVariables = {
+        traceID: input.traceID,
+      };
+
+      const result = await inngestGraphQLClient.request<
+        GetTraceResultQuery,
+        GetTraceResultQueryVariables
+      >(GetTraceResultDocument, variables);
+
+      return result.runTraceSpanOutputByID;
     }),
 });

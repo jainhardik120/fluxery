@@ -10,7 +10,7 @@ import { ConditionalEdge } from './nodes/conditional-edge';
 import { nodeTypes } from './nodes/node-renderer';
 import Sidebar from './sidebar/sidebar';
 
-import type { WorkflowData } from '../types';
+import type { WorkflowData, WorkflowRun } from '../types';
 
 const edgeTypes = {
   conditionalEdge: ConditionalEdge,
@@ -61,15 +61,18 @@ const FlowEditor = ({
   initialData,
   onDataChange,
   workflowId,
+  workflowRuns,
 }: {
   initialData: WorkflowData;
   onDataChange?: (d: WorkflowData) => void;
   workflowId: string;
+  workflowRuns?: WorkflowRun[];
 }) => (
   <ReactFlowProvider>
     <FlowContextProvider
       initialData={initialData}
       workflowId={workflowId}
+      workflowRuns={workflowRuns}
       onDataChange={onDataChange}
     >
       <DnDFlow />
