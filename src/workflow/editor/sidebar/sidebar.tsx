@@ -9,7 +9,10 @@ import { useFlow } from '../flow-context';
 type SidebarTab = 'nodes' | 'info' | 'runs';
 
 const Sidebar = () => {
-  const { selectedNode, nodes: flowNodes } = useFlow();
+  const {
+    selectedNode,
+    flow: { nodes: flowNodes },
+  } = useFlow();
   const selectedNodeData = flowNodes.find((node) => node.id === selectedNode);
 
   const [tab, setTab] = useState<SidebarTab>('nodes');

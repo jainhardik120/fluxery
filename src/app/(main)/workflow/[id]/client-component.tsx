@@ -4,7 +4,7 @@ import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
 import dynamic from 'next/dynamic';
 
-import { useQuery } from '@tanstack/react-query';
+import { ReactFlowProvider } from '@xyflow/react';
 import { Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { useDebouncedCallback } from 'use-debounce';
@@ -12,15 +12,16 @@ import { useDebouncedCallback } from 'use-debounce';
 import { HeaderPortal } from '@/components/header-portal';
 import { Button } from '@/components/ui/button';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
-import { useTRPC, useTRPCMutation, useTRPCQuery } from '@/server/react';
+import { useTRPCMutation, useTRPCQuery } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
 import { validateWorkflow } from '@/workflow/core/validation/workflow-validator';
+import { FlowContextProvider } from '@/workflow/editor/flow-context';
 import type { WorkflowData } from '@/workflow/types';
 
 const FlowEditor = dynamic(() => import('@/workflow/editor/flow-editor'), { ssr: false });
 type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
 
-const RUN_POLL_INTERVAL = 500;
+const RUN_POLL_INTERVAL = 400;
 const RUN_POLL_WAIT = 500;
 
 const WorkflowClientComponent = ({
@@ -47,14 +48,17 @@ const WorkflowClientComponent = ({
       },
     ),
   );
-  const trpc = useTRPC();
-  const { data: _runData } = useQuery(
+  const { data: runData } = useTRPCQuery((trpc) =>
     trpc.flowRuns.getRun.queryOptions(
       {
         runId: runId ?? '',
       },
       {
         enabled: runId !== null,
+        refetchInterval: (data) =>
+          data.state.data?.status !== undefined && data.state.data.status === 'RUNNING'
+            ? RUN_POLL_INTERVAL
+            : false,
       },
     ),
   );
@@ -152,12 +156,17 @@ const WorkflowClientComponent = ({
           Run
         </Button>
       </HeaderPortal>
-      <FlowEditor
-        initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
-        workflowId={workflowId}
-        workflowRuns={workflowRuns?.edges ?? []}
-        onDataChange={onDataChange}
-      />
+      <ReactFlowProvider>
+        <FlowContextProvider
+          initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
+          runData={runData}
+          workflowId={workflowId}
+          workflowRuns={workflowRuns?.edges ?? []}
+          onDataChange={onDataChange}
+        >
+          <FlowEditor />
+        </FlowContextProvider>
+      </ReactFlowProvider>
     </>
   );
 };

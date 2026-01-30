@@ -8,11 +8,11 @@ import { createDisplayName } from '../../core/utils';
 import { nodeSchemas } from '../../nodes/node-schemas';
 
 const makeNodeComponent = <T extends NodeType>(type: T) => {
-  const { input, output, events } = nodeSchemas[type];
+  const { input, output } = nodeSchemas[type];
   const title = createDisplayName(type);
 
   const nodeComponent = memo(() => {
-    return <InputOutputNode events={events} input={input} output={output} title={title} />;
+    return <InputOutputNode input={input} output={output} title={title} />;
   });
   nodeComponent.displayName = title;
   return nodeComponent;

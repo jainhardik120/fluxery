@@ -456,7 +456,9 @@ const JSONDialogContent = ({
   availableInputs: [string, z.core.JSONSchema._JSONSchema][];
   onOpenChange: (open: boolean) => void;
 }) => {
-  const { onNodesChange } = useFlow();
+  const {
+    flow: { onNodesChange },
+  } = useFlow();
   const [formData, setFormData] = useState<FormData>({});
   const [error, setError] = useState<string>('');
   const [selectedFieldToAdd, setSelectedFieldToAdd] = useState<string>('');

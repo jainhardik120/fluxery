@@ -1,15 +1,19 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { Position, useNodeId } from '@xyflow/react';
 import { z } from 'zod';
+
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { RunTraceSpanStatus } from '@/lib/graphql/graphql';
+import { cn } from '@/lib/utils';
+import { useTRPCQuery } from '@/server/react';
+import type { NodeExecutionResult } from '@/workflow/types';
 
 import { BaseHandle } from './base-handle';
 import { BaseNode, BaseNodeContent, BaseNodeHeader, BaseNodeHeaderTitle } from './base-node';
 import { LabeledHandle } from './labeled-handle';
 
-import type { NodeEvents } from '../../types';
-
-import { createDisplayName, humanizeCamelCase } from '../../core/utils';
+import { humanizeCamelCase } from '../../core/utils';
 import { useFlow } from '../flow-context';
 
 const InputOutputHandle = ({ propName, type }: { propName: string; type: 'input' | 'output' }) => {
@@ -26,24 +30,39 @@ const InputOutputHandle = ({ propName, type }: { propName: string; type: 'input'
   );
 };
 
-const EventOutputs = ({ data, eventName }: { data: z.ZodObject; eventName: string }) => {
-  const eventDataJson = useMemo(() => z.toJSONSchema(data), [data]);
+const NodeOutputTooltipContent = ({
+  outputId,
+  tooltipDisplayed,
+  output,
+}: {
+  outputId?: string;
+  tooltipDisplayed?: boolean;
+  output: z.ZodObject;
+}) => {
+  const { data: outputData } = useTRPCQuery((trpc) =>
+    trpc.flowRuns.getTraceResult.queryOptions(
+      { traceID: outputId ?? '' },
+      {
+        enabled: outputId !== undefined && tooltipDisplayed === true,
+      },
+    ),
+  );
+  const parsedData = useMemo(() => {
+    if (outputData?.data === undefined || outputData.data === '') {
+      return undefined;
+    }
+    const executionResult = JSON.parse(outputData.data as string) as NodeExecutionResult;
+    if (executionResult.success === false) {
+      return undefined;
+    }
+    const parsed = output.safeParse(executionResult.data);
+    return parsed.success ? parsed.data : undefined;
+  }, [output, outputData]);
+
   return (
-    <div className="space-y-2 border-t pt-2">
-      <div className="text-center text-xs">{createDisplayName(eventName)}</div>
-      <div className="flex w-full flex-col items-end gap-2">
-        {Object.entries(eventDataJson.properties ?? {}).map(([propName]) => (
-          <LabeledHandle
-            key={propName}
-            id={`##${eventName}-${propName}`}
-            labelClassName="text-xs"
-            position={Position.Right}
-            title={humanizeCamelCase(propName)}
-            type="source"
-          />
-        ))}
-      </div>
-    </div>
+    <TooltipContent>
+      <pre>{JSON.stringify(parsedData, null, 2)}</pre>
+    </TooltipContent>
   );
 };
 
@@ -51,16 +70,17 @@ const InputOutputNode = ({
   input,
   output,
   title,
-  events,
 }: {
   input: z.ZodObject;
   output: z.ZodObject;
   title: string;
-  events: NodeEvents;
 }) => {
   const inputJson = useMemo(() => z.toJSONSchema(input), [input]);
   const outputJson = useMemo(() => z.toJSONSchema(output), [output]);
-  const { nodes } = useFlow();
+  const {
+    flow: { nodes },
+    runData,
+  } = useFlow();
   const nodeId = useNodeId();
   const availabletargets = useMemo(() => {
     const allInputs = Object.entries(inputJson.properties ?? {});
@@ -81,32 +101,69 @@ const InputOutputNode = ({
     }
     return allInputs;
   }, [inputJson, nodes, nodeId]);
+
+  const nodeRunData = useMemo(() => {
+    if (runData === undefined) {
+      return null;
+    }
+    return runData?.trace?.childrenSpans.find((span) => span.name === `execute-${nodeId}`) ?? null;
+  }, [runData, nodeId]);
+
+  const nodeStatus = nodeRunData?.status ?? null;
+
+  const borderClass = useMemo(() => {
+    if (nodeStatus === null) {
+      return '';
+    }
+    if (nodeStatus === RunTraceSpanStatus.Completed) {
+      return 'border-green-500';
+    }
+    if (nodeStatus === RunTraceSpanStatus.Failed) {
+      return 'border-red-500';
+    }
+    if (nodeStatus === RunTraceSpanStatus.Running) {
+      return 'border-blue-500 animate-pulse';
+    }
+    return '';
+  }, [nodeStatus]);
+  const [tooltipDisplayed, setTooltipDisplayed] = useState(false);
   return (
-    <BaseNode className="w-56">
-      <BaseNodeHeader className="relative border-b">
-        <BaseHandle className="rounded-none" id="trigger" position={Position.Left} type="target" />
-        <BaseNodeHeaderTitle className="text-center">{title}</BaseNodeHeaderTitle>
-      </BaseNodeHeader>
-      <BaseNodeContent className="w-full px-0">
-        <div className="grid grid-cols-2 gap-2 py-2">
-          <div className="flex flex-col items-start justify-center gap-4">
-            {availabletargets.map(([propName]) => (
-              <InputOutputHandle key={propName} propName={propName} type="input" />
-            ))}
-          </div>
-          <div className="flex flex-col items-end justify-center gap-4">
-            {Object.entries(outputJson.properties ?? {}).map(([propName]) => (
-              <InputOutputHandle key={propName} propName={propName} type="output" />
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-col">
-          {Object.entries(events).map(([eventName, eventData]) => (
-            <EventOutputs key={eventName} data={eventData.data} eventName={eventName} />
-          ))}
-        </div>
-      </BaseNodeContent>
-    </BaseNode>
+    <TooltipProvider>
+      <Tooltip open={tooltipDisplayed} onOpenChange={setTooltipDisplayed}>
+        <TooltipTrigger asChild>
+          <BaseNode className={cn('w-56', borderClass, borderClass !== '' ? 'border-2' : '')}>
+            <BaseNodeHeader className="relative border-b">
+              <BaseHandle
+                className="rounded-none"
+                id="trigger"
+                position={Position.Left}
+                type="target"
+              />
+              <BaseNodeHeaderTitle className="text-center">{title}</BaseNodeHeaderTitle>
+            </BaseNodeHeader>
+            <BaseNodeContent className="w-full px-0">
+              <div className="grid grid-cols-2 gap-2 py-2">
+                <div className="flex flex-col items-start justify-center gap-4">
+                  {availabletargets.map(([propName]) => (
+                    <InputOutputHandle key={propName} propName={propName} type="input" />
+                  ))}
+                </div>
+                <div className="flex flex-col items-end justify-center gap-4">
+                  {Object.entries(outputJson.properties ?? {}).map(([propName]) => (
+                    <InputOutputHandle key={propName} propName={propName} type="output" />
+                  ))}
+                </div>
+              </div>
+            </BaseNodeContent>
+          </BaseNode>
+        </TooltipTrigger>
+        <NodeOutputTooltipContent
+          output={output}
+          outputId={nodeRunData?.outputID ?? undefined}
+          tooltipDisplayed={tooltipDisplayed}
+        />
+      </Tooltip>
+    </TooltipProvider>
   );
 };
 

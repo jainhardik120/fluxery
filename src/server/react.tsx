@@ -10,8 +10,8 @@ import {
   useMutation,
   type UseMutationOptions,
   type DefaultError,
-  type UndefinedInitialDataOptions,
   useQuery,
+  type UseQueryOptions,
 } from '@tanstack/react-query';
 import { createTRPCClient } from '@trpc/react-query';
 import {
@@ -29,9 +29,7 @@ import type { TRPCConnectionState } from '@trpc/client/unstable-internals';
 import type { Unsubscribable } from '@trpc/server/observable';
 import type { inferAsyncIterableYield } from '@trpc/server/unstable-core-do-not-import';
 
-const trpcContext = createTRPCContext<AppRouter>();
-export const { useTRPC } = trpcContext;
-const { TRPCProvider } = trpcContext;
+const { useTRPC, TRPCProvider } = createTRPCContext<AppRouter>();
 
 let clientQueryClientSingleton: QueryClient | undefined = undefined;
 const getQueryClient = (): QueryClient => {
@@ -114,7 +112,7 @@ export const useTRPCQuery = <
 >(
   options: (
     api: ReturnType<typeof useTRPC>,
-  ) => UndefinedInitialDataOptions<TQueryFnData, TError, TData, TQueryKey>,
+  ) => UseQueryOptions<TQueryFnData, TError, TData, TQueryKey>,
 ) => {
   const trpc = useTRPC();
   const queryOptions = options(trpc);

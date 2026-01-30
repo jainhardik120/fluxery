@@ -22,25 +22,32 @@ import {
 
 import { validateConnection } from '@/workflow/core/validation/connection-validator';
 
-import type { Node, Edge, WorkflowData, WorkflowRun } from '../types';
+import type { Node, Edge, WorkflowData, WorkflowRun, WorkflowRunData } from '../types';
 
-type FlowEditorContextType = {
-  setType: (t: string | null) => void;
+type FlowProps = {
   nodes: Node[];
   onNodesChange: OnNodesChange;
   edges: Edge[];
-  setEdges: React.Dispatch<React.SetStateAction<Edge[]>>;
   onEdgesChange: OnEdgesChange;
   onConnect: OnConnect;
   onDragOver: React.DragEventHandler<HTMLDivElement>;
   onDrop: React.DragEventHandler<HTMLDivElement>;
   isValidConnection: (edge: Connection | XYEdge) => boolean;
+};
+
+type FlowEditorContextType = {
+  setType: (t: string | null) => void;
+  setEdges: React.Dispatch<React.SetStateAction<Edge[]>>;
   selectedNode: string | null;
   workflowId: string;
   workflowRuns?: WorkflowRun[];
+  runData?: WorkflowRunData;
+  flow: FlowProps;
 };
 
 const FlowEditorContext = createContext<FlowEditorContextType | null>(null);
+
+const useNodeRunData = (nodeId: string) => {};
 
 export const FlowContextProvider = ({
   children,
@@ -48,12 +55,14 @@ export const FlowContextProvider = ({
   onDataChange,
   workflowId,
   workflowRuns,
+  runData,
 }: {
   children: React.ReactNode;
   initialData?: WorkflowData;
   onDataChange?: (d: WorkflowData) => void;
   workflowId: string;
   workflowRuns?: WorkflowRun[];
+  runData?: WorkflowRunData;
 }) => {
   const [type, setType] = useState<string | null>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
@@ -61,7 +70,6 @@ export const FlowContextProvider = ({
   const { screenToFlowPosition } = useReactFlow();
   const skipNextOnDataChangeRef = useRef(true);
   const [dataLoaded, setDataLoaded] = useState(false);
-
   useEffect(() => {
     if (initialData === undefined) {
       return;
@@ -135,18 +143,21 @@ export const FlowContextProvider = ({
     <FlowEditorContext.Provider
       value={{
         setType,
-        nodes,
-        onNodesChange,
-        edges,
         setEdges,
-        onEdgesChange,
-        onConnect,
-        onDragOver,
-        onDrop,
-        isValidConnection,
         selectedNode,
         workflowId,
         workflowRuns,
+        runData,
+        flow: {
+          nodes,
+          onNodesChange,
+          edges,
+          onEdgesChange,
+          onConnect,
+          onDragOver,
+          onDrop,
+          isValidConnection,
+        },
       }}
     >
       {children}

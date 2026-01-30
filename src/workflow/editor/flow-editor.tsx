@@ -1,32 +1,21 @@
 'use client';
 
-import { ReactFlow, ReactFlowProvider, Controls, Background } from '@xyflow/react';
+import { ReactFlow, Controls, Background } from '@xyflow/react';
 import { useTheme } from 'next-themes';
 
 import '@xyflow/react/dist/style.css';
 
-import { FlowContextProvider, useFlow } from './flow-context';
+import { useFlow } from './flow-context';
 import { ConditionalEdge } from './nodes/conditional-edge';
 import { nodeTypes } from './nodes/node-renderer';
 import Sidebar from './sidebar/sidebar';
-
-import type { WorkflowData, WorkflowRun } from '../types';
 
 const edgeTypes = {
   conditionalEdge: ConditionalEdge,
 };
 
 const DnDFlow = () => {
-  const {
-    nodes,
-    edges,
-    onNodesChange,
-    onEdgesChange,
-    onConnect,
-    onDragOver,
-    onDrop,
-    isValidConnection,
-  } = useFlow();
+  const { flow } = useFlow();
   const { resolvedTheme } = useTheme();
   return (
     <div className="flex h-full w-full">
@@ -34,17 +23,10 @@ const DnDFlow = () => {
         <ReactFlow
           colorMode={(resolvedTheme ?? 'system') as 'light' | 'dark' | 'system'}
           edgeTypes={edgeTypes}
-          edges={edges}
           fitView
-          isValidConnection={isValidConnection}
           nodeTypes={nodeTypes}
-          nodes={nodes}
           proOptions={{ hideAttribution: true }}
-          onConnect={onConnect}
-          onDragOver={onDragOver}
-          onDrop={onDrop}
-          onEdgesChange={onEdgesChange}
-          onNodesChange={onNodesChange}
+          {...flow}
         >
           <Controls />
           <Background />
@@ -57,27 +39,4 @@ const DnDFlow = () => {
   );
 };
 
-const FlowEditor = ({
-  initialData,
-  onDataChange,
-  workflowId,
-  workflowRuns,
-}: {
-  initialData: WorkflowData;
-  onDataChange?: (d: WorkflowData) => void;
-  workflowId: string;
-  workflowRuns?: WorkflowRun[];
-}) => (
-  <ReactFlowProvider>
-    <FlowContextProvider
-      initialData={initialData}
-      workflowId={workflowId}
-      workflowRuns={workflowRuns}
-      onDataChange={onDataChange}
-    >
-      <DnDFlow />
-    </FlowContextProvider>
-  </ReactFlowProvider>
-);
-
-export default FlowEditor;
+export default DnDFlow;

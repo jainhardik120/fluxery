@@ -14,7 +14,11 @@ import { nodeSchemas } from '../../nodes/node-schemas';
 import { useFlow } from '../flow-context';
 
 export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
-  const { selectedNode, edges, setEdges } = useFlow();
+  const {
+    selectedNode,
+    flow: { edges },
+    setEdges,
+  } = useFlow();
 
   const selectedNodeEdges = useMemo(
     () => edges.filter((edge) => edge.source === selectedNode || edge.target === selectedNode),
@@ -90,7 +94,10 @@ export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
 };
 
 export const NodeConfigurationSection = ({ nodeData }: { nodeData: Node }) => {
-  const { selectedNode, edges } = useFlow();
+  const {
+    selectedNode,
+    flow: { edges },
+  } = useFlow();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const selectedNodeEdges = useMemo(

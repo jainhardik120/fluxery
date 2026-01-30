@@ -23,7 +23,7 @@ export const BaseNodeHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivE
       ref={ref}
       {...props}
       className={cn(
-        'mx-0 my-0 -mb-1 flex flex-row items-center justify-between gap-2 px-3 py-2',
+        'mx-0 my-0 flex flex-row items-center justify-between gap-2 px-3 py-2',
         // Remove or modify these classes if you modify the padding in the
         // `<BaseNode />` component.
         className,

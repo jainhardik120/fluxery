@@ -39,7 +39,9 @@ export const ConditionalEdge = ({
     targetY,
     targetPosition,
   });
-  const { nodes, onEdgesChange, edges } = useFlow();
+  const {
+    flow: { nodes, onEdgesChange, edges },
+  } = useFlow();
   const sourceNode = useMemo(() => nodes.find((node) => node.id === source), [nodes, source]);
   const edge = useMemo(() => edges.find((edge) => edge.id === id), [edges, id]);
   const edgeOptions = useMemo(() => {

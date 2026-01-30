@@ -8,7 +8,6 @@ export const nodeSchemas = {
     output: z.object({ sum: z.number() }),
     category: NodeCategory.Aggregation,
     description: 'Calculates the sum of all elements in an array or record of numbers',
-    events: {},
   },
   [NodeType.GreaterThan]: {
     input: z.object({ a: z.number(), b: z.number() }),
@@ -16,7 +15,6 @@ export const nodeSchemas = {
     category: NodeCategory.Condition,
     description:
       'Compares two numbers and returns true if the first number is greater than the second',
-    events: {},
   },
   [NodeType.SubtractNumbers]: {
     input: z.object({
@@ -28,7 +26,6 @@ export const nodeSchemas = {
     }),
     category: NodeCategory.Math,
     description: 'Subtracts the second number from the first number and returns the result',
-    events: {},
   },
   [NodeType.CurrentDate]: {
     input: z.object({}),
@@ -37,10 +34,8 @@ export const nodeSchemas = {
     }),
     category: NodeCategory.Date,
     description: 'Returns the current date as a Unix timestamp in milliseconds',
-    events: {},
   },
 } as const;
-
 export type NodeSchemas = typeof nodeSchemas;
 export type NodeInput<T extends NodeType> = z.infer<NodeSchemas[T]['input']>;
 export type NodeOutput<T extends NodeType> = z.infer<NodeSchemas[T]['output']>;
