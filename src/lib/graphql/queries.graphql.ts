@@ -24,23 +24,11 @@ export const GetRunsDocument = gql`
     ) {
       edges {
         node {
-          app {
-            externalID
-            name
-          }
-          cronSchedule
-          eventName
-          function {
-            name
-            slug
-          }
           id
-          isBatch
           queuedAt
           endedAt
           startedAt
           status
-          hasAI
         }
       }
       pageInfo {
@@ -61,65 +49,11 @@ export const GetRunDocument = gql`
     queuedAt
     startedAt
     endedAt
-    isRoot
-    isUserland
-    userlandSpan {
-      spanName
-      spanKind
-      serviceName
-      scopeName
-      scopeVersion
-      spanAttrs
-      resourceAttrs
-    }
     outputID
-    debugRunID
-    debugSessionID
-    spanID
-    stepID
-    stepOp
-    stepType
-    stepInfo {
-      __typename
-      ... on InvokeStepInfo {
-        triggeringEventID
-        functionID
-        timeout
-        returnEventID
-        runID
-        timedOut
-      }
-      ... on SleepStepInfo {
-        sleepUntil
-      }
-      ... on WaitForEventStepInfo {
-        eventName
-        expression
-        timeout
-        foundEventID
-        timedOut
-      }
-      ... on RunStepInfo {
-        type
-      }
-      ... on WaitForSignalStepInfo {
-        signal
-        timeout
-        timedOut
-      }
-    }
   }
 
   query GetRun($runID: String!, $preview: Boolean) {
     run(runID: $runID) {
-      function {
-        app {
-          name
-        }
-        id
-        name
-        slug
-      }
       status
       trace(preview: $preview) {
         ...TraceDetails
@@ -127,16 +61,9 @@ export const GetRunDocument = gql`
           ...TraceDetails
           childrenSpans {
             ...TraceDetails
-            childrenSpans {
-              ...TraceDetails
-              childrenSpans {
-                ...TraceDetails
-              }
-            }
           }
         }
       }
-      hasAI
     }
   }
 `;
