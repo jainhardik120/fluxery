@@ -50,15 +50,14 @@ export const flowRunRouter = createTRPCRouter({
   getRun: protectedProcedure
     .input(
       z.object({
-        runID: z.string(),
+        runId: z.string(),
       }),
     )
     .query(async ({ input }) => {
       const variables: GetRunQueryVariables = {
-        runID: input.runID,
+        runID: input.runId,
         preview: true,
       };
-
       const result = await inngestGraphQLClient.request<GetRunQuery, GetRunQueryVariables>(
         GetRunDocument,
         variables,
@@ -66,7 +65,6 @@ export const flowRunRouter = createTRPCRouter({
 
       return result.run;
     }),
-
   getTraceResult: protectedProcedure
     .input(
       z.object({

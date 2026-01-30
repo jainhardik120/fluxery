@@ -4,6 +4,7 @@ import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
 import dynamic from 'next/dynamic';
 
+import { useQuery } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { useDebouncedCallback } from 'use-debounce';
@@ -11,7 +12,7 @@ import { useDebouncedCallback } from 'use-debounce';
 import { HeaderPortal } from '@/components/header-portal';
 import { Button } from '@/components/ui/button';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
-import { useTRPCMutation, useTRPCQuery } from '@/server/react';
+import { useTRPC, useTRPCMutation, useTRPCQuery } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
 import { validateWorkflow } from '@/workflow/core/validation/workflow-validator';
 import type { WorkflowData } from '@/workflow/types';
@@ -25,9 +26,11 @@ const RUN_POLL_WAIT = 500;
 const WorkflowClientComponent = ({
   workflowId,
   flowData,
+  runId,
 }: {
   workflowId: string;
   flowData: RouterOutput['flow']['getFlowData'];
+  runId: string | null;
 }) => {
   const getUploadUrlMutation = useTRPCMutation((api) => api.flow.getUploadUrl.mutationOptions());
   const { data: workflowRuns, refetch } = useTRPCQuery((api) =>
@@ -41,6 +44,17 @@ const WorkflowClientComponent = ({
           data.state.data?.edges.find((run) => run.node.status === 'RUNNING') !== undefined
             ? RUN_POLL_INTERVAL
             : false,
+      },
+    ),
+  );
+  const trpc = useTRPC();
+  const { data: _runData } = useQuery(
+    trpc.flowRuns.getRun.queryOptions(
+      {
+        runId: runId ?? '',
+      },
+      {
+        enabled: runId !== null,
       },
     ),
   );
