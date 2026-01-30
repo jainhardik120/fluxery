@@ -1,4 +1,5 @@
 import { db } from '@/db';
+import { env } from '@/lib/env';
 import logger from '@/lib/logger';
 import { createCaller } from '@/server/routers';
 
@@ -14,7 +15,7 @@ import { validateWorkflow } from '../core/validation/workflow-validator';
 
 const workflowAutomation = inngest.createFunction(
   { id: 'trigger-workflow', retries: 3 },
-  { event: 'workflow/automation' },
+  { event: `workflow-automation${env.NODE_ENV === 'development' ? '-dev' : ''}` },
   async ({ event, step }) => {
     const eventId = event.id;
     if (eventId === undefined) {

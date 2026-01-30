@@ -12,6 +12,7 @@ export const env = createEnv({
     AWS_REGION: z.string(),
     AWS_BUCKET_NAME: z.string(),
     EMAIL_SENDER_ADDRESS: z.string(),
+    INNGEST_BASE_URL: z.string(),
   },
   client: {
     NEXT_PUBLIC_BASE_URL: z.string().optional(),
@@ -30,6 +31,7 @@ export const env = createEnv({
     AWS_REGION: process.env['AWS_REGION'],
     AWS_BUCKET_NAME: process.env['AWS_BUCKET_NAME'],
     EMAIL_SENDER_ADDRESS: process.env['EMAIL_SENDER_ADDRESS'],
+    INNGEST_BASE_URL: process.env['INNGEST_BASE_URL'],
   },
   skipValidation:
     process.env['SKIP_ENV_VALIDATION'] !== undefined &&

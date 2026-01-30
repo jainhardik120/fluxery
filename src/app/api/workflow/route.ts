@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { db } from '@/db';
 import { flows } from '@/db/schema';
+import { env } from '@/lib/env';
 import { inngest } from '@/workflow/execution/client';
 
 const inputSchema = z.object({
@@ -19,7 +20,7 @@ export const POST = async (req: Request) => {
     return new Response('Workflow not found', { status: 404 });
   }
   await inngest.send({
-    name: 'workflow/automation',
+    name: `workflow-automation${env.NODE_ENV === 'development' ? '-dev' : ''}`,
     data: {
       workflowId: input.data.id,
     },
