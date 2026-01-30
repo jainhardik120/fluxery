@@ -99,7 +99,7 @@ export const ConditionalEdge = ({
               ]);
             }}
           >
-            <SelectTrigger className="bg-background w-[96px]">
+            <SelectTrigger className="bg-background dark:bg-background dark:hover:bg-background hover:bg-background w-[96px]">
               <SelectValue placeholder="Select" />
             </SelectTrigger>
             <SelectContent>

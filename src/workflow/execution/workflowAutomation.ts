@@ -109,7 +109,7 @@ const createDependencyFailureResult = (
 };
 
 const workflowAutomation = inngest.createFunction(
-  { id: 'trigger-workflow', retries: 2 },
+  { id: `trigger-workflow${env.NODE_ENV === 'development' ? '-dev' : ''}`, retries: 2 },
   { event: `workflow-automation${env.NODE_ENV === 'development' ? '-dev' : ''}` },
   async ({ event, step }) => {
     const eventId = event.id;

@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { env } from '@/lib/env';
 import {
   GetEventV2PayloadDocument,
   GetRunDocument,
@@ -17,7 +16,6 @@ import {
   type GetTraceResultQueryVariables,
 } from '@/lib/graphql/graphql';
 import { inngestGraphQLClient } from '@/lib/graphql-client';
-import logger from '@/lib/logger';
 
 import { createTRPCRouter, protectedProcedure } from '../trpc';
 
@@ -30,9 +28,6 @@ export const flowRunRouter = createTRPCRouter({
       }),
     )
     .query(async ({ input }) => {
-      logger.info(
-        `Fetching runs for workflow ID: ${input.workflowId} since ${input.startTime.toISOString()}, ${env.INNGEST_BASE_URL}`,
-      );
       const variables: GetRunsQueryVariables = {
         appIDs: null,
         startTime: input.startTime.toISOString(),
