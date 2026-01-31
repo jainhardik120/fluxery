@@ -113,6 +113,7 @@ export const FlowContextProvider = ({
       id: edge.id,
       data: edge.data,
       type: edge.type,
+      animated: edge.animated,
     }));
     const currentData = { nodes: normalizedNodes, edges: normalizedEdges };
     if (
@@ -128,7 +129,7 @@ export const FlowContextProvider = ({
   const onConnect: OnConnect = useCallback(
     (params) => {
       const edgeType = params.targetHandle === 'trigger' ? 'conditionalEdge' : undefined;
-      setEdges((eds) => addEdge({ ...params, type: edgeType }, eds));
+      setEdges((eds) => addEdge({ ...params, type: edgeType, animated: true }, eds));
     },
     [setEdges],
   );
