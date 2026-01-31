@@ -12,18 +12,12 @@ export type NodeDefinition<I extends z.ZodType, O extends z.ZodType> = {
     trpcCaller: ReturnType<typeof createCaller>,
   ) => Promise<z.infer<O>> | z.infer<O>;
 };
-export type Node = XYNode;
 
+export type Node = XYNode;
 export type Edge = XYEdge;
 export type WorkflowData = {
   nodes: Node[];
   edges: Edge[];
-};
-
-export type NodeEvents = {
-  [eventName: string]: {
-    data: z.ZodObject;
-  };
 };
 
 export type DependencyInfo = {

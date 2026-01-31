@@ -1,8 +1,9 @@
-import { type Connection, type Edge as XYEdge, type Node as XYNode } from '@xyflow/react';
+import { type Connection } from '@xyflow/react';
 import { z } from 'zod';
 
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 import type { NodeType } from '@/workflow/nodes/node-types';
+import type { Edge, Node } from '@/workflow/types';
 
 import { isJsonSchemaSubset } from './schema-validator';
 
@@ -22,7 +23,7 @@ const testTrigger = (sourceNodeType: NodeType, sourceHandle: string) => {
   return false;
 };
 
-const filterEdges = (edges: XYEdge[], nodeId?: string, type?: 'source' | 'target') => {
+const filterEdges = (edges: Edge[], nodeId?: string, type?: 'source' | 'target') => {
   if (nodeId === undefined) {
     return edges;
   }
@@ -35,7 +36,7 @@ const filterEdges = (edges: XYEdge[], nodeId?: string, type?: 'source' | 'target
   return edges.filter((edge) => edge.source === nodeId || edge.target === nodeId);
 };
 
-export const validateConnection = (edge: Connection | XYEdge, nodes: XYNode[], edges: XYEdge[]) => {
+export const validateConnection = (edge: Connection | Edge, nodes: Node[], edges: Edge[]) => {
   if (
     edge.targetHandle === undefined ||
     edge.targetHandle === null ||

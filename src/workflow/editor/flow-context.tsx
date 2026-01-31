@@ -17,7 +17,6 @@ import {
   type OnEdgesChange,
   type OnNodesChange,
   type Connection,
-  type Edge as XYEdge,
 } from '@xyflow/react';
 import { useQueryStates } from 'nuqs';
 import { parseAsString } from 'nuqs/server';
@@ -34,7 +33,7 @@ type FlowProps = {
   onConnect: OnConnect;
   onDragOver: React.DragEventHandler<HTMLDivElement>;
   onDrop: React.DragEventHandler<HTMLDivElement>;
-  isValidConnection: (edge: Connection | XYEdge) => boolean;
+  isValidConnection: (edge: Connection | Edge) => boolean;
 };
 
 type FlowEditorContextType = {
@@ -74,6 +73,7 @@ export const FlowContextProvider = ({
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const { screenToFlowPosition } = useReactFlow();
   const skipNextOnDataChangeRef = useRef(true);
+  const previousDataRef = useRef<WorkflowData | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
   const [params, setParams] = useQueryStates(runIdParser, { shallow: false });
 
@@ -86,6 +86,7 @@ export const FlowContextProvider = ({
       setEdges(initialData.edges);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setDataLoaded(true);
+      previousDataRef.current = initialData;
     }
   }, [initialData, dataLoaded, setNodes, setEdges]);
 
@@ -97,7 +98,30 @@ export const FlowContextProvider = ({
       skipNextOnDataChangeRef.current = false;
       return;
     }
-    onDataChange?.({ nodes, edges });
+    const normalizedNodes = nodes.map((node) => ({
+      id: node.id,
+      type: node.type,
+      position: node.position,
+      data: node.data,
+      measured: node.measured,
+    }));
+    const normalizedEdges = edges.map((edge) => ({
+      source: edge.source,
+      sourceHandle: edge.sourceHandle,
+      target: edge.target,
+      targetHandle: edge.targetHandle,
+      id: edge.id,
+      data: edge.data,
+    }));
+    const currentData = { nodes: normalizedNodes, edges: normalizedEdges };
+    if (
+      previousDataRef.current !== null &&
+      JSON.stringify(currentData) === JSON.stringify(previousDataRef.current)
+    ) {
+      return;
+    }
+    previousDataRef.current = currentData;
+    onDataChange?.(currentData);
   }, [nodes, edges, dataLoaded, onDataChange]);
 
   const onConnect: OnConnect = useCallback(
@@ -136,7 +160,7 @@ export const FlowContextProvider = ({
   );
 
   const isValidConnection = useCallback(
-    (edge: Connection | XYEdge) => {
+    (edge: Connection | Edge) => {
       return validateConnection(edge, nodes, edges);
     },
     [edges, nodes],
