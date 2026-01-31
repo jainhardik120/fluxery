@@ -13,6 +13,7 @@ import { useDebouncedCallback } from 'use-debounce';
 
 import { HeaderPortal } from '@/components/header-portal';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
 import { FunctionRunStatus } from '@/lib/graphql/graphql';
 import { useTRPCMutation, useTRPCQuery } from '@/server/react';
@@ -21,7 +22,10 @@ import { validateWorkflow } from '@/workflow/core/validation/workflow-validator'
 import { FlowContextProvider } from '@/workflow/editor/flow-context';
 import type { WorkflowData } from '@/workflow/types';
 
-const FlowEditor = dynamic(() => import('@/workflow/editor/flow-editor'), { ssr: false });
+const FlowEditor = dynamic(() => import('@/workflow/editor/flow-editor'), {
+  ssr: false,
+  loading: () => <Skeleton className="h-full w-full" />,
+});
 type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
 
 const RUN_POLL_INTERVAL = 400;

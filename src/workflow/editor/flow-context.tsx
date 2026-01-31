@@ -112,6 +112,7 @@ export const FlowContextProvider = ({
       targetHandle: edge.targetHandle,
       id: edge.id,
       data: edge.data,
+      type: edge.type,
     }));
     const currentData = { nodes: normalizedNodes, edges: normalizedEdges };
     if (
