@@ -1,5 +1,8 @@
 'use client';
 
+import { z } from 'zod';
+
+import { CronBuilder } from '@/components/cron-builder';
 import MutationModal from '@/components/mutation-modal';
 import { Button } from '@/components/ui/button';
 import { useTRPCMutation } from '@/server/react';
@@ -10,7 +13,7 @@ const CreateFlowDialog = () => {
   return (
     <MutationModal
       button={<Button>Create Flow</Button>}
-      defaultValues={{ name: '' }}
+      defaultValues={{ name: '', cronSchedule: null }}
       fields={[
         {
           name: 'name',
@@ -18,10 +21,28 @@ const CreateFlowDialog = () => {
           type: 'input',
           placeholder: 'Enter flow name',
         },
+        {
+          name: 'cronSchedule',
+          label: 'Cron Schedule',
+          type: 'custom',
+          render: ({ value, onChange }) => {
+            return (
+              <CronBuilder
+                className="w-full max-w-[576px] 2xl:h-[438px] 2xl:w-[576px]"
+                defaultValue={value ?? undefined}
+                onChange={onChange}
+              />
+            );
+          },
+        },
       ]}
+      modalClassName="sm:max-w-auto w-auto"
       mutation={mutation}
-      schema={createFlowSchema}
+      schema={createFlowSchema.extend({
+        cronSchedule: z.string().nullable(),
+      })}
       successToast={() => 'Flow created successfully'}
+      titleText="Create New Flow"
     />
   );
 };

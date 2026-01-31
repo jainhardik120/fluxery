@@ -258,7 +258,7 @@ const useNodeStatus = () => {
         return NodeRunStatus.Failing;
       }
       if (nodeExecutionSpan.status === RunTraceSpanStatus.Running) {
-        if (nodeExecutionSpan.childrenSpans.length === 1) {
+        if (nodeExecutionSpan.childrenSpans.length <= 1) {
           return NodeRunStatus.Running;
         }
         return NodeRunStatus.Retrying;

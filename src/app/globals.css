@@ -1,6 +1,6 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -80,6 +80,16 @@
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
   --sidebar-ring: oklch(0.705 0.015 286.067);
+  --selected: 222.2 47.4% 11.2%;
+  --selected-foreground: 210 40% 98%;
+  --pressed: 222.2 84% 4.9%;
+  --pressed-foreground: 210 40% 98%;
+  --disabled: 210 40% 96%;
+  --disabled-foreground: 215.4 16.3% 46.9%;
+  --processing: 217.2 32.6% 17.5%;
+  --processing-foreground: 210 40% 98%;
+  --focused: 217.2 32.6% 17.5%;
+  --focused-foreground: 210 40% 98%;
 }
 
 .dark {
@@ -114,6 +124,16 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.552 0.016 285.938);
+  --selected: 210 40% 98%;
+  --selected-foreground: 222.2 47.4% 11.2%;
+  --pressed: 212.7 26.8% 83.9%;
+  --pressed-foreground: 222.2 47.4% 11.2%;
+  --disabled: 217.2 32.6% 17.5%;
+  --disabled-foreground: 215 20.2% 65.1%;
+  --processing: 217.2 32.6% 25.5%;
+  --processing-foreground: 210 40% 98%;
+  --focused: 217.2 32.6% 25.5%;
+  --focused-foreground: 210 40% 98%;
 }
 
 @layer base {

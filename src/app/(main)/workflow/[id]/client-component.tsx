@@ -1,17 +1,20 @@
 'use client';
 
-import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import dynamic from 'next/dynamic';
 
 import { ReactFlowProvider } from '@xyflow/react';
 import { Play } from 'lucide-react';
+import { useQueryStates } from 'nuqs';
+import { parseAsString } from 'nuqs/server';
 import { toast } from 'sonner';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { HeaderPortal } from '@/components/header-portal';
 import { Button } from '@/components/ui/button';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
+import { FunctionRunStatus } from '@/lib/graphql/graphql';
 import { useTRPCMutation, useTRPCQuery } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
 import { validateWorkflow } from '@/workflow/core/validation/workflow-validator';
@@ -23,18 +26,20 @@ type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
 
 const RUN_POLL_INTERVAL = 400;
 const RUN_POLL_WAIT = 500;
+const RUN_POLL_INTERVAL_LONG = 5000;
 
 const WorkflowClientComponent = ({
   workflowId,
   flowData,
-  runId,
 }: {
   workflowId: string;
   flowData: RouterOutput['flow']['getFlowData'];
-  runId: string | null;
 }) => {
+  const [params, setParams] = useQueryStates({ runId: parseAsString }, { shallow: false });
+  const { runId } = params;
   const getUploadUrlMutation = useTRPCMutation((api) => api.flow.getUploadUrl.mutationOptions());
-  const { data: workflowRuns, refetch } = useTRPCQuery((api) =>
+  const shouldOpenNextRun = useRef(false);
+  const { data: workflowRuns, refetch: refetchRuns } = useTRPCQuery((api) =>
     api.flowRuns.getRuns.queryOptions(
       {
         startTime: new Date(0),
@@ -44,10 +49,25 @@ const WorkflowClientComponent = ({
         refetchInterval: (data) =>
           data.state.data?.edges.find((run) => run.node.status === 'RUNNING') !== undefined
             ? RUN_POLL_INTERVAL
-            : false,
+            : RUN_POLL_INTERVAL_LONG,
       },
     ),
   );
+  const setRunId = useEffectEvent((runId: string | null) => {
+    void setParams({ ...params, runId }, { shallow: false });
+  });
+
+  useEffect(() => {
+    if (shouldOpenNextRun.current && workflowRuns !== undefined) {
+      shouldOpenNextRun.current = false;
+      const foundRunId = workflowRuns.edges.find((run) => run.node.status === 'RUNNING')?.node
+        .id as string | undefined;
+      if (foundRunId !== undefined && foundRunId !== '') {
+        setRunId(foundRunId);
+      }
+    }
+  }, [workflowRuns]);
+
   const { data: runData } = useTRPCQuery((trpc) =>
     trpc.flowRuns.getRun.queryOptions(
       {
@@ -56,7 +76,8 @@ const WorkflowClientComponent = ({
       {
         enabled: runId !== null,
         refetchInterval: (data) =>
-          data.state.data?.status !== undefined && data.state.data.status === 'RUNNING'
+          data.state.data?.status === FunctionRunStatus.Running ||
+          data.state.data?.status === FunctionRunStatus.Queued
             ? RUN_POLL_INTERVAL
             : false,
       },
@@ -142,7 +163,8 @@ const WorkflowClientComponent = ({
       });
       toast.success('Workflow run successfully');
       await new Promise((resolve) => setTimeout(resolve, RUN_POLL_WAIT));
-      await refetch();
+      shouldOpenNextRun.current = true;
+      await refetchRuns();
     } catch {
       toast.error('Failed to run workflow');
     }
