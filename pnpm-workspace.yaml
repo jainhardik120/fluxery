@@ -1,9 +1,3 @@
 packages:
-  - .
-
-ignoredBuiltDependencies:
-  - '@swc/core'
-  - esbuild
-  - msw
-  - sharp
-  - unrs-resolver
+  - "apps/*"
+  - "packages/*"

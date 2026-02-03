@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Flow Editor Monorepo
 
-## Getting Started
+A Turborepo-powered monorepo for the Flow Editor project.
 
-First, run the development server:
+## What's inside?
+
+This monorepo uses [pnpm](https://pnpm.io) as a package manager and [Turborepo](https://turbo.build/repo) for orchestration.
+
+### Apps and Packages
+
+- `apps/web`: Next.js application for Flow Editor
+
+### Getting Started
+
+#### Prerequisites
+
+- Node.js >= 20
+- pnpm >= 9.15.4
+
+#### Installation
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+#### Development
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run all apps in development mode:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm dev
+```
 
-## Learn More
+#### Build
 
-To learn more about Next.js, take a look at the following resources:
+Build all apps and packages:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+pnpm build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+#### Useful Commands
 
-## Deploy on Vercel
+- `pnpm lint` - Lint all packages
+- `pnpm typecheck` - Type-check all packages
+- `pnpm format` - Format code with Prettier
+- `pnpm clean` - Clean build artifacts
+- `pnpm db:generate` - Generate database migrations
+- `pnpm db:migrate` - Run database migrations
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Turborepo
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project uses Turborepo for:
+
+- **Incremental builds** - Only rebuilds what changed
+- **Content-aware hashing** - Never rebuilds the same work twice
+- **Parallel execution** - Runs tasks across packages in parallel
+- **Remote caching** - Share cache artifacts across machines (optional)
+
+Learn more about [Turborepo](https://turbo.build/repo/docs).
+
+### Remote Caching
+
+Turborepo can use a technique known as [Remote Caching](https://turbo.build/repo/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+
+To enable Remote Caching, run:
+
+```bash
+pnpm dlx turbo login
+pnpm dlx turbo link
+```

@@ -1,0 +1,36 @@
+import { eq } from 'drizzle-orm';
+import { z } from 'zod';
+
+import { db } from '@/db';
+import { flows } from '@/db/schema';
+import { env } from '@/lib/env';
+import { inngest } from '@/workflow/execution/client';
+
+const inputSchema = z.object({
+  id: z.uuid(),
+});
+
+export const POST = async (req: Request) => {
+  const input = inputSchema.safeParse(await req.json());
+  if (input.error !== undefined) {
+    return new Response(input.error.message, { status: 400 });
+  }
+  const foundWorkflow = await db.select().from(flows).where(eq(flows.id, input.data.id));
+  if (foundWorkflow.length === 0) {
+    return new Response('Workflow not found', { status: 404 });
+  }
+  try {
+    await inngest.send({
+      name: `workflow-automation${env.NODE_ENV === 'development' ? '-dev' : ''}`,
+      data: {
+        workflowId: input.data.id,
+      },
+    });
+  } catch (error) {
+    return Response.json(
+      { error: `Failed to trigger workflow : ${(error as Error).message}` },
+      { status: 500 },
+    );
+  }
+  return Response.json({ success: true });
+};
