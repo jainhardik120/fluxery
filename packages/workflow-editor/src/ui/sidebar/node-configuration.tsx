@@ -6,10 +6,8 @@ import { z } from 'zod';
 
 import { JsonConfigurationDialog } from './json-configuration-dialog';
 
-import type { NodeType } from '../../nodes/node-types';
-import type { Node } from '../../types';
+import type { Node } from '@workflow-editor/types';
 
-import { nodeSchemas } from '../../nodes/node-schemas';
 import { useFlow } from '../flow-context';
 
 export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
@@ -17,6 +15,7 @@ export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
     selectedNode,
     flow: { edges },
     setEdges,
+    nodeSchemas,
   } = useFlow();
 
   const selectedNodeEdges = useMemo(
@@ -25,9 +24,16 @@ export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
   );
 
   const inputSchema = useMemo(() => {
-    const schema = nodeSchemas[nodeData.type as NodeType];
+    const nodeType = nodeData.type;
+    if (nodeType === undefined) {
+      return { properties: {} };
+    }
+    const schema = nodeSchemas[nodeType];
+    if (schema === undefined) {
+      return { properties: {} };
+    }
     return z.toJSONSchema(schema.input);
-  }, [nodeData.type]);
+  }, [nodeData.type, nodeSchemas]);
 
   const allInputs = useMemo(() => {
     if (inputSchema.properties === undefined) {
@@ -92,6 +98,7 @@ export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
 export const NodeConfigurationSection = ({ nodeData }: { nodeData: Node }) => {
   const {
     selectedNode,
+    nodeSchemas,
     flow: { edges },
   } = useFlow();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -102,9 +109,16 @@ export const NodeConfigurationSection = ({ nodeData }: { nodeData: Node }) => {
   );
 
   const inputSchema = useMemo(() => {
-    const schema = nodeSchemas[nodeData.type as NodeType];
+    const nodeType = nodeData.type;
+    if (nodeType === undefined) {
+      return { properties: {} };
+    }
+    const schema = nodeSchemas[nodeType];
+    if (schema === undefined) {
+      return { properties: {} };
+    }
     return z.toJSONSchema(schema.input);
-  }, [nodeData.type]);
+  }, [nodeData.type, nodeSchemas]);
 
   const allInputs = useMemo(() => {
     if (inputSchema.properties === undefined) {

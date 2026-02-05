@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
+import { humanizeCamelCase } from '@workflow-editor/core/utils';
 import { Button } from '@workspace/ui/components/button';
 import { Checkbox } from '@workspace/ui/components/checkbox';
 import {
@@ -24,10 +25,7 @@ import {
 import { Textarea } from '@workspace/ui/components/textarea';
 import { Plus, Trash2, X } from 'lucide-react';
 
-import { humanizeCamelCase } from '@/workflow/core/utils';
-import { specialFields } from '@/workflow/nodes/special-fields';
-
-import type { Node } from '../../types';
+import type { Node } from '@workflow-editor/types';
 import type { z } from 'zod';
 
 import { useFlow } from '../flow-context';
@@ -157,13 +155,13 @@ type SpecialFieldProps = {
   onChange: (value: unknown) => void;
   specialField: string;
 };
-const isSpecialFieldKey = (key: string): key is keyof typeof specialFields => key in specialFields;
 
 const SpecialField = (props: SpecialFieldProps) => {
-  if (!isSpecialFieldKey(props.specialField)) {
+  const { specialFields } = useFlow();
+  const specialFieldConfig = specialFields[props.specialField];
+  if (specialFieldConfig === undefined) {
     return null;
   }
-  const specialFieldConfig = specialFields[props.specialField];
   const query = specialFieldConfig.options;
   if (typeof query !== 'function') {
     return <FixedSpecialField {...props} options={query} />;

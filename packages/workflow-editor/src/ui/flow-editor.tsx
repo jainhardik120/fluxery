@@ -3,7 +3,6 @@
 import { Button } from '@workspace/ui/components/button';
 import { ReactFlow, Controls, Background, Panel } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useTheme } from 'next-themes';
 
 import { useFlow } from './flow-context';
 import { ConditionalEdge } from './nodes/conditional-edge';
@@ -14,17 +13,17 @@ const edgeTypes = {
   conditionalEdge: ConditionalEdge,
 };
 
-const FlowEditor = () => {
-  const { flow, selectedRunId, setRunId } = useFlow();
-  const { resolvedTheme } = useTheme();
+const FlowEditor = ({ theme }: { theme: 'light' | 'dark' | 'system' }) => {
+  const { flow, selectedRunId, setRunId, nodeSchemas } = useFlow();
+  const nnodeTypes = nodeTypes(nodeSchemas);
   return (
     <div className="flex h-full w-full">
       <div className="h-full w-full flex-1">
         <ReactFlow
-          colorMode={(resolvedTheme ?? 'system') as 'light' | 'dark' | 'system'}
+          colorMode={theme}
           edgeTypes={edgeTypes}
           fitView
-          nodeTypes={nodeTypes}
+          nodeTypes={nnodeTypes}
           proOptions={{ hideAttribution: true }}
           {...flow}
         >

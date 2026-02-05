@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-import { nodeSchemas } from '@/workflow/nodes/node-schemas';
-import { NodeType } from '@/workflow/nodes/node-types';
-import type { DependencyInfo, Edge, Node } from '@/workflow/types';
+import type { DependencyInfo, Edge, Node, NodeSchema, NodeSchemas } from '@workflow-editor/types';
 
 const buildDependencyMap = (
   nodes: Node[],
@@ -67,9 +65,7 @@ const topologicalSort = (nodes: Node[], edges: Edge[]) => {
   return { sorted, dependencyMap };
 };
 
-const getRequiredInputFields = (nodeType: string) => {
-  const nodeDefinition = nodeSchemas[nodeType as NodeType];
-
+const getRequiredInputFields = (nodeDefinition: NodeSchema) => {
   const inputSchema = nodeDefinition.input;
 
   const inputJson = z.toJSONSchema(inputSchema);
@@ -79,9 +75,9 @@ const getRequiredInputFields = (nodeType: string) => {
 const validateNodeInputs = (
   node: Node,
   edges: Edge[],
+  nodeDefinition: NodeSchema,
 ): { valid: boolean; missingInputs: string[] } => {
-  const nodeType = node.type as NodeType;
-  const inputs = getRequiredInputFields(nodeType);
+  const inputs = getRequiredInputFields(nodeDefinition);
   const requiredFields = Object.keys(inputs);
   const configuredInputs = new Set<string>(Object.keys(node.data.configuration ?? {}));
   const edgeInputs = new Set<string>(
@@ -104,11 +100,12 @@ const validateNodeInputs = (
 export const validateWorkflow = (
   nodes: Node[],
   edges: Edge[],
+  nodeSchemas: NodeSchemas,
 ):
   | { valid: false; errors: string[] }
   | { valid: true; dependencyMap: Partial<Record<string, DependencyInfo[]>> } => {
   const errors: string[] = [];
-
+  const nodeTypes = Object.keys(nodeSchemas);
   if (nodes.length === 0) {
     errors.push('Workflow has no nodes');
     return { valid: true, dependencyMap: {} };
@@ -129,13 +126,22 @@ export const validateWorkflow = (
   }
 
   for (const node of nodes) {
-    const nodeType = node.type as NodeType;
+    const nodeType = node.type;
+    if (nodeType === undefined) {
+      errors.push(`Node '${node.id}' is missing type`);
+      continue;
+    }
     const nodeName = typeof node.data.label === 'string' ? node.data.label : node.id;
-    if (!Object.values(NodeType).includes(nodeType)) {
+    if (!nodeTypes.includes(nodeType)) {
       errors.push(`Node '${nodeName}' has invalid type: ${nodeType}`);
       continue;
     }
-    const inputValidation = validateNodeInputs(node, edges);
+    const nodeDefinition = nodeSchemas[nodeType];
+    if (nodeDefinition === undefined) {
+      errors.push(`Node '${nodeName}' has undefined type: ${nodeType}`);
+      continue;
+    }
+    const inputValidation = validateNodeInputs(node, edges, nodeDefinition);
     if (!inputValidation.valid) {
       errors.push(
         `Node '${nodeName}' is missing required inputs: ${inputValidation.missingInputs.join(', ')}`,

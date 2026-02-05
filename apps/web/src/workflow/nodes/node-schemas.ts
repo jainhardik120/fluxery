@@ -36,6 +36,3 @@ export const nodeSchemas = {
     description: 'Returns the current date as a Unix timestamp in milliseconds',
   },
 } as const;
-export type NodeSchemas = typeof nodeSchemas;
-export type NodeInput<T extends NodeType> = z.infer<NodeSchemas[T]['input']>;
-export type NodeOutput<T extends NodeType> = z.infer<NodeSchemas[T]['output']>;

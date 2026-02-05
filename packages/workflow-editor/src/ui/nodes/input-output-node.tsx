@@ -1,5 +1,8 @@
-import { useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 
+import { humanizeCamelCase } from '@workflow-editor/core/utils/index';
+import { getNodeRunStatus } from '@workflow-editor/graphql/helpers';
+import { type NodeRunDetails, NodeRunStatus } from '@workflow-editor/types';
 import {
   Tooltip,
   TooltipContent,
@@ -10,15 +13,10 @@ import { cn } from '@workspace/ui/lib/utils';
 import { Position, useNodeId } from '@xyflow/react';
 import { z } from 'zod';
 
-import { RunTraceSpanStatus } from '@/lib/graphql/graphql';
-import { useTRPCQuery } from '@/server/react';
-import { NodeRunStatus } from '@/workflow/types';
-
 import { BaseHandle } from './base-handle';
 import { BaseNode, BaseNodeContent, BaseNodeHeader, BaseNodeHeaderTitle } from './base-node';
 import { LabeledHandle } from './labeled-handle';
 
-import { humanizeCamelCase } from '../../core/utils';
 import { useFlow } from '../flow-context';
 
 const InputOutputHandle = ({ propName, type }: { propName: string; type: 'input' | 'output' }) => {
@@ -35,110 +33,27 @@ const InputOutputHandle = ({ propName, type }: { propName: string; type: 'input'
   );
 };
 
-const useNodeOutput = ({
-  enabled,
-  outputSchema,
-}: {
-  enabled: boolean;
-  outputSchema?: z.ZodObject;
-}) => {
-  const { nodeExecutionSpan, nodeCompletionEvent, nodeStatus } = useNodeStatus();
-  const executionOutputId = nodeExecutionSpan?.outputID;
-  const completionEventOutputId = nodeCompletionEvent?.outputID;
-  const { data: executionOutput } = useTRPCQuery((trpc) =>
-    trpc.flowRuns.getTraceResult.queryOptions(
-      { traceID: executionOutputId ?? '' },
-      {
-        enabled:
-          executionOutputId !== undefined &&
-          executionOutputId !== null &&
-          enabled &&
-          nodeStatus !== NodeRunStatus.Waiting,
-      },
-    ),
-  );
-  const { data: eventOutputData } = useTRPCQuery((trpc) =>
-    trpc.flowRuns.getTraceResult.queryOptions(
-      { traceID: completionEventOutputId ?? '' },
-      {
-        enabled:
-          completionEventOutputId !== undefined &&
-          completionEventOutputId !== null &&
-          enabled &&
-          nodeStatus === NodeRunStatus.Failed,
-      },
-    ),
-  );
-  const eventOutputDataData =
-    ((eventOutputData?.data ?? '{}') as string).length > 0
-      ? ((eventOutputData?.data ?? '{}') as string)
-      : '{}';
-  const eventIdParsed = z
-    .object({ ids: z.array(z.string()).optional() })
-    .safeParse(JSON.parse(eventOutputDataData));
-  const { data: eventData } = useTRPCQuery((trpc) =>
-    trpc.flowRuns.getEventV2Payload.queryOptions(
-      { eventID: eventIdParsed.data?.ids?.[0] ?? '' },
-      {
-        enabled:
-          eventIdParsed.data?.ids !== undefined &&
-          eventIdParsed.data.ids.length > 0 &&
-          enabled &&
-          nodeStatus === NodeRunStatus.Failed,
-      },
-    ),
-  );
-  const failureReasonRawData =
-    (eventData?.raw ?? '{}').length > 0 ? (eventData?.raw ?? '{}') : '{}';
-  const failureReasonParsed = z
-    .object({ data: z.object({ reason: z.string().optional() }).optional() })
-    .safeParse(JSON.parse(failureReasonRawData));
-  const executionOutputRawData =
-    ((executionOutput?.data ?? '{}') as string).length > 0
-      ? ((executionOutput?.data ?? '{}') as string)
-      : '{}';
-  const parsedOutput = outputSchema?.safeParse(
-    (JSON.parse(executionOutputRawData) as { data?: unknown }).data,
-  );
-  const failingErrorMessage = executionOutput?.error?.message;
-  const failureErrorStack = executionOutput?.error?.stack;
-  return {
-    nodeStatus,
-    parsedOutput: parsedOutput?.data ?? null,
-    failureReason: failureReasonParsed.data?.data?.reason ?? null,
-    attempts: nodeExecutionSpan?.attempts ?? null,
-    failingErrorMessage: failingErrorMessage ?? null,
-    failureErrorStack: failureErrorStack ?? null,
-    queuedAt:
-      nodeExecutionSpan?.queuedAt !== undefined && nodeExecutionSpan.queuedAt !== ''
-        ? new Date(nodeExecutionSpan.queuedAt as string)
-        : null,
-    startedAt:
-      nodeExecutionSpan?.startedAt !== undefined && nodeExecutionSpan.startedAt !== ''
-        ? new Date(nodeExecutionSpan.startedAt as string)
-        : null,
-    endedAt:
-      nodeExecutionSpan?.endedAt !== undefined && nodeExecutionSpan.endedAt !== ''
-        ? new Date(nodeExecutionSpan.endedAt as string)
-        : null,
-  };
-};
+const NodeOutputTooltipContent = ({ tooltipDisplayed }: { tooltipDisplayed?: boolean }) => {
+  const { getNodeRunDetails, selectedRunId } = useFlow();
+  const nodeId = useNodeId();
+  const [outputData, setOutputData] = useState<NodeRunDetails | null>(null);
 
-const NodeOutputTooltipContent = ({
-  tooltipDisplayed,
-  output,
-}: {
-  tooltipDisplayed?: boolean;
-  output?: z.ZodObject;
-}) => {
-  const outputData = useNodeOutput({
-    enabled: tooltipDisplayed === true,
-    outputSchema: output,
-  });
+  useEffect(() => {
+    if (tooltipDisplayed === true) {
+      void getNodeRunDetails(selectedRunId ?? '', nodeId ?? '')
+        .then((details) => {
+          setOutputData(details);
+          return true;
+        })
+        .catch(() => {
+          setOutputData(null);
+        });
+    }
+  }, [selectedRunId, nodeId, getNodeRunDetails, tooltipDisplayed]);
 
   const {
     nodeStatus,
-    parsedOutput,
+    output: parsedOutput,
     failureReason,
     attempts,
     failingErrorMessage,
@@ -146,7 +61,7 @@ const NodeOutputTooltipContent = ({
     queuedAt,
     startedAt,
     endedAt,
-  } = outputData;
+  } = outputData ?? {};
 
   const errorMessage = failingErrorMessage ?? failureReason;
   const showError =
@@ -177,7 +92,7 @@ const NodeOutputTooltipContent = ({
           </div>
         )}
 
-        {showError && errorMessage !== null ? (
+        {showError && errorMessage !== undefined ? (
           <div className="space-y-1">
             <div className="font-semibold">Error:</div>
             <pre className="overflow-x-auto rounded p-2 text-xs break-words whitespace-pre-wrap">
@@ -205,19 +120,19 @@ const NodeOutputTooltipContent = ({
 
         {(queuedAt !== null || startedAt !== null || endedAt !== null) && (
           <div className="mt-2 space-y-1 border-t pt-2 text-xs">
-            {queuedAt !== null && (
+            {queuedAt !== null && queuedAt !== undefined && (
               <div>
                 <span className="font-semibold">Queued: </span>
                 {queuedAt.toLocaleString()}
               </div>
             )}
-            {startedAt !== null && (
+            {startedAt !== null && startedAt !== undefined && (
               <div>
                 <span className="font-semibold">Started: </span>
                 {startedAt.toLocaleString()}
               </div>
             )}
-            {endedAt !== null && (
+            {endedAt !== null && endedAt !== undefined && (
               <div>
                 <span className="font-semibold">Ended: </span>
                 {endedAt.toLocaleString()}
@@ -233,46 +148,14 @@ const NodeOutputTooltipContent = ({
 const useNodeStatus = () => {
   const nodeId = useNodeId();
   const { runData } = useFlow();
-  const nodeExecutionSpan = useMemo(() => {
-    if (runData === undefined) {
-      return null;
-    }
-    return runData?.trace?.childrenSpans.find((span) => span.name === `execute-${nodeId}`) ?? null;
-  }, [runData, nodeId]);
-  const nodeCompletionEvent = useMemo(() => {
-    if (runData === undefined || nodeId === null) {
-      return null;
-    }
-    return (
-      runData?.trace?.childrenSpans.find(
-        (span) =>
-          (span.name.startsWith(`emit-completion-`) || span.name.startsWith(`emit-failure-`)) &&
-          span.name.includes(nodeId),
-      ) ?? null
-    );
-  }, [runData, nodeId]);
-  const getNodeStatus = () => {
-    if (nodeCompletionEvent !== null) {
-      if (nodeCompletionEvent.name.startsWith('emit-failure-')) {
-        return NodeRunStatus.Failed;
-      }
-      return NodeRunStatus.Completed;
-    }
-    if (nodeExecutionSpan !== null) {
-      if (nodeExecutionSpan.status === RunTraceSpanStatus.Failed) {
-        return NodeRunStatus.Failing;
-      }
-      if (nodeExecutionSpan.status === RunTraceSpanStatus.Running) {
-        if (nodeExecutionSpan.childrenSpans.length <= 1) {
-          return NodeRunStatus.Running;
-        }
-        return NodeRunStatus.Retrying;
-      }
-    }
-    return NodeRunStatus.Waiting;
-  };
-  const nodeStatus = getNodeStatus();
-  return { nodeExecutionSpan, nodeCompletionEvent, nodeStatus };
+  if (nodeId === null || runData === undefined) {
+    return {
+      nodeExecutionSpan: null,
+      nodeCompletionEvent: null,
+      nodeStatus: NodeRunStatus.Waiting,
+    };
+  }
+  return getNodeRunStatus(runData, nodeId);
 };
 
 const InputOutputNode = ({
@@ -370,7 +253,9 @@ const InputOutputNode = ({
             </BaseNodeContent>
           </BaseNode>
         </TooltipTrigger>
-        <NodeOutputTooltipContent output={output} tooltipDisplayed={tooltipDisplayed} />
+        <Suspense fallback={<TooltipContent>Loading...</TooltipContent>}>
+          <NodeOutputTooltipContent tooltipDisplayed={tooltipDisplayed} />
+        </Suspense>
       </Tooltip>
     </TooltipProvider>
   );

@@ -23,7 +23,6 @@ const eslintConfig = [
       'build/**',
       'next-env.d.ts',
       'postcss.config.mjs',
-      'src/lib/graphql/graphql.ts',
     ],
   },
 ];

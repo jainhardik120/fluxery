@@ -13,7 +13,7 @@ import {
   useQuery,
   type UseQueryOptions,
 } from '@tanstack/react-query';
-import { createTRPCClient } from '@trpc/react-query';
+import { createTRPCReact } from '@trpc/react-query';
 import {
   createTRPCContext,
   useSubscription,
@@ -55,12 +55,13 @@ interface TRPCSubscriptionOptionsOut<TOutput, TError, TFeatureFlags extends Feat
     innerOpts: UnusedSkipTokenTRPCSubscriptionOptionsIn<TOutput, TError>,
   ) => Unsubscribable;
 }
+export const api = createTRPCReact<AppRouter>();
 
 export const TRPCReactProvider = (props: { readonly children: React.ReactNode }) => {
   const queryClient = getQueryClient();
 
   const [trpcClient] = useState(() =>
-    createTRPCClient<AppRouter>({
+    api.createClient({
       links,
     }),
   );
@@ -68,12 +69,13 @@ export const TRPCReactProvider = (props: { readonly children: React.ReactNode })
   return (
     <QueryClientProvider client={queryClient}>
       <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
-        {props.children}
+        <api.Provider client={trpcClient} queryClient={queryClient}>
+          {props.children}
+        </api.Provider>
       </TRPCProvider>
     </QueryClientProvider>
   );
 };
-
 export const useInvalidateQuery = () => {
   const queryClient = useQueryClient();
   const trpc = useTRPC();

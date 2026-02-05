@@ -1,8 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 
+import { FunctionRunStatus } from '@workflow-editor/graphql/graphql';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@workspace/ui/components/tabs';
-
-import { FunctionRunStatus } from '@/lib/graphql/graphql';
 
 import { NodeInfoTab, NodesTab, RunsTab } from './sidebar-tabs';
 
@@ -22,9 +21,7 @@ const Sidebar = () => {
   const { workflowRuns } = useFlow();
   const isRunning =
     workflowRuns?.some(
-      (run) =>
-        run.node.status === FunctionRunStatus.Running ||
-        run.node.status === FunctionRunStatus.Queued,
+      (run) => run.status === FunctionRunStatus.Running || run.status === FunctionRunStatus.Queued,
     ) ?? false;
   const setTabEffect = useEffectEvent((tab: SidebarTab) => {
     setTab(tab);

@@ -2,7 +2,6 @@ import js from "@eslint/js"
 import { fixupPluginRules } from "@eslint/compat"
 import eslintConfigPrettier from "eslint-config-prettier"
 import importPlugin from "eslint-plugin-import"
-import onlyWarn from "eslint-plugin-only-warn"
 import preferArrowFunctions from "eslint-plugin-prefer-arrow-functions"
 import promise from "eslint-plugin-promise"
 import security from "eslint-plugin-security"
@@ -308,11 +307,6 @@ export const config = [
           pathGroupsExcludedImportTypes: ["react", "next"],
         },
       ],
-    },
-  },
-  {
-    plugins: {
-      onlyWarn,
     },
   },
   {

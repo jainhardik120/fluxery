@@ -4,7 +4,9 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@workspace/ui/*": ["../../packages/ui/src/*"]
+      "@workspace/ui/*": ["../../packages/ui/src/*"],
+      "@workflow-editor": ["../../packages/workflow-editor/src/index.ts"],
+      "@workflow-editor/*": ["../../packages/workflow-editor/src/*"]
     },
     "plugins": [
       {

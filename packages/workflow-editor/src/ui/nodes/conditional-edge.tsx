@@ -11,9 +11,6 @@ import {
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyflow/react';
 import { z } from 'zod';
 
-import type { NodeType } from '../../nodes/node-types';
-
-import { nodeSchemas } from '../../nodes/node-schemas';
 import { useFlow } from '../flow-context';
 
 export const ConditionalEdge = ({
@@ -40,6 +37,7 @@ export const ConditionalEdge = ({
   });
   const {
     flow: { nodes, onEdgesChange, edges },
+    nodeSchemas,
   } = useFlow();
   const sourceNode = useMemo(() => nodes.find((node) => node.id === source), [nodes, source]);
   const edge = useMemo(() => edges.find((edge) => edge.id === id), [edges, id]);
@@ -47,10 +45,15 @@ export const ConditionalEdge = ({
     if (sourceNode === undefined || sourceHandleId === undefined || sourceHandleId === null) {
       return [];
     }
-    if (sourceNode.type === undefined) {
+    const sourceNodeType = sourceNode.type;
+    if (sourceNodeType === undefined) {
       return [];
     }
-    const outputSchema = nodeSchemas[sourceNode.type as NodeType].output;
+    const sourceNodeSchema = nodeSchemas[sourceNodeType];
+    if (sourceNodeSchema === undefined) {
+      return [];
+    }
+    const outputSchema = sourceNodeSchema.output;
     const schemaJson = z.toJSONSchema(outputSchema);
     const property = schemaJson.properties?.[sourceHandleId];
     if (property === undefined || typeof property !== 'object') {
@@ -63,7 +66,7 @@ export const ConditionalEdge = ({
       return property.enum.filter((v) => v !== null);
     }
     return [];
-  }, [sourceNode, sourceHandleId]);
+  }, [sourceNode, sourceHandleId, nodeSchemas]);
 
   return (
     <>

@@ -4,7 +4,7 @@ const config: CodegenConfig = {
   schema: `${process.env.INNGEST_BASE_URL ?? 'http://localhost:8288'}/v0/gql`,
   documents: ['src/**/*.graphql.ts'],
   generates: {
-    './src/lib/graphql/graphql.ts': {
+    './src/graphql/graphql.ts': {
       plugins: ['typescript', 'typescript-operations', 'typed-document-node'],
     },
   },

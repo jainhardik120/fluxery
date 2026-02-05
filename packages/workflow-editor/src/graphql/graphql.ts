@@ -1,30 +1,35 @@
-import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
+import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
+
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = {
+  [_ in K]?: never;
+};
+export type Incremental<T> =
+  | T
+  | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
-  Bytes: { input: any; output: any; }
-  Environment: { input: any; output: any; }
-  Int64: { input: any; output: any; }
-  Map: { input: any; output: any; }
-  SpanMetadataKind: { input: any; output: any; }
-  SpanMetadataScope: { input: any; output: any; }
-  SpanMetadataValues: { input: any; output: any; }
-  Time: { input: any; output: any; }
-  ULID: { input: any; output: any; }
-  UUID: { input: any; output: any; }
-  Uint: { input: any; output: any; }
-  Unknown: { input: any; output: any; }
+  ID: { input: string; output: string };
+  String: { input: string; output: string };
+  Boolean: { input: boolean; output: boolean };
+  Int: { input: number; output: number };
+  Float: { input: number; output: number };
+  Bytes: { input: any; output: any };
+  Environment: { input: any; output: any };
+  Int64: { input: any; output: any };
+  Map: { input: any; output: any };
+  SpanMetadataKind: { input: any; output: any };
+  SpanMetadataScope: { input: any; output: any };
+  SpanMetadataValues: { input: any; output: any };
+  Time: { input: any; output: any };
+  ULID: { input: any; output: any };
+  UUID: { input: any; output: any };
+  Uint: { input: any; output: any };
+  Unknown: { input: any; output: any };
 };
 
 export type ActionVersionQuery = {
@@ -55,7 +60,7 @@ export type App = {
 export enum AppMethod {
   Api = 'API',
   Connect = 'CONNECT',
-  Serve = 'SERVE'
+  Serve = 'SERVE',
 }
 
 export type AppsFilterV1 = {
@@ -85,7 +90,7 @@ export type ConcurrencyLimitConfiguration = {
 export enum ConcurrencyScope {
   Account = 'ACCOUNT',
   Environment = 'ENVIRONMENT',
-  Function = 'FUNCTION'
+  Function = 'FUNCTION',
 }
 
 export enum ConnectV1ConnectionStatus {
@@ -93,7 +98,7 @@ export enum ConnectV1ConnectionStatus {
   Disconnected = 'DISCONNECTED',
   Disconnecting = 'DISCONNECTING',
   Draining = 'DRAINING',
-  Ready = 'READY'
+  Ready = 'READY',
 }
 
 export type ConnectV1WorkerConnection = {
@@ -153,13 +158,13 @@ export type ConnectV1WorkerConnectionsOrderBy = {
 
 export enum ConnectV1WorkerConnectionsOrderByDirection {
   Asc = 'ASC',
-  Desc = 'DESC'
+  Desc = 'DESC',
 }
 
 export enum ConnectV1WorkerConnectionsOrderByField {
   ConnectedAt = 'CONNECTED_AT',
   DisconnectedAt = 'DISCONNECTED_AT',
-  LastHeartbeatAt = 'LAST_HEARTBEAT_AT'
+  LastHeartbeatAt = 'LAST_HEARTBEAT_AT',
 }
 
 export type CreateAppInput = {
@@ -253,7 +258,7 @@ export enum EventStatus {
   NoFunctions = 'NO_FUNCTIONS',
   PartiallyFailed = 'PARTIALLY_FAILED',
   Paused = 'PAUSED',
-  Running = 'RUNNING'
+  Running = 'RUNNING',
 }
 
 export type EventV2 = {
@@ -346,7 +351,7 @@ export enum FunctionEventType {
   Cancelled = 'CANCELLED',
   Completed = 'COMPLETED',
   Failed = 'FAILED',
-  Started = 'STARTED'
+  Started = 'STARTED',
 }
 
 export type FunctionQuery = {
@@ -376,7 +381,6 @@ export type FunctionRun = {
   workspace?: Maybe<Workspace>;
 };
 
-
 export type FunctionRunHistoryItemOutputArgs = {
   id: Scalars['ULID']['input'];
 };
@@ -393,7 +397,7 @@ export enum FunctionRunStatus {
   Completed = 'COMPLETED',
   Failed = 'FAILED',
   Queued = 'QUEUED',
-  Running = 'RUNNING'
+  Running = 'RUNNING',
 }
 
 export type FunctionRunV2 = {
@@ -419,7 +423,6 @@ export type FunctionRunV2 = {
   triggerIDs: Array<Scalars['ULID']['output']>;
 };
 
-
 export type FunctionRunV2TraceArgs = {
   preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
@@ -438,7 +441,7 @@ export enum FunctionStatus {
   Cancelled = 'CANCELLED',
   Completed = 'COMPLETED',
   Failed = 'FAILED',
-  Running = 'RUNNING'
+  Running = 'RUNNING',
 }
 
 export type FunctionTrigger = {
@@ -450,7 +453,7 @@ export type FunctionTrigger = {
 
 export enum FunctionTriggerTypes {
   Cron = 'CRON',
-  Event = 'EVENT'
+  Event = 'EVENT',
 }
 
 export type FunctionVersion = {
@@ -468,7 +471,7 @@ export enum HistoryStepType {
   Run = 'Run',
   Send = 'Send',
   Sleep = 'Sleep',
-  Wait = 'Wait'
+  Wait = 'Wait',
 }
 
 export enum HistoryType {
@@ -485,7 +488,7 @@ export enum HistoryType {
   StepScheduled = 'StepScheduled',
   StepSleeping = 'StepSleeping',
   StepStarted = 'StepStarted',
-  StepWaiting = 'StepWaiting'
+  StepWaiting = 'StepWaiting',
 }
 
 export type InvokeStepInfo = {
@@ -510,31 +513,25 @@ export type Mutation = {
   updateApp: App;
 };
 
-
 export type MutationCancelRunArgs = {
   runID: Scalars['ULID']['input'];
 };
-
 
 export type MutationCreateAppArgs = {
   input: CreateAppInput;
 };
 
-
 export type MutationCreateDebugSessionArgs = {
   input: CreateDebugSessionInput;
 };
-
 
 export type MutationDeleteAppArgs = {
   id: Scalars['String']['input'];
 };
 
-
 export type MutationDeleteAppByNameArgs = {
   name: Scalars['String']['input'];
 };
-
 
 export type MutationInvokeFunctionArgs = {
   data?: InputMaybe<Scalars['Map']['input']>;
@@ -544,14 +541,12 @@ export type MutationInvokeFunctionArgs = {
   user?: InputMaybe<Scalars['Map']['input']>;
 };
 
-
 export type MutationRerunArgs = {
   debugRunID?: InputMaybe<Scalars['ULID']['input']>;
   debugSessionID?: InputMaybe<Scalars['ULID']['input']>;
   fromStep?: InputMaybe<RerunFromStepInput>;
   runID: Scalars['ULID']['input'];
 };
-
 
 export type MutationUpdateAppArgs = {
   input: UpdateAppInput;
@@ -593,41 +588,33 @@ export type Query = {
   workerConnections: ConnectV1WorkerConnectionsConnection;
 };
 
-
 export type QueryAppArgs = {
   id: Scalars['UUID']['input'];
 };
-
 
 export type QueryAppsArgs = {
   filter?: InputMaybe<AppsFilterV1>;
 };
 
-
 export type QueryDebugRunArgs = {
   query: DebugRunQuery;
 };
-
 
 export type QueryDebugSessionArgs = {
   query: DebugSessionQuery;
 };
 
-
 export type QueryEventArgs = {
   query: EventQuery;
 };
-
 
 export type QueryEventV2Args = {
   id: Scalars['ULID']['input'];
 };
 
-
 export type QueryEventsArgs = {
   query: EventsQuery;
 };
-
 
 export type QueryEventsV2Args = {
   after?: InputMaybe<Scalars['String']['input']>;
@@ -635,36 +622,29 @@ export type QueryEventsV2Args = {
   first?: Scalars['Int']['input'];
 };
 
-
 export type QueryFunctionBySlugArgs = {
   query: FunctionQuery;
 };
-
 
 export type QueryFunctionRunArgs = {
   query: FunctionRunQuery;
 };
 
-
 export type QueryRunArgs = {
   runID: Scalars['String']['input'];
 };
-
 
 export type QueryRunTraceArgs = {
   runID: Scalars['String']['input'];
 };
 
-
 export type QueryRunTraceSpanOutputByIdArgs = {
   outputID: Scalars['String']['input'];
 };
 
-
 export type QueryRunTriggerArgs = {
   runID: Scalars['String']['input'];
 };
-
 
 export type QueryRunsArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
@@ -674,16 +654,13 @@ export type QueryRunsArgs = {
   preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
-
 export type QueryStreamArgs = {
   query: StreamQuery;
 };
 
-
 export type QueryWorkerConnectionArgs = {
   connectionId: Scalars['ULID']['input'];
 };
-
 
 export type QueryWorkerConnectionsArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
@@ -838,7 +815,7 @@ export enum RunTraceSpanStatus {
   Failed = 'FAILED',
   Queued = 'QUEUED',
   Running = 'RUNNING',
-  Waiting = 'WAITING'
+  Waiting = 'WAITING',
 }
 
 export type RunTraceTrigger = {
@@ -864,7 +841,7 @@ export type RunsFilterV2 = {
 
 export enum RunsOrderByDirection {
   Asc = 'ASC',
-  Desc = 'DESC'
+  Desc = 'DESC',
 }
 
 export type RunsV2Connection = {
@@ -873,7 +850,6 @@ export type RunsV2Connection = {
   pageInfo: PageInfo;
   totalCount: Scalars['Int']['output'];
 };
-
 
 export type RunsV2ConnectionTotalCountArgs = {
   preview?: InputMaybe<Scalars['Boolean']['input']>;
@@ -887,7 +863,7 @@ export type RunsV2OrderBy = {
 export enum RunsV2OrderByField {
   EndedAt = 'ENDED_AT',
   QueuedAt = 'QUEUED_AT',
-  StartedAt = 'STARTED_AT'
+  StartedAt = 'STARTED_AT',
 }
 
 export type SingletonConfiguration = {
@@ -898,7 +874,7 @@ export type SingletonConfiguration = {
 
 export enum SingletonMode {
   Cancel = 'CANCEL',
-  Skip = 'SKIP'
+  Skip = 'SKIP',
 }
 
 export type SleepStepInfo = {
@@ -939,7 +915,7 @@ export enum StepEventType {
   Failed = 'FAILED',
   Scheduled = 'SCHEDULED',
   Started = 'STARTED',
-  Waiting = 'WAITING'
+  Waiting = 'WAITING',
 }
 
 export type StepEventWait = {
@@ -949,7 +925,12 @@ export type StepEventWait = {
   expression?: Maybe<Scalars['String']['output']>;
 };
 
-export type StepInfo = InvokeStepInfo | RunStepInfo | SleepStepInfo | WaitForEventStepInfo | WaitForSignalStepInfo;
+export type StepInfo =
+  | InvokeStepInfo
+  | RunStepInfo
+  | SleepStepInfo
+  | WaitForEventStepInfo
+  | WaitForSignalStepInfo;
 
 export enum StepOp {
   AiGateway = 'AI_GATEWAY',
@@ -957,7 +938,7 @@ export enum StepOp {
   Run = 'RUN',
   Sleep = 'SLEEP',
   WaitForEvent = 'WAIT_FOR_EVENT',
-  WaitForSignal = 'WAIT_FOR_SIGNAL'
+  WaitForSignal = 'WAIT_FOR_SIGNAL',
 }
 
 export type StreamItem = {
@@ -979,7 +960,7 @@ export type StreamQuery = {
 
 export enum StreamType {
   Cron = 'CRON',
-  Event = 'EVENT'
+  Event = 'EVENT',
 }
 
 export type ThrottleConfiguration = {
@@ -1037,35 +1018,524 @@ export type GetRunsQueryVariables = Exact<{
   preview?: InputMaybe<Scalars['Boolean']['input']>;
 }>;
 
+export type GetRunsQuery = {
+  __typename?: 'Query';
+  runs: {
+    __typename?: 'RunsV2Connection';
+    edges: Array<{
+      __typename?: 'FunctionRunV2Edge';
+      node: {
+        __typename?: 'FunctionRunV2';
+        id: any;
+        queuedAt: any;
+        endedAt?: any | null;
+        startedAt?: any | null;
+        status: FunctionRunStatus;
+      };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      startCursor?: string | null;
+      endCursor?: string | null;
+    };
+  };
+};
 
-export type GetRunsQuery = { __typename?: 'Query', runs: { __typename?: 'RunsV2Connection', edges: Array<{ __typename?: 'FunctionRunV2Edge', node: { __typename?: 'FunctionRunV2', id: any, queuedAt: any, endedAt?: any | null, startedAt?: any | null, status: FunctionRunStatus } }>, pageInfo: { __typename?: 'PageInfo', hasNextPage: boolean, hasPreviousPage: boolean, startCursor?: string | null, endCursor?: string | null } } };
-
-export type TraceDetailsFragment = { __typename?: 'RunTraceSpan', name: string, status: RunTraceSpanStatus, attempts?: number | null, queuedAt: any, startedAt?: any | null, endedAt?: any | null, outputID?: string | null };
+export type TraceDetailsFragment = {
+  __typename?: 'RunTraceSpan';
+  name: string;
+  status: RunTraceSpanStatus;
+  attempts?: number | null;
+  queuedAt: any;
+  startedAt?: any | null;
+  endedAt?: any | null;
+  outputID?: string | null;
+};
 
 export type GetRunQueryVariables = Exact<{
   runID: Scalars['String']['input'];
   preview?: InputMaybe<Scalars['Boolean']['input']>;
 }>;
 
-
-export type GetRunQuery = { __typename?: 'Query', run?: { __typename?: 'FunctionRunV2', status: FunctionRunStatus, trace?: { __typename?: 'RunTraceSpan', name: string, status: RunTraceSpanStatus, attempts?: number | null, queuedAt: any, startedAt?: any | null, endedAt?: any | null, outputID?: string | null, childrenSpans: Array<{ __typename?: 'RunTraceSpan', name: string, status: RunTraceSpanStatus, attempts?: number | null, queuedAt: any, startedAt?: any | null, endedAt?: any | null, outputID?: string | null, childrenSpans: Array<{ __typename?: 'RunTraceSpan', name: string, status: RunTraceSpanStatus, attempts?: number | null, queuedAt: any, startedAt?: any | null, endedAt?: any | null, outputID?: string | null }> }> } | null } | null };
+export type GetRunQuery = {
+  __typename?: 'Query';
+  run?: {
+    __typename?: 'FunctionRunV2';
+    status: FunctionRunStatus;
+    trace?: {
+      __typename?: 'RunTraceSpan';
+      name: string;
+      status: RunTraceSpanStatus;
+      attempts?: number | null;
+      queuedAt: any;
+      startedAt?: any | null;
+      endedAt?: any | null;
+      outputID?: string | null;
+      childrenSpans: Array<{
+        __typename?: 'RunTraceSpan';
+        name: string;
+        status: RunTraceSpanStatus;
+        attempts?: number | null;
+        queuedAt: any;
+        startedAt?: any | null;
+        endedAt?: any | null;
+        outputID?: string | null;
+        childrenSpans: Array<{
+          __typename?: 'RunTraceSpan';
+          name: string;
+          status: RunTraceSpanStatus;
+          attempts?: number | null;
+          queuedAt: any;
+          startedAt?: any | null;
+          endedAt?: any | null;
+          outputID?: string | null;
+        }>;
+      }>;
+    } | null;
+  } | null;
+};
 
 export type GetTraceResultQueryVariables = Exact<{
   traceID: Scalars['String']['input'];
 }>;
 
-
-export type GetTraceResultQuery = { __typename?: 'Query', runTraceSpanOutputByID: { __typename?: 'RunTraceSpanOutput', input?: any | null, data?: any | null, error?: { __typename?: 'StepError', message: string, name?: string | null, stack?: string | null, cause?: any | null } | null } };
+export type GetTraceResultQuery = {
+  __typename?: 'Query';
+  runTraceSpanOutputByID: {
+    __typename?: 'RunTraceSpanOutput';
+    input?: any | null;
+    data?: any | null;
+    error?: {
+      __typename?: 'StepError';
+      message: string;
+      name?: string | null;
+      stack?: string | null;
+      cause?: any | null;
+    } | null;
+  };
+};
 
 export type GetEventV2PayloadQueryVariables = Exact<{
   eventID: Scalars['ULID']['input'];
 }>;
 
+export type GetEventV2PayloadQuery = {
+  __typename?: 'Query';
+  eventV2: { __typename?: 'EventV2'; raw: string };
+};
 
-export type GetEventV2PayloadQuery = { __typename?: 'Query', eventV2: { __typename?: 'EventV2', raw: string } };
-
-export const TraceDetailsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"TraceDetails"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"RunTraceSpan"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"attempts"}},{"kind":"Field","name":{"kind":"Name","value":"queuedAt"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"endedAt"}},{"kind":"Field","name":{"kind":"Name","value":"outputID"}}]}}]} as unknown as DocumentNode<TraceDetailsFragment, unknown>;
-export const GetRunsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetRuns"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"appIDs"}},"type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"startTime"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Time"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"status"}},"type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"FunctionRunStatus"}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"timeField"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"RunsV2OrderByField"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"functionRunCursor"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}},"defaultValue":{"kind":"NullValue"}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"celQuery"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}},"defaultValue":{"kind":"NullValue"}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"preview"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}},"defaultValue":{"kind":"BooleanValue","value":false}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"runs"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"appIDs"},"value":{"kind":"Variable","name":{"kind":"Name","value":"appIDs"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"from"},"value":{"kind":"Variable","name":{"kind":"Name","value":"startTime"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"status"},"value":{"kind":"Variable","name":{"kind":"Name","value":"status"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"timeField"},"value":{"kind":"Variable","name":{"kind":"Name","value":"timeField"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"query"},"value":{"kind":"Variable","name":{"kind":"Name","value":"celQuery"}}}]}},{"kind":"Argument","name":{"kind":"Name","value":"orderBy"},"value":{"kind":"ListValue","values":[{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"field"},"value":{"kind":"Variable","name":{"kind":"Name","value":"timeField"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"direction"},"value":{"kind":"EnumValue","value":"DESC"}}]}]}},{"kind":"Argument","name":{"kind":"Name","value":"after"},"value":{"kind":"Variable","name":{"kind":"Name","value":"functionRunCursor"}}},{"kind":"Argument","name":{"kind":"Name","value":"preview"},"value":{"kind":"Variable","name":{"kind":"Name","value":"preview"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"edges"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"node"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"queuedAt"}},{"kind":"Field","name":{"kind":"Name","value":"endedAt"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"status"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"pageInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hasNextPage"}},{"kind":"Field","name":{"kind":"Name","value":"hasPreviousPage"}},{"kind":"Field","name":{"kind":"Name","value":"startCursor"}},{"kind":"Field","name":{"kind":"Name","value":"endCursor"}}]}}]}}]}}]} as unknown as DocumentNode<GetRunsQuery, GetRunsQueryVariables>;
-export const GetRunDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetRun"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"runID"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"preview"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"run"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"runID"},"value":{"kind":"Variable","name":{"kind":"Name","value":"runID"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"trace"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"preview"},"value":{"kind":"Variable","name":{"kind":"Name","value":"preview"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"TraceDetails"}},{"kind":"Field","name":{"kind":"Name","value":"childrenSpans"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"TraceDetails"}},{"kind":"Field","name":{"kind":"Name","value":"childrenSpans"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"TraceDetails"}}]}}]}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"TraceDetails"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"RunTraceSpan"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"attempts"}},{"kind":"Field","name":{"kind":"Name","value":"queuedAt"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"endedAt"}},{"kind":"Field","name":{"kind":"Name","value":"outputID"}}]}}]} as unknown as DocumentNode<GetRunQuery, GetRunQueryVariables>;
-export const GetTraceResultDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetTraceResult"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"traceID"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"runTraceSpanOutputByID"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"outputID"},"value":{"kind":"Variable","name":{"kind":"Name","value":"traceID"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"input"}},{"kind":"Field","name":{"kind":"Name","value":"data"}},{"kind":"Field","name":{"kind":"Name","value":"error"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"stack"}},{"kind":"Field","name":{"kind":"Name","value":"cause"}}]}}]}}]}}]} as unknown as DocumentNode<GetTraceResultQuery, GetTraceResultQueryVariables>;
-export const GetEventV2PayloadDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetEventV2Payload"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"eventID"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ULID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"eventV2"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"eventID"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"raw"}}]}}]}}]} as unknown as DocumentNode<GetEventV2PayloadQuery, GetEventV2PayloadQueryVariables>;
+export const TraceDetailsFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'TraceDetails' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'RunTraceSpan' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'attempts' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'queuedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'startedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'endedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'outputID' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<TraceDetailsFragment, unknown>;
+export const GetRunsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'GetRuns' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'appIDs' } },
+          type: {
+            kind: 'ListType',
+            type: {
+              kind: 'NonNullType',
+              type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+            },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'startTime' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Time' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'status' } },
+          type: {
+            kind: 'ListType',
+            type: {
+              kind: 'NonNullType',
+              type: { kind: 'NamedType', name: { kind: 'Name', value: 'FunctionRunStatus' } },
+            },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'timeField' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'RunsV2OrderByField' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'functionRunCursor' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
+          defaultValue: { kind: 'NullValue' },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'celQuery' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
+          defaultValue: { kind: 'NullValue' },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'preview' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } },
+          defaultValue: { kind: 'BooleanValue', value: false },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'runs' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'filter' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'appIDs' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'appIDs' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'from' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'startTime' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'status' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'status' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'timeField' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'timeField' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'query' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'celQuery' } },
+                    },
+                  ],
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'orderBy' },
+                value: {
+                  kind: 'ListValue',
+                  values: [
+                    {
+                      kind: 'ObjectValue',
+                      fields: [
+                        {
+                          kind: 'ObjectField',
+                          name: { kind: 'Name', value: 'field' },
+                          value: { kind: 'Variable', name: { kind: 'Name', value: 'timeField' } },
+                        },
+                        {
+                          kind: 'ObjectField',
+                          name: { kind: 'Name', value: 'direction' },
+                          value: { kind: 'EnumValue', value: 'DESC' },
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'after' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'functionRunCursor' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'preview' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'preview' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'edges' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'node' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'queuedAt' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'endedAt' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'startedAt' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'pageInfo' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'hasNextPage' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'hasPreviousPage' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'startCursor' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'endCursor' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetRunsQuery, GetRunsQueryVariables>;
+export const GetRunDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'GetRun' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'runID' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'preview' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'run' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'runID' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'runID' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'trace' },
+                  arguments: [
+                    {
+                      kind: 'Argument',
+                      name: { kind: 'Name', value: 'preview' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'preview' } },
+                    },
+                  ],
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'TraceDetails' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'childrenSpans' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'FragmentSpread',
+                              name: { kind: 'Name', value: 'TraceDetails' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'childrenSpans' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'FragmentSpread',
+                                    name: { kind: 'Name', value: 'TraceDetails' },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'TraceDetails' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'RunTraceSpan' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'attempts' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'queuedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'startedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'endedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'outputID' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetRunQuery, GetRunQueryVariables>;
+export const GetTraceResultDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'GetTraceResult' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'traceID' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'runTraceSpanOutputByID' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'outputID' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'traceID' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'input' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'data' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'error' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'message' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'stack' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'cause' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetTraceResultQuery, GetTraceResultQueryVariables>;
+export const GetEventV2PayloadDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'GetEventV2Payload' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'eventID' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'ULID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'eventV2' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'eventID' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'raw' } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetEventV2PayloadQuery, GetEventV2PayloadQueryVariables>;

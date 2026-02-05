@@ -8,6 +8,7 @@ import {
   useMemo,
 } from 'react';
 
+import { validateConnection } from '@workflow-editor/core/validation/connection-validator';
 import {
   useNodesState,
   useEdgesState,
@@ -21,9 +22,16 @@ import {
 import { useQueryStates } from 'nuqs';
 import { parseAsString } from 'nuqs/server';
 
-import { validateConnection } from '@/workflow/core/validation/connection-validator';
-
-import type { Node, Edge, WorkflowData, WorkflowRun, WorkflowRunData } from '../types';
+import type {
+  Node,
+  Edge,
+  WorkflowData,
+  WorkflowRun,
+  WorkflowRunData,
+  NodeSchemas,
+  SpecialFields,
+  NodeRunDetails,
+} from '@workflow-editor/types';
 
 type FlowProps = {
   nodes: Node[];
@@ -46,6 +54,9 @@ type FlowEditorContextType = {
   flow: FlowProps;
   selectedRunId?: string;
   setRunId: (runId: string | undefined) => void;
+  nodeSchemas: NodeSchemas;
+  specialFields: SpecialFields;
+  getNodeRunDetails: (runId: string, nodeId: string) => Promise<NodeRunDetails>;
 };
 
 const FlowEditorContext = createContext<FlowEditorContextType | null>(null);
@@ -60,6 +71,9 @@ export const FlowContextProvider = ({
   workflowId,
   workflowRuns,
   runData,
+  nodeSchemas,
+  specialFields = {},
+  getNodeRunDetails,
 }: {
   children: React.ReactNode;
   initialData?: WorkflowData;
@@ -67,6 +81,9 @@ export const FlowContextProvider = ({
   workflowId: string;
   workflowRuns?: WorkflowRun[];
   runData?: WorkflowRunData;
+  nodeSchemas: NodeSchemas;
+  specialFields?: SpecialFields;
+  getNodeRunDetails: (runId: string, nodeId: string) => Promise<NodeRunDetails>;
 }) => {
   const [type, setType] = useState<string | null>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
@@ -163,9 +180,9 @@ export const FlowContextProvider = ({
 
   const isValidConnection = useCallback(
     (edge: Connection | Edge) => {
-      return validateConnection(edge, nodes, edges);
+      return validateConnection(edge, nodes, edges, nodeSchemas);
     },
-    [edges, nodes],
+    [edges, nodes, nodeSchemas],
   );
 
   const selectedNode = useMemo(() => {
@@ -181,10 +198,13 @@ export const FlowContextProvider = ({
         workflowId,
         workflowRuns,
         runData,
+        nodeSchemas,
+        specialFields,
         selectedRunId: params.runId ?? undefined,
         setRunId: (runId: string | undefined) => {
           void setParams({ ...params, runId: runId ?? null });
         },
+        getNodeRunDetails,
         flow: {
           nodes,
           onNodesChange,

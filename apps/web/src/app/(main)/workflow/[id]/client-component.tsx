@@ -1,13 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import dynamic from 'next/dynamic';
 
+import { FunctionRunStatus, validateWorkflow, type WorkflowData } from '@workflow-editor';
+import { FlowContextProvider } from '@workflow-editor/ui';
 import { Button } from '@workspace/ui/components/button';
 import { Skeleton } from '@workspace/ui/components/skeleton';
 import { ReactFlowProvider } from '@xyflow/react';
 import { Play } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import { useQueryStates } from 'nuqs';
 import { parseAsString } from 'nuqs/server';
 import { toast } from 'sonner';
@@ -15,14 +18,11 @@ import { useDebouncedCallback } from 'use-debounce';
 
 import { HeaderPortal } from '@/components/header-portal';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
-import { FunctionRunStatus } from '@/lib/graphql/graphql';
-import { useTRPCMutation, useTRPCQuery } from '@/server/react';
+import { api, useTRPCMutation, useTRPCQuery } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
-import { validateWorkflow } from '@/workflow/core/validation/workflow-validator';
-import { FlowContextProvider } from '@/workflow/editor/flow-context';
-import type { WorkflowData } from '@/workflow/types';
+import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 
-const FlowEditor = dynamic(() => import('@/workflow/editor/flow-editor'), {
+const FlowEditor = dynamic(() => import('@workflow-editor/ui').then((mod) => mod.FlowEditor), {
   ssr: false,
   loading: () => <Skeleton className="h-full w-full" />,
 });
@@ -51,7 +51,7 @@ const WorkflowClientComponent = ({
       },
       {
         refetchInterval: (data) =>
-          data.state.data?.edges.find((run) => run.node.status === 'RUNNING') !== undefined
+          data.state.data?.find((run) => run.status === FunctionRunStatus.Running) !== undefined
             ? RUN_POLL_INTERVAL
             : RUN_POLL_INTERVAL_LONG,
       },
@@ -64,8 +64,7 @@ const WorkflowClientComponent = ({
   useEffect(() => {
     if (shouldOpenNextRun.current && workflowRuns !== undefined) {
       shouldOpenNextRun.current = false;
-      const foundRunId = workflowRuns.edges.find((run) => run.node.status === 'RUNNING')?.node
-        .id as string | undefined;
+      const foundRunId = workflowRuns.find((run) => run.status === FunctionRunStatus.Running)?.id;
       if (foundRunId !== undefined && foundRunId !== '') {
         setRunId(foundRunId);
       }
@@ -93,7 +92,7 @@ const WorkflowClientComponent = ({
     async (data: WorkflowData) => {
       setSaveStatus('Saving');
       try {
-        const validationResult = validateWorkflow(data.nodes, data.edges);
+        const validationResult = validateWorkflow(data.nodes, data.edges, nodeSchemas);
         if (!validationResult.valid) {
           setSaveStatus({ error: validationResult.errors });
           return;
@@ -177,7 +176,9 @@ const WorkflowClientComponent = ({
       toast.error(`${(error as Error).message}`);
     }
   };
-
+  const { resolvedTheme } = useTheme();
+  const apiUtils = api.useUtils();
+  const memoizedNodeSchemas = useMemo(() => nodeSchemas, []);
   return (
     <>
       <HeaderPortal>
@@ -188,13 +189,20 @@ const WorkflowClientComponent = ({
       </HeaderPortal>
       <ReactFlowProvider>
         <FlowContextProvider
+          getNodeRunDetails={async (runId, nodeId) => {
+            return apiUtils.flowRuns.getNodeRunDetails.fetch(
+              { runId, nodeId },
+              { staleTime: 2000 },
+            );
+          }}
           initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
+          nodeSchemas={memoizedNodeSchemas}
           runData={runData}
           workflowId={workflowId}
-          workflowRuns={workflowRuns?.edges ?? []}
+          workflowRuns={workflowRuns}
           onDataChange={onDataChange}
         >
-          <FlowEditor />
+          <FlowEditor theme={(resolvedTheme ?? 'system') as 'light' | 'dark' | 'system'} />
         </FlowContextProvider>
       </ReactFlowProvider>
     </>

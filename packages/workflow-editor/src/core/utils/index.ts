@@ -1,7 +1,6 @@
 import _ from 'lodash';
 
-import type { NodeType, NodeCategory } from '@/workflow/nodes/node-types';
-import type { DependencyInfo, Node, NodeExecutionResult } from '@/workflow/types';
+import type { DependencyInfo, Node, NodeExecutionResult } from '@workflow-editor/types';
 
 export const buildNodeInput = (
   node: Node,
@@ -45,7 +44,7 @@ export const humanizeCamelCase = (input: string) => {
 
 const ACRONYMS = new Set(['ai', 'aic', 'id', 'ip', 'url', 'api', 'tcp', 'udp']);
 
-export const createDisplayName = (type: NodeType | NodeCategory | string): string => {
+export const createDisplayName = (type: string): string => {
   return type
     .split('-')
     .map((w) => {

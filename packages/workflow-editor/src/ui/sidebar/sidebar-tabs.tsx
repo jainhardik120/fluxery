@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { createDisplayName } from '@workflow-editor/core/utils/index';
 import { Badge } from '@workspace/ui/components/badge';
 import { ScrollArea } from '@workspace/ui/components/scroll-area';
 import { TooltipProvider } from '@workspace/ui/components/tooltip';
@@ -8,11 +9,8 @@ import { format } from 'date-fns';
 import { DraggableNode } from './draggable-node';
 import { NodeConfigurationSection, NodeInputsSection } from './node-configuration';
 
-import type { NodeCategory, NodeType } from '../../nodes/node-types';
-import type { Node } from '../../types';
+import type { Node } from '@workflow-editor/types';
 
-import { createDisplayName } from '../../core/utils';
-import { nodeSchemas } from '../../nodes/node-schemas';
 import { useFlow } from '../flow-context';
 import { nodes } from '../nodes/node-renderer';
 
@@ -36,17 +34,23 @@ export const NodeInfoTab = ({ selectedNodeData }: { selectedNodeData: Node | und
 };
 
 export const NodesTab = () => {
+  const { nodeSchemas } = useFlow();
   const categorizedNodes = useMemo(() => {
     const categorizedNodes: Partial<
-      Record<NodeCategory, { type: NodeType; displayName: string; description: string }[]>
+      Record<string, { type: string; displayName: string; description: string }[]>
     > = {};
-    for (const node of nodes) {
-      const { category } = nodeSchemas[node.type];
+    const nnodes = nodes(nodeSchemas);
+    for (const node of nnodes) {
+      const nSchema = nodeSchemas[node.type];
+      if (nSchema === undefined) {
+        continue;
+      }
+      const { category } = nSchema;
       categorizedNodes[category] ??= [];
       categorizedNodes[category].push(node);
     }
     return categorizedNodes;
-  }, []);
+  }, [nodeSchemas]);
 
   return (
     <TooltipProvider>
@@ -54,11 +58,9 @@ export const NodesTab = () => {
         <div className="space-y-4">
           {Object.entries(categorizedNodes).map(([category, nodes]) => (
             <div key={category}>
-              <h3 className="mb-2 text-sm font-semibold">
-                {createDisplayName(category as NodeCategory)}
-              </h3>
+              <h3 className="mb-2 text-sm font-semibold">{createDisplayName(category)}</h3>
               <div className="space-y-2">
-                {nodes.map((node) => (
+                {nodes?.map((node) => (
                   <DraggableNode
                     key={node.type}
                     description={node.description}
@@ -101,11 +103,8 @@ export const RunsTab = () => {
   return (
     <ScrollArea className="h-full w-full p-4">
       <div className="space-y-2">
-        {workflowRuns.map((edge) => {
-          const run = edge.node;
-          const queuedAt = new Date(run.queuedAt as string);
-          const startedAt = run.startedAt !== undefined ? new Date(run.startedAt as string) : null;
-          const endedAt = run.endedAt !== undefined ? new Date(run.endedAt as string) : null;
+        {workflowRuns.map((run) => {
+          const { queuedAt, startedAt, endedAt } = run;
 
           return (
             <button
@@ -121,10 +120,12 @@ export const RunsTab = () => {
                 </div>
 
                 <div className="text-muted-foreground space-y-1 text-xs">
-                  <div className="flex justify-between">
-                    <span>Queued:</span>
-                    <span>{format(queuedAt, dateFormat)}</span>
-                  </div>
+                  {queuedAt !== null && (
+                    <div className="flex justify-between">
+                      <span>Queued:</span>
+                      <span>{format(queuedAt, dateFormat)}</span>
+                    </div>
+                  )}
                   {startedAt !== null && (
                     <div className="flex justify-between">
                       <span>Started:</span>

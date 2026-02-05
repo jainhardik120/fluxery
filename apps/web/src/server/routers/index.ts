@@ -4,7 +4,7 @@ import { filesRouter } from './files';
 import { flowRouter } from './flow';
 import { flowRunRouter } from './flowRuns';
 
-import type { inferRouterOutputs, inferRouterInputs } from '@trpc/server';
+import type { inferRouterOutputs } from '@trpc/server';
 
 export const appRouter = createTRPCRouter({
   files: filesRouter,

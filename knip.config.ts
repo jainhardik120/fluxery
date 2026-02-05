@@ -28,7 +28,6 @@ const config: KnipConfig = {
         'codegen.ts',
         'knip.config.ts',
       ],
-      ignoreDependencies: ['eslint-*', 'postcss', 'drizzle-kit', '@graphql-codegen/*'],
     },
     'packages/*': {
       entry: ['src/index.ts', 'src/components/**/*.tsx'],
