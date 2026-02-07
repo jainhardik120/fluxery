@@ -5,6 +5,9 @@ import { db } from '@/db';
 import { flows } from '@/db/schema';
 import { env } from '@/lib/env';
 import { inngest } from '@/workflow/execution/client';
+import type { nodeFns } from '@/workflow/nodes/node-functions';
+
+import type { InferContext } from '@workflow-editor';
 
 const inputSchema = z.object({
   id: z.uuid(),
@@ -24,7 +27,8 @@ export const POST = async (req: Request) => {
       name: `workflow-automation${env.NODE_ENV === 'development' ? '-dev' : ''}`,
       data: {
         workflowId: input.data.id,
-      },
+        userId: foundWorkflow[0]?.userId ?? '',
+      } satisfies InferContext<typeof nodeFns>,
     });
   } catch (error) {
     return Response.json(

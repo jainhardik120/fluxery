@@ -6,6 +6,7 @@ import { nodes } from './nodes';
 
 import type {
   DependencyInfo,
+  ExecutionContext,
   Node,
   NodeExecutionResult,
   NodeFunctions,
@@ -14,7 +15,6 @@ import type {
 } from '../types';
 import type { createStepTools } from 'node_modules/inngest/components/InngestStepTools';
 import type winston from 'winston';
-import type { z } from 'zod';
 
 type WorkflowValidationSuccess = {
   result: Partial<Record<string, DependencyInfo[]>>;
@@ -30,11 +30,17 @@ type WorkflowValidationResult = WorkflowValidationSuccess | WorkflowValidationFa
 type GetWorkflowData = (id: string) => Promise<{ workflowChart: WorkflowData | null }>;
 
 const fetchWorkflow = async (workflowId: string, getWorkflowData: GetWorkflowData) => {
-  const { workflowChart } = await getWorkflowData(workflowId);
-  if (workflowChart === null) {
-    throw new Error('Workflow data is null');
+  try {
+    const { workflowChart } = await getWorkflowData(workflowId);
+    if (workflowChart === null) {
+      throw new Error('Workflow data is null');
+    }
+    return workflowChart;
+  } catch (error) {
+    throw new NonRetriableError(
+      `Failed to fetch workflow data for workflow ID ${workflowId}: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
-  return workflowChart;
 };
 
 const runWorkflowValidation = (
@@ -70,12 +76,13 @@ const checkDependencyFailure = (
   return false;
 };
 
-const executeNode = async <S extends NodeSchemas>(
+const executeNode = async <S extends NodeSchemas, Context extends ExecutionContext>(
   node: Node,
   dependencies: DependencyInfo[],
   resultMap: Map<string, NodeExecutionResult>,
+  context: Context,
   nodeSchemas: S,
-  nodeFunctions: NodeFunctions<S>,
+  nodeFunctions: NodeFunctions<S, Context>,
   logger: winston.Logger,
 ): Promise<NodeExecutionResult> => {
   const nodeId = node.id;
@@ -94,7 +101,7 @@ const executeNode = async <S extends NodeSchemas>(
     throw new NonRetriableError(`Invalid input for node ${nodeId}: ${validateInput.error.message}`);
   }
   logger.info(`Executing node ${nodeId} (${nodetype}) with input:`, input);
-  const output = await nodeDefinition.fn(validateInput.data);
+  const output = await nodeDefinition.fn(validateInput.data, context);
   logger.info(`Node ${nodeId} completed successfully with output:`, output);
   return {
     nodeId,
@@ -103,27 +110,15 @@ const executeNode = async <S extends NodeSchemas>(
   };
 };
 
-const createDependencyFailureResult = (
-  nodeId: string,
-  failedDepId: string,
-  logger: winston.Logger,
-): NodeExecutionResult => {
-  logger.error(`Node ${nodeId} skipped due to failed dependency ${failedDepId}`);
-  return {
-    nodeId,
-    success: false,
-    error: 'Conditional dependency failed',
-  };
-};
-
-export const automation = async <TClient extends Inngest.Any, S extends NodeSchemas>(
+export const automation = async <TClient extends Inngest.Any, S extends NodeSchemas, Context>(
   event: {
     id?: string | undefined;
     data?: unknown;
   },
   step: ReturnType<typeof createStepTools<TClient>>,
+  runId: string,
   nodeSchemas: S,
-  nodeFunctions: NodeFunctions<S>,
+  nodeFunctions: NodeFunctions<S, Context & ExecutionContext>,
   logger: winston.Logger,
   getWorkflowData: GetWorkflowData,
 ) => {
@@ -131,10 +126,10 @@ export const automation = async <TClient extends Inngest.Any, S extends NodeSche
   if (eventId === undefined) {
     throw new NonRetriableError('Event ID is undefined');
   }
-  const { workflowId } = event.data as {
+  const contextData = event.data as {
     workflowId: string;
-  };
-
+  } & Context;
+  const { workflowId } = contextData;
   const workflowChart = await step.run('get-workflow', () =>
     fetchWorkflow(workflowId, getWorkflowData),
   );
@@ -169,7 +164,11 @@ export const automation = async <TClient extends Inngest.Any, S extends NodeSche
         );
         for (const dep of dependencies) {
           if (checkDependencyFailure(dep, resultMap)) {
-            resultMap.set(nodeId, createDependencyFailureResult(nodeId, dep.sourceNodeId, logger));
+            resultMap.set(nodeId, {
+              nodeId,
+              success: false,
+              error: 'Conditional dependency failed',
+            });
             await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
               // @ts-ignore Don't know why ts is complaining here
               name: `${eventId}-${workflowId}-${nodeId}`,
@@ -183,7 +182,15 @@ export const automation = async <TClient extends Inngest.Any, S extends NodeSche
       }
       try {
         const result = await step.run(`execute-${nodeId}`, () =>
-          executeNode(node, dependencies, resultMap, nodeSchemas, nodeFunctions, logger),
+          executeNode(
+            node,
+            dependencies,
+            resultMap,
+            { ...contextData, runId, eventId },
+            nodeSchemas,
+            nodeFunctions,
+            logger,
+          ),
         );
         resultMap.set(nodeId, result);
         await step.sendEvent(`emit-completion-${eventId}-${workflowId}-${nodeId}`, {
@@ -191,7 +198,6 @@ export const automation = async <TClient extends Inngest.Any, S extends NodeSche
           name: `${eventId}-${workflowId}-${nodeId}`,
         });
       } catch (error) {
-        logger.error(`Node ${nodeId} execution failed:`, error);
         const result: NodeExecutionResult = {
           nodeId,
           success: false,
@@ -210,13 +216,15 @@ export const automation = async <TClient extends Inngest.Any, S extends NodeSche
   );
 
   return {
-    success: true,
     results: Object.fromEntries(resultMap),
   };
 };
 
-export const defineNodeFunctions = <S extends NodeSchemas>(fnMap: {
-  [K in keyof S]: (
-    input: z.infer<S[K]['input']>,
-  ) => Promise<z.infer<S[K]['output']>> | z.infer<S[K]['output']>;
-}) => fnMap;
+export const defineNodeFunctions = <S extends NodeSchemas, Context = object>(
+  fnMap: NodeFunctions<S, Context & ExecutionContext>,
+) => fnMap;
+
+export type InferContext<T> =
+  T extends NodeFunctions<NodeSchemas, infer C>
+    ? Omit<C, keyof ExecutionContext> & { workflowId: string }
+    : never;

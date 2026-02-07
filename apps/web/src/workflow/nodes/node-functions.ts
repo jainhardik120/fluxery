@@ -4,7 +4,12 @@ import { NodeType } from './node-types';
 
 import type { nodeSchemas } from './node-schemas';
 
-export const nodeFns = defineNodeFunctions<typeof nodeSchemas>({
+export const nodeFns = defineNodeFunctions<
+  typeof nodeSchemas,
+  {
+    userId: string;
+  }
+>({
   [NodeType.SumArrayElements]: (input) => {
     const sum = Object.values(input.elements).reduce((acc, v) => acc + v, 0);
     return { sum };

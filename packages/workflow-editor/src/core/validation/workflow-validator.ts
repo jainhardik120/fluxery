@@ -30,7 +30,6 @@ const buildDependencyMap = (
 
 const topologicalSort = (nodes: Node[], edges: Edge[]) => {
   const dependencyMap = buildDependencyMap(nodes, edges);
-  const sorted: Node[] = [];
   const visited = new Set<string>();
   const visiting = new Set<string>();
 
@@ -41,28 +40,20 @@ const topologicalSort = (nodes: Node[], edges: Edge[]) => {
     if (visiting.has(nodeId)) {
       throw new Error(`Circular dependency detected at node: ${nodeId}`);
     }
-
     visiting.add(nodeId);
     const deps = dependencyMap[nodeId] ?? [];
-
     for (const dep of deps) {
       visit(dep.sourceNodeId);
     }
-
     visiting.delete(nodeId);
     visited.add(nodeId);
-
-    const node = nodes.find((n) => n.id === nodeId);
-    if (node !== undefined) {
-      sorted.push(node);
-    }
   };
 
   for (const node of nodes) {
     visit(node.id);
   }
 
-  return { sorted, dependencyMap };
+  return { dependencyMap };
 };
 
 const getRequiredInputFields = (nodeDefinition: NodeSchema) => {

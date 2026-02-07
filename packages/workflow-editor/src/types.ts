@@ -4,10 +4,20 @@ import type { GetRunQuery } from './graphql/graphql';
 import type { getRuns } from './graphql/helpers';
 import type { z } from 'zod';
 
-export type NodeDefinition<I extends z.ZodType, O extends z.ZodType> = {
+export type ExecutionContext = {
+  workflowId: string;
+  runId: string;
+  eventId: string;
+};
+
+export type NodeDefinition<
+  I extends z.ZodType,
+  O extends z.ZodType,
+  Context extends ExecutionContext,
+> = {
   input: I;
   output: O;
-  fn: (input: z.infer<I>) => Promise<z.infer<O>> | z.infer<O>;
+  fn: (input: z.infer<I>, context: Context) => Promise<z.infer<O>> | z.infer<O>;
 };
 
 export type Node = XYNode;
@@ -65,11 +75,10 @@ export type SpecialFields = Record<
   }
 >;
 
-export type NodeFunction = (input: unknown) => unknown;
-
-export type NodeFunctions<S extends NodeSchemas> = {
+export type NodeFunctions<S extends NodeSchemas, Context extends ExecutionContext> = {
   [K in keyof S]: (
     input: z.infer<S[K]['input']>,
+    context: Context,
   ) => z.infer<S[K]['output']> | Promise<z.infer<S[K]['output']>>;
 };
 
