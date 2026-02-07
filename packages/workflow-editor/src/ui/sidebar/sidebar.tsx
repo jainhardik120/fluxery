@@ -3,7 +3,9 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { FunctionRunStatus } from '@workflow-editor/graphql/graphql';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@workspace/ui/components/tabs';
 
-import { NodeInfoTab, NodesTab, RunsTab } from './sidebar-tabs';
+import { NodeInfoTab } from './node-info-tab';
+import { NodesTab } from './nodes-tab';
+import { RunsTab } from './runs-tab';
 
 import { useFlow } from '../flow-context';
 
