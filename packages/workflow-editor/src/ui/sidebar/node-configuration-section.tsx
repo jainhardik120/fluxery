@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { Button } from '@workspace/ui/components/button';
 import { Settings } from 'lucide-react';
@@ -9,43 +9,12 @@ import { useNodeSchema } from './use-node-schema';
 import type { Node } from '@workflow-editor/types';
 
 export const NodeConfigurationSection = ({ nodeData }: { nodeData: Node }) => {
-  const { selectedNode, selectedNodeEdges, allInputs } = useNodeSchema(nodeData);
+  const {
+    inputsViaConfiguration: configuredInputs,
+    inputsAvailableForConfiguration: availableInputs,
+    inputsNotViaEdges: availableConfigurationInputs,
+  } = useNodeSchema(nodeData);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  const availableConfigurationInputs = useMemo(() => {
-    return allInputs.filter(([propName]) => {
-      const hasEdge = selectedNodeEdges.some(
-        (edge) => edge.target === selectedNode && edge.targetHandle === propName,
-      );
-      return !hasEdge;
-    });
-  }, [allInputs, selectedNodeEdges, selectedNode]);
-
-  const availableInputs = useMemo(() => {
-    return availableConfigurationInputs.filter(([propName]) => {
-      if (
-        nodeData.data.configuration !== null &&
-        nodeData.data.configuration !== undefined &&
-        typeof nodeData.data.configuration === 'object'
-      ) {
-        return !Object.keys(nodeData.data.configuration as Record<string, unknown>).includes(
-          propName,
-        );
-      }
-      return true;
-    });
-  }, [nodeData.data.configuration, availableConfigurationInputs]);
-
-  const configuredInputs = useMemo(() => {
-    if (
-      nodeData.data.configuration === null ||
-      nodeData.data.configuration === undefined ||
-      typeof nodeData.data.configuration !== 'object'
-    ) {
-      return [];
-    }
-    return Object.entries(nodeData.data.configuration as Record<string, unknown>);
-  }, [nodeData.data.configuration]);
 
   return (
     <div>

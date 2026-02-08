@@ -1,14 +1,9 @@
-import { Suspense, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { humanizeCamelCase } from '@workflow-editor/core/utils/index';
 import { getNodeRunStatus } from '@workflow-editor/graphql/helpers';
 import { NodeRunStatus } from '@workflow-editor/types';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@workspace/ui/components/tooltip';
+import { Tooltip, TooltipProvider, TooltipTrigger } from '@workspace/ui/components/tooltip';
 import { cn } from '@workspace/ui/lib/utils';
 import { Position, useNodeId } from '@xyflow/react';
 import { z } from 'zod';
@@ -139,11 +134,7 @@ const InputOutputNode = ({
             </BaseNodeContent>
           </BaseNode>
         </TooltipTrigger>
-        <Suspense fallback={<TooltipContent>Loading...</TooltipContent>}>
-          <TooltipContent className="max-h-96 max-w-md overflow-auto">
-            <NodeOutputTooltipContent tooltipDisplayed={tooltipDisplayed} />
-          </TooltipContent>
-        </Suspense>
+        <NodeOutputTooltipContent tooltipDisplayed={tooltipDisplayed} />
       </Tooltip>
     </TooltipProvider>
   );

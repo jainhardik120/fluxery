@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-
 import { Button } from '@workspace/ui/components/button';
 import { X } from 'lucide-react';
 
@@ -11,15 +9,7 @@ import { useFlow } from '../flow-context';
 
 export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
   const { setEdges } = useFlow();
-  const { selectedNode, selectedNodeEdges, allInputs } = useNodeSchema(nodeData);
-
-  const inputsWithEdges = useMemo(() => {
-    return allInputs.filter(([propName]) => {
-      return selectedNodeEdges.some(
-        (edge) => edge.target === selectedNode && edge.targetHandle === propName,
-      );
-    });
-  }, [allInputs, selectedNodeEdges, selectedNode]);
+  const { selectedNode, nodeEdges: selectedNodeEdges, inputsViaEdges } = useNodeSchema(nodeData);
 
   const handleDeleteEdge = (edgeId: string) => {
     setEdges((eds) => eds.filter((edge) => edge.id !== edgeId));
@@ -29,9 +19,9 @@ export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
     <div>
       <h3 className="mb-2 text-sm font-semibold">Inputs</h3>
       <div className="border">
-        {inputsWithEdges.length > 0 ? (
+        {inputsViaEdges.length > 0 ? (
           <div className="divide-y">
-            {inputsWithEdges.map(([propName]) => {
+            {inputsViaEdges.map(([propName]) => {
               const edge = selectedNodeEdges.find(
                 (e) => e.target === selectedNode && e.targetHandle === propName,
               );
