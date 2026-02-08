@@ -10,6 +10,7 @@ import {
   useMemo,
 } from 'react';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { validateConnection } from '@workflow-editor/core/validation/connection-validator';
 import {
   useNodesState,
@@ -20,10 +21,9 @@ import {
   type OnEdgesChange,
   type OnNodesChange,
   type Connection,
+  ReactFlowProvider,
 } from '@xyflow/react';
 import equal from 'fast-deep-equal';
-import { useQueryStates } from 'nuqs';
-import { parseAsString } from 'nuqs/server';
 
 import type {
   Node,
@@ -64,20 +64,7 @@ type FlowEditorContextType = {
 
 const FlowEditorContext = createContext<FlowEditorContextType | null>(null);
 
-const runIdParser = {
-  runId: parseAsString,
-};
-export const FlowContextProvider = ({
-  children,
-  initialData,
-  onDataChange,
-  workflowId,
-  workflowRuns,
-  runData,
-  nodeSchemas,
-  specialFields = {},
-  getNodeRunDetails,
-}: {
+type FlowContextProviderProps = {
   children: React.ReactNode;
   initialData?: WorkflowData;
   onDataChange?: (d: WorkflowData) => void;
@@ -87,7 +74,23 @@ export const FlowContextProvider = ({
   nodeSchemas: NodeSchemas;
   specialFields?: SpecialFields;
   getNodeRunDetails: (runId: string, nodeId: string) => Promise<NodeRunDetails>;
-}) => {
+  selectedRunId?: string;
+  setRunId: (runId: string | undefined) => void;
+};
+
+const FlowContextProviderChild = ({
+  children,
+  initialData,
+  onDataChange,
+  workflowId,
+  workflowRuns,
+  runData,
+  nodeSchemas,
+  specialFields = {},
+  getNodeRunDetails,
+  setRunId,
+  selectedRunId,
+}: FlowContextProviderProps) => {
   const [type, setType] = useState<string | null>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -95,7 +98,6 @@ export const FlowContextProvider = ({
   const skipNextOnDataChangeRef = useRef(true);
   const previousDataRef = useRef<WorkflowData | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
-  const [params, setParams] = useQueryStates(runIdParser, { shallow: false });
 
   useEffect(() => {
     if (initialData === undefined) {
@@ -201,10 +203,8 @@ export const FlowContextProvider = ({
         runData,
         nodeSchemas,
         specialFields,
-        selectedRunId: params.runId ?? undefined,
-        setRunId: (runId: string | undefined) => {
-          void setParams({ ...params, runId: runId ?? null });
-        },
+        selectedRunId,
+        setRunId,
         getNodeRunDetails,
         flow: {
           nodes,
@@ -220,6 +220,21 @@ export const FlowContextProvider = ({
     >
       {children}
     </FlowEditorContext.Provider>
+  );
+};
+
+const queryClient = new QueryClient();
+export const FlowContextProvider = (
+  props: FlowContextProviderProps & {
+    queryClient?: QueryClient;
+  },
+) => {
+  return (
+    <ReactFlowProvider>
+      <QueryClientProvider client={props.queryClient ?? queryClient}>
+        <FlowContextProviderChild {...props} />
+      </QueryClientProvider>
+    </ReactFlowProvider>
   );
 };
 

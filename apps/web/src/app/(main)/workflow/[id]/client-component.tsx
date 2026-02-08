@@ -4,15 +4,13 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } fro
 
 import dynamic from 'next/dynamic';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { FunctionRunStatus, validateWorkflow, type WorkflowData } from '@workflow-editor';
 import { FlowContextProvider } from '@workflow-editor/ui';
 import { Button } from '@workspace/ui/components/button';
 import { Skeleton } from '@workspace/ui/components/skeleton';
-import { ReactFlowProvider } from '@xyflow/react';
 import { Play } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { useQueryStates } from 'nuqs';
-import { parseAsString } from 'nuqs/server';
 import { toast } from 'sonner';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -41,9 +39,8 @@ const WorkflowClientComponent = ({
   workflowId: string;
   flowData: RouterOutput['flow']['getFlowData'];
 }) => {
-  const [params, setParams] = useQueryStates({ runId: parseAsString }, { shallow: false });
-  const { runId } = params;
   const getUploadUrlMutation = useTRPCMutation((api) => api.flow.getUploadUrl.mutationOptions());
+  const [runId, setRunId] = useState<string | undefined>(undefined);
   const shouldOpenNextRun = useRef(false);
   const { data: workflowRuns, refetch: refetchRuns } = useTRPCQuery((api) =>
     api.flowRuns.getRuns.queryOptions(
@@ -59,9 +56,6 @@ const WorkflowClientComponent = ({
       },
     ),
   );
-  const setRunId = useEffectEvent((runId: string | null) => {
-    void setParams({ ...params, runId }, { shallow: false });
-  });
 
   useEffect(() => {
     if (shouldOpenNextRun.current && workflowRuns !== undefined) {
@@ -181,6 +175,7 @@ const WorkflowClientComponent = ({
   const { resolvedTheme } = useTheme();
   const apiUtils = api.useUtils();
   const memoizedNodeSchemas = useMemo(() => nodeSchemas, []);
+  const queryClient = useQueryClient();
   return (
     <>
       <HeaderPortal>
@@ -189,25 +184,23 @@ const WorkflowClientComponent = ({
           Run
         </Button>
       </HeaderPortal>
-      <ReactFlowProvider>
-        <FlowContextProvider
-          getNodeRunDetails={async (runId, nodeId) => {
-            return apiUtils.flowRuns.getNodeRunDetails.fetch(
-              { runId, nodeId },
-              { staleTime: 2000 },
-            );
-          }}
-          initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
-          nodeSchemas={memoizedNodeSchemas}
-          runData={runData}
-          specialFields={specialFields}
-          workflowId={workflowId}
-          workflowRuns={workflowRuns}
-          onDataChange={onDataChange}
-        >
-          <FlowEditor theme={(resolvedTheme ?? 'system') as 'light' | 'dark' | 'system'} />
-        </FlowContextProvider>
-      </ReactFlowProvider>
+      <FlowContextProvider
+        getNodeRunDetails={async (runId, nodeId) => {
+          return apiUtils.flowRuns.getNodeRunDetails.fetch({ runId, nodeId });
+        }}
+        initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
+        nodeSchemas={memoizedNodeSchemas}
+        queryClient={queryClient}
+        runData={runData}
+        selectedRunId={runId}
+        setRunId={setRunId}
+        specialFields={specialFields}
+        workflowId={workflowId}
+        workflowRuns={workflowRuns}
+        onDataChange={onDataChange}
+      >
+        <FlowEditor theme={(resolvedTheme ?? 'system') as 'light' | 'dark' | 'system'} />
+      </FlowContextProvider>
     </>
   );
 };

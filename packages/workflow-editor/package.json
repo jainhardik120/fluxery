@@ -10,6 +10,7 @@
     "codegen": "graphql-codegen --config codegen.ts"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.90.20",
     "@workspace/ui": "workspace:*",
     "@xyflow/react": "^12.10.0",
     "date-fns": "^4.1.0",

@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
-
-import { type NodeRunDetails, NodeRunStatus } from '@workflow-editor/types';
+import { useQuery } from '@tanstack/react-query';
+import { NodeRunStatus } from '@workflow-editor/types';
 import { TooltipContent } from '@workspace/ui/components/tooltip';
 import { useNodeId } from '@xyflow/react';
 
@@ -9,22 +8,14 @@ import { useFlow } from '../flow-context';
 const NodeOutputTooltipContent = ({ tooltipDisplayed }: { tooltipDisplayed?: boolean }) => {
   const { getNodeRunDetails, selectedRunId } = useFlow();
   const nodeId = useNodeId();
-  const [outputData, setOutputData] = useState<NodeRunDetails | null>(null);
 
-  useEffect(() => {
-    if (tooltipDisplayed === true) {
-      void getNodeRunDetails(selectedRunId ?? '', nodeId ?? '')
-        .then((details) => {
-          setOutputData(details);
-          return true;
-        })
-        .catch(() => {
-          setOutputData(null);
-        });
-    }
-  }, [selectedRunId, nodeId, getNodeRunDetails, tooltipDisplayed]);
+  const { data: outputData } = useQuery({
+    queryKey: ['nodeRunDetails', selectedRunId, nodeId],
+    queryFn: () => getNodeRunDetails(selectedRunId ?? '', nodeId ?? ''),
+    enabled: tooltipDisplayed === true && selectedRunId !== undefined && nodeId !== null,
+  });
 
-  if (outputData === null) {
+  if (outputData === undefined) {
     return null;
   }
 
