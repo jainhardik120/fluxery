@@ -1,11 +1,11 @@
 import _ from 'lodash';
 
-import type { DependencyInfo, Node, NodeExecutionResult } from '@workflow-editor/types';
+import type { DependencyInfo, Node, ExecutionResult } from '@workflow-editor/types';
 
 export const buildNodeInput = (
   node: Node,
   dependencies: DependencyInfo[],
-  resultMap: Map<string, NodeExecutionResult>,
+  resultMap: Map<string, ExecutionResult>,
 ): Record<string, unknown> => {
   const input: Record<string, unknown> = { ...(node.data.configuration ?? {}) };
 
@@ -62,4 +62,40 @@ export const createDisplayName = (type: string): string => {
     })
     .join(' ')
     .trim();
+};
+
+export const isEventHandle = (
+  handleId: string | undefined,
+):
+  | {
+      isEvent: false;
+    }
+  | {
+      isEvent: true;
+      eventName: string;
+      eventHandle: string;
+    } => {
+  const isEvent = handleId?.indexOf('###') !== -1;
+  if (!isEvent) {
+    return {
+      isEvent: false,
+    };
+  }
+  const eventName = handleId?.split('###')[0];
+  const eventHandle = handleId?.split('###')[1];
+  if (
+    eventName === undefined ||
+    eventName === '' ||
+    eventHandle === undefined ||
+    eventHandle === ''
+  ) {
+    return {
+      isEvent: false,
+    };
+  }
+  return {
+    isEvent: true,
+    eventHandle,
+    eventName,
+  };
 };

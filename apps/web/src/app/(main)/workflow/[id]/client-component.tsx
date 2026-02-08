@@ -29,9 +29,10 @@ const FlowEditor = dynamic(() => import('@workflow-editor/ui').then((mod) => mod
 });
 type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
 
-const RUN_POLL_INTERVAL = 400;
+const RUNS_POLL_INTERVAL = 2000;
 const RUN_POLL_WAIT = 500;
-const RUN_POLL_INTERVAL_LONG = 5000;
+const RUNS_POLL_INTERVAL_LONG = 5000;
+const RUN_POLL_INTERVAL = 400;
 
 const WorkflowClientComponent = ({
   workflowId,
@@ -53,8 +54,8 @@ const WorkflowClientComponent = ({
       {
         refetchInterval: (data) =>
           data.state.data?.find((run) => run.status === FunctionRunStatus.Running) !== undefined
-            ? RUN_POLL_INTERVAL
-            : RUN_POLL_INTERVAL_LONG,
+            ? RUNS_POLL_INTERVAL
+            : RUNS_POLL_INTERVAL_LONG,
       },
     ),
   );

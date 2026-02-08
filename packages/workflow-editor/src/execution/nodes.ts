@@ -1,4 +1,11 @@
-import type { NodeFunctions, NodeSchemas, NodeDefinition, ExecutionContext } from '../types';
+import type {
+  NodeFunctions,
+  NodeSchemas,
+  NodeDefinition,
+  ExecutionContext,
+  NodeFunction,
+  NodeEvent,
+} from '../types';
 import type { z } from 'zod';
 
 export const nodes = <S extends NodeSchemas, Context extends ExecutionContext>(
@@ -11,10 +18,11 @@ export const nodes = <S extends NodeSchemas, Context extends ExecutionContext>(
       {
         input: schema.input,
         output: schema.output,
-        fn: nodeFunctions[type] as unknown as (
-          input: z.infer<typeof schema.input>,
-          context: Context,
-        ) => Promise<z.infer<typeof schema.output>> | z.infer<typeof schema.output>,
+        events: schema.events ?? ({} as Record<string, NodeEvent>),
+        fn: nodeFunctions[type] as unknown as NodeFunction<S, typeof type, Context>,
       },
     ]),
-  ) as Record<string, NodeDefinition<z.ZodType, z.ZodType, Context>>;
+  ) as unknown as Record<
+    string,
+    NodeDefinition<z.ZodType, z.ZodType, Context, Record<string, NodeEvent> | undefined>
+  >;

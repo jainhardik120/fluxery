@@ -203,14 +203,19 @@ export const getNodeOutputFromRunData = async (
     const failEventIdParsed = z
       .object({ ids: z.array(z.string()).optional() })
       .safeParse(JSON.parse(eventOutputDataData));
-    const failEventData = await getEventV2Payload(client, failEventIdParsed.data?.ids?.[0] ?? '');
-    const failureReasonRawData = failEventData.raw.length > 0 ? failEventData.raw : '{}';
-    const failureReasonParsed = z
-      .object({ data: z.object({ reason: z.string().optional() }).optional() })
-      .safeParse(JSON.parse(failureReasonRawData));
+    const failEventId = failEventIdParsed.data?.ids?.[0];
+    let failureReason = 'Unknown error';
+    if (failEventId !== undefined && failEventId !== '') {
+      const failEventData = await getEventV2Payload(client, failEventIdParsed.data?.ids?.[0] ?? '');
+      const failureReasonRawData = failEventData.raw.length > 0 ? failEventData.raw : '{}';
+      const failureReasonParsed = z
+        .object({ data: z.object({ reason: z.string().optional() }).optional() })
+        .safeParse(JSON.parse(failureReasonRawData));
+      failureReason = failureReasonParsed.data?.data?.reason ?? failureReason;
+    }
     return {
       nodeStatus,
-      failureReason: failureReasonParsed.data?.data?.reason,
+      failureReason,
       queuedAt,
       startedAt,
       endedAt,

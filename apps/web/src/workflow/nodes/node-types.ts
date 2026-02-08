@@ -4,6 +4,7 @@ export enum NodeType {
   SubtractNumbers = 'subtract-numbers',
   CurrentDate = 'current-date',
   CustomInput = 'custom-input',
+  GenerateTicket = 'generate-ticket',
 }
 
 export enum NodeCategory {

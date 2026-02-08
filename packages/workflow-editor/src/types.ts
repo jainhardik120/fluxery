@@ -14,10 +14,16 @@ export type NodeDefinition<
   I extends z.ZodType,
   O extends z.ZodType,
   Context extends ExecutionContext,
+  E extends Record<string, NodeEvent> | undefined,
 > = {
   input: I;
   output: O;
-  fn: (input: z.infer<I>, context: Context) => Promise<z.infer<O>> | z.infer<O>;
+  events: E;
+  fn: (
+    input: z.infer<I>,
+    context: Context,
+    events: NodeEventEmitters<E>,
+  ) => Promise<z.infer<O>> | z.infer<O>;
 };
 
 export type Node = XYNode;
@@ -34,14 +40,14 @@ export type DependencyInfo = {
   conditional?: unknown;
 };
 
-export type NodeExecutionResult =
+export type ExecutionResult =
   | {
-      nodeId: string;
+      id: string;
       success: true;
       data: unknown;
     }
   | {
-      nodeId: string;
+      id: string;
       success: false;
       error: string;
     };
@@ -58,11 +64,17 @@ export enum NodeRunStatus {
   Running = 'Running',
 }
 
+export type NodeEvent = {
+  description: string;
+  data: z.ZodObject;
+};
+
 export type NodeSchema = {
   input: z.ZodObject;
   output: z.ZodObject;
   category: string;
   description: string;
+  events?: Record<string, NodeEvent>;
 };
 
 export type NodeSchemas = Record<string, NodeSchema>;
@@ -75,11 +87,21 @@ export type SpecialFields = Record<
   }
 >;
 
+export type NodeEventEmitters<E extends Record<string, NodeEvent> | undefined> =
+  E extends Record<string, NodeEvent> ? { [EventName in keyof E]: string } : Record<string, never>;
+
+export type NodeFunction<
+  S extends NodeSchemas,
+  K extends keyof S,
+  Context extends ExecutionContext,
+> = (
+  input: z.infer<S[K]['input']>,
+  context: Context,
+  events: NodeEventEmitters<S[K]['events']>,
+) => z.infer<S[K]['output']> | Promise<z.infer<S[K]['output']>>;
+
 export type NodeFunctions<S extends NodeSchemas, Context extends ExecutionContext> = {
-  [K in keyof S]: (
-    input: z.infer<S[K]['input']>,
-    context: Context,
-  ) => z.infer<S[K]['output']> | Promise<z.infer<S[K]['output']>>;
+  [K in keyof S]: NodeFunction<S, K, Context>;
 };
 
 export type NodeRunDetails = {

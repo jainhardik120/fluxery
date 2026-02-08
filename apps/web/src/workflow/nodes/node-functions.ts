@@ -1,5 +1,7 @@
 import { defineNodeFunctions } from '@workflow-editor';
 
+import logger from '@/lib/logger';
+
 import { NodeType } from './node-types';
 
 import type { nodeSchemas } from './node-schemas';
@@ -25,5 +27,11 @@ export const nodeFns = defineNodeFunctions<
   },
   [NodeType.CustomInput]: (input) => {
     return { result: input.value };
+  },
+  [NodeType.GenerateTicket]: (_input, _context, events) => {
+    const randomId = crypto.getRandomValues(new Uint32Array(1))[0];
+    const ticketId = `TICKET-${randomId}`;
+    logger.info(`Events : ${JSON.stringify(events)}`);
+    return { ticketId };
   },
 });

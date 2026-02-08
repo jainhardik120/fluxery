@@ -6,6 +6,7 @@ import { flows } from '@/db/schema';
 import { env } from '@/lib/env';
 import { inngest } from '@/workflow/execution/client';
 import type { nodeFns } from '@/workflow/nodes/node-functions';
+import type { nodeSchemas } from '@/workflow/nodes/node-schemas';
 
 import type { InferContext } from '@workflow-editor';
 
@@ -28,7 +29,7 @@ export const POST = async (req: Request) => {
       data: {
         workflowId: input.data.id,
         userId: foundWorkflow[0]?.userId ?? '',
-      } satisfies InferContext<typeof nodeFns>,
+      } satisfies InferContext<typeof nodeFns, typeof nodeSchemas>,
     });
   } catch (error) {
     return Response.json(

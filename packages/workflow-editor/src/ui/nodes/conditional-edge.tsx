@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { humanizeCamelCase, isEventHandle } from '@workflow-editor/core/utils';
 import {
   Select,
   SelectContent,
@@ -12,6 +13,11 @@ import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyf
 import { z } from 'zod';
 
 import { useFlow } from '../flow-context';
+
+const HumanizedString = ({ value }: { value: string }) => {
+  const humanized = useMemo(() => humanizeCamelCase(value), [value]);
+  return <span>{humanized}</span>;
+};
 
 const ConditionalInput = ({
   source,
@@ -37,9 +43,19 @@ const ConditionalInput = ({
     if (sourceNodeSchema === undefined) {
       return [];
     }
-    const outputSchema = sourceNodeSchema.output;
+    const event = isEventHandle(sourceHandleId);
+    const outputSchema = event.isEvent
+      ? sourceNodeSchema.events?.[event.eventName as string]?.data
+      : sourceNodeSchema.output;
+    if (outputSchema === undefined) {
+      return [];
+    }
     const schemaJson = z.toJSONSchema(outputSchema);
-    const property = schemaJson.properties?.[sourceHandleId];
+    const sourceHandle = event.isEvent ? (event.eventHandle as string | undefined) : sourceHandleId;
+    if (sourceHandle === undefined) {
+      return [];
+    }
+    const property = schemaJson.properties?.[sourceHandle];
     if (property === undefined || typeof property !== 'object') {
       return [];
     }
@@ -68,6 +84,7 @@ const ConditionalInput = ({
             item: {
               ...edge,
               data: {
+                ...edge.data,
                 configuration: parsed,
               },
             },
@@ -82,7 +99,7 @@ const ConditionalInput = ({
         <SelectGroup>
           {edgeOptions.map((option) => (
             <SelectItem key={option.toString()} value={JSON.stringify(option)}>
-              {option.toString()}
+              <HumanizedString value={option.toString()} />
             </SelectItem>
           ))}
         </SelectGroup>

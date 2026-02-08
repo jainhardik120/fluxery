@@ -47,4 +47,23 @@ export const nodeSchemas = {
     category: NodeCategory.Custom,
     description: 'A custom input node that accepts a string value',
   },
+  [NodeType.GenerateTicket]: {
+    input: z.object({
+      title: z.string(),
+      description: z.string(),
+    }),
+    output: z.object({
+      ticketId: z.string(),
+    }),
+    category: NodeCategory.Custom,
+    description: 'Generates a support ticket with the given title and description',
+    events: {
+      ticketStatusUpdated: {
+        description: 'Event emitted when the ticket status is updated',
+        data: z.object({
+          newStatus: z.enum(['junked', 'resolved', 'closed']),
+        }),
+      },
+    },
+  },
 } as const satisfies NodeSchemas;

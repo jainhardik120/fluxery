@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { humanizeCamelCase } from '@workflow-editor/core/utils/index';
 import { getNodeRunStatus } from '@workflow-editor/graphql/helpers';
-import { NodeRunStatus, type NodeSchema } from '@workflow-editor/types';
+import { type NodeEvent, NodeRunStatus, type NodeSchema } from '@workflow-editor/types';
 import { Tooltip, TooltipProvider, TooltipTrigger } from '@workspace/ui/components/tooltip';
 import { cn } from '@workspace/ui/lib/utils';
 import { Position, useNodeId } from '@xyflow/react';
@@ -29,8 +29,43 @@ const InputOutputHandle = ({ propName, type }: { propName: string; type: 'input'
   );
 };
 
+const EventOutputHandle = ({ propName, eventName }: { propName: string; eventName: string }) => {
+  const readableTitle = useMemo(() => humanizeCamelCase(propName), [propName]);
+  return (
+    <LabeledHandle
+      key={propName}
+      id={`${eventName}###${propName}`}
+      labelClassName="text-xs"
+      position={Position.Right}
+      title={readableTitle}
+      type="source"
+    />
+  );
+};
+
+const NodeEventRenderer = ({
+  eventName,
+  eventSchema,
+}: {
+  eventName: string;
+  eventSchema: NodeEvent;
+}) => {
+  const readableEventName = useMemo(() => humanizeCamelCase(eventName), [eventName]);
+  const outputJson = useMemo(() => z.toJSONSchema(eventSchema.data), [eventSchema]);
+  return (
+    <div key={eventName} className="flex flex-col gap-4 border-t py-2">
+      <p className="text-center text-sm font-semibold">{readableEventName}</p>
+      <div className="flex flex-col items-end justify-center gap-4">
+        {Object.entries(outputJson.properties ?? {}).map(([propName]) => (
+          <EventOutputHandle key={propName} eventName={eventName} propName={propName} />
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const InputOutputNode = ({
-  nodeSchema: { input, output },
+  nodeSchema: { input, output, events },
   title,
 }: {
   nodeSchema: NodeSchema;
@@ -116,7 +151,7 @@ const InputOutputNode = ({
               />
               <BaseNodeHeaderTitle className="text-center">{title}</BaseNodeHeaderTitle>
             </BaseNodeHeader>
-            <BaseNodeContent className="w-full px-0">
+            <BaseNodeContent className="w-full px-0 py-2">
               <div className="grid grid-cols-2 gap-2 py-2">
                 <div className="flex flex-col items-start justify-center gap-4">
                   {availabletargets.map(([propName]) => (
@@ -129,6 +164,15 @@ const InputOutputNode = ({
                   ))}
                 </div>
               </div>
+              {events !== undefined && Object.keys(events).length > 0
+                ? Object.entries(events).map(([eventName, eventSchema]) => (
+                    <NodeEventRenderer
+                      key={eventName}
+                      eventName={eventName}
+                      eventSchema={eventSchema}
+                    />
+                  ))
+                : null}
             </BaseNodeContent>
           </BaseNode>
         </TooltipTrigger>
