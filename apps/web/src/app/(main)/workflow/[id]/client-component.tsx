@@ -21,6 +21,7 @@ import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
 import { api, useTRPCMutation, useTRPCQuery } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
+import { specialFields } from '@/workflow/nodes/special-fields';
 
 const FlowEditor = dynamic(() => import('@workflow-editor/ui').then((mod) => mod.FlowEditor), {
   ssr: false,
@@ -198,6 +199,7 @@ const WorkflowClientComponent = ({
           initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
           nodeSchemas={memoizedNodeSchemas}
           runData={runData}
+          specialFields={specialFields}
           workflowId={workflowId}
           workflowRuns={workflowRuns}
           onDataChange={onDataChange}

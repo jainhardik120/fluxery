@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { NodeCategory, NodeType } from './node-types';
 
+import type { NodeSchemas } from '@workflow-editor';
+
 export const nodeSchemas = {
   [NodeType.SumArrayElements]: {
     input: z.object({ elements: z.union([z.record(z.string(), z.number()), z.array(z.number())]) }),
@@ -35,4 +37,14 @@ export const nodeSchemas = {
     category: NodeCategory.Date,
     description: 'Returns the current date as a Unix timestamp in milliseconds',
   },
-} as const;
+  [NodeType.CustomInput]: {
+    input: z.object({
+      value: z.string().meta({ specialField: 'example' }),
+    }),
+    output: z.object({
+      result: z.string(),
+    }),
+    category: NodeCategory.Custom,
+    description: 'A custom input node that accepts a string value',
+  },
+} as const satisfies NodeSchemas;

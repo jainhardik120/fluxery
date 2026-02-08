@@ -23,4 +23,7 @@ export const nodeFns = defineNodeFunctions<
   [NodeType.CurrentDate]: () => {
     return { result: new Date().getTime() };
   },
+  [NodeType.CustomInput]: (input) => {
+    return { result: input.value };
+  },
 });

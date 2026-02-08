@@ -1,4 +1,5 @@
 'use client';
+import { useMemo } from 'react';
 
 import { Button } from '@workspace/ui/components/button';
 import { ReactFlow, Controls, Background, Panel } from '@xyflow/react';
@@ -15,7 +16,7 @@ const edgeTypes = {
 
 const FlowEditor = ({ theme }: { theme: 'light' | 'dark' | 'system' }) => {
   const { flow, selectedRunId, setRunId, nodeSchemas } = useFlow();
-  const nnodeTypes = nodeTypes(nodeSchemas);
+  const nnodeTypes = useMemo(() => nodeTypes(nodeSchemas), [nodeSchemas]);
   return (
     <div className="flex h-full w-full">
       <div className="h-full w-full flex-1">

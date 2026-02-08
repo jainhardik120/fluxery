@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { humanizeCamelCase } from '@workflow-editor/core/utils/index';
 import { getNodeRunStatus } from '@workflow-editor/graphql/helpers';
-import { NodeRunStatus } from '@workflow-editor/types';
+import { NodeRunStatus, type NodeSchema } from '@workflow-editor/types';
 import { Tooltip, TooltipProvider, TooltipTrigger } from '@workspace/ui/components/tooltip';
 import { cn } from '@workspace/ui/lib/utils';
 import { Position, useNodeId } from '@xyflow/react';
@@ -30,12 +30,10 @@ const InputOutputHandle = ({ propName, type }: { propName: string; type: 'input'
 };
 
 const InputOutputNode = ({
-  input,
-  output,
+  nodeSchema: { input, output },
   title,
 }: {
-  input: z.ZodObject;
-  output: z.ZodObject;
+  nodeSchema: NodeSchema;
   title: string;
 }) => {
   const inputJson = useMemo(() => z.toJSONSchema(input), [input]);

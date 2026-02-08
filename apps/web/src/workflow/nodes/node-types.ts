@@ -3,6 +3,7 @@ export enum NodeType {
   GreaterThan = 'greater-than',
   SubtractNumbers = 'subtract-numbers',
   CurrentDate = 'current-date',
+  CustomInput = 'custom-input',
 }
 
 export enum NodeCategory {
@@ -10,4 +11,5 @@ export enum NodeCategory {
   Condition = 'condition',
   Math = 'math',
   Date = 'date',
+  Custom = 'custom',
 }

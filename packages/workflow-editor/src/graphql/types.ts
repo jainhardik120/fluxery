@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import type { RunTraceSpanStatus } from "./graphql";
+import type { RunTraceSpanStatus } from './graphql';
 
 export type RunTraceSpan = {
   __typename?: 'RunTraceSpan';
