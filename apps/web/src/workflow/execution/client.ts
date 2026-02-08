@@ -12,14 +12,13 @@ import { nodeSchemas } from '../nodes/node-schemas';
 
 export const inngest = new Inngest({
   id: `flow-editor${env.NODE_ENV === 'development' ? '-dev' : ''}`,
+  logger: logger,
 });
 
 export const workflowAutomation = inngest.createFunction(
   { id: `trigger-workflow${env.NODE_ENV === 'development' ? '-dev' : ''}`, retries: 2 },
   { event: `workflow-automation${env.NODE_ENV === 'development' ? '-dev' : ''}` },
-  async ({ event, step, runId }) => {
-    return automation(event, step, runId, nodeSchemas, nodeFns, logger, (id) =>
-      getWorkflowData(id, db),
-    );
+  async (context) => {
+    return automation(context, nodeSchemas, nodeFns, (id) => getWorkflowData(id, db));
   },
 );

@@ -1,6 +1,6 @@
-import { buildNodeInput, isEventHandle } from '@workflow-editor/core/utils';
+import { buildNodeEventId, buildNodeInput, isEventHandle } from '@workflow-editor/core/utils';
 import { validateWorkflow } from '@workflow-editor/core/validation/workflow-validator';
-import { NonRetriableError, type Inngest } from 'inngest';
+import { type Context, type Inngest, type Logger, NonRetriableError } from 'inngest';
 
 import { nodes } from './nodes';
 
@@ -13,8 +13,6 @@ import type {
   NodeSchemas,
   WorkflowData,
 } from '../types';
-import type { createStepTools } from 'node_modules/inngest/components/InngestStepTools';
-import type winston from 'winston';
 
 type WorkflowValidationSuccess = {
   result: Partial<Record<string, DependencyInfo[]>>;
@@ -31,10 +29,6 @@ type GetWorkflowData = (id: string) => Promise<{ workflowChart: WorkflowData | n
 
 const encodeEventName = (eventName: string) => {
   return Buffer.from(eventName, 'utf-8').toString('base64');
-};
-
-const buildNodeEventId = (nodeId: string, eventName: string) => {
-  return `${nodeId}###${eventName}`;
 };
 
 const generateEventName = (context: ExecutionContext, ...parts: string[]) => {
@@ -156,7 +150,7 @@ const executeNode = async <S extends NodeSchemas, Context extends ExecutionConte
   context: Context,
   nodeSchemas: S,
   nodeFunctions: NodeFunctions<S, Context>,
-  logger: winston.Logger,
+  logger: Logger,
 ): Promise<ExecutionResult> => {
   const nodeId = node.id;
   const nodetype = node.type;
@@ -179,7 +173,7 @@ const executeNode = async <S extends NodeSchemas, Context extends ExecutionConte
     }),
   );
   logger.info(`Executing node ${nodeId} (${nodetype}) with input:`, input);
-  const output = await nodeDefinition.fn(validateInput.data, context, eventMap);
+  const output = await nodeDefinition.fn(validateInput.data, context, eventMap, logger);
   logger.info(`Node ${nodeId} completed successfully with output:`, output);
   return {
     id: nodeId,
@@ -188,26 +182,33 @@ const executeNode = async <S extends NodeSchemas, Context extends ExecutionConte
   };
 };
 
-export const automation = async <TClient extends Inngest.Any, S extends NodeSchemas, Context>(
-  event: {
-    id?: string | undefined;
-    data?: unknown;
-  },
-  step: ReturnType<typeof createStepTools<TClient>>,
-  runId: string,
+export const automation = async <S extends NodeSchemas, ExContext>(
+  {
+    event,
+    step,
+    runId,
+    logger,
+  }: Context<
+    Inngest<{
+      id: string;
+    }>,
+    string,
+    {
+      logger: Logger;
+    }
+  >,
   nodeSchemas: S,
-  nodeFunctions: NodeFunctions<S, Context & ExecutionContext>,
-  logger: winston.Logger,
+  nodeFunctions: NodeFunctions<S, ExContext & ExecutionContext>,
   getWorkflowData: GetWorkflowData,
 ) => {
   const eventId = event.id;
   if (eventId === undefined) {
     throw new NonRetriableError('Event ID is undefined');
   }
-  const contextData: ExecutionContext & Context = {
+  const contextData: ExecutionContext & ExContext = {
     ...(event.data as {
       workflowId: string;
-    } & Context),
+    } & ExContext),
     runId,
     eventId,
   };
@@ -234,7 +235,6 @@ export const automation = async <TClient extends Inngest.Any, S extends NodeSche
         await Promise.all(
           dependencies.map((dep) =>
             step.waitForEvent(buildWaitStepId(contextData, dep.sourceNodeId, nodeId), {
-              // @ts-ignore Don't know why ts is complaining here
               event: generateEventName(contextData, dep.sourceNodeId),
               timeout: '1y',
             }),
@@ -273,7 +273,6 @@ export const automation = async <TClient extends Inngest.Any, S extends NodeSche
         if (hasDependencyFailure) {
           setFailureResult(resultMap, nodeId, 'Conditional dependency failed');
           await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
-            // @ts-ignore Don't know why ts is complaining here
             name: generateEventName(contextData, nodeId),
             data: { reason: 'Dependency failure' },
           });

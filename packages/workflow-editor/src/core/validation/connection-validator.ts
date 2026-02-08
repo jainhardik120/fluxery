@@ -5,6 +5,8 @@ import { isJsonSchemaSubset } from './schema-validator';
 
 import type { Edge, Node, NodeSchemas } from '@workflow-editor/types';
 
+import { isEventHandle } from '../utils';
+
 const filterEdges = (edges: Edge[], nodeId?: string, type?: 'source' | 'target') => {
   if (nodeId === undefined) {
     return edges;
@@ -69,12 +71,18 @@ export const validateConnection = (
   if (sourceNodeType === undefined || targetNodeType === undefined) {
     return false;
   }
-  const sourceNodeSchema = nodeSchemas[sourceNodeType];
+  let sourceNodeSchema = nodeSchemas[sourceNodeType]?.output;
+  let { sourceHandle } = edge;
+  const isEvent = isEventHandle(edge.sourceHandle);
+  if (isEvent.isEvent) {
+    sourceNodeSchema = nodeSchemas[sourceNodeType]?.events?.[isEvent.eventName]?.data;
+    sourceHandle = isEvent.eventHandle;
+  }
   const targetNodeSchema = nodeSchemas[targetNodeType];
   if (sourceNodeSchema === undefined || targetNodeSchema === undefined) {
     return false;
   }
-  const sourceSchema = z.toJSONSchema(sourceNodeSchema.output).properties?.[edge.sourceHandle];
+  const sourceSchema = z.toJSONSchema(sourceNodeSchema).properties?.[sourceHandle];
   const targetSchema = z.toJSONSchema(targetNodeSchema.input).properties?.[edge.targetHandle];
   if (sourceSchema === undefined || targetSchema === undefined) {
     return false;

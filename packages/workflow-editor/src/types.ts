@@ -2,29 +2,8 @@ import { type Node as XYNode, type Edge as XYEdge } from '@xyflow/react';
 
 import type { GetRunQuery } from './graphql/graphql';
 import type { getRuns } from './graphql/helpers';
+import type { Logger } from 'inngest';
 import type { z } from 'zod';
-
-export type ExecutionContext = {
-  workflowId: string;
-  runId: string;
-  eventId: string;
-};
-
-export type NodeDefinition<
-  I extends z.ZodType,
-  O extends z.ZodType,
-  Context extends ExecutionContext,
-  E extends Record<string, NodeEvent> | undefined,
-> = {
-  input: I;
-  output: O;
-  events: E;
-  fn: (
-    input: z.infer<I>,
-    context: Context,
-    events: NodeEventEmitters<E>,
-  ) => Promise<z.infer<O>> | z.infer<O>;
-};
 
 export type Node = XYNode;
 export type Edge = XYEdge;
@@ -90,16 +69,40 @@ export type SpecialFields = Record<
 export type NodeEventEmitters<E extends Record<string, NodeEvent> | undefined> =
   E extends Record<string, NodeEvent> ? { [EventName in keyof E]: string } : Record<string, never>;
 
+export type ExecutionContext = {
+  workflowId: string;
+  runId: string;
+  eventId: string;
+};
+
 export type NodeFunction<
   S extends NodeSchemas,
   K extends keyof S,
   Context extends ExecutionContext,
 > = (
-  input: z.infer<S[K]['input']>,
+  input: z.output<S[K]['input']>,
   context: Context,
   events: NodeEventEmitters<S[K]['events']>,
-) => z.infer<S[K]['output']> | Promise<z.infer<S[K]['output']>>;
+  logger: Logger,
+) => z.output<S[K]['output']> | Promise<z.output<S[K]['output']>>;
 
+export type NodeDefinition<
+  _S extends NodeSchemas,
+  I extends z.ZodType,
+  O extends z.ZodType,
+  Context extends ExecutionContext,
+  E extends Record<string, NodeEvent> | undefined,
+> = {
+  input: I;
+  output: O;
+  events: E;
+  fn: (
+    input: z.output<I>,
+    context: Context,
+    events: NodeEventEmitters<E>,
+    logger: Logger,
+  ) => z.output<O> | Promise<z.output<O>>;
+};
 export type NodeFunctions<S extends NodeSchemas, Context extends ExecutionContext> = {
   [K in keyof S]: NodeFunction<S, K, Context>;
 };

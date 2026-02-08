@@ -2,6 +2,9 @@ import _ from 'lodash';
 
 import type { DependencyInfo, Node, ExecutionResult } from '@workflow-editor/types';
 
+export const buildNodeEventId = (nodeId: string, eventName: string) => {
+  return `${nodeId}###${eventName}`;
+};
 export const buildNodeInput = (
   node: Node,
   dependencies: DependencyInfo[],
@@ -13,11 +16,18 @@ export const buildNodeInput = (
     if (dep.targetHandle === 'trigger') {
       continue;
     }
-    const sourceResult = resultMap.get(dep.sourceNodeId);
+    let resultId = dep.sourceNodeId;
+    let sourceKey = dep.sourceHandle;
+    const isEvent = isEventHandle(dep.sourceHandle);
+    if (isEvent.isEvent) {
+      resultId = buildNodeEventId(dep.sourceNodeId, isEvent.eventName);
+      sourceKey = isEvent.eventHandle;
+    }
+    const sourceResult = resultMap.get(resultId);
     if (sourceResult?.success === true) {
       const sourceData = sourceResult.data as Record<string, unknown>;
-      if (dep.sourceHandle in sourceData) {
-        input[dep.targetHandle] = sourceData[dep.sourceHandle];
+      if (sourceKey in sourceData) {
+        input[dep.targetHandle] = sourceData[sourceKey];
       }
     }
   }

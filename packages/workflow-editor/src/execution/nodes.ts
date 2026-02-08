@@ -24,5 +24,5 @@ export const nodes = <S extends NodeSchemas, Context extends ExecutionContext>(
     ]),
   ) as unknown as Record<
     string,
-    NodeDefinition<z.ZodType, z.ZodType, Context, Record<string, NodeEvent> | undefined>
+    NodeDefinition<S, z.ZodType, z.ZodType, Context, Record<string, NodeEvent> | undefined>
   >;

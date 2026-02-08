@@ -42,7 +42,7 @@ export const nodeSchemas = {
       value: z.string().meta({ specialField: 'example' }),
     }),
     output: z.object({
-      result: z.string(),
+      result: z.enum(['value1', 'value2']),
     }),
     category: NodeCategory.Custom,
     description: 'A custom input node that accepts a string value',

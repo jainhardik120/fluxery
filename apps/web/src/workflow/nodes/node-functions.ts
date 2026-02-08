@@ -26,7 +26,7 @@ export const nodeFns = defineNodeFunctions<
     return { result: new Date().getTime() };
   },
   [NodeType.CustomInput]: (input) => {
-    return { result: input.value };
+    return { result: input.value as 'value1' | 'value2' };
   },
   [NodeType.GenerateTicket]: (_input, _context, events) => {
     const randomId = crypto.getRandomValues(new Uint32Array(1))[0];
