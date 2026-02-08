@@ -98,7 +98,6 @@ export const validateWorkflow = (
   const errors: string[] = [];
   const nodeTypes = Object.keys(nodeSchemas);
   if (nodes.length === 0) {
-    errors.push('Workflow has no nodes');
     return { valid: true, dependencyMap: {} };
   }
   let dependencyMap: Partial<Record<string, DependencyInfo[]>> = {};
@@ -122,7 +121,7 @@ export const validateWorkflow = (
       errors.push(`Node '${node.id}' is missing type`);
       continue;
     }
-    const nodeName = typeof node.data.label === 'string' ? node.data.label : node.id;
+    const nodeName = node.id;
     if (!nodeTypes.includes(nodeType)) {
       errors.push(`Node '${nodeName}' has invalid type: ${nodeType}`);
       continue;

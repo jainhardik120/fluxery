@@ -5,7 +5,9 @@ import type { getRuns } from './graphql/helpers';
 import type { Logger } from 'inngest';
 import type { z } from 'zod';
 
-export type Node = XYNode;
+export type Node = XYNode<{
+  configuration?: Record<string, unknown> | undefined | null;
+}>;
 export type Edge = XYEdge;
 export type WorkflowData = {
   nodes: Node[];

@@ -1,6 +1,12 @@
 import { buildNodeEventId, buildNodeInput, isEventHandle } from '@workflow-editor/core/utils';
 import { validateWorkflow } from '@workflow-editor/core/validation/workflow-validator';
-import { type Context, type Inngest, type Logger, NonRetriableError } from 'inngest';
+import {
+  type Context,
+  type EventPayload,
+  type Inngest,
+  type Logger,
+  NonRetriableError,
+} from 'inngest';
 
 import { nodes } from './nodes';
 
@@ -101,7 +107,7 @@ const buildWaitStepId = (context: ExecutionContext, sourceNodeId: string, target
 };
 
 const processEventDependencyData = (
-  eventData: { ts: number; data: unknown; id: string } | null,
+  eventData: EventPayload | null,
   dep: DependencyInfo,
   eventName: string,
   workflowNodes: Node[],
@@ -250,13 +256,12 @@ export const automation = async <S extends NodeSchemas, ExContext>(
           eventDeps.map(({ dep, eventName }) =>
             step
               .waitForEvent(buildWaitStepId(contextData, dep.sourceNodeId, nodeId), {
-                // @ts-ignore Don't know why ts is complaining here
                 event: generateEventName(contextData, dep.sourceNodeId, eventName),
                 timeout: '1y',
               })
               .then((eventData) => {
                 processEventDependencyData(
-                  eventData as { ts: number; data: unknown; id: string } | null,
+                  eventData,
                   dep,
                   eventName,
                   workflowChart.nodes as Node[],
@@ -293,14 +298,12 @@ export const automation = async <S extends NodeSchemas, ExContext>(
         );
         resultMap.set(nodeId, result);
         await step.sendEvent(`emit-completion-${eventId}-${workflowId}-${nodeId}`, {
-          // @ts-ignore Don't know why ts is complaining here
           name: generateEventName(contextData, nodeId),
         });
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         setFailureResult(resultMap, nodeId, errorMessage);
         await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
-          // @ts-ignore Don't know why ts is complaining here
           name: generateEventName(contextData, nodeId),
           data: { reason: errorMessage },
         });

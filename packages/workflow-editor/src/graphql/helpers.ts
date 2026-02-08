@@ -21,18 +21,8 @@ import {
 import type { RunTraceSpan } from './types';
 import type { GraphQLClient } from 'graphql-request';
 
-const parseDateSafe = (dateString: unknown) => {
-  if (
-    dateString === null ||
-    dateString === undefined ||
-    dateString === '' ||
-    typeof dateString !== 'string' ||
-    isNaN(Date.parse(dateString))
-  ) {
-    return null;
-  }
-  return new Date(dateString);
-};
+const parseDateSafe = (dateString: unknown) =>
+  z.coerce.date().nullable().catch(null).parse(dateString);
 
 export const getRuns = async (client: GraphQLClient, startTime: Date, workflowId: string) => {
   const variables: GetRunsQueryVariables = {

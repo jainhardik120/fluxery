@@ -1,3 +1,5 @@
+'use client';
+
 import {
   createContext,
   useContext,
@@ -19,6 +21,7 @@ import {
   type OnNodesChange,
   type Connection,
 } from '@xyflow/react';
+import equal from 'fast-deep-equal';
 import { useQueryStates } from 'nuqs';
 import { parseAsString } from 'nuqs/server';
 
@@ -133,10 +136,7 @@ export const FlowContextProvider = ({
       animated: edge.animated,
     }));
     const currentData = { nodes: normalizedNodes, edges: normalizedEdges };
-    if (
-      previousDataRef.current !== null &&
-      JSON.stringify(currentData) === JSON.stringify(previousDataRef.current)
-    ) {
+    if (previousDataRef.current !== null && equal(previousDataRef.current, currentData)) {
       return;
     }
     previousDataRef.current = currentData;
@@ -167,11 +167,12 @@ export const FlowContextProvider = ({
         y: event.clientY,
       });
       skipNextOnDataChangeRef.current = true;
+      const newNodeId = crypto.randomUUID();
       const newNode: Node = {
-        id: `${type}_${Date.now()}`,
+        id: newNodeId,
         type,
         position,
-        data: { label: `${type} node`, configuration: {} },
+        data: { configuration: {} },
       };
       setNodes((nds) => nds.concat(newNode));
     },

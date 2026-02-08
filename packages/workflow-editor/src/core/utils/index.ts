@@ -1,4 +1,6 @@
-import _ from 'lodash';
+import capitalize from 'lodash/capitalize';
+import startCase from 'lodash/startCase';
+import words from 'lodash/words';
 
 import type { DependencyInfo, Node, ExecutionResult } from '@workflow-editor/types';
 
@@ -39,15 +41,15 @@ export const humanizeCamelCase = (input: string) => {
   if (input.length === 0) {
     return '';
   }
-  const words = _.words(_.startCase(input));
+  const wordsArray = words(startCase(input));
   const knownAcronyms = new Set(['ID', 'URL', 'API', 'UUID', 'DB', 'IP', 'UI', 'OS', 'ID']);
-  return words
+  return wordsArray
     .map((word) => {
       const upper = word.toUpperCase();
       if (knownAcronyms.has(upper)) {
         return upper;
       }
-      return _.capitalize(word.toLowerCase());
+      return capitalize(word.toLowerCase());
     })
     .join(' ');
 };
