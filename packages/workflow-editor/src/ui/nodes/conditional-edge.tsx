@@ -13,28 +13,12 @@ import { z } from 'zod';
 
 import { useFlow } from '../flow-context';
 
-export const ConditionalEdge = ({
-  sourceX,
-  sourceY,
-  targetX,
-  targetY,
-  sourcePosition,
-  targetPosition,
-  style = {},
-  markerEnd,
+const ConditionalInput = ({
   source,
   sourceHandleId,
   data,
   id,
-}: EdgeProps) => {
-  const [edgePath, labelX, labelY] = getBezierPath({
-    sourceX,
-    sourceY,
-    sourcePosition,
-    targetX,
-    targetY,
-    targetPosition,
-  });
+}: Pick<EdgeProps, 'source' | 'sourceHandleId' | 'data' | 'id'>) => {
   const {
     flow: { nodes, onEdgesChange, edges },
     nodeSchemas,
@@ -68,6 +52,65 @@ export const ConditionalEdge = ({
     return [];
   }, [sourceNode, sourceHandleId, nodeSchemas]);
 
+  if (edge === undefined || edgeOptions.length === 0) {
+    return null;
+  }
+
+  return (
+    <Select
+      value={data?.configuration === undefined ? undefined : JSON.stringify(data.configuration)}
+      onValueChange={(value) => {
+        const parsed = JSON.parse(value) as unknown as string | boolean | number;
+        onEdgesChange([
+          {
+            type: 'replace',
+            id: id,
+            item: {
+              ...edge,
+              data: {
+                configuration: parsed,
+              },
+            },
+          },
+        ]);
+      }}
+    >
+      <SelectTrigger className="bg-background dark:bg-background dark:hover:bg-background hover:bg-background w-[96px]">
+        <SelectValue placeholder="Select" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          {edgeOptions.map((option) => (
+            <SelectItem key={option.toString()} value={JSON.stringify(option)}>
+              {option.toString()}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+};
+
+export const ConditionalEdge = (props: EdgeProps) => {
+  const {
+    sourceX,
+    sourceY,
+    targetX,
+    targetY,
+    sourcePosition,
+    targetPosition,
+    style = {},
+    markerEnd,
+  } = props;
+  const [edgePath, labelX, labelY] = getBezierPath({
+    sourceX,
+    sourceY,
+    sourcePosition,
+    targetX,
+    targetY,
+    targetPosition,
+  });
+
   return (
     <>
       <BaseEdge markerEnd={markerEnd} path={edgePath} style={style} />
@@ -78,42 +121,7 @@ export const ConditionalEdge = ({
             transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
           }}
         >
-          <Select
-            value={
-              data?.configuration === undefined ? undefined : JSON.stringify(data.configuration)
-            }
-            onValueChange={(value) => {
-              const parsed = JSON.parse(value) as unknown as string | boolean | number;
-              if (edge === undefined) {
-                return;
-              }
-              onEdgesChange([
-                {
-                  type: 'replace',
-                  id: id,
-                  item: {
-                    ...edge,
-                    data: {
-                      configuration: parsed,
-                    },
-                  },
-                },
-              ]);
-            }}
-          >
-            <SelectTrigger className="bg-background dark:bg-background dark:hover:bg-background hover:bg-background w-[96px]">
-              <SelectValue placeholder="Select" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {edgeOptions.map((option) => (
-                  <SelectItem key={option.toString()} value={JSON.stringify(option)}>
-                    {option.toString()}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          <ConditionalInput {...props} />
         </div>
       </EdgeLabelRenderer>
     </>

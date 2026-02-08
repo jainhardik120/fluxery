@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { type NodeRunDetails, NodeRunStatus } from '@workflow-editor/types';
 import { z } from 'zod';
 
@@ -19,6 +18,7 @@ import {
   GetRunDocument,
 } from './graphql';
 
+import type { RunTraceSpan } from './types';
 import type { GraphQLClient } from 'graphql-request';
 
 const parseDateSafe = (dateString: unknown) => {
@@ -64,27 +64,6 @@ export const getRuns = async (client: GraphQLClient, startTime: Date, workflowId
       };
     })
     .filter((run): run is NonNullable<typeof run> => run !== undefined);
-};
-
-type RunTraceSpan = {
-  __typename?: 'RunTraceSpan';
-  name: string;
-  status: RunTraceSpanStatus;
-  attempts?: number | null;
-  queuedAt: any;
-  startedAt?: any;
-  endedAt?: any;
-  outputID?: string | null;
-  childrenSpans: Array<{
-    __typename?: 'RunTraceSpan';
-    name: string;
-    status: RunTraceSpanStatus;
-    attempts?: number | null;
-    queuedAt: any;
-    startedAt?: any;
-    endedAt?: any;
-    outputID?: string | null;
-  }>;
 };
 
 export const getNodeRunStatus = (
