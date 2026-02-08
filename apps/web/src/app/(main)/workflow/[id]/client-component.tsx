@@ -73,7 +73,7 @@ const WorkflowClientComponent = ({
         runId: runId ?? '',
       },
       {
-        enabled: runId !== null,
+        enabled: runId !== undefined,
         refetchInterval: (data) =>
           data.state.data?.status === FunctionRunStatus.Running ||
           data.state.data?.status === FunctionRunStatus.Queued
