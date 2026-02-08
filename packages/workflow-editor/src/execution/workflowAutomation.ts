@@ -94,6 +94,61 @@ const checkDependencyFailure = (
   return false;
 };
 
+const setFailureResult = (
+  resultMap: Map<string, ExecutionResult>,
+  id: string,
+  error: string,
+): void => {
+  resultMap.set(id, { id, success: false, error });
+};
+
+const buildWaitStepId = (context: ExecutionContext, sourceNodeId: string, targetNodeId: string) => {
+  return `wait-for-${context.eventId}-${context.workflowId}-${sourceNodeId}-dep-${targetNodeId}`;
+};
+
+const processEventDependencyData = (
+  eventData: { ts: number; data: unknown; id: string } | null,
+  dep: DependencyInfo,
+  eventName: string,
+  workflowNodes: Node[],
+  nodeSchemas: NodeSchemas,
+  resultMap: Map<string, ExecutionResult>,
+): void => {
+  const nodeEventId = buildNodeEventId(dep.sourceNodeId, eventName);
+
+  if (eventData === null) {
+    setFailureResult(
+      resultMap,
+      nodeEventId,
+      `Timeout waiting for event ${eventName} from node ${dep.sourceNodeId}`,
+    );
+    return;
+  }
+
+  const sourceNodeType = workflowNodes.find((n) => n.id === dep.sourceNodeId)?.type;
+  if (sourceNodeType === undefined) {
+    setFailureResult(
+      resultMap,
+      nodeEventId,
+      `Source node type not found for node ${dep.sourceNodeId}`,
+    );
+    return;
+  }
+
+  const parsedData = nodeSchemas[sourceNodeType]?.events?.[eventName]?.data.safeParse(
+    eventData.data,
+  );
+  if (parsedData?.success === true) {
+    resultMap.set(nodeEventId, { id: nodeEventId, success: true, data: parsedData.data });
+  } else {
+    setFailureResult(
+      resultMap,
+      nodeEventId,
+      `Invalid event data for event ${eventName} from node ${dep.sourceNodeId}: ${parsedData?.error.message}`,
+    );
+  }
+};
+
 const executeNode = async <S extends NodeSchemas, Context extends ExecutionContext>(
   node: Node,
   dependencies: DependencyInfo[],
@@ -178,88 +233,51 @@ export const automation = async <TClient extends Inngest.Any, S extends NodeSche
       if (dependencies.length > 0) {
         await Promise.all(
           dependencies.map((dep) =>
-            step.waitForEvent(
-              `wait-for-${eventId}-${workflowId}-${dep.sourceNodeId}-dep-${nodeId}`,
-              {
-                // @ts-ignore Don't know why ts is complaining here
-                event: generateEventName(contextData, dep.sourceNodeId),
-                timeout: '1y',
-              },
-            ),
+            step.waitForEvent(buildWaitStepId(contextData, dep.sourceNodeId, nodeId), {
+              // @ts-ignore Don't know why ts is complaining here
+              event: generateEventName(contextData, dep.sourceNodeId),
+              timeout: '1y',
+            }),
           ),
         );
+
+        const eventDeps = dependencies.flatMap((dep) => {
+          const event = isEventHandle(dep.sourceHandle);
+          return event.isEvent ? [{ dep, eventName: event.eventName }] : [];
+        });
+
         await Promise.all(
-          dependencies.map((dep) => {
-            const isEvent = isEventHandle(dep.sourceHandle);
-            if (isEvent.isEvent) {
-              return step
-                .waitForEvent(
-                  `wait-for-${eventId}-${workflowId}-${dep.sourceNodeId}-dep-${nodeId}`,
-                  {
-                    // @ts-ignore Don't know why ts is complaining here
-                    event: generateEventName(contextData, dep.sourceNodeId, isEvent.eventName),
-                    timeout: '1y',
-                  },
-                )
-                .then((eventData) => {
-                  const data = eventData as { ts: number; data: unknown; id: string } | null;
-                  const nodeEventId = buildNodeEventId(dep.sourceNodeId, isEvent.eventName);
-                  if (data === null) {
-                    resultMap.set(nodeEventId, {
-                      id: nodeEventId,
-                      success: false,
-                      error: `Timeout waiting for event ${isEvent.eventName} from node ${dep.sourceNodeId}`,
-                    });
-                  } else {
-                    const sourceNodeType = workflowChart.nodes.find(
-                      (n) => n.id === dep.sourceNodeId,
-                    )?.type;
-                    if (sourceNodeType === undefined) {
-                      resultMap.set(nodeEventId, {
-                        id: nodeEventId,
-                        success: false,
-                        error: `Source node type not found for node ${dep.sourceNodeId}`,
-                      });
-                      return eventData;
-                    }
-                    const parsedData = nodeSchemas[sourceNodeType]?.events?.[
-                      isEvent.eventName
-                    ]?.data.safeParse(data.data);
-                    if (parsedData?.success === true) {
-                      resultMap.set(nodeEventId, {
-                        id: nodeEventId,
-                        success: true,
-                        data: parsedData.data,
-                      });
-                    } else {
-                      resultMap.set(nodeEventId, {
-                        id: nodeEventId,
-                        success: false,
-                        error: `Invalid event data for event ${isEvent.eventName} from node ${dep.sourceNodeId}: ${parsedData?.error.message}`,
-                      });
-                    }
-                  }
-                  return eventData;
-                });
-            }
-          }),
+          eventDeps.map(({ dep, eventName }) =>
+            step
+              .waitForEvent(buildWaitStepId(contextData, dep.sourceNodeId, nodeId), {
+                // @ts-ignore Don't know why ts is complaining here
+                event: generateEventName(contextData, dep.sourceNodeId, eventName),
+                timeout: '1y',
+              })
+              .then((eventData) => {
+                processEventDependencyData(
+                  eventData as { ts: number; data: unknown; id: string } | null,
+                  dep,
+                  eventName,
+                  workflowChart.nodes as Node[],
+                  nodeSchemas,
+                  resultMap,
+                );
+                return eventData;
+              }),
+          ),
         );
-        for (const dep of dependencies) {
-          if (checkDependencyFailure(dep, resultMap)) {
-            resultMap.set(nodeId, {
-              id: nodeId,
-              success: false,
-              error: 'Conditional dependency failed',
-            });
-            await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
-              // @ts-ignore Don't know why ts is complaining here
-              name: generateEventName(contextData, nodeId),
-              data: {
-                reason: 'Dependency failure',
-              },
-            });
-            return;
-          }
+        const hasDependencyFailure = dependencies.some((dep) =>
+          checkDependencyFailure(dep, resultMap),
+        );
+        if (hasDependencyFailure) {
+          setFailureResult(resultMap, nodeId, 'Conditional dependency failed');
+          await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
+            // @ts-ignore Don't know why ts is complaining here
+            name: generateEventName(contextData, nodeId),
+            data: { reason: 'Dependency failure' },
+          });
+          return;
         }
       }
       try {
@@ -280,18 +298,12 @@ export const automation = async <TClient extends Inngest.Any, S extends NodeSche
           name: generateEventName(contextData, nodeId),
         });
       } catch (error) {
-        const result: ExecutionResult = {
-          id: nodeId,
-          success: false,
-          error: error instanceof Error ? error.message : 'Unknown error',
-        };
-        resultMap.set(nodeId, result);
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        setFailureResult(resultMap, nodeId, errorMessage);
         await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
           // @ts-ignore Don't know why ts is complaining here
           name: generateEventName(contextData, nodeId),
-          data: {
-            reason: result.error,
-          },
+          data: { reason: errorMessage },
         });
       }
     }),
