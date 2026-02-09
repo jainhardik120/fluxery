@@ -1,5 +1,10 @@
 import { defaultShouldDehydrateQuery, QueryClient } from '@tanstack/react-query';
-import { loggerLink, httpBatchStreamLink, splitLink, httpSubscriptionLink } from '@trpc/client';
+import {
+  loggerLink,
+  splitLink,
+  httpSubscriptionLink,
+  httpBatchLink,
+} from '@trpc/client';
 import { SuperJSON } from 'superjson';
 
 import { MILLISECONDS_IN_SECONDS, SECONDS_IN_MINUTE } from '@/lib/constants';
@@ -34,7 +39,7 @@ export const links = [
       transformer: SuperJSON,
       url: `/api/trpc`,
     }),
-    false: httpBatchStreamLink({
+    false: httpBatchLink({
       transformer: SuperJSON,
       url: `${getBaseUrl()}/api/trpc`,
       headers: () => {

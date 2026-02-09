@@ -28,7 +28,10 @@ const timingMiddleware = t.middleware(async ({ next, path }) => {
   return result;
 });
 
-export const createTRPCContext = (opts: { headers: Headers }) => {
+export const createTRPCContext = (opts: {
+  headers: Headers;
+  setHeader: (key: string, value: string) => Promise<void>;
+}) => {
   return {
     ...opts,
     db: db,
@@ -39,8 +42,19 @@ export const createTRPCRouter = t.router;
 
 export const { createCallerFactory } = t;
 
+const SET_COOKIE_HEADER = 'set-cookie';
+
 export const protectedProcedure = t.procedure.use(timingMiddleware).use(async ({ ctx, next }) => {
-  const session = await auth.api.getSession({ headers: ctx.headers });
+  const { response: session, headers } = await auth.api.getSession({
+    headers: ctx.headers,
+    returnHeaders: true,
+  });
+  if (headers.get(SET_COOKIE_HEADER) !== null) {
+    const setCookieValue = headers.get(SET_COOKIE_HEADER);
+    if (setCookieValue !== null) {
+      await ctx.setHeader(SET_COOKIE_HEADER, setCookieValue);
+    }
+  }
   if (session === null) {
     throw new TRPCError({ code: 'UNAUTHORIZED' });
   }
