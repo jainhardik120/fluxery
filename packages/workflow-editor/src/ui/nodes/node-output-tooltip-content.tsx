@@ -11,7 +11,7 @@ const NodeOutputTooltipContent = ({ tooltipDisplayed }: { tooltipDisplayed?: boo
 
   const { data: outputData } = useQuery({
     queryKey: ['nodeRunDetails', selectedRunId, nodeId],
-    queryFn: () => getNodeRunDetails(selectedRunId ?? '', nodeId ?? ''),
+    queryFn: () => getNodeRunDetails({ runId: selectedRunId ?? '', nodeId: nodeId ?? '' }),
     enabled: tooltipDisplayed === true && selectedRunId !== undefined && nodeId !== null,
   });
 

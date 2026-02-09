@@ -1,11 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 
 import dynamic from 'next/dynamic';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { FunctionRunStatus, validateWorkflow, type WorkflowData } from '@workflow-editor';
+import { validateWorkflow, type WorkflowData } from '@workflow-editor';
 import { FlowContextProvider } from '@workflow-editor/ui';
 import { Button } from '@workspace/ui/components/button';
 import { Skeleton } from '@workspace/ui/components/skeleton';
@@ -16,7 +16,7 @@ import { useDebouncedCallback } from 'use-debounce';
 
 import { HeaderPortal } from '@/components/header-portal';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
-import { api, useTRPCMutation, useTRPCQuery } from '@/server/react';
+import { api, useTRPCMutation } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 import { specialFields } from '@/workflow/nodes/special-fields';
@@ -27,11 +27,6 @@ const FlowEditor = dynamic(() => import('@workflow-editor/ui').then((mod) => mod
 });
 type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
 
-const RUNS_POLL_INTERVAL = 2000;
-const RUN_POLL_WAIT = 500;
-const RUNS_POLL_INTERVAL_LONG = 5000;
-const RUN_POLL_INTERVAL = 400;
-
 const WorkflowClientComponent = ({
   workflowId,
   flowData,
@@ -41,49 +36,7 @@ const WorkflowClientComponent = ({
 }) => {
   const getUploadUrlMutation = useTRPCMutation((api) => api.flow.getUploadUrl.mutationOptions());
   const [runId, setRunId] = useState<string | undefined>(undefined);
-  const shouldOpenNextRun = useRef(false);
-  const { data: workflowRuns, refetch: refetchRuns } = useTRPCQuery((api) =>
-    api.flowRuns.getRuns.queryOptions(
-      {
-        startTime: new Date(0),
-        workflowId: workflowId,
-      },
-      {
-        refetchInterval: (data) =>
-          data.state.data?.find((run) => run.status === FunctionRunStatus.Running) !== undefined
-            ? RUNS_POLL_INTERVAL
-            : RUNS_POLL_INTERVAL_LONG,
-      },
-    ),
-  );
-
-  useEffect(() => {
-    if (shouldOpenNextRun.current && workflowRuns !== undefined) {
-      shouldOpenNextRun.current = false;
-      const foundRunId = workflowRuns.find((run) => run.status === FunctionRunStatus.Running)?.id;
-      if (foundRunId !== undefined && foundRunId !== '') {
-        setRunId(foundRunId);
-      }
-    }
-  }, [workflowRuns]);
-
-  const { data: runData } = useTRPCQuery((trpc) =>
-    trpc.flowRuns.getRun.queryOptions(
-      {
-        runId: runId ?? '',
-      },
-      {
-        enabled: runId !== undefined,
-        refetchInterval: (data) =>
-          data.state.data?.status === FunctionRunStatus.Running ||
-          data.state.data?.status === FunctionRunStatus.Queued
-            ? RUN_POLL_INTERVAL
-            : false,
-      },
-    ),
-  );
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('Saved');
-
   const saveToS3 = useCallback(
     async (data: WorkflowData) => {
       setSaveStatus('Saving');
@@ -165,9 +118,6 @@ const WorkflowClientComponent = ({
         throw new Error(body.error ?? 'Failed to run workflow');
       }
       toast.success('Workflow run successfully');
-      await new Promise((resolve) => setTimeout(resolve, RUN_POLL_WAIT));
-      shouldOpenNextRun.current = true;
-      await refetchRuns();
     } catch (error) {
       toast.error(`${(error as Error).message}`);
     }
@@ -185,18 +135,28 @@ const WorkflowClientComponent = ({
         </Button>
       </HeaderPortal>
       <FlowContextProvider
-        getNodeRunDetails={async (runId, nodeId) => {
-          return apiUtils.flowRuns.getNodeRunDetails.fetch({ runId, nodeId });
+        getNodeRunDetails={(opts) => {
+          return apiUtils.flowRuns.getNodeRunDetails.fetch(opts, {
+            staleTime: 100,
+          });
+        }}
+        getRunDetails={(opts) => {
+          return apiUtils.flowRuns.getRun.fetch(opts, {
+            staleTime: 100,
+          });
+        }}
+        getRuns={(opts) => {
+          return apiUtils.flowRuns.getRuns.fetch(opts, {
+            staleTime: 100,
+          });
         }}
         initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
         nodeSchemas={memoizedNodeSchemas}
         queryClient={queryClient}
-        runData={runData}
         selectedRunId={runId}
         setRunId={setRunId}
         specialFields={specialFields}
         workflowId={workflowId}
-        workflowRuns={workflowRuns}
         onDataChange={onDataChange}
       >
         <FlowEditor theme={(resolvedTheme ?? 'system') as 'light' | 'dark' | 'system'} />

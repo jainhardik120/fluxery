@@ -1,4 +1,4 @@
-import { automation } from '@workflow-editor';
+import { automation, type InferContext } from '@workflow-editor';
 import { Inngest } from 'inngest';
 
 import { db } from '@/db';
@@ -22,3 +22,11 @@ export const workflowAutomation = inngest.createFunction(
     return automation(context, nodeSchemas, nodeFns, (id) => getWorkflowData(id, db));
   },
 );
+
+export const triggerWorkflow = async (data: InferContext<typeof nodeFns, typeof nodeSchemas>) => {
+  const eventData = await inngest.send({
+    name: `workflow-automation${env.NODE_ENV === 'development' ? '-dev' : ''}`,
+    data: data,
+  });
+  return eventData.ids[0];
+};

@@ -5,6 +5,7 @@ import { treeifyError, ZodError } from 'zod';
 import { db } from '@/db';
 import { auth } from '@/lib/auth';
 import logger from '@/lib/logger';
+import { withRequestContext } from '@/lib/request-context';
 
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: superjson,
@@ -17,16 +18,18 @@ const t = initTRPC.context<typeof createTRPCContext>().create({
   }),
 });
 
-const timingMiddleware = t.middleware(async ({ next, path }) => {
-  const start = Date.now();
-  const result = await next();
-  const end = Date.now();
-  logger.info(`TRPC ${path} took ${end - start}ms to execute`, {
-    path,
-    durationMs: end - start,
-  });
-  return result;
-});
+const timingMiddleware = t.middleware(
+  withRequestContext(async ({ next, path }) => {
+    const start = Date.now();
+    const result = await next();
+    const end = Date.now();
+    logger.info(`TRPC ${path} took ${end - start}ms to execute`, {
+      path,
+      durationMs: end - start,
+    });
+    return result;
+  }),
+);
 
 export const createTRPCContext = (opts: {
   headers: Headers;

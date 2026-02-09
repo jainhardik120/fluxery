@@ -1,3 +1,4 @@
+import { FunctionRunStatus } from '@workflow-editor/graphql/graphql';
 import { Badge } from '@workspace/ui/components/badge';
 import { ScrollArea } from '@workspace/ui/components/scroll-area';
 import { format } from 'date-fns';
@@ -6,15 +7,16 @@ import { useFlow } from '../flow-context';
 
 const dateFormat = 'MMM d, h:mm:ss a';
 
-const getStatusVariant = (status: string) => {
+const getStatusVariant = (status: FunctionRunStatus) => {
   switch (status) {
-    case 'COMPLETED':
+    case FunctionRunStatus.Completed:
       return 'default';
-    case 'FAILED':
+    case FunctionRunStatus.Failed:
+    case FunctionRunStatus.Cancelled:
       return 'destructive';
-    case 'RUNNING':
+    case FunctionRunStatus.Running:
       return 'secondary';
-    default:
+    case FunctionRunStatus.Queued:
       return 'outline';
   }
 };
@@ -45,7 +47,7 @@ export const RunsTab = () => {
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-start">
-                  <Badge variant={getStatusVariant(run.status as string)}>{run.status}</Badge>
+                  <Badge variant={getStatusVariant(run.status)}>{run.status}</Badge>
                 </div>
 
                 <div className="text-muted-foreground space-y-1 text-xs">

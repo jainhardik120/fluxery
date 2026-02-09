@@ -3,12 +3,7 @@ import { z } from 'zod';
 
 import { db } from '@/db';
 import { flows } from '@/db/schema';
-import { env } from '@/lib/env';
-import { inngest } from '@/workflow/execution/client';
-import type { nodeFns } from '@/workflow/nodes/node-functions';
-import type { nodeSchemas } from '@/workflow/nodes/node-schemas';
-
-import type { InferContext } from '@workflow-editor';
+import { triggerWorkflow } from '@/workflow/execution/client';
 
 const inputSchema = z.object({
   id: z.uuid(),
@@ -24,18 +19,15 @@ export const POST = async (req: Request) => {
     return new Response('Workflow not found', { status: 404 });
   }
   try {
-    await inngest.send({
-      name: `workflow-automation${env.NODE_ENV === 'development' ? '-dev' : ''}`,
-      data: {
-        workflowId: input.data.id,
-        userId: foundWorkflow[0]?.userId ?? '',
-      } satisfies InferContext<typeof nodeFns, typeof nodeSchemas>,
+    const eventOutput = await triggerWorkflow({
+      workflowId: input.data.id,
+      userId: foundWorkflow[0]?.userId ?? '',
     });
+    return Response.json({ success: true, eventId: eventOutput });
   } catch (error) {
     return Response.json(
       { error: `Failed to trigger workflow : ${(error as Error).message}` },
       { status: 500 },
     );
   }
-  return Response.json({ success: true });
 };

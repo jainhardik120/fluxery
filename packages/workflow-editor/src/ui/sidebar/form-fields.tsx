@@ -226,6 +226,9 @@ const QueriedSpecialField = (
 
 const SpecialField = (props: SpecialFieldProps) => {
   const { specialFields } = useFlow();
+  if (specialFields === undefined) {
+    return null;
+  }
   const specialFieldConfig = specialFields[props.specialField];
   if (specialFieldConfig === undefined) {
     return null;

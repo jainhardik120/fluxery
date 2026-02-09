@@ -4,6 +4,7 @@ import { type FetchCreateContextFnOptions, fetchRequestHandler } from '@trpc/ser
 import setCookieParser from 'set-cookie-parser';
 
 import logger from '@/lib/logger';
+import { withRequestContext } from '@/lib/request-context';
 import { appRouter } from '@/server/routers';
 import { createTRPCContext } from '@/server/trpc';
 
@@ -33,7 +34,7 @@ const createContext = (req: Request, opts: FetchCreateContextFnOptions) => {
   });
 };
 
-const handler = (req: Request) =>
+const handler = withRequestContext((req: Request) =>
   fetchRequestHandler({
     endpoint: '/api/trpc',
     req,
@@ -42,6 +43,7 @@ const handler = (req: Request) =>
     onError: ({ path, error }) => {
       logger.error(`tRPC failed on ${path ?? '<no-path>'}: ${error.message}`);
     },
-  });
+  }),
+);
 
 export { handler as GET, handler as POST };

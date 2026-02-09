@@ -10,8 +10,9 @@ import {
   useMemo,
 } from 'react';
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { validateConnection } from '@workflow-editor/core/validation/connection-validator';
+import { FunctionRunStatus } from '@workflow-editor/graphql/graphql';
 import {
   useNodesState,
   useEdgesState,
@@ -47,20 +48,23 @@ type FlowProps = {
   isValidConnection: (edge: Connection | Edge) => boolean;
 };
 
+type ContextProps = {
+  workflowId: string;
+  nodeSchemas: NodeSchemas;
+  specialFields?: SpecialFields;
+  selectedRunId?: string;
+  setRunId: (runId: string | undefined) => void;
+  getNodeRunDetails: (opts: { runId: string; nodeId: string }) => Promise<NodeRunDetails>;
+};
+
 type FlowEditorContextType = {
   setType: (t: string | null) => void;
   setEdges: React.Dispatch<React.SetStateAction<Edge[]>>;
   selectedNode: string | null;
-  workflowId: string;
   workflowRuns?: WorkflowRun[];
   runData?: WorkflowRunData;
   flow: FlowProps;
-  selectedRunId?: string;
-  setRunId: (runId: string | undefined) => void;
-  nodeSchemas: NodeSchemas;
-  specialFields: SpecialFields;
-  getNodeRunDetails: (runId: string, nodeId: string) => Promise<NodeRunDetails>;
-};
+} & ContextProps;
 
 const FlowEditorContext = createContext<FlowEditorContextType | null>(null);
 
@@ -68,28 +72,19 @@ type FlowContextProviderProps = {
   children: React.ReactNode;
   initialData?: WorkflowData;
   onDataChange?: (d: WorkflowData) => void;
-  workflowId: string;
-  workflowRuns?: WorkflowRun[];
-  runData?: WorkflowRunData;
-  nodeSchemas: NodeSchemas;
-  specialFields?: SpecialFields;
-  getNodeRunDetails: (runId: string, nodeId: string) => Promise<NodeRunDetails>;
-  selectedRunId?: string;
-  setRunId: (runId: string | undefined) => void;
-};
+  getRuns: (opts: { startTime: Date; workflowId: string }) => Promise<WorkflowRun[]>;
+  getRunDetails: (opts: { runId: string }) => Promise<WorkflowRunData>;
+} & ContextProps;
+
+const RUNS_POLL_INTERVAL = 2000;
+const RUNS_POLL_INTERVAL_LONG = 5000;
+const RUN_POLL_INTERVAL = 400;
 
 const FlowContextProviderChild = ({
   children,
   initialData,
   onDataChange,
-  workflowId,
-  workflowRuns,
-  runData,
-  nodeSchemas,
-  specialFields = {},
-  getNodeRunDetails,
-  setRunId,
-  selectedRunId,
+  ...rest
 }: FlowContextProviderProps) => {
   const [type, setType] = useState<string | null>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
@@ -183,29 +178,49 @@ const FlowContextProviderChild = ({
 
   const isValidConnection = useCallback(
     (edge: Connection | Edge) => {
-      return validateConnection(edge, nodes, edges, nodeSchemas);
+      return validateConnection(edge, nodes, edges, rest.nodeSchemas);
     },
-    [edges, nodes, nodeSchemas],
+    [edges, nodes, rest.nodeSchemas],
   );
 
   const selectedNode = useMemo(() => {
     return nodes.find((node) => node.selected === true)?.id ?? null;
   }, [nodes]);
 
+  const { data: runData } = useQuery({
+    queryKey: ['runDetails', rest.selectedRunId],
+    queryFn: () => rest.getRunDetails({ runId: rest.selectedRunId ?? '' }),
+    enabled: rest.selectedRunId !== undefined,
+    refetchInterval: (data) =>
+      data.state.data?.status === FunctionRunStatus.Running ||
+      data.state.data?.status === FunctionRunStatus.Queued
+        ? RUN_POLL_INTERVAL
+        : false,
+  });
+
+  const { data: workflowRuns } = useQuery({
+    queryKey: ['runs', rest.workflowId],
+    queryFn: () =>
+      rest.getRuns({
+        startTime: new Date(0),
+        workflowId: rest.workflowId,
+      }),
+    refetchInterval: (data) => {
+      return data.state.data?.find((run) => run.status === FunctionRunStatus.Running) !== undefined
+        ? RUNS_POLL_INTERVAL
+        : RUNS_POLL_INTERVAL_LONG;
+    },
+  });
+
   return (
     <FlowEditorContext.Provider
       value={{
+        ...rest,
         setType,
         setEdges,
         selectedNode,
-        workflowId,
-        workflowRuns,
         runData,
-        nodeSchemas,
-        specialFields,
-        selectedRunId,
-        setRunId,
-        getNodeRunDetails,
+        workflowRuns,
         flow: {
           nodes,
           onNodesChange,
