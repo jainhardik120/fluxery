@@ -26,7 +26,7 @@ import {
 } from '@xyflow/react';
 import equal from 'fast-deep-equal';
 
-import { createElkLayout, type LayoutEngine } from './layout';
+import { createDagreLayout, type LayoutEngine } from './layout';
 
 import type {
   Node,
@@ -39,7 +39,7 @@ import type {
   NodeRunDetails,
 } from '@workflow-editor/types';
 
-const defaultLayoutEngine = createElkLayout();
+const defaultLayoutEngine = createDagreLayout();
 
 type FlowProps = {
   nodes: Node[];
