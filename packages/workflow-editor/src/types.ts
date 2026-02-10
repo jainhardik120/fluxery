@@ -50,9 +50,9 @@ export type NodeEvent = {
   data: z.ZodObject;
 };
 
-export type NodeSchema = {
-  input: z.ZodObject;
-  output: z.ZodObject;
+export type NodeSchema<I extends z.ZodObject = z.ZodObject, O extends z.ZodObject = z.ZodObject> = {
+  input: I;
+  output: O;
   category: string;
   description: string;
   events?: Record<string, NodeEvent>;
@@ -75,6 +75,7 @@ export type ExecutionContext = {
   workflowId: string;
   runId: string;
   eventId: string;
+  invokeTimestamp: Date;
 };
 
 export type NodeFunction<

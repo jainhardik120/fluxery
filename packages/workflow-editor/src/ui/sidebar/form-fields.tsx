@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { humanizeCamelCase } from '@workflow-editor/core/utils';
+import { createDisplayName } from '@workflow-editor/core/utils';
 import { Button } from '@workspace/ui/components/button';
 import { Checkbox } from '@workspace/ui/components/checkbox';
 import { Input } from '@workspace/ui/components/input';
@@ -325,7 +325,7 @@ export const ArrayField = ({
   onItemDelete: (index: number) => void;
   onFieldRemove: () => void;
 }) => {
-  const readableTitle = useMemo(() => humanizeCamelCase(propName), [propName]);
+  const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
   return (
     <div className="space-y-2 border p-3">
       <div className="flex items-center justify-between">
@@ -394,7 +394,7 @@ export const RegularField = ({
   schema: z.core.JSONSchema.JSONSchema;
 }) => {
   const { type, description } = schema;
-  const readableTitle = useMemo(() => humanizeCamelCase(propName), [propName]);
+  const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
   if (type === undefined) {
     return null;
   }

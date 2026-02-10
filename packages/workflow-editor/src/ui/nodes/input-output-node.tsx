@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { humanizeCamelCase } from '@workflow-editor/core/utils/index';
+import { createDisplayName } from '@workflow-editor/core/utils/index';
 import { getNodeRunStatus } from '@workflow-editor/graphql/helpers';
 import { type NodeEvent, NodeRunStatus, type NodeSchema } from '@workflow-editor/types';
 import { Tooltip, TooltipProvider, TooltipTrigger } from '@workspace/ui/components/tooltip';
@@ -16,7 +16,7 @@ import NodeOutputTooltipContent from './node-output-tooltip-content';
 import { useFlow } from '../flow-context';
 
 const InputOutputHandle = ({ propName, type }: { propName: string; type: 'input' | 'output' }) => {
-  const readableTitle = useMemo(() => humanizeCamelCase(propName), [propName]);
+  const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
   return (
     <LabeledHandle
       key={propName}
@@ -30,7 +30,7 @@ const InputOutputHandle = ({ propName, type }: { propName: string; type: 'input'
 };
 
 const EventOutputHandle = ({ propName, eventName }: { propName: string; eventName: string }) => {
-  const readableTitle = useMemo(() => humanizeCamelCase(propName), [propName]);
+  const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
   return (
     <LabeledHandle
       key={propName}
@@ -50,7 +50,7 @@ const NodeEventRenderer = ({
   eventName: string;
   eventSchema: NodeEvent;
 }) => {
-  const readableEventName = useMemo(() => humanizeCamelCase(eventName), [eventName]);
+  const readableEventName = useMemo(() => createDisplayName(eventName), [eventName]);
   const outputJson = useMemo(() => z.toJSONSchema(eventSchema.data), [eventSchema]);
   return (
     <div key={eventName} className="flex flex-col gap-4 border-t py-2">

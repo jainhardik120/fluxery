@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { humanizeCamelCase, isEventHandle } from '@workflow-editor/core/utils';
+import { createDisplayName, isEventHandle } from '@workflow-editor/core/utils';
 import {
   Select,
   SelectContent,
@@ -15,7 +15,7 @@ import { z } from 'zod';
 import { useFlow } from '../flow-context';
 
 const HumanizedString = ({ value }: { value: string }) => {
-  const humanized = useMemo(() => humanizeCamelCase(value), [value]);
+  const humanized = useMemo(() => createDisplayName(value), [value]);
   return <span>{humanized}</span>;
 };
 

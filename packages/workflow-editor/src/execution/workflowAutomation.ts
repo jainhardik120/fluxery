@@ -211,12 +211,14 @@ export const automation = async <S extends NodeSchemas, ExContext>(
   if (eventId === undefined) {
     throw new NonRetriableError('Event ID is undefined');
   }
+  const executionTimestamp = event.ts !== undefined ? new Date(event.ts) : new Date();
   const contextData: ExecutionContext & ExContext = {
     ...(event.data as {
       workflowId: string;
     } & ExContext),
     runId,
     eventId,
+    invokeTimestamp: executionTimestamp,
   };
   const { workflowId } = contextData;
   const workflowChart = await step.run('get-workflow', () =>
@@ -315,10 +317,6 @@ export const automation = async <S extends NodeSchemas, ExContext>(
     results: Object.fromEntries(resultMap),
   };
 };
-
-export const defineNodeFunctions = <S extends NodeSchemas, Context = object>(
-  fnMap: NodeFunctions<S, Context & ExecutionContext>,
-) => fnMap;
 
 export type InferContext<T, S extends NodeSchemas> =
   T extends NodeFunctions<S, infer C>

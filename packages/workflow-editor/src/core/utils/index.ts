@@ -1,8 +1,13 @@
-import capitalize from 'lodash/capitalize';
-import startCase from 'lodash/startCase';
-import words from 'lodash/words';
-
-import type { DependencyInfo, Node, ExecutionResult } from '@workflow-editor/types';
+import type {
+  DependencyInfo,
+  Node,
+  ExecutionResult,
+  NodeSchema,
+  NodeSchemas,
+  NodeFunctions,
+  ExecutionContext,
+} from '@workflow-editor/types';
+import type { z } from 'zod';
 
 export const buildNodeEventId = (nodeId: string, eventName: string) => {
   return `${nodeId}###${eventName}`;
@@ -37,37 +42,94 @@ export const buildNodeInput = (
   return input;
 };
 
-export const humanizeCamelCase = (input: string) => {
+// Common acronyms that should be fully capitalized
+const KNOWN_ACRONYMS = new Set([
+  'ai',
+  'aic',
+  'api',
+  'aws',
+  'cpu',
+  'css',
+  'db',
+  'dns',
+  'gpu',
+  'html',
+  'http',
+  'https',
+  'id',
+  'io',
+  'ip',
+  'iso',
+  'json',
+  'jwt',
+  'os',
+  'pdf',
+  'ram',
+  'rest',
+  'sdk',
+  'smtp',
+  'sql',
+  'ssh',
+  'ssl',
+  'tcp',
+  'tls',
+  'udp',
+  'ui',
+  'uri',
+  'url',
+  'usb',
+  'uuid',
+  'vm',
+  'xml',
+  'yaml',
+]);
+
+export const createDisplayName = (input: string): string => {
   if (input.length === 0) {
     return '';
   }
-  const wordsArray = words(startCase(input));
-  const knownAcronyms = new Set(['ID', 'URL', 'API', 'UUID', 'DB', 'IP', 'UI', 'OS', 'ID']);
-  return wordsArray
+  const words: string[] = [];
+  let currentWord = '';
+
+  for (let i = 0; i < input.length; i++) {
+    const char = input[i];
+
+    if (char === undefined) continue;
+
+    const isDelimiter = char === '-' || char === '_' || char === ' ';
+    const isUpperCase = char === char.toUpperCase() && char !== char.toLowerCase();
+    const prevChar = i > 0 ? input[i - 1] : undefined;
+    const isPrevUpperCase =
+      prevChar?.toUpperCase() === prevChar && prevChar?.toLowerCase() !== prevChar;
+
+    if (isDelimiter) {
+      if (currentWord.length > 0) {
+        words.push(currentWord);
+        currentWord = '';
+      }
+    } else if (isUpperCase && currentWord.length > 0 && i > 0) {
+      const nextChar = input[i + 1];
+      const isNextLower =
+        nextChar?.toLowerCase() === nextChar && nextChar?.toUpperCase() !== nextChar;
+      if (isPrevUpperCase && !(isNextLower && currentWord.toUpperCase() === currentWord)) {
+        currentWord += char;
+      } else {
+        words.push(currentWord);
+        currentWord = char;
+      }
+    } else {
+      currentWord += char;
+    }
+  }
+
+  if (currentWord.length > 0) {
+    words.push(currentWord);
+  }
+  return words
+    .filter((word) => word.length > 0)
     .map((word) => {
-      const upper = word.toUpperCase();
-      if (knownAcronyms.has(upper)) {
-        return upper;
-      }
-      return capitalize(word.toLowerCase());
-    })
-    .join(' ');
-};
-
-const ACRONYMS = new Set(['ai', 'aic', 'id', 'ip', 'url', 'api', 'tcp', 'udp']);
-
-export const createDisplayName = (type: string): string => {
-  return type
-    .split('-')
-    .map((w) => {
-      if (w.length === 0) {
-        return '';
-      }
-      const lower = w.toLowerCase();
-      if (ACRONYMS.has(lower)) {
-        return lower.toUpperCase();
-      }
-      if (lower.length <= 2) {
+      const lower = word.toLowerCase();
+      if (KNOWN_ACRONYMS.has(lower)) {
         return lower.toUpperCase();
       }
       return lower.charAt(0).toUpperCase() + lower.slice(1);
@@ -111,3 +173,17 @@ export const isEventHandle = (
     eventName,
   };
 };
+
+export const defineNodeSchema = <I extends z.ZodObject, O extends z.ZodObject>(
+  schema: NodeSchema<I, O>,
+) => {
+  return schema;
+};
+
+export const defineNodeSchemaRegistry = <S extends NodeSchemas>(schemas: S) => {
+  return schemas;
+};
+
+export const defineNodeFunctions = <S extends NodeSchemas, Context = object>(
+  fnMap: NodeFunctions<S, Context & ExecutionContext>,
+) => fnMap;

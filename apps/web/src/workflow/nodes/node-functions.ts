@@ -1,4 +1,12 @@
-import { defineNodeFunctions } from '@workflow-editor';
+import {
+  ArithmeticNodeFunctions,
+  ConditionalNodeFunctions,
+  StringNodeFunctions,
+  ArrayNodeFunctions,
+  LogicNodeFunctions,
+  DateTimeNodeFunctions,
+} from '@workflow-editor';
+import { defineNodeFunctions } from '@workflow-editor/core/utils';
 
 import { NodeType } from './node-types';
 
@@ -10,6 +18,12 @@ export const nodeFns = defineNodeFunctions<
     userId: string;
   }
 >({
+  ...ArithmeticNodeFunctions,
+  ...ConditionalNodeFunctions,
+  ...StringNodeFunctions,
+  ...ArrayNodeFunctions,
+  ...LogicNodeFunctions,
+  ...DateTimeNodeFunctions,
   [NodeType.SumArrayElements]: (input) => {
     const sum = Object.values(input.elements).reduce((acc, v) => acc + v, 0);
     return { sum };
