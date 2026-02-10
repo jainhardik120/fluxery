@@ -195,10 +195,9 @@ const FlowContextProviderChild = ({
   }, [nodes]);
 
   const onLayout = useCallback(async () => {
-    const { nodes: layoutedNodes, edges: layoutedEdges } = await layoutEngine.layout(nodes, edges);
+    const { nodes: layoutedNodes } = await layoutEngine.layout(nodes, edges);
     setNodes([...layoutedNodes]);
-    setEdges([...layoutedEdges]);
-  }, [nodes, edges, setNodes, setEdges, layoutEngine]);
+  }, [nodes, edges, setNodes, layoutEngine]);
 
   const { data: runData } = useQuery({
     queryKey: ['runDetails', rest.selectedRunId],
