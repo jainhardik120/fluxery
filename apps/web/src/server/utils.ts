@@ -1,10 +1,5 @@
 import { defaultShouldDehydrateQuery, QueryClient } from '@tanstack/react-query';
-import {
-  loggerLink,
-  splitLink,
-  httpSubscriptionLink,
-  httpBatchLink,
-} from '@trpc/client';
+import { loggerLink, splitLink, httpSubscriptionLink, httpBatchLink } from '@trpc/client';
 import { SuperJSON } from 'superjson';
 
 import { MILLISECONDS_IN_SECONDS, SECONDS_IN_MINUTE } from '@/lib/constants';
