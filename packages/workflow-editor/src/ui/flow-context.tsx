@@ -10,6 +10,7 @@ import {
   useMemo,
 } from 'react';
 
+import dagre from '@dagrejs/dagre';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { validateConnection } from '@workflow-editor/core/validation/connection-validator';
 import { FunctionRunStatus } from '@workflow-editor/graphql/graphql';
@@ -23,6 +24,7 @@ import {
   type OnNodesChange,
   type Connection,
   ReactFlowProvider,
+  Position,
 } from '@xyflow/react';
 import equal from 'fast-deep-equal';
 
@@ -36,6 +38,43 @@ import type {
   SpecialFields,
   NodeRunDetails,
 } from '@workflow-editor/types';
+
+const DEFAULT_NODE_WIDTH = 172;
+const DEFAULT_NODE_HEIGHT = 36;
+
+const getLayoutedElements = (nodes: Node[], edges: Edge[]): { nodes: Node[]; edges: Edge[] } => {
+  const dagreGraph = new dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
+  dagreGraph.setGraph({ rankdir: 'LR', nodesep: 100, ranksep: 180 });
+
+  nodes.forEach((node) => {
+    const width = node.measured?.width ?? DEFAULT_NODE_WIDTH;
+    const height = node.measured?.height ?? DEFAULT_NODE_HEIGHT;
+    dagreGraph.setNode(node.id, { width, height });
+  });
+
+  edges.forEach((edge) => {
+    dagreGraph.setEdge(edge.source, edge.target);
+  });
+
+  dagre.layout(dagreGraph);
+
+  const newNodes = nodes.map((node) => {
+    const nodeWithPosition = dagreGraph.node(node.id) as { x: number; y: number };
+    const width = node.measured?.width ?? DEFAULT_NODE_WIDTH;
+    const height = node.measured?.height ?? DEFAULT_NODE_HEIGHT;
+    return {
+      ...node,
+      targetPosition: Position.Left,
+      sourcePosition: Position.Right,
+      position: {
+        x: nodeWithPosition.x - width / 2,
+        y: nodeWithPosition.y - height / 2,
+      },
+    };
+  });
+
+  return { nodes: newNodes, edges };
+};
 
 type FlowProps = {
   nodes: Node[];
@@ -63,6 +102,7 @@ type FlowEditorContextType = {
   selectedNode: string | null;
   workflowRuns?: WorkflowRun[];
   runData?: WorkflowRunData;
+  onLayout: () => void;
   flow: FlowProps;
 } & ContextProps;
 
@@ -187,6 +227,12 @@ const FlowContextProviderChild = ({
     return nodes.find((node) => node.selected === true)?.id ?? null;
   }, [nodes]);
 
+  const onLayout = useCallback(() => {
+    const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(nodes, edges);
+    setNodes([...layoutedNodes]);
+    setEdges([...layoutedEdges]);
+  }, [nodes, edges, setNodes, setEdges]);
+
   const { data: runData } = useQuery({
     queryKey: ['runDetails', rest.selectedRunId],
     queryFn: () => rest.getRunDetails({ runId: rest.selectedRunId ?? '' }),
@@ -221,6 +267,7 @@ const FlowContextProviderChild = ({
         selectedNode,
         runData,
         workflowRuns,
+        onLayout,
         flow: {
           nodes,
           onNodesChange,
