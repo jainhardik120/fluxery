@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { Button } from '@workspace/ui/components/button';
 import { ReactFlow, Controls, Background, Panel } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { ArrowLeftRight } from 'lucide-react';
+import { ArrowLeftRight, Download, FileJson } from 'lucide-react';
 
 import { useFlow } from './flow-context';
 import { ConditionalEdge } from './nodes/conditional-edge';
@@ -16,7 +16,8 @@ const edgeTypes = {
 };
 
 const FlowEditor = ({ theme }: { theme: 'light' | 'dark' | 'system' }) => {
-  const { flow, selectedRunId, setRunId, nodeSchemas, onLayout } = useFlow();
+  const { flow, selectedRunId, setRunId, nodeSchemas, onLayout, exportAsImage, exportAsJson } =
+    useFlow();
   const nnodeTypes = useMemo(() => nodeTypes(nodeSchemas), [nodeSchemas]);
   return (
     <div className="flex h-full w-full">
@@ -37,10 +38,30 @@ const FlowEditor = ({ theme }: { theme: 'light' | 'dark' | 'system' }) => {
               title="Auto layout"
               variant="outline"
               onClick={() => {
-                onLayout();
+                void onLayout();
               }}
             >
               <ArrowLeftRight className="h-4 w-4" />
+            </Button>
+            <Button
+              size="icon"
+              title="Download as image"
+              variant="outline"
+              onClick={() => {
+                void exportAsImage();
+              }}
+            >
+              <Download className="h-4 w-4" />
+            </Button>
+            <Button
+              size="icon"
+              title="Export as JSON"
+              variant="outline"
+              onClick={() => {
+                exportAsJson();
+              }}
+            >
+              <FileJson className="h-4 w-4" />
             </Button>
           </Panel>
           {selectedRunId === undefined ? null : (
