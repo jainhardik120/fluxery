@@ -16,9 +16,11 @@ import {
   type GetEventV2PayloadQueryVariables,
   type GetRunQueryVariables,
   GetRunDocument,
+  GetEventWithRunsDocument,
+  type GetEventWithRunsQueryVariables,
+  type GetEventWithRunsQuery,
 } from './graphql';
 
-import type { RunTraceSpan } from './types';
 import type { GraphQLClient } from 'graphql-request';
 
 const parseDateSafe = (dateString: unknown) =>
@@ -56,30 +58,7 @@ export const getRuns = async (client: GraphQLClient, startTime: Date, workflowId
     .filter((run): run is NonNullable<typeof run> => run !== undefined);
 };
 
-export const getNodeRunStatus = (
-  runData: GetRunQuery['run'],
-  nodeId: string,
-):
-  | {
-      nodeExecutionSpan: RunTraceSpan;
-      nodeCompletionEvent: RunTraceSpan;
-      nodeStatus: NodeRunStatus.Completed;
-    }
-  | {
-      nodeExecutionSpan: RunTraceSpan | null;
-      nodeCompletionEvent: RunTraceSpan;
-      nodeStatus: NodeRunStatus.Failed;
-    }
-  | {
-      nodeExecutionSpan: RunTraceSpan;
-      nodeCompletionEvent: null;
-      nodeStatus: NodeRunStatus.Failing | NodeRunStatus.Running | NodeRunStatus.Retrying;
-    }
-  | {
-      nodeExecutionSpan: null;
-      nodeCompletionEvent: null;
-      nodeStatus: NodeRunStatus.Waiting;
-    } => {
+export const getNodeRunStatus = (runData: GetRunQuery['run'], nodeId: string) => {
   const nodeExecutionSpan = (() => {
     if (runData === undefined) {
       return null;
@@ -99,18 +78,20 @@ export const getNodeRunStatus = (
     );
   })();
   if (nodeCompletionEvent !== null) {
-    if (nodeCompletionEvent.name.startsWith('emit-failure-') || nodeExecutionSpan === null) {
+    if (nodeCompletionEvent.name.startsWith('emit-failure-')) {
       return {
         nodeStatus: NodeRunStatus.Failed,
         nodeExecutionSpan,
         nodeCompletionEvent,
       };
     }
-    return {
-      nodeStatus: NodeRunStatus.Completed,
-      nodeExecutionSpan,
-      nodeCompletionEvent,
-    };
+    if (nodeCompletionEvent.name.startsWith('emit-completion-')) {
+      return {
+        nodeStatus: NodeRunStatus.Completed,
+        nodeExecutionSpan,
+        nodeCompletionEvent,
+      };
+    }
   }
   if (nodeExecutionSpan !== null) {
     if (nodeExecutionSpan.status === RunTraceSpanStatus.Failed) {
@@ -130,6 +111,13 @@ export const getNodeRunStatus = (
       }
       return {
         nodeStatus: NodeRunStatus.Retrying,
+        nodeExecutionSpan,
+        nodeCompletionEvent: null,
+      };
+    }
+    if (nodeExecutionSpan.status === RunTraceSpanStatus.Completed) {
+      return {
+        nodeStatus: NodeRunStatus.Completed,
         nodeExecutionSpan,
         nodeCompletionEvent: null,
       };
@@ -223,7 +211,7 @@ export const getNodeOutputFromRunData = async (
       queuedAt,
       startedAt,
       endedAt,
-      attempts: nodeExecutionSpan.attempts ?? null,
+      attempts: nodeExecutionSpan?.attempts ?? null,
     };
   }
   const executionOutputRawData =
@@ -236,7 +224,7 @@ export const getNodeOutputFromRunData = async (
     queuedAt,
     startedAt,
     endedAt,
-    attempts: nodeExecutionSpan.attempts ?? null,
+    attempts: nodeExecutionSpan?.attempts ?? null,
     output: parsedOutput,
   };
 };
@@ -248,4 +236,17 @@ export const getRunData = async (client: GraphQLClient, runId: string) => {
   };
   const result = await client.request<GetRunQuery, GetRunQueryVariables>(GetRunDocument, variables);
   return result.run;
+};
+
+export const getFunctionRunFromEvent = async (client: GraphQLClient, eventId: string) => {
+  const data = await client.request<GetEventWithRunsQuery, GetEventWithRunsQueryVariables>(
+    GetEventWithRunsDocument,
+    {
+      eventID: eventId,
+    },
+  );
+  if (data.eventV2.runs.length === 0) {
+    return null;
+  }
+  return (data.eventV2.runs[0]?.id as string | null | undefined) ?? null;
 };

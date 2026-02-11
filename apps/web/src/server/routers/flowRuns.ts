@@ -1,4 +1,9 @@
-import { getNodeOutputFromRunData, getRunData, getRuns } from '@workflow-editor';
+import {
+  getFunctionRunFromEvent,
+  getNodeOutputFromRunData,
+  getRunData,
+  getRuns,
+} from '@workflow-editor';
 import { z } from 'zod';
 
 import { inngestGraphQLClient } from '@/lib/graphql-client';
@@ -35,5 +40,14 @@ export const flowRunRouter = createTRPCRouter({
     .query(async ({ input }) => {
       const runData = await getRunData(inngestGraphQLClient, input.runId);
       return getNodeOutputFromRunData(inngestGraphQLClient, runData, input.nodeId);
+    }),
+  getRunIdFromEvent: protectedProcedure
+    .input(
+      z.object({
+        eventId: z.string(),
+      }),
+    )
+    .query(({ input }) => {
+      return getFunctionRunFromEvent(inngestGraphQLClient, input.eventId);
     }),
 });

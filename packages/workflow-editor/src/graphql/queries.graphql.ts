@@ -90,3 +90,29 @@ export const GetEventV2PayloadDocument = gql`
     }
   }
 `;
+
+export const GetEventWithRunsDocument = gql`
+  query GetEventWithRuns($eventID: ULID!) {
+    eventV2(id: $eventID) {
+      name
+      id
+      receivedAt
+      idempotencyKey
+      occurredAt
+      version
+      source {
+        name
+      }
+      runs {
+        status
+        id
+        startedAt
+        endedAt
+        function {
+          name
+          slug
+        }
+      }
+    }
+  }
+`;

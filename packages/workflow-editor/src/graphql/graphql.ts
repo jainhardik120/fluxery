@@ -1,5 +1,4 @@
-import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
-
+import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
@@ -886,6 +885,7 @@ export type SpanMetadata = {
   __typename?: 'SpanMetadata';
   kind: Scalars['SpanMetadataKind']['output'];
   scope: Scalars['SpanMetadataScope']['output'];
+  updatedAt: Scalars['Time']['output'];
   values: Scalars['SpanMetadataValues']['output'];
 };
 
@@ -1124,6 +1124,32 @@ export type GetEventV2PayloadQueryVariables = Exact<{
 export type GetEventV2PayloadQuery = {
   __typename?: 'Query';
   eventV2: { __typename?: 'EventV2'; raw: string };
+};
+
+export type GetEventWithRunsQueryVariables = Exact<{
+  eventID: Scalars['ULID']['input'];
+}>;
+
+export type GetEventWithRunsQuery = {
+  __typename?: 'Query';
+  eventV2: {
+    __typename?: 'EventV2';
+    name: string;
+    id: any;
+    receivedAt: any;
+    idempotencyKey?: string | null;
+    occurredAt: any;
+    version?: string | null;
+    source?: { __typename?: 'EventSource'; name?: string | null } | null;
+    runs: Array<{
+      __typename?: 'FunctionRunV2';
+      status: FunctionRunStatus;
+      id: any;
+      startedAt?: any | null;
+      endedAt?: any | null;
+      function: { __typename?: 'Function'; name: string; slug: string };
+    }>;
+  };
 };
 
 export const TraceDetailsFragmentDoc = {
@@ -1539,3 +1565,82 @@ export const GetEventV2PayloadDocument = {
     },
   ],
 } as unknown as DocumentNode<GetEventV2PayloadQuery, GetEventV2PayloadQueryVariables>;
+export const GetEventWithRunsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'GetEventWithRuns' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'eventID' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'ULID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'eventV2' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'eventID' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'receivedAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'idempotencyKey' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'occurredAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'version' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'source' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'runs' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'startedAt' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'endedAt' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'function' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetEventWithRunsQuery, GetEventWithRunsQueryVariables>;

@@ -10,14 +10,10 @@ const DEFAULT_NODE_HEIGHT = 36;
 
 export type LayoutDirection = 'RIGHT' | 'DOWN';
 
-export type LayoutResult = { nodes: Node[]; };
+export type LayoutResult = { nodes: Node[] };
 
 export interface LayoutEngine {
-  layout: (
-    nodes: Node[],
-    edges: Edge[],
-    direction?: LayoutDirection,
-  ) => Promise<LayoutResult>;
+  layout: (nodes: Node[], edges: Edge[], direction?: LayoutDirection) => Promise<LayoutResult>;
 }
 
 export interface DagreOptions {
@@ -252,7 +248,10 @@ export const createElkLayout = (options: ElkOptions = {}): LayoutEngine => {
   };
 };
 
-export const getLayoutEngine = (name: 'dagre' | 'elk', options?: DagreOptions | ElkOptions): LayoutEngine => {
+export const getLayoutEngine = (
+  name: 'dagre' | 'elk',
+  options?: DagreOptions | ElkOptions,
+): LayoutEngine => {
   switch (name) {
     case 'dagre':
       return createDagreLayout(options as DagreOptions);

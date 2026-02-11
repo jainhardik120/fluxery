@@ -16,7 +16,7 @@ import { useDebouncedCallback } from 'use-debounce';
 
 import { HeaderPortal } from '@/components/header-portal';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
-import { api, useTRPCMutation } from '@/server/react';
+import { api, useTRPCMutation, useTRPCQuery } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 import { specialFields } from '@/workflow/nodes/special-fields';
@@ -37,6 +37,7 @@ const WorkflowClientComponent = ({
   const getUploadUrlMutation = useTRPCMutation((api) => api.flow.getUploadUrl.mutationOptions());
   const [runId, setRunId] = useState<string | undefined>(undefined);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('Saved');
+
   const saveToS3 = useCallback(
     async (data: WorkflowData) => {
       setSaveStatus('Saving');
@@ -104,6 +105,26 @@ const WorkflowClientComponent = ({
     });
   }, [flowData.existingWorkflow.title]);
 
+  const [lastEventId, setLastEventId] = useState<string | null>(null);
+
+  const { data: runIdData } = useTRPCQuery((api) =>
+    api.flowRuns.getRunIdFromEvent.queryOptions(
+      { eventId: lastEventId ?? '' },
+      { enabled: lastEventId !== null && runId === undefined, refetchInterval: 100 },
+    ),
+  );
+
+  useEffect(() => {
+    if (
+      lastEventId !== null &&
+      runId !== runIdData &&
+      runIdData !== undefined &&
+      runIdData !== null
+    ) {
+      setRunId(runIdData);
+    }
+  }, [runIdData, lastEventId, runId]);
+
   const onRunClick = async () => {
     try {
       const res = await fetch('/api/workflow', {
@@ -113,10 +134,12 @@ const WorkflowClientComponent = ({
         },
         body: JSON.stringify({ id: workflowId }),
       });
+      const resJson = (await res.json()) as { eventId: string; error?: string };
       if (!res.ok) {
-        const body = (await res.json()) as { error?: string };
+        const body = resJson as { error?: string };
         throw new Error(body.error ?? 'Failed to run workflow');
       }
+      setLastEventId(resJson.eventId);
       toast.success('Workflow run successfully');
     } catch (error) {
       toast.error(`${(error as Error).message}`);
@@ -154,7 +177,10 @@ const WorkflowClientComponent = ({
         nodeSchemas={memoizedNodeSchemas}
         queryClient={queryClient}
         selectedRunId={runId}
-        setRunId={setRunId}
+        setRunId={(value) => {
+          setLastEventId(null);
+          setRunId(value);
+        }}
         specialFields={specialFields}
         workflowId={workflowId}
         onDataChange={onDataChange}
