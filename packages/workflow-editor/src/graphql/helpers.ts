@@ -232,7 +232,7 @@ export const getNodeOutputFromRunData = async (
 export const getRunData = async (client: GraphQLClient, runId: string) => {
   const variables: GetRunQueryVariables = {
     runID: runId,
-    preview: true,
+    preview: false,
   };
   const result = await client.request<GetRunQuery, GetRunQueryVariables>(GetRunDocument, variables);
   return result.run;
