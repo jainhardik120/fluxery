@@ -239,14 +239,18 @@ export const getRunData = async (client: GraphQLClient, runId: string) => {
 };
 
 export const getFunctionRunFromEvent = async (client: GraphQLClient, eventId: string) => {
-  const data = await client.request<GetEventWithRunsQuery, GetEventWithRunsQueryVariables>(
-    GetEventWithRunsDocument,
-    {
-      eventID: eventId,
-    },
-  );
-  if (data.eventV2.runs.length === 0) {
+  try {
+    const data = await client.request<GetEventWithRunsQuery, GetEventWithRunsQueryVariables>(
+      GetEventWithRunsDocument,
+      {
+        eventID: eventId,
+      },
+    );
+    if (data.eventV2.runs.length === 0) {
+      return null;
+    }
+    return (data.eventV2.runs[0]?.id as string | null | undefined) ?? null;
+  } catch {
     return null;
   }
-  return (data.eventV2.runs[0]?.id as string | null | undefined) ?? null;
 };
