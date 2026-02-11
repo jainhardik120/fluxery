@@ -60,6 +60,7 @@ type ContextProps = {
   selectedRunId?: string;
   setRunId: (runId: string | undefined) => void;
   getNodeRunDetails: (opts: { runId: string; nodeId: string }) => Promise<NodeRunDetails>;
+  getTraceResult: (opts: { outputId: string }) => Promise<string>;
 };
 
 type FlowEditorContextType = {
@@ -295,6 +296,39 @@ const FlowContextProviderChild = ({
         : false,
   });
 
+  const workflowDataOutputId = useMemo(
+    () =>
+      runData?.trace?.childrenSpans.find((span) => span.name === 'get-workflow')?.outputID ?? null,
+    [runData],
+  );
+
+  const { data: rawWorkflowData } = useQuery({
+    queryKey: ['workflowData', workflowDataOutputId],
+    queryFn: () => {
+      if (workflowDataOutputId === null) {
+        return undefined;
+      }
+      return rest.getTraceResult({ outputId: workflowDataOutputId });
+    },
+    enabled: workflowDataOutputId !== null,
+    refetchInterval: (data) => (data.state.data === '' ? RUN_POLL_INTERVAL : false),
+  });
+
+  const parsedData = useMemo(() => {
+    if (rawWorkflowData === undefined) {
+      return undefined;
+    }
+    try {
+      const parsed = JSON.parse(rawWorkflowData) as unknown;
+      if (typeof parsed === 'object' && parsed !== null && 'nodes' in parsed && 'edges' in parsed) {
+        return parsed as WorkflowData;
+      }
+      return undefined;
+    } catch {
+      return undefined;
+    }
+  }, [rawWorkflowData]);
+
   const { data: workflowRuns } = useQuery({
     queryKey: ['runs', rest.workflowId],
     queryFn: () =>
@@ -313,24 +347,36 @@ const FlowContextProviderChild = ({
     <FlowEditorContext.Provider
       value={{
         ...rest,
-        setType,
-        setEdges,
+        setType: rest.selectedRunId === undefined ? setType : () => {},
+        setEdges: rest.selectedRunId === undefined ? setEdges : () => {},
         selectedNode,
         runData,
         workflowRuns,
-        onLayout,
+        onLayout: rest.selectedRunId === undefined ? onLayout : async () => {},
         exportAsImage,
         exportAsJson,
-        flow: {
-          nodes,
-          onNodesChange,
-          edges,
-          onEdgesChange,
-          onConnect,
-          onDragOver,
-          onDrop,
-          isValidConnection,
-        },
+        flow:
+          rest.selectedRunId === undefined
+            ? {
+                nodes,
+                onNodesChange,
+                edges,
+                onEdgesChange,
+                onConnect,
+                onDragOver,
+                onDrop,
+                isValidConnection,
+              }
+            : {
+                nodes: parsedData?.nodes ?? [],
+                onNodesChange: () => {},
+                edges: parsedData?.edges ?? [],
+                onEdgesChange: () => {},
+                onConnect: () => {},
+                onDragOver: () => {},
+                onDrop: () => {},
+                isValidConnection,
+              },
       }}
     >
       {children}

@@ -278,7 +278,7 @@ export const automation = async <S extends NodeSchemas, ExContext>(
           checkDependencyFailure(dep, resultMap),
         );
         if (hasDependencyFailure) {
-          setFailureResult(resultMap, nodeId, 'Conditional dependency failed');
+          setFailureResult(resultMap, nodeId, 'Dependency failure');
           await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
             name: generateEventName(contextData, nodeId),
             data: { reason: 'Dependency failure' },

@@ -3,6 +3,7 @@ import {
   getNodeOutputFromRunData,
   getRunData,
   getRuns,
+  getTraceResult,
 } from '@workflow-editor';
 import { z } from 'zod';
 
@@ -49,5 +50,17 @@ export const flowRunRouter = createTRPCRouter({
     )
     .query(({ input }) => {
       return getFunctionRunFromEvent(inngestGraphQLClient, input.eventId);
+    }),
+  getTraceResult: protectedProcedure
+    .input(
+      z.object({
+        outputId: z.string(),
+      }),
+    )
+    .query(async ({ input }) => {
+      const executionOutput = await getTraceResult(inngestGraphQLClient, input.outputId);
+      return ((executionOutput.data ?? '{}') as string).length > 0
+        ? ((executionOutput.data ?? '{}') as string)
+        : '{}';
     }),
 });

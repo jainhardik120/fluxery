@@ -149,6 +149,9 @@ const WorkflowClientComponent = ({
   const apiUtils = api.useUtils();
   const memoizedNodeSchemas = useMemo(() => nodeSchemas, []);
   const queryClient = useQueryClient();
+  const staleTimeOpts = {
+    staleTime: 100,
+  };
   return (
     <>
       <HeaderPortal>
@@ -159,19 +162,16 @@ const WorkflowClientComponent = ({
       </HeaderPortal>
       <FlowContextProvider
         getNodeRunDetails={(opts) => {
-          return apiUtils.flowRuns.getNodeRunDetails.fetch(opts, {
-            staleTime: 100,
-          });
+          return apiUtils.flowRuns.getNodeRunDetails.fetch(opts, staleTimeOpts);
         }}
         getRunDetails={(opts) => {
-          return apiUtils.flowRuns.getRun.fetch(opts, {
-            staleTime: 100,
-          });
+          return apiUtils.flowRuns.getRun.fetch(opts, staleTimeOpts);
         }}
         getRuns={(opts) => {
-          return apiUtils.flowRuns.getRuns.fetch(opts, {
-            staleTime: 100,
-          });
+          return apiUtils.flowRuns.getRuns.fetch(opts, staleTimeOpts);
+        }}
+        getTraceResult={(opts) => {
+          return apiUtils.flowRuns.getTraceResult.fetch(opts, staleTimeOpts);
         }}
         initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
         nodeSchemas={memoizedNodeSchemas}
