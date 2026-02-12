@@ -2,9 +2,11 @@ import { Geist, Geist_Mono, JetBrains_Mono } from 'next/font/google';
 
 import '@workspace/ui/globals.css';
 import { Toaster } from '@workspace/ui/components/sonner';
+import { CookiesProvider } from 'next-client-cookies/server';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 import { ThemeProvider } from '@/components/theme-provider';
+import ThemeSetter from '@/components/theme-setter';
 import { TRPCReactProvider } from '@/server/react';
 
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-sans' });
@@ -27,17 +29,20 @@ export default function RootLayout({
   return (
     <html className={jetbrainsMono.variable} lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <NuqsAdapter>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            disableTransitionOnChange
-            enableSystem
-          >
-            <TRPCReactProvider>{children}</TRPCReactProvider>
-            <Toaster />
-          </ThemeProvider>
-        </NuqsAdapter>
+        <CookiesProvider>
+          <NuqsAdapter>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="system"
+              disableTransitionOnChange
+              enableSystem
+            >
+              <ThemeSetter />
+              <TRPCReactProvider>{children}</TRPCReactProvider>
+              <Toaster />
+            </ThemeProvider>
+          </NuqsAdapter>
+        </CookiesProvider>
       </body>
     </html>
   );

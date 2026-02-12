@@ -20,11 +20,11 @@ import {
 } from '@workflow-editor/ui/flow-editor';
 import { Button } from '@workspace/ui/components/button';
 import { Play } from 'lucide-react';
-import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { HeaderPortal } from '@/components/header-portal';
+import { useThemeFromCookie } from '@/components/theme-setter';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
 import { api, useTRPCMutation, useTRPCQuery } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
@@ -151,7 +151,7 @@ const WorkflowClientComponent = ({
       toast.error(`${(error as Error).message}`);
     }
   };
-  const { resolvedTheme } = useTheme();
+  const theme = useThemeFromCookie();
   const apiUtils = api.useUtils();
   const memoizedNodeSchemas = useMemo(() => nodeSchemas, []);
   const queryClient = useQueryClient();
@@ -192,7 +192,7 @@ const WorkflowClientComponent = ({
         onDataChange={onDataChange}
       >
         <FlowEditorContainer>
-          <FlowEditorCore theme={(resolvedTheme ?? 'system') as 'light' | 'dark' | 'system'}>
+          <FlowEditorCore theme={theme}>
             <FlowEditorTopLeftPanel>
               <AutoLayoutButton />
               <ExportImageButton />
