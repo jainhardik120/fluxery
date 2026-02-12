@@ -3,8 +3,10 @@ import {
   type ForwardRefExoticComponent,
   type RefAttributes,
   type HTMLAttributes,
+  useState,
 } from 'react';
 
+import { Tooltip, TooltipContent, TooltipTrigger } from '@workspace/ui/components/tooltip';
 import { cn } from '@workspace/ui/lib/utils';
 import { type OnConnect, type HandleProps } from '@xyflow/react';
 
@@ -25,6 +27,9 @@ export const LabeledHandle: ForwardRefExoticComponent<
       title: string;
       handleClassName?: string;
       labelClassName?: string;
+      connectable?: boolean;
+      tooltipContent?: React.ReactNode;
+      tooltipEnabled?: boolean;
     } & RefAttributes<HTMLDivElement>
 > = forwardRef<
   HTMLDivElement,
@@ -33,16 +38,59 @@ export const LabeledHandle: ForwardRefExoticComponent<
       title: string;
       handleClassName?: string;
       labelClassName?: string;
+      connectable?: boolean;
+      tooltipContent?: React.ReactNode;
+      tooltipEnabled?: boolean;
     }
->(({ className, labelClassName, handleClassName, title, position, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn('relative flex items-center', flexDirections[position], className)}
-    title={title}
-  >
-    <BaseHandle className={handleClassName} position={position} {...props} />
-    <label className={cn('text-foreground px-3', labelClassName)}>{title}</label>
-  </div>
-));
+>(
+  (
+    {
+      className,
+      labelClassName,
+      handleClassName,
+      title,
+      position,
+      connectable = true,
+      tooltipEnabled = true,
+      ...props
+    },
+    ref,
+  ) => {
+    const [tooltipDisplayed, setTooltipDisplayed] = useState(false);
+    return (
+      <div
+        ref={ref}
+        className={cn('relative flex items-center', flexDirections[position], className)}
+        title={title}
+      >
+        {connectable === true && (
+          <BaseHandle className={handleClassName} position={position} {...props} />
+        )}
+        <Tooltip
+          open={tooltipDisplayed}
+          onOpenChange={(open) => {
+            if (!tooltipEnabled && open) {
+              return;
+            }
+            setTooltipDisplayed(open);
+          }}
+        >
+          <TooltipTrigger>
+            <label
+              className={cn(
+                'text-foreground px-3',
+                labelClassName,
+                `${tooltipDisplayed ? 'underline' : ''}`,
+              )}
+            >
+              {title}
+            </label>
+          </TooltipTrigger>
+          <TooltipContent>{props.tooltipContent}</TooltipContent>
+        </Tooltip>
+      </div>
+    );
+  },
+);
 
 LabeledHandle.displayName = 'LabeledHandle';

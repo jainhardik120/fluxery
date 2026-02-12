@@ -2,16 +2,24 @@ import { useMemo } from 'react';
 
 import { z } from 'zod';
 
-import type { Node } from '@workflow-editor/types';
-
 import { useFlow } from '../flow-context';
 
-export const useNodeSchema = (nodeData: Node) => {
+export const useNodeSchema = ({ id: selectedNode }: { id: string | null }) => {
   const {
-    selectedNode,
     nodeSchemas,
-    flow: { edges },
+    flow: { edges, nodes },
   } = useFlow();
+
+  const nodeData = useMemo(() => {
+    if (selectedNode === null) {
+      return null;
+    }
+    const node = nodes.find((node) => node.id === selectedNode);
+    if (node === undefined) {
+      return null;
+    }
+    return node;
+  }, [nodes, selectedNode]);
 
   const nodeEdges = useMemo(
     () => edges.filter((edge) => edge.source === selectedNode || edge.target === selectedNode),
@@ -19,7 +27,7 @@ export const useNodeSchema = (nodeData: Node) => {
   );
 
   const inputSchema = useMemo(() => {
-    const nodeType = nodeData.type;
+    const nodeType = nodeData?.type;
     if (nodeType === undefined) {
       return { properties: {} };
     }
@@ -28,7 +36,7 @@ export const useNodeSchema = (nodeData: Node) => {
       return { properties: {} };
     }
     return z.toJSONSchema(schema.input);
-  }, [nodeData.type, nodeSchemas]);
+  }, [nodeData, nodeSchemas]);
 
   const allInputs = useMemo(() => {
     if (inputSchema.properties === undefined) {
@@ -56,20 +64,19 @@ export const useNodeSchema = (nodeData: Node) => {
 
   const inputsViaConfiguration = useMemo(() => {
     if (
-      nodeData.data.configuration === null ||
-      nodeData.data.configuration === undefined ||
+      nodeData?.data.configuration === null ||
+      nodeData?.data.configuration === undefined ||
       typeof nodeData.data.configuration !== 'object'
     ) {
       return [];
     }
     return Object.entries(nodeData.data.configuration as Record<string, unknown>);
-  }, [nodeData.data.configuration]);
-
+  }, [nodeData]);
   const inputsAvailableForConfiguration = useMemo(() => {
     return inputsNotViaEdges.filter(([propName]) => {
       if (
-        nodeData.data.configuration !== null &&
-        nodeData.data.configuration !== undefined &&
+        nodeData?.data.configuration !== null &&
+        nodeData?.data.configuration !== undefined &&
         typeof nodeData.data.configuration === 'object'
       ) {
         return !Object.keys(nodeData.data.configuration as Record<string, unknown>).includes(
@@ -78,11 +85,12 @@ export const useNodeSchema = (nodeData: Node) => {
       }
       return true;
     });
-  }, [nodeData.data.configuration, inputsNotViaEdges]);
+  }, [nodeData, inputsNotViaEdges]);
 
   return {
     selectedNode,
     nodeEdges,
+    allInputs,
     inputsViaEdges,
     inputsViaConfiguration,
     inputsAvailableForConfiguration,
