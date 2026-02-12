@@ -3,6 +3,7 @@ import { z, type ZodTypeAny } from 'zod';
 
 import { isJsonSchemaSubset } from './schema-validator';
 
+const TEST_DESCRIPTION = 'should return $expected when $description';
 
 describe('isJsonSchemaSubset', () => {
   describe('boolean schemas', () => {
@@ -38,12 +39,9 @@ describe('isJsonSchemaSubset', () => {
       },
     ];
 
-    it.each(booleanTestCases)(
-      'should return $expected when $description',
-      ({ schemaA, schemaB, expected }) => {
-        expect(isJsonSchemaSubset(schemaA, schemaB)).toBe(expected);
-      },
-    );
+    it.each(booleanTestCases)(TEST_DESCRIPTION, ({ schemaA, schemaB, expected }) => {
+      expect(isJsonSchemaSubset(schemaA, schemaB)).toBe(expected);
+    });
   });
 
   describe('union (anyOf/oneOf) schemas', () => {
@@ -73,14 +71,9 @@ describe('isJsonSchemaSubset', () => {
       },
     ];
 
-    it.each(unionTestCases)(
-      'should return $expected when $description',
-      ({ schemaA, schemaB, expected }) => {
-        expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(
-          expected,
-        );
-      },
-    );
+    it.each(unionTestCases)(TEST_DESCRIPTION, ({ schemaA, schemaB, expected }) => {
+      expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(expected);
+    });
   });
 
   describe('literal (const) schemas', () => {
@@ -128,14 +121,9 @@ describe('isJsonSchemaSubset', () => {
       },
     ];
 
-    it.each(literalTestCases)(
-      'should return $expected when $description',
-      ({ schemaA, schemaB, expected }) => {
-        expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(
-          expected,
-        );
-      },
-    );
+    it.each(literalTestCases)(TEST_DESCRIPTION, ({ schemaA, schemaB, expected }) => {
+      expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(expected);
+    });
   });
 
   describe('enum schemas', () => {
@@ -165,14 +153,9 @@ describe('isJsonSchemaSubset', () => {
       },
     ];
 
-    it.each(enumTestCases)(
-      'should return $expected when $description',
-      ({ schemaA, schemaB, expected }) => {
-        expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(
-          expected,
-        );
-      },
-    );
+    it.each(enumTestCases)(TEST_DESCRIPTION, ({ schemaA, schemaB, expected }) => {
+      expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(expected);
+    });
   });
 
   describe('type matching', () => {
@@ -208,14 +191,9 @@ describe('isJsonSchemaSubset', () => {
       },
     ];
 
-    it.each(typeTestCases)(
-      'should return $expected when $description',
-      ({ schemaA, schemaB, expected }) => {
-        expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(
-          expected,
-        );
-      },
-    );
+    it.each(typeTestCases)(TEST_DESCRIPTION, ({ schemaA, schemaB, expected }) => {
+      expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(expected);
+    });
   });
 
   describe('object schemas', () => {
@@ -275,14 +253,9 @@ describe('isJsonSchemaSubset', () => {
       },
     ];
 
-    it.each(objectTestCases)(
-      'should return $expected when $description',
-      ({ schemaA, schemaB, expected }) => {
-        expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(
-          expected,
-        );
-      },
-    );
+    it.each(objectTestCases)(TEST_DESCRIPTION, ({ schemaA, schemaB, expected }) => {
+      expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(expected);
+    });
   });
 
   describe('array schemas', () => {
@@ -324,14 +297,9 @@ describe('isJsonSchemaSubset', () => {
       },
     ];
 
-    it.each(arrayTestCases)(
-      'should return $expected when $description',
-      ({ schemaA, schemaB, expected }) => {
-        expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(
-          expected,
-        );
-      },
-    );
+    it.each(arrayTestCases)(TEST_DESCRIPTION, ({ schemaA, schemaB, expected }) => {
+      expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(expected);
+    });
   });
 
   describe('complex and edge cases', () => {
@@ -388,6 +356,12 @@ describe('isJsonSchemaSubset', () => {
         description: 'any target accepts any source',
       },
       {
+        schemaA: z.any(),
+        schemaB: z.string(),
+        expected: false,
+        description: 'any vs specific type',
+      },
+      {
         schemaA: z.literal(42),
         schemaB: z.number(),
         expected: true,
@@ -395,13 +369,148 @@ describe('isJsonSchemaSubset', () => {
       },
     ];
 
-    it.each(complexTestCases)(
-      'should return $expected when $description',
-      ({ schemaA, schemaB, expected }) => {
-        expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(
-          expected,
-        );
+    it.each(complexTestCases)(TEST_DESCRIPTION, ({ schemaA, schemaB, expected }) => {
+      expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(expected);
+    });
+  });
+  describe('nullable and optional properties', () => {
+    const nullabilityOptionalCases: Array<{
+      schemaA: ZodTypeAny;
+      schemaB: ZodTypeAny;
+      expected: boolean;
+      description: string;
+    }> = [
+      {
+        schemaA: z.string(),
+        schemaB: z.string().nullable(),
+        expected: true,
+        description: 'required vs nullable value',
       },
-    );
+      {
+        schemaA: z.string().nullable(),
+        schemaB: z.string(),
+        expected: false,
+        description: 'nullable vs required value',
+      },
+      {
+        schemaA: z.object({ value: z.string() }),
+        schemaB: z.object({ value: z.optional(z.string()) }),
+        expected: true,
+        description: 'required vs optional property',
+      },
+      {
+        schemaA: z.object({ value: z.optional(z.string()) }),
+        schemaB: z.object({ value: z.string() }),
+        expected: false,
+        description: 'optional vs required property',
+      },
+      {
+        schemaA: z.object({ value: z.string() }),
+        schemaB: z.object({ value: z.string().optional() }),
+        expected: true,
+        description: 'required vs optional property',
+      },
+      {
+        schemaA: z.object({ value: z.string().optional() }),
+        schemaB: z.object({ value: z.string() }),
+        expected: false,
+        description: 'optional vs required property',
+      },
+      {
+        schemaA: z.object({ value: z.string() }),
+        schemaB: z.object({ value: z.nullable(z.string()) }),
+        expected: true,
+        description: 'required vs nullable property',
+      },
+      {
+        schemaA: z.object({ value: z.nullable(z.string()) }),
+        schemaB: z.object({ value: z.string() }),
+        expected: false,
+        description: 'nullable vs required property',
+      },
+      {
+        schemaA: z.object({ value: z.string() }),
+        schemaB: z.object({ value: z.string().nullable() }),
+        expected: true,
+        description: 'required vs nullable property',
+      },
+      {
+        schemaA: z.object({ value: z.string().nullable() }),
+        schemaB: z.object({ value: z.string() }),
+        expected: false,
+        description: 'nullable vs required property',
+      },
+      {
+        schemaA: z.object({ value: z.string().optional() }),
+        schemaB: z.object({ value: z.string().optional() }),
+        expected: true,
+        description: 'both optional properties',
+      },
+      {
+        schemaA: z.object({ value: z.string().nullable() }),
+        schemaB: z.object({ value: z.string().nullable() }),
+        expected: true,
+        description: 'both nullable properties',
+      },
+      {
+        schemaA: z.object({ a: z.string(), b: z.number().optional() }),
+        schemaB: z.object({ a: z.string() }),
+        expected: true,
+        description: 'extra optional property in source',
+      },
+      {
+        schemaA: z.object({ a: z.string() }),
+        schemaB: z.object({ a: z.string(), b: z.number().optional() }),
+        expected: true,
+        description: 'missing optional property in source',
+      },
+      {
+        schemaA: z.object({ a: z.string() }),
+        schemaB: z.object({ a: z.string(), b: z.number() }),
+        expected: false,
+        description: 'missing required property in source',
+      },
+      {
+        schemaA: z.object({ value: z.string().nullable().optional() }),
+        schemaB: z.object({ value: z.string() }),
+        expected: false,
+        description: 'nullable optional vs required property',
+      },
+      {
+        schemaA: z.object({ value: z.string() }),
+        schemaB: z.object({ value: z.string().nullable().optional() }),
+        expected: true,
+        description: 'required vs nullable optional property',
+      },
+      {
+        schemaA: z.object({ a: z.string(), b: z.number(), c: z.boolean().optional() }),
+        schemaB: z.object({ a: z.string(), b: z.number().optional() }),
+        expected: true,
+        description: 'mixed required and optional properties',
+      },
+      {
+        schemaA: z.object({
+          user: z.object({ name: z.string(), email: z.string().optional() }),
+        }),
+        schemaB: z.object({
+          user: z.object({ name: z.string() }),
+        }),
+        expected: true,
+        description: 'nested object with optional property',
+      },
+      {
+        schemaA: z.object({
+          user: z.object({ name: z.string().optional() }),
+        }),
+        schemaB: z.object({
+          user: z.object({ name: z.string() }),
+        }),
+        expected: false,
+        description: 'nested object optional vs required',
+      },
+    ];
+    it.each(nullabilityOptionalCases)(TEST_DESCRIPTION, ({ schemaA, schemaB, expected }) => {
+      expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(expected);
+    });
   });
 });

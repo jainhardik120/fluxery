@@ -1,5 +1,6 @@
 import type { JSONSchema } from 'zod/v4/core';
 
+/* Returns true if we can give schemaA as input to schemaB and it is valid */
 export const isJsonSchemaSubset = (
   schemaA_: JSONSchema._JSONSchema,
   schemaB_: JSONSchema._JSONSchema,
@@ -9,6 +10,15 @@ export const isJsonSchemaSubset = (
   }
   const schemaA = schemaA_ as JSONSchema.JSONSchema;
   const schemaB = schemaB_ as JSONSchema.JSONSchema;
+
+  if (schemaA.anyOf !== undefined || schemaA.oneOf !== undefined) {
+    const optionsA = schemaA.anyOf ?? schemaA.oneOf;
+    if (optionsA === undefined) {
+      return false;
+    }
+    return optionsA.every((opt) => isJsonSchemaSubset(opt, schemaB));
+  }
+
   if (schemaB.anyOf !== undefined || schemaB.oneOf !== undefined) {
     const options = schemaB.anyOf ?? schemaB.oneOf;
     if (options === undefined) {
@@ -53,13 +63,22 @@ export const isJsonSchemaSubset = (
     if (schemaA.properties !== undefined && schemaB.properties !== undefined) {
       const aProps = (schemaA.properties ?? {}) as Partial<Record<string, JSONSchema._JSONSchema>>;
       const bProps = (schemaB.properties ?? {}) as Partial<Record<string, JSONSchema._JSONSchema>>;
+      const aRequired = schemaA.required ?? [];
+      const bRequired = schemaB.required ?? [];
+
       for (const [key, propB] of Object.entries(bProps)) {
         const propA = aProps[key];
         if (propA === undefined) {
+          if (!bRequired.includes(key)) {
+            continue;
+          }
           return false;
         }
         if (propB === undefined) {
           return true;
+        }
+        if (bRequired.includes(key) && !aRequired.includes(key)) {
+          return false;
         }
         if (!isJsonSchemaSubset(propA, propB)) {
           return false;
