@@ -2,13 +2,23 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 
-import dynamic from 'next/dynamic';
-
 import { useQueryClient } from '@tanstack/react-query';
 import { validateWorkflow, type WorkflowData } from '@workflow-editor';
 import { FlowContextProvider } from '@workflow-editor/ui';
+import {
+  AutoLayoutButton,
+  ExportImageButton,
+  ExportJsonButton,
+  FlowEditorContainer,
+  FlowEditorCore,
+  FlowEditorTopLeftPanel,
+  FlowEditorTopRightPanel,
+  FlowEditorSidebar,
+  SidebarInfoTab,
+  SidebarNodesTab,
+  SidebarRunsTab,
+} from '@workflow-editor/ui/flow-editor';
 import { Button } from '@workspace/ui/components/button';
-import { Skeleton } from '@workspace/ui/components/skeleton';
 import { Play } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
@@ -21,10 +31,6 @@ import type { RouterOutput } from '@/server/routers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 import { specialFields } from '@/workflow/nodes/special-fields';
 
-const FlowEditor = dynamic(() => import('@workflow-editor/ui').then((mod) => mod.FlowEditor), {
-  ssr: false,
-  loading: () => <Skeleton className="h-full w-full" />,
-});
 type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
 
 const WorkflowClientComponent = ({
@@ -185,7 +191,33 @@ const WorkflowClientComponent = ({
         workflowId={workflowId}
         onDataChange={onDataChange}
       >
-        <FlowEditor theme={(resolvedTheme ?? 'system') as 'light' | 'dark' | 'system'} />
+        <FlowEditorContainer>
+          <FlowEditorCore theme={(resolvedTheme ?? 'system') as 'light' | 'dark' | 'system'}>
+            <FlowEditorTopLeftPanel>
+              <AutoLayoutButton />
+              <ExportImageButton />
+              <ExportJsonButton />
+            </FlowEditorTopLeftPanel>
+            <FlowEditorTopRightPanel>
+              {runId !== undefined && (
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    setLastEventId(null);
+                    setRunId(undefined);
+                  }}
+                >
+                  Exit Run View
+                </Button>
+              )}
+            </FlowEditorTopRightPanel>
+          </FlowEditorCore>
+          <FlowEditorSidebar>
+            <SidebarNodesTab />
+            <SidebarInfoTab />
+            <SidebarRunsTab />
+          </FlowEditorSidebar>
+        </FlowEditorContainer>
       </FlowContextProvider>
     </>
   );

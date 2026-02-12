@@ -9,8 +9,9 @@ import { DraggableNode } from './draggable-node';
 import { useFlow } from '../flow-context';
 import { nodes } from '../nodes/node-renderer';
 
-export const NodesTab = () => {
+export const SidebarNodesTab = () => {
   const { nodeSchemas } = useFlow();
+
   const categorizedNodes = useMemo(() => {
     const categorizedNodes: Partial<
       Record<string, { type: string; displayName: string; description: string }[]>
@@ -30,7 +31,7 @@ export const NodesTab = () => {
 
   return (
     <TooltipProvider>
-      <ScrollArea className="h-full w-full p-4">
+      <ScrollArea className="h-full w-full px-4 pt-4">
         <div className="space-y-4">
           {Object.entries(categorizedNodes).map(([category, nodes]) => (
             <div key={category}>
@@ -52,3 +53,8 @@ export const NodesTab = () => {
     </TooltipProvider>
   );
 };
+
+SidebarNodesTab.__sidebarTabId = 'nodes';
+SidebarNodesTab.__sidebarTabOrder = 0;
+SidebarNodesTab.__renderTrigger = () => 'Nodes';
+SidebarNodesTab.__contentClassName = 'min-h-0';

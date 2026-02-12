@@ -25,7 +25,6 @@ import {
   ReactFlowProvider,
 } from '@xyflow/react';
 import equal from 'fast-deep-equal';
-import { toPng } from 'html-to-image';
 
 import { createDagreLayout, type LayoutEngine } from './layout';
 
@@ -70,8 +69,6 @@ type FlowEditorContextType = {
   workflowRuns?: WorkflowRun[];
   runData?: WorkflowRunData;
   onLayout: () => Promise<void>;
-  exportAsImage: () => Promise<void>;
-  exportAsJson: () => void;
   flow: FlowProps;
 } & ContextProps;
 
@@ -100,7 +97,7 @@ const FlowContextProviderChild = ({
   const [type, setType] = useState<string | null>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
-  const { screenToFlowPosition, fitView, getViewport, setViewport } = useReactFlow();
+  const { screenToFlowPosition } = useReactFlow();
   const skipNextOnDataChangeRef = useRef(true);
   const previousDataRef = useRef<WorkflowData | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
@@ -203,88 +200,6 @@ const FlowContextProviderChild = ({
     setNodes([...layoutedNodes]);
   }, [nodes, edges, setNodes, layoutEngine]);
 
-  const exportAsImage = useCallback(async () => {
-    // Target the full .react-flow container so theme CSS variables and edge
-    // SVGs are included in the capture.
-    const flowElement = document.querySelector('.react-flow') as HTMLElement | null;
-    if (flowElement === null) return;
-
-    // Save the current viewport so we can restore it after capture.
-    const previousViewport = getViewport();
-
-    // Fit the view to show all nodes before capturing.
-    await fitView({ padding: 0.2 });
-
-    // Small delay to let the viewport transition settle.
-    const SETTLE_DELAY = 100;
-    await new Promise<void>((resolve) => {
-      setTimeout(resolve, SETTLE_DELAY);
-    });
-
-    // Detect current theme from React Flow's color mode class.
-    const isDark = flowElement.classList.contains('dark');
-    const bgColor = isDark ? '#1a1a1a' : '#ffffff';
-
-    const { width, height } = flowElement.getBoundingClientRect();
-
-    const dataUrl = await toPng(flowElement, {
-      backgroundColor: bgColor,
-      width,
-      height,
-      style: {
-        width: `${String(width)}px`,
-        height: `${String(height)}px`,
-      },
-      // Exclude minimap, controls, and panels from the export.
-      filter: (node) => {
-        return !(
-          node instanceof HTMLElement &&
-          typeof node.className === 'string' &&
-          (node.className.includes('react-flow__minimap') ||
-            node.className.includes('react-flow__controls') ||
-            node.className.includes('react-flow__panel'))
-        );
-      },
-    });
-
-    // Restore the previous viewport.
-    await setViewport(previousViewport);
-
-    const link = document.createElement('a');
-    link.download = `workflow-${rest.workflowId}.png`;
-    link.href = dataUrl;
-    link.click();
-  }, [rest.workflowId, getViewport, fitView, setViewport]);
-
-  const exportAsJson = useCallback(() => {
-    const data: WorkflowData = {
-      nodes: nodes.map((node) => ({
-        id: node.id,
-        type: node.type,
-        position: node.position,
-        data: node.data,
-        measured: node.measured,
-      })),
-      edges: edges.map((edge) => ({
-        source: edge.source,
-        sourceHandle: edge.sourceHandle,
-        target: edge.target,
-        targetHandle: edge.targetHandle,
-        id: edge.id,
-        data: edge.data,
-        type: edge.type,
-        animated: edge.animated,
-      })),
-    };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.download = `workflow-${rest.workflowId}.json`;
-    link.href = url;
-    link.click();
-    URL.revokeObjectURL(url);
-  }, [nodes, edges, rest.workflowId]);
-
   const { data: runData } = useQuery({
     queryKey: ['runDetails', rest.selectedRunId],
     queryFn: () => rest.getRunDetails({ runId: rest.selectedRunId ?? '' }),
@@ -353,8 +268,6 @@ const FlowContextProviderChild = ({
         runData,
         workflowRuns,
         onLayout: rest.selectedRunId === undefined ? onLayout : async () => {},
-        exportAsImage,
-        exportAsJson,
         flow:
           rest.selectedRunId === undefined
             ? {

@@ -1,7 +1,11 @@
+import { useEffect, useEffectEvent } from 'react';
+
 import { FunctionRunStatus } from '@workflow-editor/graphql/graphql';
 import { Badge } from '@workspace/ui/components/badge';
 import { ScrollArea } from '@workspace/ui/components/scroll-area';
 import { format } from 'date-fns';
+
+import { useSidebar } from './sidebar-context';
 
 import { useFlow } from '../flow-context';
 
@@ -21,7 +25,7 @@ const getStatusVariant = (status: FunctionRunStatus) => {
   }
 };
 
-export const RunsTab = () => {
+export const SidebarRunsTab = () => {
   const { workflowRuns, setRunId } = useFlow();
   if (workflowRuns === undefined || workflowRuns.length === 0) {
     return (
@@ -32,7 +36,7 @@ export const RunsTab = () => {
   }
 
   return (
-    <ScrollArea className="h-full w-full p-4">
+    <ScrollArea className="h-full w-full px-4 pt-4">
       <div className="space-y-2">
         {workflowRuns.map((run) => {
           const { queuedAt, startedAt, endedAt } = run;
@@ -78,3 +82,42 @@ export const RunsTab = () => {
     </ScrollArea>
   );
 };
+
+const useRunsAutoSwitch = () => {
+  const { setTab } = useSidebar();
+  const { selectedRunId } = useFlow();
+
+  const setTabEffect = useEffectEvent(() => {
+    setTab('runs');
+  });
+
+  useEffect(() => {
+    if (selectedRunId !== undefined) {
+      setTabEffect();
+    }
+  }, [selectedRunId]);
+};
+
+const RunsTrigger = () => {
+  const { workflowRuns } = useFlow();
+  const isRunning =
+    workflowRuns?.some(
+      (run) => run.status === FunctionRunStatus.Running || run.status === FunctionRunStatus.Queued,
+    ) ?? false;
+
+  return (
+    <div className="grid grid-cols-[1fr_auto_1fr] items-center">
+      <div />
+      <span className="justify-self-center">Runs</span>
+      {isRunning ? (
+        <div className="bg-primary ml-2 h-2 w-2 animate-[pulse_0.7s_infinite] rounded-full" />
+      ) : null}
+    </div>
+  );
+};
+
+SidebarRunsTab.__sidebarTabId = 'runs';
+SidebarRunsTab.__sidebarTabOrder = 2;
+SidebarRunsTab.__renderTrigger = () => <RunsTrigger />;
+SidebarRunsTab.__contentClassName = 'min-h-0';
+SidebarRunsTab.__useAutoSwitch = useRunsAutoSwitch;

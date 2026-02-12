@@ -1,84 +1,105 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useMemo, Children, isValidElement } from 'react';
 
-import { FunctionRunStatus } from '@workflow-editor/graphql/graphql';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@workspace/ui/components/tabs';
 
-import { NodeInfoTab } from './node-info-tab';
-import { NodesTab } from './nodes-tab';
-import { RunsTab } from './runs-tab';
+import { SidebarProvider, useSidebar } from './sidebar-context';
 
-import { useFlow } from '../flow-context';
+type SidebarTabMeta = {
+  id: string;
+  order: number;
+  renderTrigger: () => React.ReactNode;
+  contentClassName?: string;
+  element: React.ReactElement;
+  useAutoSwitch?: () => void;
+};
 
-type SidebarTab = 'nodes' | 'info' | 'runs';
-
-const Sidebar = () => {
-  const {
-    selectedNode,
-    flow: { nodes: flowNodes },
-    selectedRunId,
-  } = useFlow();
-  const selectedNodeData = flowNodes.find((node) => node.id === selectedNode);
-
-  const [tab, setTab] = useState<SidebarTab>('nodes');
-  const { workflowRuns } = useFlow();
-  const isRunning =
-    workflowRuns?.some(
-      (run) => run.status === FunctionRunStatus.Running || run.status === FunctionRunStatus.Queued,
-    ) ?? false;
-  const setTabEffect = useEffectEvent((tab: SidebarTab) => {
-    setTab(tab);
-  });
-
-  useEffect(() => {
-    if (selectedNode !== null) {
-      setTabEffect('info');
-    } else if (selectedRunId !== undefined) {
-      setTabEffect('runs');
-    } else {
-      setTabEffect('nodes');
+const getTabMeta = (children: React.ReactNode): SidebarTabMeta[] => {
+  const tabs: SidebarTabMeta[] = [];
+  Children.forEach(children, (child) => {
+    if (!isValidElement(child)) return;
+    const type = child.type as unknown as Record<string, unknown>;
+    if (typeof type.__sidebarTabId === 'string') {
+      tabs.push({
+        id: type.__sidebarTabId,
+        order: typeof type.__sidebarTabOrder === 'number' ? type.__sidebarTabOrder : 0,
+        renderTrigger: type.__renderTrigger as () => React.ReactNode,
+        contentClassName: type.__contentClassName as string | undefined,
+        useAutoSwitch: type.__useAutoSwitch as (() => void) | undefined,
+        element: child,
+      });
     }
-  }, [selectedNode, selectedRunId]);
+  });
+  return tabs.sort((a, b) => a.order - b.order);
+};
+
+const AutoSwitchEffect = ({ useAutoSwitch }: { useAutoSwitch: () => void }) => {
+  useAutoSwitch();
+  return null;
+};
+
+const SidebarAutoSwitchEffects = ({ tabs }: { tabs: SidebarTabMeta[] }) => {
+  return (
+    <>
+      {tabs.map((tab) =>
+        tab.useAutoSwitch !== undefined ? (
+          <AutoSwitchEffect key={tab.id} useAutoSwitch={tab.useAutoSwitch} />
+        ) : null,
+      )}
+    </>
+  );
+};
+
+const SidebarCore = ({ children }: { children: React.ReactNode }) => {
+  const { currentTab, setTab } = useSidebar();
+
+  const sortedTabs = useMemo(() => getTabMeta(children), [children]);
+
+  if (sortedTabs.length === 0) {
+    return <div className="flex h-full w-full flex-col gap-2 py-4">{children}</div>;
+  }
 
   return (
     <div className="flex h-full w-full flex-col gap-2 py-4">
+      <SidebarAutoSwitchEffects tabs={sortedTabs} />
       <Tabs
         className="h-full w-full"
-        defaultValue="nodes"
-        value={tab}
+        value={currentTab}
         onValueChange={(e) => {
-          setTab(e as SidebarTab);
+          setTab(e);
         }}
       >
         <div className="w-full px-4">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="nodes">Nodes</TabsTrigger>
-            <TabsTrigger value="info">Info</TabsTrigger>
-            <TabsTrigger value="runs">
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center">
-                <div />
-                <span className="justify-self-center">Runs</span>
-                {isRunning ? (
-                  <div className="bg-primary ml-2 h-2 w-2 animate-[pulse_0.7s_infinite] rounded-full" />
-                ) : null}
-              </div>
-            </TabsTrigger>
+          <TabsList
+            className="grid w-full"
+            style={{ gridTemplateColumns: `repeat(${sortedTabs.length}, 1fr)` }}
+          >
+            {sortedTabs.map((tab) => (
+              <TabsTrigger key={tab.id} value={tab.id}>
+                {tab.renderTrigger()}
+              </TabsTrigger>
+            ))}
           </TabsList>
         </div>
 
-        <TabsContent className="h-full" value="nodes">
-          <NodesTab />
-        </TabsContent>
-
-        <TabsContent className="space-y-4 p-4" value="info">
-          <NodeInfoTab selectedNodeData={selectedNodeData} />
-        </TabsContent>
-
-        <TabsContent className="h-full" value="runs">
-          <RunsTab />
-        </TabsContent>
+        {sortedTabs.map((tab) => (
+          <TabsContent key={tab.id} className={tab.contentClassName} value={tab.id}>
+            {tab.element}
+          </TabsContent>
+        ))}
       </Tabs>
     </div>
   );
 };
 
-export default Sidebar;
+export const FlowEditorSidebar = ({ children }: { children: React.ReactNode }) => {
+  const tabs = useMemo(() => getTabMeta(children), [children]);
+  const defaultTab = tabs[0]?.id ?? '';
+
+  return (
+    <div className="h-full w-80 overflow-hidden border-l">
+      <SidebarProvider defaultTab={defaultTab}>
+        <SidebarCore>{children}</SidebarCore>
+      </SidebarProvider>
+    </div>
+  );
+};
