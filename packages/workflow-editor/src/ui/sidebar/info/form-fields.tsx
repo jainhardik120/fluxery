@@ -19,7 +19,7 @@ import { Plus, Trash2, X } from 'lucide-react';
 
 import type { z } from 'zod';
 
-import { useFlow } from '../flow-context';
+import { useFlow } from '../../flow-context';
 
 // ---------------------------------------------------------------------------
 // Types

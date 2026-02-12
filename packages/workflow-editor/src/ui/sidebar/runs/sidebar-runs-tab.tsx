@@ -5,9 +5,8 @@ import { Badge } from '@workspace/ui/components/badge';
 import { ScrollArea } from '@workspace/ui/components/scroll-area';
 import { format } from 'date-fns';
 
-import { useSidebar } from './sidebar-context';
-
-import { useFlow } from '../flow-context';
+import { useFlow } from '../../flow-context';
+import { useSidebar } from '../sidebar-context';
 
 const dateFormat = 'MMM d, h:mm:ss a';
 
@@ -117,7 +116,6 @@ const RunsTrigger = () => {
 };
 
 SidebarRunsTab.__sidebarTabId = 'runs';
-SidebarRunsTab.__sidebarTabOrder = 2;
 SidebarRunsTab.__renderTrigger = () => <RunsTrigger />;
 SidebarRunsTab.__contentClassName = 'min-h-0';
 SidebarRunsTab.__useAutoSwitch = useRunsAutoSwitch;

@@ -1,11 +1,10 @@
 import { Button } from '@workspace/ui/components/button';
 import { X } from 'lucide-react';
 
-import { useNodeSchema } from './use-node-schema';
-
 import type { Node } from '@workflow-editor/types';
 
-import { useFlow } from '../flow-context';
+import { useFlow } from '../../flow-context';
+import { useNodeSchema } from '../use-node-schema';
 
 export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
   const { setEdges } = useFlow();

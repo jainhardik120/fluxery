@@ -2,7 +2,7 @@ import type { DragEvent } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@workspace/ui/components/tooltip';
 
-import { useFlow } from '../flow-context';
+import { useFlow } from '../../flow-context';
 
 export const DraggableNode = ({
   type,

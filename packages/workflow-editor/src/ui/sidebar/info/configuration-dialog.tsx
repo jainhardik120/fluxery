@@ -24,7 +24,7 @@ import {
 import type { Node } from '@workflow-editor/types';
 import type { z } from 'zod';
 
-import { useFlow } from '../flow-context';
+import { useFlow } from '../../flow-context';
 
 // ---------------------------------------------------------------------------
 // Dialog content (form state management + field rendering)

@@ -96,7 +96,7 @@ export const FlowEditorSidebar = ({ children }: { children: React.ReactNode }) =
   const defaultTab = tabs[0]?.id ?? '';
 
   return (
-    <div className="h-full w-80 overflow-hidden border-l">
+    <div className="h-full w-80 shrink-0 overflow-hidden border-l">
       <SidebarProvider defaultTab={defaultTab}>
         <SidebarCore>{children}</SidebarCore>
       </SidebarProvider>

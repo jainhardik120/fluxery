@@ -6,8 +6,8 @@ import { TooltipProvider } from '@workspace/ui/components/tooltip';
 
 import { DraggableNode } from './draggable-node';
 
-import { useFlow } from '../flow-context';
-import { nodes } from '../nodes/node-renderer';
+import { useFlow } from '../../flow-context';
+import { nodes } from '../../nodes/node-renderer';
 
 export const SidebarNodesTab = () => {
   const { nodeSchemas } = useFlow();
@@ -55,6 +55,5 @@ export const SidebarNodesTab = () => {
 };
 
 SidebarNodesTab.__sidebarTabId = 'nodes';
-SidebarNodesTab.__sidebarTabOrder = 0;
 SidebarNodesTab.__renderTrigger = () => 'Nodes';
 SidebarNodesTab.__contentClassName = 'min-h-0';

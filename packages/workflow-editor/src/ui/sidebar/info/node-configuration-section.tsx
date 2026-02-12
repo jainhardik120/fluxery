@@ -4,9 +4,10 @@ import { Button } from '@workspace/ui/components/button';
 import { Settings } from 'lucide-react';
 
 import { ConfigurationDialog } from './configuration-dialog';
-import { useNodeSchema } from './use-node-schema';
 
 import type { Node } from '@workflow-editor/types';
+
+import { useNodeSchema } from '../use-node-schema';
 
 export const NodeConfigurationSection = ({ nodeData }: { nodeData: Node }) => {
   const {

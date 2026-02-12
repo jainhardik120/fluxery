@@ -2,9 +2,9 @@ import { useEffect, useEffectEvent } from 'react';
 
 import { NodeConfigurationSection } from './node-configuration-section';
 import { NodeInputsSection } from './node-inputs-section';
-import { useSidebar } from './sidebar-context';
 
-import { useFlow } from '../flow-context';
+import { useFlow } from '../../flow-context';
+import { useSidebar } from '../sidebar-context';
 
 export const SidebarInfoTab = () => {
   const {
@@ -45,7 +45,6 @@ const useInfoAutoSwitch = () => {
 };
 
 SidebarInfoTab.__sidebarTabId = 'info';
-SidebarInfoTab.__sidebarTabOrder = 1;
 SidebarInfoTab.__renderTrigger = () => 'Info';
 SidebarInfoTab.__contentClassName = 'space-y-4 p-4';
 SidebarInfoTab.__useAutoSwitch = useInfoAutoSwitch;
