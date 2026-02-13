@@ -5,6 +5,7 @@ import {
   ArrayNodeSchemas,
   LogicNodeSchemas,
   DateTimeNodeSchemas,
+  HttpNodeSchemas,
 } from '@workflow-editor';
 import { defineNodeSchema, defineNodeSchemaRegistry } from '@workflow-editor/core/utils';
 import { z } from 'zod';
@@ -18,6 +19,7 @@ export const nodeSchemas = defineNodeSchemaRegistry({
   ...ArrayNodeSchemas,
   ...LogicNodeSchemas,
   ...DateTimeNodeSchemas,
+  ...HttpNodeSchemas,
   [NodeType.SumArrayElements]: defineNodeSchema({
     input: z.object({ elements: z.union([z.record(z.string(), z.number()), z.array(z.number())]) }),
     output: z.object({ sum: z.number() }),

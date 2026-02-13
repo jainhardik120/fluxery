@@ -58,9 +58,13 @@ const topologicalSort = (nodes: Node[], edges: Edge[]) => {
 
 const getRequiredInputFields = (nodeDefinition: NodeSchema) => {
   const inputSchema = nodeDefinition.input;
-
   const inputJson = z.toJSONSchema(inputSchema);
-  return inputJson.properties ?? {};
+  const properties = (inputJson.properties ?? {}) as Record<string, { default?: unknown }>;
+  const required = inputJson.required ?? Object.keys(properties);
+  return required.filter((field) => {
+    const prop = properties[field];
+    return prop === undefined || !('default' in prop);
+  });
 };
 
 const validateNodeInputs = (
@@ -68,8 +72,7 @@ const validateNodeInputs = (
   edges: Edge[],
   nodeDefinition: NodeSchema,
 ): { valid: boolean; missingInputs: string[] } => {
-  const inputs = getRequiredInputFields(nodeDefinition);
-  const requiredFields = Object.keys(inputs);
+  const requiredFields = getRequiredInputFields(nodeDefinition);
   const configuredInputs = new Set<string>(Object.keys(node.data.configuration ?? {}));
   const edgeInputs = new Set<string>(
     edges

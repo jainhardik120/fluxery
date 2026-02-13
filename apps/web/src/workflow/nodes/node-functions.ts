@@ -5,6 +5,7 @@ import {
   ArrayNodeFunctions,
   LogicNodeFunctions,
   DateTimeNodeFunctions,
+  HttpNodeFunctions,
 } from '@workflow-editor';
 import { defineNodeFunctions } from '@workflow-editor/core/utils';
 
@@ -24,6 +25,7 @@ export const nodeFns = defineNodeFunctions<
   ...ArrayNodeFunctions,
   ...LogicNodeFunctions,
   ...DateTimeNodeFunctions,
+  ...HttpNodeFunctions,
   [NodeType.SumArrayElements]: (input) => {
     const sum = Object.values(input.elements).reduce((acc, v) => acc + v, 0);
     return { sum };
