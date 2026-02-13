@@ -85,6 +85,8 @@ export class TypeScriptExecutor {
 
     try {
       // Validate input against schema
+      // Note: Type assertion needed due to type mismatch between library expectations
+      // The JSONSchema type is validated at runtime by the zod-from-json-schema library
       // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument
       const inputValidator = convertJsonSchemaToZod(inputSchema as any);
       const validatedInput = inputValidator.parse(input);
@@ -164,6 +166,8 @@ export class TypeScriptExecutor {
         vm.dispose();
 
         // Validate output against schema
+        // Note: Type assertion needed due to type mismatch between library expectations
+        // The JSONSchema type is validated at runtime by the zod-from-json-schema library
         // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument
         const outputValidator = convertJsonSchemaToZod(outputSchema as any);
         const validatedOutput = outputValidator.parse(result) as TOutput;
