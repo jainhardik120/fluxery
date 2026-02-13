@@ -106,9 +106,9 @@ export const HttpNodeFunctions = defineNodeFunctions<typeof HttpNodeSchemas>({
       }
       if (error instanceof Error) {
         if (error.name === 'AbortError') {
-          throw new Error(`HTTP request timed out after ${input.timeout ?? 0}ms`);
+          throw new Error(`HTTP request timed out after ${input.timeout ?? 0}ms`, { cause: error });
         }
-        throw new Error(`HTTP request failed: ${error.message}`);
+        throw new Error(`HTTP request failed: ${error.message}`, { cause: error });
       }
       throw error;
     }

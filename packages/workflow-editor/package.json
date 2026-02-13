@@ -43,7 +43,7 @@
     "@vitest/ui": "^4.0.18",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
-    "eslint": "^9.39.2",
+    "eslint": "^10.0.0",
     "typescript": "^5",
     "vitest": "^4.0.18"
   },

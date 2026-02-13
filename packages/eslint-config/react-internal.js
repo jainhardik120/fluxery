@@ -1,5 +1,5 @@
 import js from '@eslint/js';
-import { fixupPluginRules } from '@eslint/compat';
+import { fixupConfigRules, fixupPluginRules } from '@eslint/compat';
 import eslintConfigPrettier from 'eslint-config-prettier';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import pluginReact from 'eslint-plugin-react';
@@ -19,8 +19,10 @@ export const config = [
   js.configs.recommended,
   eslintConfigPrettier,
   ...tseslint.configs.recommended,
-  pluginReact.configs.flat.recommended,
-  pluginReact.configs.flat['jsx-runtime'],
+  ...fixupConfigRules([
+    pluginReact.configs.flat.recommended,
+    pluginReact.configs.flat['jsx-runtime'],
+  ]),
   {
     languageOptions: {
       ...pluginReact.configs.flat.recommended.languageOptions,
@@ -32,7 +34,7 @@ export const config = [
   },
   {
     plugins: {
-      'react-hooks': pluginReactHooks,
+      'react-hooks': fixupPluginRules(pluginReactHooks),
       'react-prefer-function-component': fixupPluginRules(reactPreferFunctionComponent),
       'jsx-a11y': fixupPluginRules(jsxA11y),
     },

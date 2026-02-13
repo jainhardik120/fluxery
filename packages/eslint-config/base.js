@@ -21,7 +21,7 @@ export const config = [
   {
     plugins: {
       turbo: turboPlugin,
-      'prefer-arrow-functions': preferArrowFunctions,
+      'prefer-arrow-functions': fixupPluginRules(preferArrowFunctions),
       sonarjs: fixupPluginRules(sonarjs),
       security: fixupPluginRules(security),
       promise: fixupPluginRules(promise),

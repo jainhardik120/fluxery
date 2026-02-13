@@ -28,7 +28,13 @@
   "pnpm": {
     "overrides": {
       "@types/react": "^19.2.10",
-      "@types/react-dom": "^19.2.3"
+      "@types/react-dom": "^19.2.3",
+      "@typescript-eslint/utils": "^8.55.0"
+    },
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "eslint": "10"
+      }
     },
     "ignoredBuiltDependencies": [
       "esbuild",

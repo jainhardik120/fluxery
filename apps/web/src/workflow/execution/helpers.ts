@@ -32,7 +32,7 @@ const downloadFromS3 = async (key: string): Promise<string | null> => {
       }
       throw error;
     } else {
-      throw new Error(`Unknown error: ${String(error)}`);
+      throw new Error(`Unknown error: ${String(error)}`, { cause: error });
     }
   }
 };

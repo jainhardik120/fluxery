@@ -92,7 +92,7 @@ const WorkflowClientComponent = ({
   });
 
   useEffect(() => {
-    let secondaryText: string = '';
+    let secondaryText: string;
     if (typeof saveStatus === 'string') {
       secondaryText = saveStatus;
     } else if (saveStatus.error.length > 1) {
