@@ -22,7 +22,7 @@
     "npm-check-updates": "^19.3.2",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
-    "turbo": "^2.8.3",
+    "turbo": "^2.8.7",
     "typescript": "5.9.3"
   },
   "pnpm": {
@@ -34,7 +34,7 @@
       "msw"
     ]
   },
-  "packageManager": "pnpm@10.29.2",
+  "packageManager": "pnpm@10.29.3",
   "engines": {
     "node": ">=20"
   }
