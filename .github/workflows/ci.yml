@@ -48,7 +48,7 @@ jobs:
           node-version: 20
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @workspace/workflow-editor test:run
+      - run: pnpm --filter @workspace/workflow-editor test
 
   unused:
     name: Unused Code
