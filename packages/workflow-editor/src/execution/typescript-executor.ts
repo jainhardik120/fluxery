@@ -112,17 +112,8 @@ export class TypeScriptExecutor {
         // Add JSON.parse method
         const parseHandle = vm.newFunction('parse', (strHandle) => {
           const str = vm.getString(strHandle);
-          try {
-            const obj: unknown = JSON.parse(str);
-            return vm.unwrapResult(vm.evalCode(`(${JSON.stringify(obj)})`));
-          } catch (err) {
-            const errorMessage = err instanceof Error ? err.message : String(err);
-            const error = new Error(`JSON.parse error: ${errorMessage}`);
-            if (err instanceof Error) {
-              error.cause = err;
-            }
-            throw error;
-          }
+          const obj: unknown = JSON.parse(str);
+          return vm.unwrapResult(vm.evalCode(`(${JSON.stringify(obj)})`));
         });
         vm.setProp(jsonHandle, 'parse', parseHandle);
 
