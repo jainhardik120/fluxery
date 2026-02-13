@@ -2,6 +2,47 @@ import { z } from 'zod';
 
 import type { DependencyInfo, Edge, Node, NodeSchema, NodeSchemas } from '@workflow-editor/types';
 
+const buildAsyncDependencyMap = (
+  nodes: Node[],
+  dependencyMap: Partial<Record<string, DependencyInfo[]>>,
+  asyncNodeTypes: Set<string>,
+): Partial<Record<string, string[]>> => {
+  const nodeTypeMap = new Map<string, string>();
+  for (const node of nodes) {
+    if (node.type !== undefined) {
+      nodeTypeMap.set(node.id, node.type);
+    }
+  }
+
+  const asyncDeps: Partial<Record<string, string[]>> = {};
+
+  for (const node of nodes) {
+    const barriers = new Set<string>();
+    const visited = new Set<string>();
+
+    const walk = (nodeId: string): void => {
+      if (visited.has(nodeId)) return;
+      visited.add(nodeId);
+
+      const deps = dependencyMap[nodeId] ?? [];
+      for (const dep of deps) {
+        const depType = nodeTypeMap.get(dep.sourceNodeId);
+        if (depType !== undefined && asyncNodeTypes.has(depType)) {
+          barriers.add(dep.sourceNodeId);
+          // Stop here — don't walk past async barriers
+        } else {
+          walk(dep.sourceNodeId);
+        }
+      }
+    };
+
+    walk(node.id);
+    asyncDeps[node.id] = Array.from(barriers);
+  }
+
+  return asyncDeps;
+};
+
 const buildDependencyMap = (
   nodes: Node[],
   edges: Edge[],
@@ -95,13 +136,18 @@ export const validateWorkflow = (
   nodes: Node[],
   edges: Edge[],
   nodeSchemas: NodeSchemas,
+  asyncNodeTypes?: Set<string>,
 ):
   | { valid: false; errors: string[] }
-  | { valid: true; dependencyMap: Partial<Record<string, DependencyInfo[]>> } => {
+  | {
+      valid: true;
+      dependencyMap: Partial<Record<string, DependencyInfo[]>>;
+      asyncDependencyMap: Partial<Record<string, string[]>>;
+    } => {
   const errors: string[] = [];
   const nodeTypes = Object.keys(nodeSchemas);
   if (nodes.length === 0) {
-    return { valid: true, dependencyMap: {} };
+    return { valid: true, dependencyMap: {}, asyncDependencyMap: {} };
   }
   let dependencyMap: Partial<Record<string, DependencyInfo[]>> = {};
   try {
@@ -142,9 +188,16 @@ export const validateWorkflow = (
     }
   }
 
+  const asyncDependencyMap = buildAsyncDependencyMap(
+    nodes,
+    dependencyMap,
+    asyncNodeTypes ?? new Set(),
+  );
+
   return {
     valid: errors.length === 0,
     errors,
     dependencyMap,
+    asyncDependencyMap,
   };
 };

@@ -12,32 +12,12 @@ import { BaseHandle } from './base-handle';
 import { BaseNode, BaseNodeContent, BaseNodeHeader, BaseNodeHeaderTitle } from './base-node';
 import { LabeledHandle } from './labeled-handle';
 import NodeOutputTooltipContent from './node-output-tooltip-content';
+import { getTypeString } from './node-schema-utils';
 
 import { useFlow } from '../flow-context';
 import { useNodeSchema } from '../sidebar/use-node-schema';
 
 type JSONSchema = z.core.JSONSchema.JSONSchema;
-
-const getTypeString = (schema: JSONSchema | undefined): string => {
-  if (schema === undefined) {
-    return 'unknown';
-  }
-
-  const schemaObj = schema as Record<string, unknown>;
-  const type = schemaObj.type as string | undefined;
-
-  if (type === 'array' && schemaObj.items !== undefined) {
-    const items = schemaObj.items as Record<string, unknown>;
-    const itemType = items.type as string | undefined;
-    return `${itemType ?? 'any'}[]`;
-  }
-
-  if (schemaObj.enum !== undefined) {
-    return `enum`;
-  }
-
-  return type ?? 'unknown';
-};
 
 const getInputTooltipContent = (
   propSchema: JSONSchema | undefined,
