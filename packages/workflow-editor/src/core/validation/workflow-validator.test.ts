@@ -1,4 +1,8 @@
-import { ConditionalNodeSchemas, DateTimeNodeSchemas, HttpNodeSchemas } from '@workflow-editor/nodes';
+import {
+  ConditionalNodeSchemas,
+  DateTimeNodeSchemas,
+  HttpNodeSchemas,
+} from '@workflow-editor/nodes';
 import { describe, expect, it } from 'vitest';
 
 import httpTestWorkflow from './http-test-workflow.json';

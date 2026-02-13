@@ -1,6 +1,6 @@
-import pluginNext from "@next/eslint-plugin-next"
+import pluginNext from '@next/eslint-plugin-next';
 
-import { config as baseConfig } from "./react-internal.js"
+import { config as baseConfig } from './react-internal.js';
 
 /**
  * A custom ESLint configuration for libraries that use Next.js.
@@ -11,11 +11,11 @@ export const nextJsConfig = [
   ...baseConfig,
   {
     plugins: {
-      "@next/next": pluginNext,
+      '@next/next': pluginNext,
     },
     rules: {
       ...pluginNext.configs.recommended.rules,
-      ...pluginNext.configs["core-web-vitals"].rules,
+      ...pluginNext.configs['core-web-vitals'].rules,
     },
   },
-]
+];

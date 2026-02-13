@@ -9,7 +9,10 @@ export const HttpNodeSchemas = defineNodeSchemaRegistry({
   httpRequest: defineNodeSchema({
     input: z.object({
       url: z.string(),
-      method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']).optional().default('GET'),
+      method: z
+        .enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'])
+        .optional()
+        .default('GET'),
       headers: z.record(z.string(), z.string()).optional(),
       body: z.union([z.string(), z.record(z.string(), z.unknown())]).optional(),
       queryParams: z.record(z.string(), z.string()).optional(),
