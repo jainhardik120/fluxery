@@ -16,4 +16,3 @@ export type AppRouter = typeof appRouter;
 export type RouterOutput = inferRouterOutputs<AppRouter>;
 
 export const createCaller = createCallerFactory(appRouter);
-export type TrpcCaller = ReturnType<typeof createCaller>;

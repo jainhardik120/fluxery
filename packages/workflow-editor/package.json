@@ -5,7 +5,6 @@
   "private": true,
   "scripts": {
     "lint": "eslint",
-    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mdx}\" --cache",
     "typecheck": "tsc --noEmit",
     "codegen": "graphql-codegen --config codegen.ts",
     "test": "vitest",
@@ -26,10 +25,8 @@
     "html-to-image": "1.11.11",
     "inngest": "^3.52.0",
     "lucide-react": "^0.563.0",
-    "nuqs": "^2.8.8",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "winston": "^3.19.0",
     "zod": "4.3.6"
   },
   "devDependencies": {
@@ -42,6 +39,7 @@
     "@types/node": "^25.2.2",
     "@types/react": "^19.2.13",
     "@types/react-dom": "^19.2.3",
+    "@vitest/coverage-v8": "^4.0.18",
     "@vitest/ui": "^4.0.18",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",

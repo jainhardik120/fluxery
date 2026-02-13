@@ -12,7 +12,7 @@ const WORKFLOW_NOT_FOUND = 'Workflow not found';
 
 const s3Client = new S3Client(config);
 
-export const downloadFromS3 = async (key: string): Promise<string | null> => {
+const downloadFromS3 = async (key: string): Promise<string | null> => {
   try {
     const command = new GetObjectCommand({
       Bucket: env.AWS_BUCKET_NAME,

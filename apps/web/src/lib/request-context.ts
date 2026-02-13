@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 import { headers } from 'next/headers';
 
-export interface RequestContext {
+interface RequestContext {
   requestId: string;
   method: string;
   path: string;

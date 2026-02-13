@@ -1,58 +1,44 @@
 import type { KnipConfig } from 'knip';
 
 const config: KnipConfig = {
-  ignoreWorkspaces: [],
-  ignoreDependencies: ['@workspace/*', 'eslint-*', 'postcss', '@types/*', 'drizzle-kit'],
+  ignoreDependencies: ['@workspace/*', 'eslint-*', '@types/*', 'postcss'],
+  // ignoreExportsUsedInFile: true,
+  ignore: ['**/node_modules/**', '**/.next/**', '**/dist/**', '**/build/**', '**/*.d.ts'],
   drizzle: false,
   workspaces: {
-    '.': {
-      entry: ['apps/*/src/index.ts'],
-      project: ['**/*.ts', '**/*.tsx'],
-      ignore: ['**/drizzle.config.ts', '**/codegen.ts', '**/knip.config.ts'],
-    },
     'apps/web': {
-      entry: [
-        'src/db/schema.ts',
-        'src/scripts/**/*.ts',
-        'src/lib/graphql/**/*.ts',
-        'src/app/**/*.{ts,tsx}',
-        'src/instrumentation.ts',
-      ],
-      project: ['src/**/*.{ts,tsx}', '!src/**/*.test.{ts,tsx}', '!src/**/*.spec.{ts,tsx}'],
+      entry: ['src/db/schema.ts', 'src/scripts/**/*.ts'],
+      project: ['src/**/*.{ts,tsx}'],
       ignore: [
         '.next/**',
         'drizzle/**',
         '**/*.d.ts',
         'next-env.d.ts',
         'drizzle.config.ts',
-        'codegen.ts',
         'knip.config.ts',
       ],
+      ignoreBinaries: ['email'],
     },
-    'packages/*': {
-      entry: ['src/index.ts', 'src/components/**/*.tsx'],
-      project: ['src/**/*.{ts,tsx}', '!src/**/*.test.{ts,tsx}', '!src/**/*.spec.{ts,tsx}'],
+    'packages/ui': {
+      entry: ['src/components/**/*.tsx', 'src/lib/**/*.ts', 'src/hooks/**/*.ts'],
+      project: ['src/**/*.{ts,tsx}'],
+      ignoreDependencies: ['postcss-load-config', '@tailwindcss/postcss'],
+      ignore: ['src/styles/globals.css'],
     },
-  },
-  ignore: [
-    '**/node_modules/**',
-    '**/.next/**',
-    '**/dist/**',
-    '**/build/**',
-    '**/*.d.ts',
-    '**/drizzle.config.ts',
-    '**/codegen.ts',
-    '**/knip.config.ts',
-  ],
-  ignoreExportsUsedInFile: true,
-  rules: {
-    files: 'warn',
-    dependencies: 'warn',
-    devDependencies: 'warn',
-    exports: 'error',
-    types: 'error',
-    unlisted: 'warn',
-    duplicates: 'warn',
+    'packages/workflow-editor': {
+      entry: ['src/index.ts', 'src/ui.ts', 'src/ui/**/*.{ts,tsx}'],
+      project: ['src/**/*.{ts,tsx}'],
+      ignore: ['codegen.ts', 'src/graphql/graphql.ts', 'src/graphql/queries.graphql.ts'],
+    },
+    'packages/eslint-config': {
+      entry: ['*.js'],
+      project: ['**/*.js'],
+    },
+    'packages/typescript-config': {
+      entry: ['*.json'],
+      project: ['**/*.json'],
+      ignoreDependencies: ['next'],
+    },
   },
 };
 

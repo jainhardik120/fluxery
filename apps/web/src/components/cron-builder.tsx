@@ -5,7 +5,7 @@ import { ToggleGroup, ToggleGroupItem } from '@workspace/ui/components/toggle-gr
 
 import { getCronText } from '@/lib/cron';
 
-export interface CronBuilderProps {
+interface CronBuilderProps {
   onChange: (cronExpression: string) => void;
   defaultValue?: string;
   className?: string;

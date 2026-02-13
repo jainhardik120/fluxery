@@ -1,6 +1,6 @@
 import cronstrue from 'cronstrue';
 
-export interface CronTextResult {
+interface CronTextResult {
   status: boolean;
   value?: string;
 }

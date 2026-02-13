@@ -21,7 +21,7 @@ export const HeaderPortalProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export const useHeaderPortal = () => {
+const useHeaderPortal = () => {
   const context = useContext(HeaderPortalContext);
   if (context === undefined) {
     throw new Error('useHeaderPortal must be used within HeaderPortalProvider');
