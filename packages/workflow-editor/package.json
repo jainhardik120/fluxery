@@ -22,9 +22,11 @@
     "html-to-image": "1.11.11",
     "inngest": "^3.52.0",
     "lucide-react": "^0.564.0",
+    "quickjs-emscripten": "^0.31.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "zod": "4.3.6"
+    "zod": "4.3.6",
+    "zod-from-json-schema": "^0.5.2"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "^6.1.1",
