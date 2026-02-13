@@ -1,7 +1,17 @@
 import { getQuickJS, shouldInterruptAfterDeadline } from 'quickjs-emscripten';
-import type { JSONSchema } from 'zod-from-json-schema';
-import { convertJsonSchemaToZod } from 'zod-from-json-schema';
 import { z } from 'zod';
+import { convertJsonSchemaToZod } from 'zod-from-json-schema';
+
+const DEFAULT_MEMORY_LIMIT_MB = 128;
+const BYTES_PER_KB = 1024;
+const KB_PER_MB = 1024;
+const MB_TO_BYTES = BYTES_PER_KB * KB_PER_MB;
+const DEFAULT_TIMEOUT_MS = 5000;
+
+/**
+ * JSON Schema type
+ */
+export type JSONSchema = Record<string, unknown> | boolean;
 
 /**
  * Configuration options for the TypeScript executor
@@ -52,10 +62,8 @@ export class TypeScriptExecutor {
   private readonly timeoutMs: number;
 
   constructor(options: TypeScriptExecutorOptions = {}) {
-    const DEFAULT_MEMORY_LIMIT_MB = 128;
-    const MB_TO_BYTES = 1024 * 1024;
     this.memoryLimitBytes = options.memoryLimitBytes ?? DEFAULT_MEMORY_LIMIT_MB * MB_TO_BYTES;
-    this.timeoutMs = options.timeoutMs ?? 5000;
+    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   }
 
   /**
@@ -77,7 +85,8 @@ export class TypeScriptExecutor {
 
     try {
       // Validate input against schema
-      const inputValidator = convertJsonSchemaToZod(inputSchema as JSONSchema);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument
+      const inputValidator = convertJsonSchemaToZod(inputSchema as any);
       const validatedInput = inputValidator.parse(input);
 
       // Get QuickJS runtime
@@ -102,18 +111,22 @@ export class TypeScriptExecutor {
         const parseHandle = vm.newFunction('parse', (strHandle) => {
           const str = vm.getString(strHandle);
           try {
-            const obj = JSON.parse(str);
+            const obj: unknown = JSON.parse(str);
             return vm.unwrapResult(vm.evalCode(`(${JSON.stringify(obj)})`));
-          } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            throw new Error(`JSON.parse error: ${errorMessage}`);
+          } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : String(err);
+            const error = new Error(`JSON.parse error: ${errorMessage}`);
+            if (err instanceof Error) {
+              error.cause = err;
+            }
+            throw error;
           }
         });
         vm.setProp(jsonHandle, 'parse', parseHandle);
 
         // Add JSON.stringify method
         const stringifyHandle = vm.newFunction('stringify', (objHandle) => {
-          const obj = vm.dump(objHandle);
+          const obj: unknown = vm.dump(objHandle);
           return vm.newString(JSON.stringify(obj));
         });
         vm.setProp(jsonHandle, 'stringify', stringifyHandle);
@@ -123,9 +136,7 @@ export class TypeScriptExecutor {
         jsonHandle.dispose();
 
         // Pass input to the VM
-        const inputHandle = vm.unwrapResult(
-          vm.evalCode(`(${JSON.stringify(validatedInput)})`),
-        );
+        const inputHandle = vm.unwrapResult(vm.evalCode(`(${JSON.stringify(validatedInput)})`));
         vm.setProp(vm.global, 'input', inputHandle);
         inputHandle.dispose();
 
@@ -146,14 +157,15 @@ export class TypeScriptExecutor {
 
         // Execute the code
         const resultHandle = vm.unwrapResult(vm.evalCode(wrappedCode));
-        const result = vm.dump(resultHandle);
+        const result: unknown = vm.dump(resultHandle);
         resultHandle.dispose();
 
         // Dispose of the VM
         vm.dispose();
 
         // Validate output against schema
-        const outputValidator = convertJsonSchemaToZod(outputSchema as JSONSchema);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument
+        const outputValidator = convertJsonSchemaToZod(outputSchema as any);
         const validatedOutput = outputValidator.parse(result) as TOutput;
 
         const executionTimeMs = Date.now() - startTime;
