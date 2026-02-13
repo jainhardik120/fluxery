@@ -34,7 +34,7 @@ const BreadcrumbLink = ({
 }: React.ComponentProps<'a'> & {
   asChild?: boolean;
 }) => {
-  const Comp = asChild ? Slot.Root : 'a';
+  const Comp = asChild === true ? Slot.Root : 'a';
 
   return (
     <Comp

@@ -131,12 +131,12 @@ const FieldSeparator = ({
       'relative -my-2 h-5 text-xs group-data-[variant=outline]/field-group:-mb-2',
       className,
     )}
-    data-content={!!children}
+    data-content={children !== undefined && children !== null}
     data-slot="field-separator"
     {...props}
   >
     <Separator className="absolute inset-0 top-1/2" />
-    {children ? (
+    {children !== undefined && children !== null ? (
       <span
         className="text-muted-foreground bg-background relative mx-auto block w-fit px-2"
         data-slot="field-separator-content"
@@ -155,29 +155,36 @@ const FieldError = ({
 }: React.ComponentProps<'div'> & {
   errors?: Array<{ message?: string } | undefined>;
 }) => {
-  const content = useMemo(() => {
-    if (children) {
+  // eslint-disable-next-line sonarjs/function-return-type
+  const content = useMemo((): React.ReactNode => {
+    if (children !== undefined && children !== null) {
       return children;
     }
 
-    if (!errors?.length) {
+    if ((errors?.length ?? 0) === 0) {
       return null;
     }
 
-    const uniqueErrors = [...new Map(errors.map((error) => [error?.message, error])).values()];
+    const uniqueErrors = [
+      ...new Map(errors?.map((error) => [error?.message, error]) ?? []).values(),
+    ];
 
-    if (uniqueErrors?.length === 1) {
-      return uniqueErrors[0]?.message;
+    if (uniqueErrors.length === 1) {
+      return uniqueErrors[0]?.message ?? null;
     }
 
     return (
       <ul className="ml-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map((error, index) => error?.message && <li key={index}>{error.message}</li>)}
+        {uniqueErrors.map((error, index) =>
+          error?.message !== undefined && error.message !== '' ? (
+            <li key={index}>{error.message}</li>
+          ) : null,
+        )}
       </ul>
     );
   }, [children, errors]);
 
-  if (!content) {
+  if (content === undefined || content === null) {
     return null;
   }
 

@@ -9,7 +9,7 @@
     "db:migrate": "drizzle-kit migrate",
     "dev": "next dev --turbopack",
     "email:dev": "email dev --dir src/emails --port 3001",
-    "lint": "next typegen && eslint",
+    "lint": "next typegen && eslint --max-warnings=0 .",
     "lint:report": "ts-node ./src/scripts/eslint-out.ts",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit"

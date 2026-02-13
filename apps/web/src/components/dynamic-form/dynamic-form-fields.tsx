@@ -35,6 +35,53 @@ const PROGRESS_FULL = 100;
 const STATUS_CODE_200 = 200;
 const STATUS_CODE_300 = 300;
 
+type FileProgressUpdater = (
+  fileName: string,
+  progress: number,
+  status: 'idle' | 'uploading' | 'done' | 'failed',
+) => void;
+
+const uploadSingleFile = (
+  file: File,
+  uploadUrl: string,
+  updateFileProgress: FileProgressUpdater,
+): Promise<void> => {
+  return new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+
+    updateFileProgress(file.name, 0, 'uploading');
+
+    const handleProgress = (event: ProgressEvent) => {
+      if (event.lengthComputable) {
+        const percentComplete = Math.round((event.loaded / event.total) * PROGRESS_FULL);
+        updateFileProgress(file.name, percentComplete, 'uploading');
+      }
+    };
+
+    const handleLoad = () => {
+      if (xhr.status >= STATUS_CODE_200 && xhr.status < STATUS_CODE_300) {
+        updateFileProgress(file.name, PROGRESS_FULL, 'done');
+        resolve();
+      } else {
+        updateFileProgress(file.name, 0, 'failed');
+        reject(new Error(`Upload failed with status ${xhr.status}`));
+      }
+    };
+
+    const handleError = () => {
+      updateFileProgress(file.name, 0, 'failed');
+      reject(new Error('Upload failed'));
+    };
+
+    xhr.upload.addEventListener('progress', handleProgress);
+    xhr.addEventListener('load', handleLoad);
+    xhr.addEventListener('error', handleError);
+    xhr.open('PUT', uploadUrl);
+    xhr.setRequestHeader('Content-Type', file.type);
+    xhr.send(file);
+  });
+};
+
 type SelectOption = { label: string; value: string };
 
 export type FormField<T extends FieldValues = FieldValues> = {
@@ -324,74 +371,42 @@ const RenderedFileUploadInput = <T extends FieldValues = FieldValues>(props: Fie
     }
   };
 
-  useEffect(() => {
-    const uploadSingleFile = (file: File, uploadUrl: string): Promise<void> => {
-      return new Promise<void>((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
+  const resetFileForUpload = (fileName: string, key: string) => {
+    setFiles((prevFiles) =>
+      prevFiles.map((prevFile) =>
+        prevFile.name === fileName
+          ? Object.assign(prevFile, {
+              uploadStatus: 'idle',
+              uploadProgress: 0,
+              key,
+            })
+          : prevFile,
+      ),
+    );
+  };
 
-        updateFileProgress(file.name, 0, 'uploading');
-
-        const handleProgress = (event: ProgressEvent) => {
-          if (event.lengthComputable) {
-            const percentComplete = Math.round((event.loaded / event.total) * PROGRESS_FULL);
-            updateFileProgress(file.name, percentComplete, 'uploading');
-          }
-        };
-
-        const handleLoad = () => {
-          if (xhr.status >= STATUS_CODE_200 && xhr.status < STATUS_CODE_300) {
-            updateFileProgress(file.name, PROGRESS_FULL, 'done');
-            resolve();
-          } else {
-            updateFileProgress(file.name, 0, 'failed');
-            reject(new Error(`Upload failed with status ${xhr.status}`));
-          }
-        };
-
-        const handleError = () => {
+  const uploadAllFiles = async () => {
+    const filesToUpload = files.filter((file) => file.uploadStatus === 'idle');
+    if (filesToUpload.length > 0) {
+      const signedUrls = await signedUrlMutation.mutateAsync(
+        filesToUpload.map((file) => {
+          return { filename: file.name, contentType: file.type };
+        }),
+      );
+      const uploadPromises = filesToUpload.map(async (file) => {
+        const uploadData = signedUrls.get(file.name);
+        if (uploadData?.uploadUrl === undefined) {
           updateFileProgress(file.name, 0, 'failed');
-          reject(new Error('Upload failed'));
-        };
-
-        xhr.upload.addEventListener('progress', handleProgress);
-        xhr.addEventListener('load', handleLoad);
-        xhr.addEventListener('error', handleError);
-        xhr.open('PUT', uploadUrl);
-        xhr.setRequestHeader('Content-Type', file.type);
-        xhr.send(file);
+          return Promise.resolve();
+        }
+        resetFileForUpload(file.name, uploadData.key);
+        return uploadSingleFile(file, uploadData.uploadUrl, updateFileProgress);
       });
-    };
-    const uploadAllFiles = async () => {
-      const filesToUpload = files.filter((file) => file.uploadStatus === 'idle');
-      if (filesToUpload.length > 0) {
-        const signedUrls = await signedUrlMutation.mutateAsync(
-          filesToUpload.map((file) => {
-            return { filename: file.name, contentType: file.type };
-          }),
-        );
-        const uploadPromises = filesToUpload.map(async (file) => {
-          const uploadData = signedUrls.get(file.name);
-          if (uploadData?.uploadUrl === undefined) {
-            updateFileProgress(file.name, 0, 'failed');
-            return Promise.resolve();
-          }
-          setFiles((prevFiles) =>
-            prevFiles.map((prevFile) =>
-              prevFile.name === file.name
-                ? Object.assign(prevFile, {
-                    uploadStatus: 'idle',
-                    uploadProgress: 0,
-                    key: uploadData.key,
-                  })
-                : prevFile,
-            ),
-          );
-          return uploadSingleFile(file, uploadData.uploadUrl);
-        });
-        await Promise.all(uploadPromises);
-      }
-    };
+      await Promise.all(uploadPromises);
+    }
+  };
 
+  useEffect(() => {
     void uploadAllFiles();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps

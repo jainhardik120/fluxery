@@ -70,7 +70,7 @@ export const LoginForm = () => {
 
   useEffect(() => {
     const check = async () => {
-      if (typeof window === 'undefined' || window.PublicKeyCredential === undefined) {
+      if (typeof window === 'undefined' || 'PublicKeyCredential' in window === false) {
         return;
       }
       const conditionalMediaAvailable = await PublicKeyCredential.isConditionalMediationAvailable();

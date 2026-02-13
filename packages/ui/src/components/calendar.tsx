@@ -7,6 +7,40 @@ import { cn } from '@workspace/ui/lib/utils';
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from 'lucide-react';
 import { DayPicker, getDefaultClassNames, type DayButton } from 'react-day-picker';
 
+const CalendarRoot = ({
+  className,
+  rootRef,
+  ...props
+}: { className?: string; rootRef?: React.Ref<HTMLDivElement> } & React.ComponentProps<'div'>) => {
+  return <div ref={rootRef} className={cn(className)} data-slot="calendar" {...props} />;
+};
+
+const CalendarChevron = ({
+  className,
+  orientation,
+  ...props
+}: { className?: string; orientation?: string } & React.ComponentProps<'svg'>) => {
+  if (orientation === 'left') {
+    return <ChevronLeftIcon className={cn('size-4', className)} {...props} />;
+  }
+
+  if (orientation === 'right') {
+    return <ChevronRightIcon className={cn('size-4', className)} {...props} />;
+  }
+
+  return <ChevronDownIcon className={cn('size-4', className)} {...props} />;
+};
+
+const CalendarWeekNumber = ({ children, ...props }: React.ComponentProps<'td'>) => {
+  return (
+    <td {...props}>
+      <div className="flex size-(--cell-size) items-center justify-center text-center">
+        {children}
+      </div>
+    </td>
+  );
+};
+
 const Calendar = ({
   className,
   classNames,
@@ -82,7 +116,7 @@ const Calendar = ({
         ),
         day: cn(
           'relative w-full rounded-(--cell-radius) h-full p-0 text-center [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius) group/day aspect-square select-none',
-          props.showWeekNumber
+          props.showWeekNumber === true
             ? '[&:nth-child(2)[data-selected=true]_button]:rounded-l-(--cell-radius)'
             : '[&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius)',
           defaultClassNames.day,
@@ -109,30 +143,10 @@ const Calendar = ({
         ...classNames,
       }}
       components={{
-        Root: ({ className, rootRef, ...props }) => {
-          return <div ref={rootRef} className={cn(className)} data-slot="calendar" {...props} />;
-        },
-        Chevron: ({ className, orientation, ...props }) => {
-          if (orientation === 'left') {
-            return <ChevronLeftIcon className={cn('size-4', className)} {...props} />;
-          }
-
-          if (orientation === 'right') {
-            return <ChevronRightIcon className={cn('size-4', className)} {...props} />;
-          }
-
-          return <ChevronDownIcon className={cn('size-4', className)} {...props} />;
-        },
+        Root: CalendarRoot,
+        Chevron: CalendarChevron,
         DayButton: CalendarDayButton,
-        WeekNumber: ({ children, ...props }) => {
-          return (
-            <td {...props}>
-              <div className="flex size-(--cell-size) items-center justify-center text-center">
-                {children}
-              </div>
-            </td>
-          );
-        },
+        WeekNumber: CalendarWeekNumber,
         ...components,
       }}
       formatters={{
@@ -155,7 +169,7 @@ const CalendarDayButton = ({
 
   const ref = React.useRef<HTMLButtonElement>(null);
   React.useEffect(() => {
-    if (modifiers.focused) {
+    if (modifiers.focused === true) {
       ref.current?.focus();
     }
   }, [modifiers.focused]);
@@ -173,8 +187,10 @@ const CalendarDayButton = ({
       data-range-middle={modifiers.range_middle}
       data-range-start={modifiers.range_start}
       data-selected-single={
-        modifiers.selected && !modifiers.range_start && !modifiers.range_end
-          ? !modifiers.range_middle
+        modifiers.selected === true &&
+        modifiers.range_start !== true &&
+        modifiers.range_end !== true
+          ? modifiers.range_middle !== true
           : null
       }
       size="icon"

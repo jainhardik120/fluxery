@@ -20,7 +20,10 @@
         "INNGEST_EVENT_KEY",
         "INNGEST_SIGNING_KEY",
         "INNGEST_DEV",
-        "INNGEST_BASE_URL"
+        "INNGEST_BASE_URL",
+        "PORT",
+        "SKIP_ENV_VALIDATION",
+        "VERCEL_URL"
       ]
     },
     "lint": {
@@ -49,8 +52,5 @@
     }
   },
   "globalEnv": ["NODE_ENV"],
-  "globalDependencies": [
-    "tsconfig.json",
-    "package.json"
-  ]
+  "globalDependencies": ["tsconfig.json", "package.json"]
 }

@@ -7,6 +7,7 @@ import { validateConnection } from './connection-validator';
 import type { Edge, Node, NodeSchemas } from '@workflow-editor/types';
 
 const TEST_DESCRIPTION = 'should return $expected when $description';
+const SUCCESS_EVENT_HANDLE = 'onSuccess###message';
 
 describe('validateConnection', () => {
   const createNode = (id: string, type: string, configuration?: Record<string, unknown>): Node => ({
@@ -440,7 +441,7 @@ describe('validateConnection', () => {
         connection: {
           source: 'node1',
           target: 'node2',
-          sourceHandle: 'onSuccess###message',
+          sourceHandle: SUCCESS_EVENT_HANDLE,
           targetHandle: 'input1',
         },
         expected: true,
@@ -452,7 +453,7 @@ describe('validateConnection', () => {
         connection: {
           source: 'node1',
           target: 'node2',
-          sourceHandle: 'onSuccess###message',
+          sourceHandle: SUCCESS_EVENT_HANDLE,
           targetHandle: 'input1',
         },
         expected: false,
@@ -590,7 +591,7 @@ describe('validateConnection', () => {
         connection: {
           source: 'node1',
           target: 'node3',
-          sourceHandle: 'onSuccess###message',
+          sourceHandle: SUCCESS_EVENT_HANDLE,
           targetHandle: 'input1',
         },
         expected: true,

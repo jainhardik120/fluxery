@@ -51,7 +51,7 @@ const InputGroupAddon = ({
     data-slot="input-group-addon"
     role="group"
     onClick={(e) => {
-      if ((e.target as HTMLElement).closest('button')) {
+      if ((e.target as HTMLElement).closest('button') !== null) {
         return;
       }
       e.currentTarget.parentElement?.querySelector('input')?.focus();

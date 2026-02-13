@@ -23,6 +23,7 @@ const eslintConfig = [
     files: ['**/*.test.ts'],
     rules: {
       'no-console': 'off',
+      'no-magic-numbers': 'off',
     },
   },
 ];

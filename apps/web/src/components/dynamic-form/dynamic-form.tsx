@@ -61,6 +61,8 @@ const DynamicForm = <T extends FieldValues, U extends FieldValues>(
     }
   }, [defaultValues, form]);
   const onFormSubmit = props.onSubmit === undefined ? undefined : form.handleSubmit(props.onSubmit);
+  // react-hook-form's watch() intentionally returns non-memoizable values
+  // eslint-disable-next-line react-hooks/incompatible-library
   const values = form.watch();
   const formId = useId();
   return (

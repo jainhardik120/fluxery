@@ -5,6 +5,8 @@ import type * as React from 'react';
 import { cn } from '@workspace/ui/lib/utils';
 import { Progress as ProgressPrimitive } from 'radix-ui';
 
+const PROGRESS_FULL = 100;
+
 const Progress = ({
   className,
   value,
@@ -21,7 +23,7 @@ const Progress = ({
     <ProgressPrimitive.Indicator
       className="bg-primary size-full flex-1 transition-all"
       data-slot="progress-indicator"
-      style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
+      style={{ transform: `translateX(-${PROGRESS_FULL - (value ?? 0)}%)` }}
     />
   </ProgressPrimitive.Root>
 );

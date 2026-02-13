@@ -88,7 +88,7 @@ export const config = [
       'react/no-array-index-key': 'error',
       'react/no-danger': 'warn',
       'react/no-unsafe': 'error',
-      'react/no-unstable-nested-components': 'warn',
+      'react/no-unstable-nested-components': ['warn', { allowAsProps: true }],
       'react/self-closing-comp': 'error',
       'react/void-dom-elements-no-children': 'error',
 

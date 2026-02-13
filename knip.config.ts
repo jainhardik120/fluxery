@@ -2,7 +2,6 @@ import type { KnipConfig } from 'knip';
 
 const config: KnipConfig = {
   ignoreDependencies: ['@workspace/*', 'eslint-*', '@types/*', 'postcss'],
-  // ignoreExportsUsedInFile: true,
   ignore: ['**/node_modules/**', '**/.next/**', '**/dist/**', '**/build/**', '**/*.d.ts'],
   drizzle: false,
   workspaces: {
