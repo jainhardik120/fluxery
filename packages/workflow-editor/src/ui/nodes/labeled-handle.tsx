@@ -52,6 +52,7 @@ export const LabeledHandle: ForwardRefExoticComponent<
       position,
       connectable = true,
       tooltipEnabled = true,
+      tooltipContent,
       ...props
     },
     ref,
@@ -86,7 +87,7 @@ export const LabeledHandle: ForwardRefExoticComponent<
               {title}
             </label>
           </TooltipTrigger>
-          <TooltipContent>{props.tooltipContent}</TooltipContent>
+          <TooltipContent>{tooltipContent}</TooltipContent>
         </Tooltip>
       </div>
     );

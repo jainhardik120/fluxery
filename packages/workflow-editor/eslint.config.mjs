@@ -19,6 +19,12 @@ const eslintConfig = [
   {
     ignores: ['postcss.config.mjs', 'eslint.config.mjs', 'src/graphql/graphql.ts'],
   },
+  {
+    files: ['**/*.test.ts'],
+    rules: {
+      'no-console': 'off',
+    },
+  },
 ];
 
 export default eslintConfig;
