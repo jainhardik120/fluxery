@@ -3,6 +3,8 @@ import { z } from 'zod';
 
 import { jsonSchemaToTypeString } from './json-schema-to-type-string';
 
+const STRING_NAME = 'name: string';
+
 describe('jsonSchemaToTypeString', () => {
   const convert = (schema: z.ZodType): string => jsonSchemaToTypeString(z.toJSONSchema(schema));
 
@@ -22,7 +24,7 @@ describe('jsonSchemaToTypeString', () => {
   it('handles optional properties', () => {
     const schema = z.object({ name: z.string(), age: z.optional(z.number()) });
     const result = convert(schema);
-    expect(result).toContain('name: string');
+    expect(result).toContain(STRING_NAME);
     expect(result).toContain('age?: number');
   });
 
@@ -41,7 +43,7 @@ describe('jsonSchemaToTypeString', () => {
     });
     const result = convert(schema);
     expect(result).toContain('user:');
-    expect(result).toContain('name: string');
+    expect(result).toContain(STRING_NAME);
     expect(result).toContain('email: string');
   });
 
@@ -74,7 +76,7 @@ describe('jsonSchemaToTypeString', () => {
     const schema = z.array(z.object({ id: z.number(), name: z.string() }));
     const result = convert(schema);
     expect(result).toContain('id: number');
-    expect(result).toContain('name: string');
+    expect(result).toContain(STRING_NAME);
     expect(result).toContain('[]');
   });
 
@@ -93,7 +95,7 @@ describe('jsonSchemaToTypeString', () => {
       status: z.enum(['active', 'inactive']),
     });
     const result = convert(schema);
-    expect(result).toContain('name: string');
+    expect(result).toContain(STRING_NAME);
     expect(result).toContain('age: number');
     expect(result).toContain('tags: string[]');
     expect(result).toContain('address?:');
