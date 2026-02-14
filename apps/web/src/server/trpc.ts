@@ -7,16 +7,22 @@ import { auth } from '@/lib/auth';
 import logger from '@/lib/logger';
 import { withRequestContext } from '@/lib/request-context';
 
-const t = initTRPC.context<typeof createTRPCContext>().create({
-  transformer: superjson,
-  errorFormatter: ({ shape, error }) => ({
-    ...shape,
-    data: {
-      ...shape.data,
-      zodError: error.cause instanceof ZodError ? treeifyError(error.cause) : null,
-    },
-  }),
-});
+import type { FetchCreateContextFnOptions } from '@trpc/server/adapters/fetch';
+import type { OpenApiMeta } from 'trpc-to-openapi';
+
+const t = initTRPC
+  .meta<OpenApiMeta>()
+  .context<typeof createTRPCContext>()
+  .create({
+    transformer: superjson,
+    errorFormatter: ({ shape, error }) => ({
+      ...shape,
+      data: {
+        ...shape.data,
+        zodError: error.cause instanceof ZodError ? treeifyError(error.cause) : null,
+      },
+    }),
+  });
 
 const timingMiddleware = t.middleware(
   withRequestContext(async ({ next, path }) => {
@@ -38,6 +44,19 @@ export const createTRPCContext = (opts: {
   return {
     ...opts,
     db: db,
+  };
+};
+
+type Context = Awaited<ReturnType<typeof createTRPCContext>>;
+
+export const createTRPCContextNext = async (
+  { req }: FetchCreateContextFnOptions,
+  setHeader: (key: string, value: string) => Promise<void>,
+): Promise<Context> => {
+  return {
+    db: db,
+    headers: req.headers,
+    setHeader,
   };
 };
 
