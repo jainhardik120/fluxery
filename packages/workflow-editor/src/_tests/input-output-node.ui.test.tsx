@@ -25,16 +25,16 @@ vi.mock('@xyflow/react', async (importOriginal) => {
 });
 
 const mockUseFlow = vi.fn();
-vi.mock('../flow-context', () => ({
+vi.mock('../ui/flow-context', () => ({
   useFlow: () => mockUseFlow() as unknown,
 }));
 
 const mockUseNodeSchema = vi.fn();
-vi.mock('../sidebar/use-node-schema', () => ({
+vi.mock('../ui/sidebar/use-node-schema', () => ({
   useNodeSchema: (opts: { id: string | null }) => mockUseNodeSchema(opts) as unknown,
 }));
 
-vi.mock('@workflow-editor/graphql/helpers', () => ({
+vi.mock('@workflow-editor/inngest-graphql/helpers', () => ({
   getNodeRunStatus: () => ({
     nodeStatus: 'Waiting',
     nodeExecutionSpan: null,
@@ -42,7 +42,7 @@ vi.mock('@workflow-editor/graphql/helpers', () => ({
   }),
 }));
 
-vi.mock('./node-output-tooltip-content', () => ({
+vi.mock('../ui/nodes/node-output-tooltip-content', () => ({
   default: () => null,
 }));
 
@@ -61,7 +61,7 @@ beforeEach(async () => {
   });
 
   // Dynamic import to get fresh module with mocks applied
-  const mod = await import('./input-output-node');
+  const mod = await import('../ui/nodes/input-output-node');
   InputOutputNode = mod.default;
 });
 

@@ -7,9 +7,10 @@ import { describe, expect, it } from 'vitest';
 
 import httpTestWorkflow from './test-workflows/http-test-workflow.json';
 import testWorkflow from './test-workflows/test-workflow.json';
-import { validateWorkflow } from './workflow-validator';
 
 import type { Edge, Node } from '@workflow-editor/types';
+
+import { validateWorkflow } from '../core/validation/workflow-validator';
 
 const makeNode = (id: string, type: string, config: Record<string, unknown> = {}): Node => ({
   id,

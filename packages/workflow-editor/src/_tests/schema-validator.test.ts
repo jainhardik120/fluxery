@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z, type ZodTypeAny } from 'zod';
 
-import { isJsonSchemaSubset } from './schema-validator';
+import { isJsonSchemaSubset } from '../core/validation/schema-validator';
 
 const TEST_DESCRIPTION = 'should return $expected when $description';
 

@@ -2,18 +2,18 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
+
+import type { JSONSchema } from 'zod/v4/core';
+
+import { isJsonSchemaSubset } from '../core/validation/schema-validator';
 import {
   createDefaultDefinition,
   createDefaultProperty,
   definitionToJsonSchema,
   jsonSchemaToDefinition,
   type SchemaDefinition,
-} from './types';
-
-import type { JSONSchema } from 'zod/v4/core';
-
-import { isJsonSchemaSubset } from '../../core/validation/schema-validator';
-import { jsonSchemaToTypeString } from '../json-schema-to-type-string';
+} from '../ui/json-schema-builder/types';
+import { jsonSchemaToTypeString } from '../ui/json-schema-to-type-string';
 
 // ---------------------------------------------------------------------------
 // Helper: round-trip test (definition → JSON Schema → definition)

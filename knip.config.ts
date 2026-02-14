@@ -27,7 +27,11 @@ const config: KnipConfig = {
     'packages/workflow-editor': {
       entry: ['src/index.ts', 'src/ui.ts', 'src/ui/**/*.{ts,tsx}'],
       project: ['src/**/*.{ts,tsx}'],
-      ignore: ['codegen.ts', 'src/graphql/graphql.ts', 'src/graphql/queries.graphql.ts'],
+      ignore: [
+        'codegen.ts',
+        'src/inngest-graphql/graphql.ts',
+        'src/inngest-graphql/queries.graphql.ts',
+      ],
     },
     'packages/eslint-config': {
       entry: ['*.js'],

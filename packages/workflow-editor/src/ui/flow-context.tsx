@@ -12,7 +12,7 @@ import {
 
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { validateConnection } from '@workflow-editor/core/validation/connection-validator';
-import { FunctionRunStatus } from '@workflow-editor/graphql/graphql';
+import { FunctionRunStatus } from '@workflow-editor/inngest-graphql/graphql';
 import {
   useNodesState,
   useEdgesState,

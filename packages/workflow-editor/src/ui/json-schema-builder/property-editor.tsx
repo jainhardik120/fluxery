@@ -7,25 +7,28 @@ import { Checkbox } from '@workspace/ui/components/checkbox';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
 import { cn } from '@workspace/ui/lib/utils';
-import { ChevronDown, ChevronRight, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus, Trash2 } from 'lucide-react';
 
-import { SchemaDefinitionEditor } from './schema-definition-editor';
+import {
+  EnumEditor,
+  LiteralEditor,
+  SchemaDefinitionEditor,
+  UnionEditor,
+} from './schema-definition-editor';
 import { createDefaultProperty, type PropertyDescriptor, type SchemaDefinition } from './types';
-
-// ---------------------------------------------------------------------------
-// PropertyRow — a single property in an object
-// ---------------------------------------------------------------------------
 
 const PropertyRow = ({
   property,
   onChange,
   onRemove,
   depth,
+  index,
 }: {
   property: PropertyDescriptor;
   onChange: (property: PropertyDescriptor) => void;
   onRemove: () => void;
   depth: number;
+  index: number;
 }) => {
   const [expanded, setExpanded] = useState(true);
   const hasNestedContent =
@@ -40,14 +43,11 @@ const PropertyRow = ({
   };
 
   return (
-    <div className={cn('border-input rounded-md border', depth > 0 && 'border-muted')}>
-      {/* Header row */}
-      <div className="bg-muted/30 flex items-center gap-1.5 rounded-t-md px-2 py-1.5">
-        <GripVertical className="text-muted-foreground h-3.5 w-3.5 shrink-0 cursor-grab" />
-
+    <div className={cn(index > 0 ? 'border-t' : '', 'border-input')}>
+      <div className="bg-muted/30 flex items-center">
         {hasNestedContent ? (
           <button
-            className="text-muted-foreground hover:text-foreground shrink-0 p-0.5"
+            className="text-muted-foreground hover:text-foreground flex h-8 w-8 shrink-0 items-center justify-center"
             type="button"
             onClick={() => {
               setExpanded(!expanded);
@@ -60,12 +60,11 @@ const PropertyRow = ({
             )}
           </button>
         ) : (
-          <div className="w-[18px] shrink-0" />
+          <div className="w-8 shrink-0" />
         )}
 
-        {/* Property name */}
         <Input
-          className="h-7 flex-1 font-mono text-xs"
+          className="h-8 flex-1 border-y-0 border-r-0 font-mono text-xs"
           placeholder="property name"
           value={property.name}
           onChange={(e) => {
@@ -73,13 +72,11 @@ const PropertyRow = ({
           }}
         />
 
-        {/* Type selector */}
         <div className="shrink-0">
-          <SchemaDefinitionEditor depth={depth} value={property.schema} onChange={updateSchema} />
+          <SchemaDefinitionEditor value={property.schema} onChange={updateSchema} />
         </div>
 
-        {/* Required toggle */}
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="border-input hover:bg-muted hover:text-foreground dark:hover:bg-input/50 flex h-8 shrink-0 items-center gap-1 border-r px-2">
           <Checkbox
             checked={property.required}
             className="h-3.5 w-3.5"
@@ -87,11 +84,10 @@ const PropertyRow = ({
               onChange({ ...property, required: checked === true });
             }}
           />
-          <Label className="text-muted-foreground cursor-pointer text-[10px]">req</Label>
+          <Label className="text-muted-foreground cursor-pointer text-[10px]">Required</Label>
         </div>
 
-        {/* Nullable toggle */}
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="border-input hover:bg-muted hover:text-foreground dark:hover:bg-input/50 flex h-8 shrink-0 items-center gap-1 border-r px-2">
           <Checkbox
             checked={property.nullable}
             className="h-3.5 w-3.5"
@@ -99,24 +95,22 @@ const PropertyRow = ({
               onChange({ ...property, nullable: checked === true });
             }}
           />
-          <Label className="text-muted-foreground cursor-pointer text-[10px]">null</Label>
+          <Label className="text-muted-foreground cursor-pointer text-[10px]">Nullable</Label>
         </div>
 
-        {/* Delete button */}
         <Button
-          className="h-7 w-7 shrink-0 p-0"
+          className="h-8 w-8 shrink-0 border-0 p-0"
           size="sm"
           type="button"
-          variant="ghost"
+          variant="outline"
           onClick={onRemove}
         >
           <Trash2 className="h-3.5 w-3.5" />
         </Button>
       </div>
 
-      {/* Nested content (expanded) */}
       {expanded && hasNestedContent ? (
-        <div className="space-y-2 px-3 py-2">
+        <div className="pl-8">
           {property.schema.type === 'object' && (
             <PropertyListEditor
               depth={depth + 1}
@@ -126,18 +120,15 @@ const PropertyRow = ({
               }}
             />
           )}
-
           {property.schema.type === 'array' && (
             <div className="border-input ml-1 space-y-1.5 border-l pl-3">
               <span className="text-muted-foreground text-xs font-medium">Array items</span>
               <SchemaDefinitionEditor
-                depth={depth + 1}
                 value={property.schema.items}
                 onChange={(items) => {
                   updateSchema({ type: 'array', items });
                 }}
               />
-              {/* If array items are objects, allow editing their properties */}
               {property.schema.items.type === 'object' && (
                 <PropertyListEditor
                   depth={depth + 2}
@@ -152,17 +143,35 @@ const PropertyRow = ({
               )}
             </div>
           )}
-
-          {/* Enum, literal, and union editors are inline in SchemaDefinitionEditor */}
+          {property.schema.type === 'enum' && (
+            <EnumEditor
+              values={property.schema.values}
+              onChange={(values) => {
+                updateSchema({ type: 'enum', values });
+              }}
+            />
+          )}
+          {property.schema.type === 'literal' && (
+            <LiteralEditor
+              value={property.schema.value}
+              onChange={(v) => {
+                updateSchema({ type: 'literal', value: v });
+              }}
+            />
+          )}
+          {property.schema.type === 'union' && (
+            <UnionEditor
+              variants={property.schema.variants}
+              onChange={(variants) => {
+                updateSchema({ type: 'union', variants });
+              }}
+            />
+          )}
         </div>
       ) : null}
     </div>
   );
 };
-
-// ---------------------------------------------------------------------------
-// PropertyListEditor — editable list of properties (object fields)
-// ---------------------------------------------------------------------------
 
 export const PropertyListEditor = ({
   properties,
@@ -195,7 +204,7 @@ export const PropertyListEditor = ({
   };
 
   return (
-    <div className="space-y-2">
+    <div className="border-input border">
       {properties.length === 0 ? (
         <p className="text-muted-foreground py-2 text-center text-xs">
           No properties defined. Click below to add one.
@@ -204,8 +213,9 @@ export const PropertyListEditor = ({
         properties.map((prop, i) => (
           <PropertyRow
             // eslint-disable-next-line react/no-array-index-key
-            key={`${prop.name}-${i}`}
+            key={`${i}`}
             depth={depth}
+            index={i}
             property={prop}
             onChange={(updated) => {
               updateProperty(i, updated);
@@ -217,7 +227,7 @@ export const PropertyListEditor = ({
         ))
       )}
       <Button
-        className="h-8 w-full text-xs"
+        className="h-8 w-full border-0 border-t-1 text-xs"
         size="sm"
         type="button"
         variant="outline"

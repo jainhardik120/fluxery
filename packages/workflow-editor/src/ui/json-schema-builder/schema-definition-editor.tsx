@@ -20,10 +20,6 @@ import {
   type SchemaType,
 } from './types';
 
-// ---------------------------------------------------------------------------
-// SchemaTypeSelector — dropdown to pick the schema type
-// ---------------------------------------------------------------------------
-
 const SchemaTypeSelector = ({
   value,
   onChange,
@@ -37,7 +33,7 @@ const SchemaTypeSelector = ({
       onChange(v as SchemaType);
     }}
   >
-    <SelectTrigger className="h-8 w-[120px] text-xs">
+    <SelectTrigger className="h-8 w-[120px] border-y-0 text-xs">
       <SelectValue />
     </SelectTrigger>
     <SelectContent>
@@ -54,7 +50,7 @@ const SchemaTypeSelector = ({
 // EnumEditor — edit a list of string values
 // ---------------------------------------------------------------------------
 
-const EnumEditor = ({
+export const EnumEditor = ({
   values,
   onChange,
 }: {
@@ -113,7 +109,7 @@ const EnumEditor = ({
 // LiteralEditor — edit a const value
 // ---------------------------------------------------------------------------
 
-const LiteralEditor = ({
+export const LiteralEditor = ({
   value,
   onChange,
 }: {
@@ -179,14 +175,12 @@ const LiteralEditor = ({
 // UnionEditor — edit variants of a union (anyOf)
 // ---------------------------------------------------------------------------
 
-const UnionEditor = ({
+export const UnionEditor = ({
   variants,
   onChange,
-  depth,
 }: {
   variants: SchemaDefinition[];
   onChange: (variants: SchemaDefinition[]) => void;
-  depth: number;
 }) => {
   const updateVariant = (index: number, updated: SchemaDefinition) => {
     const next = [...variants];
@@ -209,7 +203,6 @@ const UnionEditor = ({
         <div key={i} className="border-input flex items-start gap-1.5 rounded border p-2">
           <div className="flex-1">
             <SchemaDefinitionEditor
-              depth={depth + 1}
               value={variant}
               onChange={(updated) => {
                 updateVariant(i, updated);
@@ -251,11 +244,9 @@ const UnionEditor = ({
 export const SchemaDefinitionEditor = ({
   value,
   onChange,
-  depth = 0,
 }: {
   value: SchemaDefinition;
   onChange: (value: SchemaDefinition) => void;
-  depth?: number;
 }) => {
   const handleTypeChange = useCallback(
     (newType: SchemaType) => {
@@ -264,52 +255,5 @@ export const SchemaDefinitionEditor = ({
     [onChange],
   );
 
-  return (
-    <div className="space-y-2">
-      <SchemaTypeSelector value={value.type} onChange={handleTypeChange} />
-
-      {/* Type-specific editors — object properties are handled by the parent PropertyRow */}
-
-      {value.type === 'array' && (
-        <div className="border-input ml-3 space-y-1.5 border-l pl-3">
-          <span className="text-muted-foreground text-xs font-medium">Items</span>
-          <SchemaDefinitionEditor
-            depth={depth + 1}
-            value={value.items}
-            onChange={(items) => {
-              onChange({ type: 'array', items });
-            }}
-          />
-        </div>
-      )}
-
-      {value.type === 'enum' && (
-        <EnumEditor
-          values={value.values}
-          onChange={(values) => {
-            onChange({ type: 'enum', values });
-          }}
-        />
-      )}
-
-      {value.type === 'literal' && (
-        <LiteralEditor
-          value={value.value}
-          onChange={(v) => {
-            onChange({ type: 'literal', value: v });
-          }}
-        />
-      )}
-
-      {value.type === 'union' && (
-        <UnionEditor
-          depth={depth}
-          variants={value.variants}
-          onChange={(variants) => {
-            onChange({ type: 'union', variants });
-          }}
-        />
-      )}
-    </div>
-  );
+  return <SchemaTypeSelector value={value.type} onChange={handleTypeChange} />;
 };

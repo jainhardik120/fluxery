@@ -30,6 +30,10 @@
       "cache": false,
       "dependsOn": ["^lint"]
     },
+    "test": {
+      "cache": false,
+      "dependsOn": ["^test"]
+    },
     "typecheck": {
       "dependsOn": ["^typecheck"]
     },

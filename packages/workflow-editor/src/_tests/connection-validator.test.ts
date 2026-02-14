@@ -2,9 +2,9 @@ import { type Connection } from '@xyflow/react';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { validateConnection } from './connection-validator';
-
 import type { Edge, Node, NodeSchemas } from '@workflow-editor/types';
+
+import { validateConnection } from '../core/validation/connection-validator';
 
 const TEST_DESCRIPTION = 'should return $expected when $description';
 const SUCCESS_EVENT_HANDLE = 'onSuccess###message';

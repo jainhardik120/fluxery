@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { HttpNodeFunctions } from './http';
+import { HttpNodeFunctions } from '../nodes/http';
 
 const TEST_URL = 'https://jsonplaceholder.typicode.com/posts/1';
 const HTTP_OK = 200;

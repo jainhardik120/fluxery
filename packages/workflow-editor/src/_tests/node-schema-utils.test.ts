@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getTypeString } from './node-schema-utils';
+import { getTypeString } from '../ui/nodes/node-schema-utils';
 
 describe('getTypeString', () => {
   it('returns "unknown" for undefined schema', () => {

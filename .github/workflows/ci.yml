@@ -48,7 +48,7 @@ jobs:
           node-version: 20
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @workspace/workflow-editor test
+      - run: pnpm test
 
   unused:
     name: Unused Code
@@ -100,4 +100,4 @@ jobs:
           node-version: 20
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: npx prettier --check "**/*.{ts,tsx,js,jsx,mdx}"
+      - run: pnpm format:check

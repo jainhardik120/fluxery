@@ -1,7 +1,7 @@
 import { type Node as XYNode, type Edge as XYEdge } from '@xyflow/react';
 
-import type { GetRunQuery } from './graphql/graphql';
-import type { getRuns } from './graphql/helpers';
+import type { GetRunQuery } from './inngest-graphql/graphql';
+import type { getRuns } from './inngest-graphql/helpers';
 import type { Logger } from 'inngest';
 import type { z } from 'zod';
 

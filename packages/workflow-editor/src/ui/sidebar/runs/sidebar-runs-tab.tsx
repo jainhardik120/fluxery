@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent } from 'react';
 
-import { FunctionRunStatus } from '@workflow-editor/graphql/graphql';
+import { FunctionRunStatus } from '@workflow-editor/inngest-graphql/graphql';
 import { Badge } from '@workspace/ui/components/badge';
 import { ScrollArea } from '@workspace/ui/components/scroll-area';
 import { format } from 'date-fns';

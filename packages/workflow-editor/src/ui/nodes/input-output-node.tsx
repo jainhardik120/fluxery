@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { createDisplayName } from '@workflow-editor/core/utils/index';
-import { getNodeRunStatus } from '@workflow-editor/graphql/helpers';
+import { getNodeRunStatus } from '@workflow-editor/inngest-graphql/helpers';
 import { type NodeEvent, NodeRunStatus, type NodeSchema } from '@workflow-editor/types';
 import { Tooltip, TooltipProvider, TooltipTrigger } from '@workspace/ui/components/tooltip';
 import { cn } from '@workspace/ui/lib/utils';
