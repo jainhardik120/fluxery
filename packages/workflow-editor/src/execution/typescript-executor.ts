@@ -1,6 +1,5 @@
 import { getQuickJS, shouldInterruptAfterDeadline } from 'quickjs-emscripten';
 import { z } from 'zod';
-import { convertJsonSchemaToZod } from 'zod-from-json-schema';
 
 const DEFAULT_MEMORY_LIMIT_MB = 128;
 const BYTES_PER_KB = 1024;
@@ -84,11 +83,7 @@ export class TypeScriptExecutor {
     const startTime = Date.now();
 
     try {
-      // Validate input against schema
-      // Note: Type assertion needed due to type mismatch between library expectations
-      // The JSONSchema type is validated at runtime by the zod-from-json-schema library
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument
-      const inputValidator = convertJsonSchemaToZod(inputSchema as any);
+      const inputValidator = z.fromJSONSchema(inputSchema);
       const validatedInput = inputValidator.parse(input);
 
       // Get QuickJS runtime
@@ -99,7 +94,7 @@ export class TypeScriptExecutor {
         // @ts-expect-error - The type definitions for quickjs-emscripten are not fully accurate regarding memory limits
         memoryLimitBytes: this.memoryLimitBytes,
       });
-
+      let executionResult: unknown;
       try {
         // Set up timeout interrupt
         const deadline = Date.now() + this.timeoutMs;
@@ -151,31 +146,27 @@ export class TypeScriptExecutor {
 
         // Execute the code
         const resultHandle = vm.unwrapResult(vm.evalCode(wrappedCode));
-        const result: unknown = vm.dump(resultHandle);
+        executionResult = vm.dump(resultHandle);
         resultHandle.dispose();
 
         // Dispose of the VM
         vm.dispose();
-
-        // Validate output against schema
-        // Note: Type assertion needed due to type mismatch between library expectations
-        // The JSONSchema type is validated at runtime by the zod-from-json-schema library
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument
-        const outputValidator = convertJsonSchemaToZod(outputSchema as any);
-        const validatedOutput = outputValidator.parse(result) as TOutput;
-
-        const executionTimeMs = Date.now() - startTime;
-
-        return {
-          success: true,
-          data: validatedOutput,
-          executionTimeMs,
-        };
       } catch (error) {
         // Make sure to dispose of the VM even if there's an error
         vm.dispose();
         throw error;
       }
+
+      const outputValidator = z.fromJSONSchema(outputSchema);
+      const validatedOutput = outputValidator.parse(executionResult) as TOutput;
+
+      const executionTimeMs = Date.now() - startTime;
+
+      return {
+        success: true,
+        data: validatedOutput,
+        executionTimeMs,
+      };
     } catch (error) {
       const executionTimeMs = Date.now() - startTime;
 

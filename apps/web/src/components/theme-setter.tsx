@@ -12,7 +12,7 @@ const ThemeSetter = () => {
   const { theme, resolvedTheme } = useTheme();
 
   useEffect(() => {
-    const currentTheme = resolvedTheme ?? theme ?? 'system';
+    const currentTheme = resolvedTheme ?? theme ?? 'light';
     const existingCookie = cookies.get(THEME_COOKIE);
 
     if (existingCookie !== currentTheme) {
@@ -32,9 +32,9 @@ export const useThemeFromCookie = () => {
     setMounted(true);
   }, []);
   if (!mounted) {
-    return (cookieStore.get(THEME_COOKIE) ?? 'system') as 'light' | 'dark' | 'system';
+    return (cookieStore.get(THEME_COOKIE) ?? 'light') as 'light' | 'dark';
   }
-  return (resolvedTheme ?? 'system') as 'light' | 'dark' | 'system';
+  return (resolvedTheme ?? 'light') as 'light' | 'dark';
 };
 
 export default ThemeSetter;

@@ -1,6 +1,7 @@
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { TRPCError } from '@trpc/server';
+import { TypeScriptExecutor, type JSONSchema } from '@workflow-editor';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 
@@ -60,5 +61,23 @@ export const flowRouter = createTRPCRouter({
         uploadUrl,
         s3Key,
       };
+    }),
+  executeCode: protectedProcedure
+    .input(
+      z.object({
+        code: z.string(),
+        inputSchema: z.unknown(),
+        outputSchema: z.unknown(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const { code, inputSchema, outputSchema } = input;
+      const executor = new TypeScriptExecutor();
+      return executor.execute(
+        code,
+        { value: 2, label: 'Hello World' },
+        inputSchema as JSONSchema,
+        outputSchema as JSONSchema,
+      );
     }),
 });
