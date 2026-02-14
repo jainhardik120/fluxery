@@ -108,7 +108,7 @@ describe('TypeScriptExecutor', () => {
 
         const result = await executor.executeWithZod(
           code,
-          input as { value: number },
+          input as unknown as { value: number },
           inputSchema,
           outputSchema,
         );
@@ -543,6 +543,31 @@ describe('TypeScriptExecutor', () => {
 
         expect(result.success).toBe(false);
         expect(result.error).toBeDefined();
+      },
+      EXECUTION_TIMEOUT,
+    );
+    it(
+      'should run if memory limits are sufficient',
+      async () => {
+        const LARGE_MEMORY_LIMIT_BYTES = 1 * 1024 * 1024 * 1024;
+        const executor = new TypeScriptExecutor({ memoryLimitBytes: LARGE_MEMORY_LIMIT_BYTES });
+
+        const code = `(input) => {
+        const arr = [];
+        // Try to allocate a lot of memory
+        for (let i = 0; i < 1000; i++) {
+          arr.push({ data: new Array(1000).fill(i*i) });
+        }
+        return { result: arr.length };
+      }`;
+        const input = { value: TEST_VALUE };
+        const inputSchema = z.object({ value: z.number() });
+        const outputSchema = z.object({ result: z.number() });
+
+        const result = await executor.executeWithZod(code, input, inputSchema, outputSchema);
+
+        expect(result.success).toBe(true);
+        expect(result.error).toBeUndefined();
       },
       EXECUTION_TIMEOUT,
     );

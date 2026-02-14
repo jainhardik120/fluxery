@@ -96,6 +96,7 @@ export class TypeScriptExecutor {
 
       // Create a VM with memory limit
       const vm = QuickJS.newContext({
+        // @ts-expect-error - The type definitions for quickjs-emscripten are not fully accurate regarding memory limits
         memoryLimitBytes: this.memoryLimitBytes,
       });
 
