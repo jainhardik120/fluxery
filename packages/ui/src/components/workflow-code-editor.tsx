@@ -4,7 +4,8 @@ import { useCallback, useRef } from 'react';
 
 import { Editor, type Monaco } from '@monaco-editor/react';
 import { cn } from '@workspace/ui/lib/utils';
-import { editor as monacoEditor, type IRange } from 'monaco-editor';
+
+import type { editor as monacoEditor, IRange } from 'monaco-editor';
 
 /**
  * Represents a Zod-like schema shape for generating type declarations.
@@ -157,47 +158,6 @@ export const WorkflowCodeEditor = ({
     };
   }, []);
 
-  /**
-   * Apply read-only decorations to the prefix and suffix regions.
-   */
-  const applyDecorations = useCallback(
-    (editor: monacoEditor.IStandaloneCodeEditor, model: monacoEditor.ITextModel) => {
-      const totalLines = model.getLineCount() as number;
-      const prefixLineCount = PREFIX_LINES.length;
-      const suffixLineCount = SUFFIX_LINES.length;
-
-      editor.createDecorationsCollection([
-        // Prefix decoration (read-only visual styling)
-        {
-          range: {
-            startLineNumber: 1,
-            startColumn: 1,
-            endLineNumber: prefixLineCount,
-            endColumn: (PREFIX_LINES[prefixLineCount - 1] ?? '').length + 1,
-          },
-          options: {
-            inlineClassName: 'workflow-readonly-decoration',
-            stickiness: monacoEditor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
-          },
-        },
-        // Suffix decoration (read-only visual styling)
-        {
-          range: {
-            startLineNumber: totalLines - suffixLineCount + 1,
-            startColumn: 1,
-            endLineNumber: totalLines,
-            endColumn: (model.getLineContent(totalLines) as string).length + 1,
-          },
-          options: {
-            inlineClassName: 'workflow-readonly-decoration',
-            stickiness: monacoEditor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
-          },
-        },
-      ]);
-    },
-    [],
-  );
-
   /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access -- monaco-editor types don't resolve in eslint */
   const handleEditorDidMount = useCallback(
     (editor: monacoEditor.IStandaloneCodeEditor, monaco: Monaco) => {
@@ -238,9 +198,6 @@ export const WorkflowCodeEditor = ({
 
       const model = editor.getModel();
       if (model == null) return;
-
-      // Apply visual decorations
-      applyDecorations(editor, model);
 
       // Constrain cursor to editable range
       editor.onDidChangeCursorPosition((e: monacoEditor.ICursorPositionChangedEvent) => {
@@ -299,7 +256,7 @@ export const WorkflowCodeEditor = ({
       });
       editor.focus();
     },
-    [inputSchema, outputSchema, value, onChange, applyDecorations, getEditableRange],
+    [inputSchema, outputSchema, value, onChange, getEditableRange],
   );
   /* eslint-enable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
 
@@ -307,12 +264,6 @@ export const WorkflowCodeEditor = ({
 
   return (
     <div className={cn('border-input w-full overflow-hidden rounded-md border', className)}>
-      <style>{`
-        .workflow-readonly-decoration {
-          opacity: 0.5;
-          font-style: italic;
-        }
-      `}</style>
       <Editor
         defaultValue={fullDocument}
         height={height}
