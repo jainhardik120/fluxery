@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 
+import { jsonSchemaToTypeString } from '@workflow-editor/core/schema/json-schema-to-type-string';
 import { JsonSchemaBuilder } from '@workflow-editor/ui';
-import { jsonSchemaToTypeString } from '@workflow-editor/ui/json-schema-to-type-string';
 
 const Page = () => {
   const [schema, setSchema] = useState({});

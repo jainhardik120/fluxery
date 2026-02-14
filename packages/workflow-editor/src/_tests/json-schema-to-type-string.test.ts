@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { jsonSchemaToTypeString } from '../ui/json-schema-to-type-string';
+import { jsonSchemaToTypeString } from '../core/schema/json-schema-to-type-string';
 
 const STRING_NAME = 'name: string';
 

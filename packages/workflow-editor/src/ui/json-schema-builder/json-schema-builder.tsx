@@ -6,9 +6,14 @@ import { ScrollArea } from '@workspace/ui/components/scroll-area';
 import { cn } from '@workspace/ui/lib/utils';
 
 import { PropertyListEditor } from './property-editor';
-import { definitionToJsonSchema, jsonSchemaToDefinition, type PropertyDescriptor } from './types';
 
 import type { JSONSchema } from 'zod/v4/core';
+
+import {
+  definitionToJsonSchema,
+  jsonSchemaToDefinition,
+  type PropertyDescriptor,
+} from '../../core/schema/schema-defination-to-json-schema';
 
 export const JsonSchemaBuilder = ({
   value,

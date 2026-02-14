@@ -11,3 +11,4 @@ export {
 } from './ui/layout';
 export { WorkflowCodeEditor } from './ui/workflow-code-editor';
 export { JsonSchemaBuilder } from './ui/json-schema-builder';
+export * from './ui/flow-editor';

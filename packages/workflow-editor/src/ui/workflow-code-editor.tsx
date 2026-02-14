@@ -5,10 +5,10 @@ import { useCallback, useEffect, useRef } from 'react';
 import { Editor, type Monaco } from '@monaco-editor/react';
 import { cn } from '@workspace/ui/lib/utils';
 
-import { jsonSchemaToTypeString } from './json-schema-to-type-string';
-
 import type { editor as monacoEditor, IRange } from 'monaco-editor';
 import type { JSONSchema } from 'zod/v4/core';
+
+import { jsonSchemaToTypeString } from '../core/schema/json-schema-to-type-string';
 
 export interface WorkflowCodeEditorProps {
   value?: string;

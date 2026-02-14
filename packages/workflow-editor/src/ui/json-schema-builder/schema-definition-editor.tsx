@@ -18,7 +18,7 @@ import {
   SCHEMA_TYPE_OPTIONS,
   type SchemaDefinition,
   type SchemaType,
-} from './types';
+} from '../../core/schema/schema-defination-to-json-schema';
 
 const SchemaTypeSelector = ({
   value,

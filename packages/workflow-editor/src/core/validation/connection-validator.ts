@@ -1,10 +1,9 @@
 import { type Connection } from '@xyflow/react';
 import { z } from 'zod';
 
-import { isJsonSchemaSubset } from './schema-validator';
-
 import type { Edge, Node, NodeSchemas } from '@workflow-editor/types';
 
+import { isJsonSchemaSubset } from '../schema/schema-validator';
 import { isEventHandle } from '../utils';
 
 const filterEdges = (edges: Edge[], nodeId?: string, type?: 'source' | 'target') => {

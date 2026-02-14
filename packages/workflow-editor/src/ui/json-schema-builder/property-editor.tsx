@@ -15,7 +15,12 @@ import {
   SchemaDefinitionEditor,
   UnionEditor,
 } from './schema-definition-editor';
-import { createDefaultProperty, type PropertyDescriptor, type SchemaDefinition } from './types';
+
+import {
+  createDefaultProperty,
+  type PropertyDescriptor,
+  type SchemaDefinition,
+} from '../../core/schema/schema-defination-to-json-schema';
 
 const PropertyRow = ({
   property,

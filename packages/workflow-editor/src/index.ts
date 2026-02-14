@@ -6,3 +6,6 @@ export * from './inngest-graphql/helpers';
 export { validateWorkflow } from './core/validation/workflow-validator';
 export * from './nodes';
 export * from './execution/typescript-executor';
+export * from './core/schema/schema-defination-to-json-schema';
+export * from './core/schema/json-schema-to-type-string';
+export * from './core/utils';
