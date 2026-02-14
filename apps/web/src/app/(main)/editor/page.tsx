@@ -3,13 +3,17 @@
 import { useState } from 'react';
 
 import { JsonSchemaBuilder } from '@workflow-editor/ui';
+import { jsonSchemaToTypeString } from '@workflow-editor/ui/json-schema-to-type-string';
 
 const Page = () => {
   const [schema, setSchema] = useState({});
+  const typeDefination = jsonSchemaToTypeString(schema);
   return (
-    <div className="p-4">
-      <h1 className="mb-4 text-2xl font-bold">Workflow Editor</h1>
-      <JsonSchemaBuilder value={schema} onValueChange={setSchema} />
+    <div className="flex h-full w-full justify-center">
+      <div className="w-2xl">
+        <JsonSchemaBuilder value={schema} onValueChange={setSchema} />
+      </div>
+      <pre>{typeDefination}</pre>
     </div>
   );
 };
