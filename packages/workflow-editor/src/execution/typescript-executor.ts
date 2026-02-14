@@ -31,7 +31,7 @@ export interface TypeScriptExecutorOptions {
 /**
  * Result of executing TypeScript code
  */
-export interface ExecutionResult<T = unknown> {
+export interface TypescriptExecutionResult<T = unknown> {
   /**
    * Whether the execution was successful
    */
@@ -80,7 +80,7 @@ export class TypeScriptExecutor {
     input: TInput,
     inputSchema: JSONSchema,
     outputSchema: JSONSchema,
-  ): Promise<ExecutionResult<TOutput>> {
+  ): Promise<TypescriptExecutionResult<TOutput>> {
     const startTime = Date.now();
 
     try {
@@ -211,7 +211,7 @@ export class TypeScriptExecutor {
     input: z.infer<TInput>,
     inputSchema: TInput,
     outputSchema: TOutput,
-  ): Promise<ExecutionResult<z.infer<TOutput>>> {
+  ): Promise<TypescriptExecutionResult<z.infer<TOutput>>> {
     // Convert Zod schemas to JSON schemas
     const inputJsonSchema = z.toJSONSchema(inputSchema);
     const outputJsonSchema = z.toJSONSchema(outputSchema);

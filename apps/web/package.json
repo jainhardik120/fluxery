@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "auth:generate": "pnpm dlx @better-auth/cli generate --output src/db/auth-schema.ts -y",
-    "build": "next typegen && eslint && next build --turbopack",
+    "build": "next build --turbopack",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "dev": "next dev --turbopack",
@@ -15,9 +15,9 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.989.0",
-    "@aws-sdk/client-ses": "^3.989.0",
-    "@aws-sdk/s3-request-presigner": "^3.989.0",
+    "@aws-sdk/client-s3": "^3.990.0",
+    "@aws-sdk/client-ses": "^3.990.0",
+    "@aws-sdk/s3-request-presigner": "^3.990.0",
     "@better-auth/passkey": "^1.4.18",
     "@hookform/resolvers": "5.2.2",
     "@kubiks/otel-drizzle": "^2.1.0",
@@ -54,6 +54,7 @@
     "set-cookie-parser": "^3.0.1",
     "sonner": "^2.0.7",
     "superjson": "^2.2.6",
+    "trpc-to-openapi": "^3.1.0",
     "use-debounce": "^10.1.0",
     "winston": "^3.19.0",
     "zod": "4.3.6",
