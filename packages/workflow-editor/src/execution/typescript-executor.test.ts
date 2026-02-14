@@ -604,4 +604,128 @@ describe('TypeScriptExecutor', () => {
       EXECUTION_TIMEOUT,
     );
   });
+
+  describe('TypeScript code support', () => {
+    it(
+      'should execute a function with typed parameters',
+      async () => {
+        const executor = new TypeScriptExecutor();
+
+        const code = '(input: { value: number }) => ({ result: input.value * 2 })';
+        const input = { value: TEST_VALUE };
+        const inputSchema = z.object({ value: z.number() });
+        const outputSchema = z.object({ result: z.number() });
+
+        const result = await executor.executeWithZod(code, input, inputSchema, outputSchema);
+
+        expect(result.success).toBe(true);
+        expect(result.data).toEqual({ result: 10 });
+      },
+      EXECUTION_TIMEOUT,
+    );
+
+    it(
+      'should execute code with interface declarations',
+      async () => {
+        const executor = new TypeScriptExecutor();
+
+        const code = `(input: { value: number }): { result: number } => {
+          const val: number = input.value;
+          return { result: val * 3 };
+        }`;
+        const input = { value: TEST_VALUE };
+        const inputSchema = z.object({ value: z.number() });
+        const outputSchema = z.object({ result: z.number() });
+
+        const result = await executor.executeWithZod(code, input, inputSchema, outputSchema);
+
+        expect(result.success).toBe(true);
+        expect(result.data).toEqual({ result: 15 });
+      },
+      EXECUTION_TIMEOUT,
+    );
+
+    it(
+      'should execute code with type assertions',
+      async () => {
+        const executor = new TypeScriptExecutor();
+
+        const code = `(input: { value: number }) => {
+          const val = input.value as number;
+          return { result: val * 4 };
+        }`;
+        const input = { value: TEST_VALUE };
+        const inputSchema = z.object({ value: z.number() });
+        const outputSchema = z.object({ result: z.number() });
+
+        const result = await executor.executeWithZod(code, input, inputSchema, outputSchema);
+
+        expect(result.success).toBe(true);
+        expect(result.data).toEqual({ result: 20 });
+      },
+      EXECUTION_TIMEOUT,
+    );
+
+    it(
+      'should execute code with generic type usage',
+      async () => {
+        const executor = new TypeScriptExecutor();
+
+        const code = `(input: { items: number[] }) => {
+          const mapped: Array<number> = input.items.map((x: number) => x * 2);
+          return { result: mapped };
+        }`;
+        const input = { items: [1, 2, 3] };
+        const inputSchema = z.object({ items: z.array(z.number()) });
+        const outputSchema = z.object({ result: z.array(z.number()) });
+
+        const result = await executor.executeWithZod(code, input, inputSchema, outputSchema);
+
+        expect(result.success).toBe(true);
+        expect(result.data).toEqual({ result: [2, 4, 6] });
+      },
+      EXECUTION_TIMEOUT,
+    );
+
+    it(
+      'should execute code with return type annotations',
+      async () => {
+        const executor = new TypeScriptExecutor();
+
+        const code = `(input: { text: string }): { upper: string; length: number } => {
+          return {
+            upper: input.text.toUpperCase(),
+            length: input.text.length,
+          };
+        }`;
+        const input = { text: 'hello' };
+        const inputSchema = z.object({ text: z.string() });
+        const outputSchema = z.object({ upper: z.string(), length: z.number() });
+
+        const result = await executor.executeWithZod(code, input, inputSchema, outputSchema);
+
+        expect(result.success).toBe(true);
+        expect(result.data).toEqual({ upper: 'HELLO', length: 5 });
+      },
+      EXECUTION_TIMEOUT,
+    );
+
+    it(
+      'should still execute plain JavaScript code',
+      async () => {
+        const executor = new TypeScriptExecutor();
+
+        const code = SIMPLE_MULTIPLY_CODE;
+        const input = { value: TEST_VALUE };
+        const inputSchema = z.object({ value: z.number() });
+        const outputSchema = z.object({ result: z.number() });
+
+        const result = await executor.executeWithZod(code, input, inputSchema, outputSchema);
+
+        expect(result.success).toBe(true);
+        expect(result.data).toEqual({ result: 10 });
+      },
+      EXECUTION_TIMEOUT,
+    );
+  });
 });

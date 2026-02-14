@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@dagrejs/dagre": "^2.0.4",
+    "@monaco-editor/react": "^4.7.0",
     "@tanstack/react-query": "^5.90.21",
     "@workspace/ui": "workspace:*",
     "@xyflow/react": "^12.10.0",
@@ -22,11 +23,12 @@
     "html-to-image": "1.11.11",
     "inngest": "^3.52.0",
     "lucide-react": "^0.564.0",
+    "monaco-editor": "^0.55.1",
     "quickjs-emscripten": "^0.31.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "zod": "4.3.6",
-    "zod-from-json-schema": "^0.5.2"
+    "sucrase": "^3.35.1",
+    "zod": "4.3.6"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "^6.1.1",

@@ -6,6 +6,6 @@
       "@workspace/ui/*": ["./src/*"]
     }
   },
-  "include": ["."],
+  "include": [".", "../workflow-editor/src/ui/workflow-code-editor.tsx"],
   "exclude": ["node_modules", "dist"]
 }

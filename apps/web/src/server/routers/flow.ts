@@ -68,16 +68,12 @@ export const flowRouter = createTRPCRouter({
         code: z.string(),
         inputSchema: z.unknown(),
         outputSchema: z.unknown(),
+        value: z.unknown(),
       }),
     )
     .mutation(({ input }) => {
-      const { code, inputSchema, outputSchema } = input;
+      const { code, inputSchema, outputSchema, value } = input;
       const executor = new TypeScriptExecutor();
-      return executor.execute(
-        code,
-        { value: 2, label: 'Hello World' },
-        inputSchema as JSONSchema,
-        outputSchema as JSONSchema,
-      );
+      return executor.execute(code, value, inputSchema as JSONSchema, outputSchema as JSONSchema);
     }),
 });

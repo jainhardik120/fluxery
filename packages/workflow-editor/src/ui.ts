@@ -9,3 +9,4 @@ export {
   type DagreOptions,
   type ElkOptions,
 } from './ui/layout';
+export { WorkflowCodeEditor } from './ui/workflow-code-editor';

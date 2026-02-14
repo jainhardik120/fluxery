@@ -1,4 +1,5 @@
 import { getQuickJS, shouldInterruptAfterDeadline } from 'quickjs-emscripten';
+import { transform } from 'sucrase';
 import { z } from 'zod';
 
 const DEFAULT_MEMORY_LIMIT_MB = 128;
@@ -52,10 +53,6 @@ export interface TypescriptExecutionResult<T = unknown> {
   executionTimeMs: number;
 }
 
-/**
- * TypeScript code executor that runs user code in an isolated environment
- * with limited memory and CPU, fully type-safe with JSON schema validation
- */
 export class TypeScriptExecutor {
   private readonly memoryLimitBytes: number;
   private readonly timeoutMs: number;
@@ -65,15 +62,13 @@ export class TypeScriptExecutor {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   }
 
-  /**
-   * Execute TypeScript code with type-safe input and output validation
-   *
-   * @param code - The user-provided TypeScript code to execute
-   * @param input - The input data to pass to the code
-   * @param inputSchema - JSON schema for validating input
-   * @param outputSchema - JSON schema for validating output
-   * @returns The execution result with validated output
-   */
+  private transpileTypeScript(code: string): string {
+    const result = transform(code, {
+      transforms: ['typescript'],
+      disableESTransforms: true,
+    });
+    return result.code;
+  }
   async execute<TInput = unknown, TOutput = unknown>(
     code: string,
     input: TInput,
@@ -86,26 +81,21 @@ export class TypeScriptExecutor {
       const inputValidator = z.fromJSONSchema(inputSchema);
       const validatedInput = inputValidator.parse(input);
 
-      // Get QuickJS runtime
       const QuickJS = await getQuickJS();
 
-      // Create a VM with memory limit
       const vm = QuickJS.newContext({
         // @ts-expect-error - The type definitions for quickjs-emscripten are not fully accurate regarding memory limits
         memoryLimitBytes: this.memoryLimitBytes,
       });
       let executionResult: unknown;
       try {
-        // Set up timeout interrupt
         const deadline = Date.now() + this.timeoutMs;
         const interruptHandler = shouldInterruptAfterDeadline(deadline);
         vm.runtime.setInterruptHandler(interruptHandler);
 
-        // Create a safe JSON object in the VM
         const jsonHandle = vm.newObject();
         vm.setProp(vm.global, 'JSON', jsonHandle);
 
-        // Add JSON.parse method
         const parseHandle = vm.newFunction('parse', (strHandle) => {
           const str = vm.getString(strHandle);
           const obj: unknown = JSON.parse(str);
@@ -113,7 +103,6 @@ export class TypeScriptExecutor {
         });
         vm.setProp(jsonHandle, 'parse', parseHandle);
 
-        // Add JSON.stringify method
         const stringifyHandle = vm.newFunction('stringify', (objHandle) => {
           const obj: unknown = vm.dump(objHandle);
           return vm.newString(JSON.stringify(obj));
@@ -124,10 +113,11 @@ export class TypeScriptExecutor {
         stringifyHandle.dispose();
         jsonHandle.dispose();
 
-        // Pass input to the VM
         const inputHandle = vm.unwrapResult(vm.evalCode(`(${JSON.stringify(validatedInput)})`));
         vm.setProp(vm.global, 'input', inputHandle);
         inputHandle.dispose();
+
+        const transpiledCode = this.transpileTypeScript(code);
 
         // Wrap user code in an IIFE
         const wrappedCode = `
@@ -135,7 +125,7 @@ export class TypeScriptExecutor {
             'use strict';
             
             // User function
-            const userFunction = ${code};
+            const userFunction = ${transpiledCode};
             
             // Execute with input
             const result = userFunction(input);
@@ -188,25 +178,14 @@ export class TypeScriptExecutor {
     }
   }
 
-  /**
-   * Execute TypeScript code with simpler interface using Zod schemas
-   *
-   * @param code - The user-provided TypeScript code to execute
-   * @param input - The input data to pass to the code
-   * @param inputSchema - Zod schema for input validation
-   * @param outputSchema - Zod schema for output validation
-   * @returns The execution result with validated output
-   */
   async executeWithZod<TInput extends z.ZodTypeAny, TOutput extends z.ZodTypeAny>(
     code: string,
     input: z.infer<TInput>,
     inputSchema: TInput,
     outputSchema: TOutput,
   ): Promise<TypescriptExecutionResult<z.infer<TOutput>>> {
-    // Convert Zod schemas to JSON schemas
     const inputJsonSchema = z.toJSONSchema(inputSchema);
     const outputJsonSchema = z.toJSONSchema(outputSchema);
-
     return this.execute<z.infer<TInput>, z.infer<TOutput>>(
       code,
       input,
