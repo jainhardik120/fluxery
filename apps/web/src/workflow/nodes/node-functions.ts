@@ -9,6 +9,8 @@ import {
 } from '@workflow-editor';
 import { defineNodeFunctions } from '@workflow-editor/core/utils';
 
+import type { createCaller } from '@/server/routers';
+
 import { NodeType } from './node-types';
 
 import type { nodeSchemas } from './node-schemas';
@@ -17,6 +19,7 @@ export const nodeFns = defineNodeFunctions<
   typeof nodeSchemas,
   {
     userId: string;
+    caller: ReturnType<typeof createCaller>;
   }
 >({
   ...ArithmeticNodeFunctions,
