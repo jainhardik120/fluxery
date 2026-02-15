@@ -213,7 +213,7 @@ const WorkflowClientComponent = ({
             </FlowEditorTopRightPanel>
           </FlowEditorCore>
           <FlowEditorSidebar>
-            <SidebarNodesTab />
+            <SidebarNodesTab aiRoute="/api/ai" />
             <SidebarInfoTab />
             <SidebarRunsTab />
           </FlowEditorSidebar>

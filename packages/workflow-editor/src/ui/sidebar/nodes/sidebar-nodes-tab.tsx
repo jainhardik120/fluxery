@@ -7,12 +7,12 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@workspace/ui/components/accordion';
-import { Button } from '@workspace/ui/components/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@workspace/ui/components/input-group';
 import { ScrollArea } from '@workspace/ui/components/scroll-area';
 import { TooltipProvider } from '@workspace/ui/components/tooltip';
-import { Sparkles, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 
+import GenerateWithAIButton from './ai/generate-with-ai-button';
 import { DraggableNode } from './draggable-node';
 
 import { useFlow } from '../../flow-context';
@@ -35,7 +35,7 @@ const fuzzyMatch = (text: string, search: string): boolean => {
 
 const DEBOUNCE_DELAY = 300;
 
-export const SidebarNodesTab = () => {
+export const SidebarNodesTab = ({ aiRoute }: { aiRoute: string }) => {
   const { nodeSchemas } = useFlow();
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -159,9 +159,7 @@ export const SidebarNodesTab = () => {
             ))}
           </Accordion>
         </ScrollArea>
-        <Button className="w-full" variant="outline">
-          Generate with AI <Sparkles />
-        </Button>
+        <GenerateWithAIButton apiRoute={aiRoute} />
       </div>
     </TooltipProvider>
   );

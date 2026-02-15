@@ -9,3 +9,4 @@ export * from './execution/typescript-executor';
 export * from './core/schema/schema-defination-to-json-schema';
 export * from './core/schema/json-schema-to-type-string';
 export * from './core/utils';
+export * from './ui/sidebar/nodes/ai/ai-generation';

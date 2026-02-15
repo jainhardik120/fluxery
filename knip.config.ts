@@ -25,7 +25,7 @@ const config: KnipConfig = {
       ignore: ['src/styles/globals.css'],
     },
     'packages/workflow-editor': {
-      entry: ['src/index.ts', 'src/ui.ts', 'src/ui/**/*.{ts,tsx}'],
+      entry: ['src/index.ts', 'src/ui.ts'],
       project: ['src/**/*.{ts,tsx}'],
       ignore: [
         'codegen.ts',

@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 
 import { cn } from '@workspace/ui/lib/utils';
@@ -9,7 +10,7 @@ import { HeaderPortalTarget } from '@/components/header-portal';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useHeaderTextStore } from '@/hooks/use-header-store';
 
-import UserButton from './user-button';
+const UserButton = dynamic(() => import('./user-button'), { ssr: false });
 
 const Header = () => {
   const state = useHeaderTextStore();

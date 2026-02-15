@@ -18,7 +18,6 @@ import {
   useEdgesState,
   addEdge,
   useReactFlow,
-  type OnConnect,
   type OnEdgesChange,
   type OnNodesChange,
   type Connection,
@@ -46,7 +45,7 @@ type FlowProps = {
   onNodesChange: OnNodesChange;
   edges: Edge[];
   onEdgesChange: OnEdgesChange;
-  onConnect: OnConnect;
+  onConnect: (params: Connection) => string | void;
   onDragOver: React.DragEventHandler<HTMLDivElement>;
   onDrop: React.DragEventHandler<HTMLDivElement>;
   isValidConnection: (edge: Connection | Edge) => boolean;
@@ -65,6 +64,11 @@ type ContextProps = {
 type FlowEditorContextType = {
   setType: (t: string | null) => void;
   setEdges: React.Dispatch<React.SetStateAction<Edge[]>>;
+  addNode: (params: {
+    type: string;
+    position: { x: number; y: number };
+    data: { configuration?: Record<string, unknown> | undefined | null };
+  }) => string;
   selectedNode: string | null;
   workflowRuns?: WorkflowRun[];
   runData?: WorkflowRunData;
@@ -148,10 +152,12 @@ const FlowContextProviderChild = ({
     onDataChange?.(currentData);
   }, [nodes, edges, dataLoaded, onDataChange]);
 
-  const onConnect: OnConnect = useCallback(
-    (params) => {
+  const onConnect = useCallback(
+    (params: Connection) => {
       const edgeType = params.targetHandle === 'trigger' ? 'conditionalEdge' : undefined;
-      setEdges((eds) => addEdge({ ...params, type: edgeType, animated: true }, eds));
+      const newEdgeId = crypto.randomUUID();
+      setEdges((eds) => addEdge({ ...params, type: edgeType, animated: true, id: newEdgeId }, eds));
+      return newEdgeId;
     },
     [setEdges],
   );
@@ -160,6 +166,30 @@ const FlowContextProviderChild = ({
     event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
   }, []);
+
+  const addNode = useCallback(
+    ({
+      type,
+      position,
+      data,
+    }: {
+      type: string;
+      position: { x: number; y: number };
+      data: { configuration?: Record<string, unknown> | undefined | null };
+    }) => {
+      skipNextOnDataChangeRef.current = true;
+      const newNodeId = crypto.randomUUID();
+      const newNode: Node = {
+        id: newNodeId,
+        type,
+        position,
+        data: data,
+      };
+      setNodes((nds) => nds.concat(newNode));
+      return newNodeId;
+    },
+    [setNodes],
+  );
 
   const onDrop: React.DragEventHandler<HTMLDivElement> = useCallback(
     (event) => {
@@ -171,17 +201,9 @@ const FlowContextProviderChild = ({
         x: event.clientX,
         y: event.clientY,
       });
-      skipNextOnDataChangeRef.current = true;
-      const newNodeId = crypto.randomUUID();
-      const newNode: Node = {
-        id: newNodeId,
-        type,
-        position,
-        data: { configuration: {} },
-      };
-      setNodes((nds) => nds.concat(newNode));
+      addNode({ type, position, data: {} });
     },
-    [screenToFlowPosition, type, setNodes],
+    [screenToFlowPosition, type, addNode],
   );
 
   const isValidConnection = useCallback(
@@ -267,6 +289,7 @@ const FlowContextProviderChild = ({
         selectedNode,
         runData,
         workflowRuns,
+        addNode,
         onLayout: rest.selectedRunId === undefined ? onLayout : async () => {},
         flow:
           rest.selectedRunId === undefined
