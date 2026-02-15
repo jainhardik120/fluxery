@@ -1,11 +1,11 @@
 import { useState } from 'react';
 
-import { Button } from '@workspace/ui/components/button';
+import { Button } from '@hardik-jain/ui/components/button';
 import { Settings } from 'lucide-react';
 
 import { ConfigurationDialog } from './configuration-dialog';
 
-import type { Node } from '@workflow-editor/types';
+import type { Node } from '../../../types';
 
 import { useNodeSchema } from '../use-node-schema';
 

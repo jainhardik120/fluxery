@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import type { NodeSchemas } from '@workflow-editor/types';
+import type { NodeSchemas } from '../types';
 
 import { nodes } from '../ui/nodes/node-renderer';
 

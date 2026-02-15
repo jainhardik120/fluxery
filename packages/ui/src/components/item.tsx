@@ -1,9 +1,11 @@
 import type * as React from 'react';
 
-import { Separator } from '@workspace/ui/components/separator';
-import { cn } from '@workspace/ui/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Slot } from 'radix-ui';
+
+import { Separator } from './separator';
+
+import { cn } from '../lib/utils';
 
 const ItemGroup = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div

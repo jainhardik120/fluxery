@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 
+import { cn } from '@hardik-jain/ui/lib/utils';
 import { Editor, type Monaco } from '@monaco-editor/react';
-import { cn } from '@workspace/ui/lib/utils';
 
 import type { editor as monacoEditor, IRange } from 'monaco-editor';
 import type { JSONSchema } from 'zod/v4/core';
@@ -115,7 +115,6 @@ export const WorkflowCodeEditor = ({
   const TS_DIAG_CANNOT_FIND_MODULE = 2307;
   const TS_DIAG_EXPECTED_SEMICOLON = 1005;
 
-  /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
   const handleBeforeMount = useCallback(
     (monaco: Monaco) => {
       const typeDeclaration = generateTypeDeclaration(inputSchema, outputSchema);

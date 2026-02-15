@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { Button } from '@workspace/ui/components/button';
+import { Button } from '@hardik-jain/ui/components/button';
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@workspace/ui/components/dialog';
+} from '@hardik-jain/ui/components/dialog';
 
 import {
   ArrayField,
@@ -21,7 +21,7 @@ import {
   type FormData,
 } from './form-fields';
 
-import type { Node } from '@workflow-editor/types';
+import type { Node } from '../../../types';
 import type { z } from 'zod';
 
 import { useFlow } from '../../flow-context';

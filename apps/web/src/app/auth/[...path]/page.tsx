@@ -8,8 +8,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@workspace/ui/components/card';
-import { FieldDescription } from '@workspace/ui/components/field';
+} from '@hardik-jain/ui/components/card';
+import { FieldDescription } from '@hardik-jain/ui/components/field';
 import { BookIcon } from 'lucide-react';
 
 import {

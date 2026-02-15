@@ -1,13 +1,13 @@
 import { useCallback, type ComponentPropsWithoutRef } from 'react';
 
-import { Button } from '@workspace/ui/components/button';
+import { Button } from '@hardik-jain/ui/components/button';
 import { useReactFlow } from '@xyflow/react';
 import { toPng } from 'html-to-image';
 import { Download } from 'lucide-react';
 import encode from 'png-chunks-encode';
 import extract from 'png-chunks-extract';
 
-import type { WorkflowData } from '@workflow-editor/types';
+import type { WorkflowData } from '../../types';
 
 import { useFlow } from '../flow-context';
 

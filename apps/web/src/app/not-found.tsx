@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { Button } from '@workspace/ui/components/button';
+import { Button } from '@hardik-jain/ui/components/button';
 import { Home } from 'lucide-react';
 
 const NotFoundPage = () => {

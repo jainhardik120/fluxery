@@ -1,5 +1,3 @@
-import { buildNodeEventId, buildNodeInput, isEventHandle } from '@workflow-editor/core/utils';
-import { validateWorkflow } from '@workflow-editor/core/validation/workflow-validator';
 import {
   type Context,
   type EventPayload,
@@ -19,6 +17,9 @@ import type {
   NodeSchemas,
   WorkflowData,
 } from '../types';
+
+import { buildNodeEventId, buildNodeInput, isEventHandle } from '../core/utils';
+import { validateWorkflow } from '../core/validation/workflow-validator';
 
 type WorkflowValidationSuccess = {
   result: Partial<Record<string, DependencyInfo[]>>;

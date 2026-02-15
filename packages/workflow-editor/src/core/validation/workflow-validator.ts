@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { DependencyInfo, Edge, Node, NodeSchema, NodeSchemas } from '@workflow-editor/types';
+import type { DependencyInfo, Edge, Node, NodeSchema, NodeSchemas } from '../../types';
 
 const buildAsyncDependencyMap = (
   nodes: Node[],

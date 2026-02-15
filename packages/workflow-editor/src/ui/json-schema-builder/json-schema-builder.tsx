@@ -2,8 +2,8 @@
 
 import { useCallback, useMemo } from 'react';
 
-import { ScrollArea } from '@workspace/ui/components/scroll-area';
-import { cn } from '@workspace/ui/lib/utils';
+import { ScrollArea } from '@hardik-jain/ui/components/scroll-area';
+import { cn } from '@hardik-jain/ui/lib/utils';
 
 import { PropertyListEditor } from './property-editor';
 

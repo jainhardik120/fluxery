@@ -1,0 +1,4 @@
+@import "@hardik-jain/ui/globals.css";
+@import "@xyflow/react/dist/style.css";
+@source "../**/*.{ts,tsx}";
+@source "../../../../packages/workflow-editor/src/**/*.{ts,tsx}";

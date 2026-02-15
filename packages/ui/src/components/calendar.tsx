@@ -2,10 +2,12 @@
 
 import * as React from 'react';
 
-import { Button, buttonVariants } from '@workspace/ui/components/button';
-import { cn } from '@workspace/ui/lib/utils';
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from 'lucide-react';
 import { DayPicker, getDefaultClassNames, type DayButton } from 'react-day-picker';
+
+import { Button, buttonVariants } from './button';
+
+import { cn } from '../lib/utils';
 
 const CalendarRoot = ({
   className,

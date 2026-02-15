@@ -1,10 +1,7 @@
 import { useMemo, useState } from 'react';
 
-import { createDisplayName } from '@workflow-editor/core/utils/index';
-import { getNodeRunStatus } from '@workflow-editor/inngest-graphql/helpers';
-import { type NodeEvent, NodeRunStatus, type NodeSchema } from '@workflow-editor/types';
-import { Tooltip, TooltipProvider, TooltipTrigger } from '@workspace/ui/components/tooltip';
-import { cn } from '@workspace/ui/lib/utils';
+import { Tooltip, TooltipProvider, TooltipTrigger } from '@hardik-jain/ui/components/tooltip';
+import { cn } from '@hardik-jain/ui/lib/utils';
 import { Position, useNodeId } from '@xyflow/react';
 import { z } from 'zod';
 
@@ -14,6 +11,9 @@ import { LabeledHandle } from './labeled-handle';
 import NodeOutputTooltipContent from './node-output-tooltip-content';
 import { getTypeString } from './node-schema-utils';
 
+import { createDisplayName } from '../../core/utils';
+import { getNodeRunStatus } from '../../inngest-graphql/helpers';
+import { type NodeEvent, NodeRunStatus, type NodeSchema } from '../../types';
 import { useFlow } from '../flow-context';
 import { useNodeSchema } from '../sidebar/use-node-schema';
 

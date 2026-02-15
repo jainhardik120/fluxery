@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 
 import { z } from 'zod';
 
-import type { Edge } from '@workflow-editor/types';
+import type { Edge } from '../../types';
 
 import { useFlow } from '../flow-context';
 

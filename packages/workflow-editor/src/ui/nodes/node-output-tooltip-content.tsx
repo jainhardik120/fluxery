@@ -1,8 +1,8 @@
+import { TooltipContent } from '@hardik-jain/ui/components/tooltip';
 import { useQuery } from '@tanstack/react-query';
-import { NodeRunStatus } from '@workflow-editor/types';
-import { TooltipContent } from '@workspace/ui/components/tooltip';
 import { useNodeId } from '@xyflow/react';
 
+import { NodeRunStatus } from '../../types';
 import { useFlow } from '../flow-context';
 
 const NodeOutputTooltipContent = ({ tooltipDisplayed }: { tooltipDisplayed?: boolean }) => {

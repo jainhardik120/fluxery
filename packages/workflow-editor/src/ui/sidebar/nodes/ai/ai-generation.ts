@@ -1,10 +1,11 @@
-import { jsonSchemaToTypeString } from '@workflow-editor/core/schema/json-schema-to-type-string';
 import { Output, streamText } from 'ai';
 import { z } from 'zod';
 
 import { GenerateWorkflowSchema } from './schema';
 
-import type { NodeSchemas } from '@workflow-editor/types';
+import type { NodeSchemas } from '../../../../types';
+
+import { jsonSchemaToTypeString } from '../../../../core/schema/json-schema-to-type-string';
 
 const INVALID_AI_ROUTE = 'Invalid AI route parameter';
 

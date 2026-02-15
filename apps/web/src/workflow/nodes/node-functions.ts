@@ -6,8 +6,8 @@ import {
   LogicNodeFunctions,
   DateTimeNodeFunctions,
   HttpNodeFunctions,
-} from '@workflow-editor';
-import { defineNodeFunctions } from '@workflow-editor/core/utils';
+} from '@hardik-jain/workflow-editor';
+import { defineNodeFunctions } from '@hardik-jain/workflow-editor/core/utils';
 
 import type { createCaller } from '@/server/routers';
 

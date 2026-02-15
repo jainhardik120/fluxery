@@ -2,9 +2,10 @@
 
 import type * as React from 'react';
 
-import { cn } from '@workspace/ui/lib/utils';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 import { Menubar as MenubarPrimitive } from 'radix-ui';
+
+import { cn } from '../lib/utils';
 
 const Menubar = ({ className, ...props }: React.ComponentProps<typeof MenubarPrimitive.Root>) => (
   <MenubarPrimitive.Root

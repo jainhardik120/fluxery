@@ -3,8 +3,6 @@
 import * as React from 'react';
 
 import { Slot } from '@radix-ui/react-slot';
-import { Label } from '@workspace/ui/components/label';
-import { cn } from '@workspace/ui/lib/utils';
 import {
   Controller,
   FormProvider,
@@ -15,7 +13,11 @@ import {
   type FieldValues,
 } from 'react-hook-form';
 
+import { Label } from './label';
+
 import type * as LabelPrimitive from '@radix-ui/react-label';
+
+import { cn } from '../lib/utils';
 
 const Form = FormProvider;
 

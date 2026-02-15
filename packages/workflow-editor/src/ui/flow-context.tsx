@@ -11,8 +11,6 @@ import {
 } from 'react';
 
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { validateConnection } from '@workflow-editor/core/validation/connection-validator';
-import { FunctionRunStatus } from '@workflow-editor/inngest-graphql/graphql';
 import {
   useNodesState,
   useEdgesState,
@@ -36,7 +34,10 @@ import type {
   NodeSchemas,
   SpecialFields,
   NodeRunDetails,
-} from '@workflow-editor/types';
+} from '../types';
+
+import { validateConnection } from '../core/validation/connection-validator';
+import { FunctionRunStatus } from '../inngest-graphql/graphql';
 
 const defaultLayoutEngine = createDagreLayout();
 

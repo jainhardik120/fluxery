@@ -1,6 +1,6 @@
 import type { DragEvent } from 'react';
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@workspace/ui/components/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hardik-jain/ui/components/tooltip';
 
 import { useFlow } from '../../flow-context';
 

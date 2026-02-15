@@ -1,6 +1,6 @@
 import { useMemo, Children, isValidElement } from 'react';
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@workspace/ui/components/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@hardik-jain/ui/components/tabs';
 
 import { SidebarProvider, useSidebar } from './sidebar-context';
 

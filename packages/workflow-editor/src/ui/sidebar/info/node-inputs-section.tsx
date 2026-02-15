@@ -1,7 +1,7 @@
-import { Button } from '@workspace/ui/components/button';
+import { Button } from '@hardik-jain/ui/components/button';
 import { X } from 'lucide-react';
 
-import type { Node } from '@workflow-editor/types';
+import type { Node } from '../../../types';
 
 import { useFlow } from '../../flow-context';
 import { useNodeSchema } from '../use-node-schema';

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 
-import { Input } from '@workspace/ui/components/input';
-import { ToggleGroup, ToggleGroupItem } from '@workspace/ui/components/toggle-group';
+import { Input } from '@hardik-jain/ui/components/input';
+import { ToggleGroup, ToggleGroupItem } from '@hardik-jain/ui/components/toggle-group';
 
 import { getCronText } from '@/lib/cron';
 

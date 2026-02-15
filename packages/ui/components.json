@@ -12,11 +12,11 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@workspace/ui/components",
-    "utils": "@workspace/ui/lib/utils",
-    "hooks": "@workspace/ui/hooks",
-    "lib": "@workspace/ui/lib",
-    "ui": "@workspace/ui/components"
+    "components": "@hardik-jain/ui/components",
+    "utils": "@hardik-jain/ui/lib/utils",
+    "hooks": "@hardik-jain/ui/hooks",
+    "lib": "@hardik-jain/ui/lib",
+    "ui": "@hardik-jain/ui/components"
   },
   "menuColor": "default",
   "menuAccent": "subtle",

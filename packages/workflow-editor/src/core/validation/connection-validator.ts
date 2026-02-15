@@ -1,7 +1,7 @@
 import { type Connection } from '@xyflow/react';
 import { z } from 'zod';
 
-import type { Edge, Node, NodeSchemas } from '@workflow-editor/types';
+import type { Edge, Node, NodeSchemas } from '../../types';
 
 import { isJsonSchemaSubset } from '../schema/schema-validator';
 import { isEventHandle } from '../utils';

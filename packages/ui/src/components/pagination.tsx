@@ -1,9 +1,11 @@
 /* eslint-disable jsx-a11y/anchor-has-content */
 import type * as React from 'react';
 
-import { Button } from '@workspace/ui/components/button';
-import { cn } from '@workspace/ui/lib/utils';
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react';
+
+import { Button } from './button';
+
+import { cn } from '../lib/utils';
 
 const Pagination = ({ className, ...props }: React.ComponentProps<'nav'>) => (
   <nav

@@ -1,20 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { createDisplayName } from '@workflow-editor/core/utils/index';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from '@workspace/ui/components/accordion';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@workspace/ui/components/input-group';
-import { ScrollArea } from '@workspace/ui/components/scroll-area';
-import { TooltipProvider } from '@workspace/ui/components/tooltip';
+} from '@hardik-jain/ui/components/accordion';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from '@hardik-jain/ui/components/input-group';
+import { ScrollArea } from '@hardik-jain/ui/components/scroll-area';
+import { TooltipProvider } from '@hardik-jain/ui/components/tooltip';
 import { Search } from 'lucide-react';
 
 import GenerateWithAIButton from './ai/generate-with-ai-button';
 import { DraggableNode } from './draggable-node';
 
+import { createDisplayName } from '../../../core/utils';
 import { useFlow } from '../../flow-context';
 import { nodes } from '../../nodes/node-renderer';
 

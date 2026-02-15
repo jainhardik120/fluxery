@@ -2,9 +2,11 @@
 
 import type * as React from 'react';
 
-import { Button } from '@workspace/ui/components/button';
-import { cn } from '@workspace/ui/lib/utils';
 import { AlertDialog as AlertDialogPrimitive } from 'radix-ui';
+
+import { Button } from './button';
+
+import { cn } from '../lib/utils';
 
 const AlertDialog = ({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) => (
   <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />

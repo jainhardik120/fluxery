@@ -6,7 +6,7 @@ import type {
   NodeSchemas,
   NodeFunctions,
   ExecutionContext,
-} from '@workflow-editor/types';
+} from '../../types';
 import type { z } from 'zod';
 
 export const buildNodeEventId = (nodeId: string, eventName: string) => {

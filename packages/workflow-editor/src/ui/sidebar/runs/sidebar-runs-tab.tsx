@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent } from 'react';
 
-import { FunctionRunStatus } from '@workflow-editor/inngest-graphql/graphql';
-import { Badge } from '@workspace/ui/components/badge';
-import { ScrollArea } from '@workspace/ui/components/scroll-area';
+import { Badge } from '@hardik-jain/ui/components/badge';
+import { ScrollArea } from '@hardik-jain/ui/components/scroll-area';
 import { format } from 'date-fns';
 
+import { FunctionRunStatus } from '../../../inngest-graphql/graphql';
 import { useFlow } from '../../flow-context';
 import { useSidebar } from '../sidebar-context';
 

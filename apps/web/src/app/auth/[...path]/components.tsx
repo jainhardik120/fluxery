@@ -5,11 +5,11 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
+import { Button } from '@hardik-jain/ui/components/button';
+import { Field, FieldDescription, FieldSeparator } from '@hardik-jain/ui/components/field';
+import { FormLabel } from '@hardik-jain/ui/components/form';
+import { Input } from '@hardik-jain/ui/components/input';
 import { GitHubLogoIcon } from '@radix-ui/react-icons';
-import { Button } from '@workspace/ui/components/button';
-import { Field, FieldDescription, FieldSeparator } from '@workspace/ui/components/field';
-import { FormLabel } from '@workspace/ui/components/form';
-import { Input } from '@workspace/ui/components/input';
 import { Fingerprint } from 'lucide-react';
 import { useQueryStates, parseAsString } from 'nuqs';
 import { toast } from 'sonner';

@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 
-import { cn } from '@workspace/ui/lib/utils';
+import { cn } from '@hardik-jain/ui/lib/utils';
 import { ArrowLeft } from 'lucide-react';
 
 import { HeaderPortalTarget } from '@/components/header-portal';

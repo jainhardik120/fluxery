@@ -2,9 +2,10 @@
 
 import type * as React from 'react';
 
-import { cn } from '@workspace/ui/lib/utils';
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from 'lucide-react';
 import { Select as SelectPrimitive } from 'radix-ui';
+
+import { cn } from '../lib/utils';
 
 const Select = ({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) => (
   <SelectPrimitive.Root data-slot="select" {...props} />

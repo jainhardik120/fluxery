@@ -1,4 +1,3 @@
-import { type NodeRunDetails, NodeRunStatus } from '@workflow-editor/types';
 import { z } from 'zod';
 
 import {
@@ -22,6 +21,8 @@ import {
 } from './graphql';
 
 import type { GraphQLClient } from 'graphql-request';
+
+import { type NodeRunDetails, NodeRunStatus } from '../types';
 
 const parseDateSafe = (dateString: unknown) =>
   z.coerce.date().nullable().catch(null).parse(dateString);

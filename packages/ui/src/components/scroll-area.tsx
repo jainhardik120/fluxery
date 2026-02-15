@@ -2,8 +2,9 @@
 
 import type * as React from 'react';
 
-import { cn } from '@workspace/ui/lib/utils';
 import { ScrollArea as ScrollAreaPrimitive } from 'radix-ui';
+
+import { cn } from '../lib/utils';
 
 const ScrollArea = ({
   className,

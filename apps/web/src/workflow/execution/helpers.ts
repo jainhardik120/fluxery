@@ -6,7 +6,7 @@ import { flows } from '@/db/schema';
 import { config } from '@/lib/aws-config';
 import { env } from '@/lib/env';
 
-import type { WorkflowData } from '@workflow-editor';
+import type { WorkflowData } from '@hardik-jain/workflow-editor';
 
 const WORKFLOW_NOT_FOUND = 'Workflow not found';
 

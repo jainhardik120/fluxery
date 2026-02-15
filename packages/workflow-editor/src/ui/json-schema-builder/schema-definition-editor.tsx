@@ -2,15 +2,15 @@
 
 import { useCallback } from 'react';
 
-import { Button } from '@workspace/ui/components/button';
-import { Input } from '@workspace/ui/components/input';
+import { Button } from '@hardik-jain/ui/components/button';
+import { Input } from '@hardik-jain/ui/components/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@workspace/ui/components/select';
+} from '@hardik-jain/ui/components/select';
 import { Plus, Trash2 } from 'lucide-react';
 
 import {

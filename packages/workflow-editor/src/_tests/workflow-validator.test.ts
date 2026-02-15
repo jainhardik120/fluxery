@@ -1,16 +1,12 @@
-import {
-  ConditionalNodeSchemas,
-  DateTimeNodeSchemas,
-  HttpNodeSchemas,
-} from '@workflow-editor/nodes';
 import { describe, expect, it } from 'vitest';
 
 import httpTestWorkflow from './test-workflows/http-test-workflow.json';
 import testWorkflow from './test-workflows/test-workflow.json';
 
-import type { Edge, Node } from '@workflow-editor/types';
+import type { Edge, Node } from '../types';
 
 import { validateWorkflow } from '../core/validation/workflow-validator';
+import { ConditionalNodeSchemas, DateTimeNodeSchemas, HttpNodeSchemas } from '../nodes';
 
 const makeNode = (id: string, type: string, config: Record<string, unknown> = {}): Node => ({
   id,

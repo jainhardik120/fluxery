@@ -5,8 +5,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": {
-      "@workflow-editor/*": ["./src/*"],
-      "@workspace/ui/*": ["../ui/src/*"]
+      "@hardik-jain/ui/*": ["../ui/src/*"]
     }
   },
   "include": ["."],

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@hardik-jain/ui/components/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +11,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@workspace/ui/components/dropdown-menu';
+} from '@hardik-jain/ui/components/dropdown-menu';
 import { LogOutIcon } from 'lucide-react';
 
 import { signOut, useSession } from '@/lib/auth-client';

@@ -1,9 +1,6 @@
-import {
-  defineNodeFunctions,
-  defineNodeSchema,
-  defineNodeSchemaRegistry,
-} from '@workflow-editor/core/utils';
 import { z } from 'zod';
+
+import { defineNodeFunctions, defineNodeSchema, defineNodeSchemaRegistry } from '../core/utils';
 
 const CATEGORY = 'String Operations';
 

@@ -18,8 +18,10 @@ const eslintConfig =  [
   },
   {
     ignores: [
+      'dist/',
       'postcss.config.mjs',
       'eslint.config.mjs',
+      'tsup.config.ts',
     ],
   },
 ];

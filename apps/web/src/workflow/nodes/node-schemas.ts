@@ -6,8 +6,11 @@ import {
   LogicNodeSchemas,
   DateTimeNodeSchemas,
   HttpNodeSchemas,
-} from '@workflow-editor';
-import { defineNodeSchema, defineNodeSchemaRegistry } from '@workflow-editor/core/utils';
+} from '@hardik-jain/workflow-editor';
+import {
+  defineNodeSchema,
+  defineNodeSchemaRegistry,
+} from '@hardik-jain/workflow-editor/core/utils';
 import { z } from 'zod';
 
 import { NodeCategory, NodeType } from './node-types';

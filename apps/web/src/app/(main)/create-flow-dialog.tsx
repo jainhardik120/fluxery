@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@workspace/ui/components/button';
+import { Button } from '@hardik-jain/ui/components/button';
 import { z } from 'zod';
 
 import { CronBuilder } from '@/components/cron-builder';

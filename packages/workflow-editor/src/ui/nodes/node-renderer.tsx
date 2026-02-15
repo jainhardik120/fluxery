@@ -1,10 +1,10 @@
 import { memo } from 'react';
 
-import { createDisplayName } from '@workflow-editor/core/utils/index';
-
 import InputOutputNode from './input-output-node';
 
-import type { NodeSchema, NodeSchemas } from '@workflow-editor/types';
+import type { NodeSchema, NodeSchemas } from '../../types';
+
+import { createDisplayName } from '../../core/utils';
 
 const makeNodeComponent = (type: string, nodeSchema: NodeSchema) => {
   const title = createDisplayName(type);

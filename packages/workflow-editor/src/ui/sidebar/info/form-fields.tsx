@@ -2,23 +2,23 @@
 
 import { useMemo } from 'react';
 
-import { createDisplayName } from '@workflow-editor/core/utils';
-import { Button } from '@workspace/ui/components/button';
-import { Checkbox } from '@workspace/ui/components/checkbox';
-import { Input } from '@workspace/ui/components/input';
-import { Label } from '@workspace/ui/components/label';
+import { Button } from '@hardik-jain/ui/components/button';
+import { Checkbox } from '@hardik-jain/ui/components/checkbox';
+import { Input } from '@hardik-jain/ui/components/input';
+import { Label } from '@hardik-jain/ui/components/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@workspace/ui/components/select';
-import { Textarea } from '@workspace/ui/components/textarea';
+} from '@hardik-jain/ui/components/select';
+import { Textarea } from '@hardik-jain/ui/components/textarea';
 import { Plus, Trash2, X } from 'lucide-react';
 
 import type { z } from 'zod';
 
+import { createDisplayName } from '../../../core/utils';
 import { useFlow } from '../../flow-context';
 
 // ---------------------------------------------------------------------------

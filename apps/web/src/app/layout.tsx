@@ -1,7 +1,7 @@
 import { Geist, Geist_Mono, JetBrains_Mono } from 'next/font/google';
 
-import '@workspace/ui/globals.css';
-import { Toaster } from '@workspace/ui/components/sonner';
+import './globals.css';
+import { Toaster } from '@hardik-jain/ui/components/sonner';
 import { CookiesProvider } from 'next-client-cookies/server';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 

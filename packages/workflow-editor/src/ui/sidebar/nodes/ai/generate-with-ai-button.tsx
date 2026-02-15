@@ -1,20 +1,21 @@
 import { useEffect, useRef } from 'react';
 
 import { experimental_useObject as useObject } from '@ai-sdk/react';
-import { useFlow } from '@workflow-editor/ui/flow-context';
-import { Button } from '@workspace/ui/components/button';
-import { Input } from '@workspace/ui/components/input';
+import { Button } from '@hardik-jain/ui/components/button';
+import { Input } from '@hardik-jain/ui/components/input';
 import {
   Popover,
   PopoverContent,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from '@workspace/ui/components/popover';
+} from '@hardik-jain/ui/components/popover';
 import { Sparkles } from 'lucide-react';
 import { z } from 'zod';
 
 import { type GenerateEdgeSchema, GenerateWorkflowSchema, type GenerateNodeSchema } from './schema';
+
+import { useFlow } from '../../../flow-context';
 
 const DEFAULT_NODE_WIDTH = 300;
 

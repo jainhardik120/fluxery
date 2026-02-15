@@ -7,12 +7,12 @@ import {
   useState,
 } from 'react';
 
-import { Badge } from '@workspace/ui/components/badge';
-import { Button } from '@workspace/ui/components/button';
-import { Checkbox } from '@workspace/ui/components/checkbox';
-import DateInput from '@workspace/ui/components/date-input';
-import { Input } from '@workspace/ui/components/input';
-import { Progress } from '@workspace/ui/components/progress';
+import { Badge } from '@hardik-jain/ui/components/badge';
+import { Button } from '@hardik-jain/ui/components/button';
+import { Checkbox } from '@hardik-jain/ui/components/checkbox';
+import DateInput from '@hardik-jain/ui/components/date-input';
+import { Input } from '@hardik-jain/ui/components/input';
+import { Progress } from '@hardik-jain/ui/components/progress';
 import {
   Select,
   SelectContent,
@@ -21,9 +21,9 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from '@workspace/ui/components/select';
-import { Textarea } from '@workspace/ui/components/textarea';
-import { cn } from '@workspace/ui/lib/utils';
+} from '@hardik-jain/ui/components/select';
+import { Textarea } from '@hardik-jain/ui/components/textarea';
+import { cn } from '@hardik-jain/ui/lib/utils';
 import { FileIcon, X } from 'lucide-react';
 import { type Accept, useDropzone } from 'react-dropzone';
 import { type ControllerRenderProps, type Path, type FieldValues } from 'react-hook-form';

@@ -2,7 +2,7 @@ import { type Connection } from '@xyflow/react';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import type { Edge, Node, NodeSchemas } from '@workflow-editor/types';
+import type { Edge, Node, NodeSchemas } from '../types';
 
 import { validateConnection } from '../core/validation/connection-validator';
 

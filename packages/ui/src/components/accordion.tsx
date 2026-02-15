@@ -2,9 +2,10 @@
 
 import type * as React from 'react';
 
-import { cn } from '@workspace/ui/lib/utils';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import { Accordion as AccordionPrimitive } from 'radix-ui';
+
+import { cn } from '../lib/utils';
 
 const Accordion = ({
   className,

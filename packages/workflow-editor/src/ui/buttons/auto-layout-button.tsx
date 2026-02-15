@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
-import { Button } from '@workspace/ui/components/button';
+import { Button } from '@hardik-jain/ui/components/button';
 import { ArrowLeftRight } from 'lucide-react';
 
 import { useFlow } from '../flow-context';

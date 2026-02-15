@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 
-import { Button } from '@workspace/ui/components/button';
-import { Checkbox } from '@workspace/ui/components/checkbox';
-import { Input } from '@workspace/ui/components/input';
-import { Label } from '@workspace/ui/components/label';
-import { cn } from '@workspace/ui/lib/utils';
+import { Button } from '@hardik-jain/ui/components/button';
+import { Checkbox } from '@hardik-jain/ui/components/checkbox';
+import { Input } from '@hardik-jain/ui/components/input';
+import { Label } from '@hardik-jain/ui/components/label';
+import { cn } from '@hardik-jain/ui/lib/utils';
 import { ChevronDown, ChevronRight, Plus, Trash2 } from 'lucide-react';
 
 import {

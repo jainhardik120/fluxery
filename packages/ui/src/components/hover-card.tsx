@@ -2,8 +2,9 @@
 
 import type * as React from 'react';
 
-import { cn } from '@workspace/ui/lib/utils';
 import { HoverCard as HoverCardPrimitive } from 'radix-ui';
+
+import { cn } from '../lib/utils';
 
 const HoverCard = ({ ...props }: React.ComponentProps<typeof HoverCardPrimitive.Root>) => (
   <HoverCardPrimitive.Root data-slot="hover-card" {...props} />

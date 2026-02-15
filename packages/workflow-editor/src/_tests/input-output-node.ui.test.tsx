@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { z } from 'zod';
 
-import type { NodeSchema } from '@workflow-editor/types';
+import type { NodeSchema } from '../types';
 import type * as XYFlowReact from '@xyflow/react';
 
 // Mock dependencies that rely on React context / xyflow internals
@@ -34,7 +34,7 @@ vi.mock('../ui/sidebar/use-node-schema', () => ({
   useNodeSchema: (opts: { id: string | null }) => mockUseNodeSchema(opts) as unknown,
 }));
 
-vi.mock('@workflow-editor/inngest-graphql/helpers', () => ({
+vi.mock('../inngest-graphql/helpers', () => ({
   getNodeRunStatus: () => ({
     nodeStatus: 'Waiting',
     nodeExecutionSpan: null,

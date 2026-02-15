@@ -1,8 +1,9 @@
 import type * as React from 'react';
 
-import { cn } from '@workspace/ui/lib/utils';
 import { ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react';
 import { Slot } from 'radix-ui';
+
+import { cn } from '../lib/utils';
 
 const Breadcrumb = ({ className, ...props }: React.ComponentProps<'nav'>) => (
   <nav aria-label="breadcrumb" className={cn(className)} data-slot="breadcrumb" {...props} />

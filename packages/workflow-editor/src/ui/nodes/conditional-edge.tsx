@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 
-import { createDisplayName, isEventHandle } from '@workflow-editor/core/utils';
 import {
   Select,
   SelectContent,
@@ -8,10 +7,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@workspace/ui/components/select';
+} from '@hardik-jain/ui/components/select';
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyflow/react';
 import { z } from 'zod';
 
+import { createDisplayName, isEventHandle } from '../../core/utils';
 import { useFlow } from '../flow-context';
 
 const HumanizedString = ({ value }: { value: string }) => {

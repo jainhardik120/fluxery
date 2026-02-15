@@ -4,7 +4,7 @@ import {
   getRunData,
   getRuns,
   getTraceResult,
-} from '@workflow-editor';
+} from '@hardik-jain/workflow-editor';
 import { z } from 'zod';
 
 import { inngestGraphQLClient } from '@/lib/graphql-client';

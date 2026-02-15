@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@workspace/ui/components/dialog';
+} from '@hardik-jain/ui/components/dialog';
 import {
   Drawer,
   DrawerContent,
@@ -15,9 +15,9 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from '@workspace/ui/components/drawer';
-import { useIsMobile } from '@workspace/ui/hooks/use-mobile';
-import { cn } from '@workspace/ui/lib/utils';
+} from '@hardik-jain/ui/components/drawer';
+import { useIsMobile } from '@hardik-jain/ui/hooks/use-mobile';
+import { cn } from '@hardik-jain/ui/lib/utils';
 
 const Modal = ({
   open,

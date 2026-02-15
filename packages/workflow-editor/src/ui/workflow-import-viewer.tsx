@@ -7,18 +7,18 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from '@workspace/ui/components/accordion';
+} from '@hardik-jain/ui/components/accordion';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@workspace/ui/components/card';
+} from '@hardik-jain/ui/components/card';
 import { FileImage, Upload, Workflow } from 'lucide-react';
 import extract from 'png-chunks-extract';
 
-import type { WorkflowData } from '@workflow-editor/types';
+import type { WorkflowData } from '../types';
 
 const extractWorkflow = (arrayBuffer: ArrayBuffer): WorkflowData | null => {
   try {

@@ -2,7 +2,7 @@ import dagre from '@dagrejs/dagre';
 import { Position } from '@xyflow/react';
 import { z } from 'zod';
 
-import type { Node, Edge, NodeSchemas } from '@workflow-editor/types';
+import type { Node, Edge, NodeSchemas } from '../types';
 import type { ELK as ElkInstance } from 'elkjs/lib/elk-api';
 
 const DEFAULT_NODE_WIDTH = 172;

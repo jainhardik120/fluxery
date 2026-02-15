@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 
-import { Button } from '@workspace/ui/components/button';
-import { Calendar } from '@workspace/ui/components/calendar';
-import { Input } from '@workspace/ui/components/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@workspace/ui/components/popover';
 import { format, parse } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
+
+import { Button } from './button';
+import { Calendar } from './calendar';
+import { Input } from './input';
+import { Popover, PopoverContent, PopoverTrigger } from './popover';
 
 const DATE_FORMAT = 'dd-MM-yyyy';
 
