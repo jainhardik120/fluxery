@@ -111,16 +111,11 @@ const FlowContextProviderChild = ({
       setEdges(initialData.edges);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setDataLoaded(true);
-      previousDataRef.current = initialData;
     }
   }, [initialData, dataLoaded, setNodes, setEdges]);
 
   useEffect(() => {
     if (!dataLoaded) {
-      return;
-    }
-    if (skipNextOnDataChangeRef.current) {
-      skipNextOnDataChangeRef.current = false;
       return;
     }
     const normalizedNodes = nodes.map((node) => ({
@@ -141,6 +136,11 @@ const FlowContextProviderChild = ({
       animated: edge.animated,
     }));
     const currentData = { nodes: normalizedNodes, edges: normalizedEdges };
+    if (skipNextOnDataChangeRef.current) {
+      skipNextOnDataChangeRef.current = false;
+      previousDataRef.current = currentData;
+      return;
+    }
     if (previousDataRef.current !== null && equal(previousDataRef.current, currentData)) {
       return;
     }

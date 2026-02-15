@@ -2,7 +2,7 @@ import type React from 'react';
 
 import { HeaderPortalProvider } from '@/components/header-portal';
 
-import Header from './header';
+import Header from '../header';
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   return (

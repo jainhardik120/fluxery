@@ -39,6 +39,7 @@ export const FlowEditorCore = ({
           nodeTypes={nnodeTypes}
           proOptions={{ hideAttribution: true }}
           {...flow}
+          minZoom={0.1}
         >
           <Controls />
           <Background />

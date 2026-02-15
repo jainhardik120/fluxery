@@ -27,9 +27,15 @@ const getUserInitials = (name: string) => {
 const UserLabel = ({ user }: { user: Awaited<ReturnType<typeof useSession>> }) => {
   const { data: userData } = user;
   return (
-    <Avatar className="h-8 w-8 grayscale">
-      <AvatarImage alt={userData?.user.name} src={userData?.user.image ?? ''} />
-      <AvatarFallback>{getUserInitials(userData?.user.name ?? '')}</AvatarFallback>
+    <Avatar className="h-8 w-8 rounded-none grayscale after:rounded-none">
+      <AvatarImage
+        alt={userData?.user.name}
+        className="rounded-none"
+        src={userData?.user.image ?? ''}
+      />
+      <AvatarFallback className="rounded-none">
+        {getUserInitials(userData?.user.name ?? '')}
+      </AvatarFallback>
     </Avatar>
   );
 };

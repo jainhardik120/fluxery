@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { fetchQuery } from '@/server/server';
 
-import CreateFlowDialog from './create-flow-dialog';
+import CreateFlowDialog from '../create-flow-dialog';
 
 const HomePage = async () => {
   const flows = await fetchQuery((trpc) => trpc.flow.listFlows.queryOptions());
