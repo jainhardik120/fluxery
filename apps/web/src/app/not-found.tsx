@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { Button } from '@workspace/ui/components/button';
 import { Home } from 'lucide-react';
 
-
 const NotFoundPage = () => {
   return (
     <div className="flex h-screen flex-col items-center justify-center px-4">

@@ -114,7 +114,7 @@ export const ExportImageButton = (props: ComponentPropsWithoutRef<typeof Button>
     link.download = `workflow-${workflowId}.png`;
     link.href = newDataUrl;
     link.click();
-    
+
     URL.revokeObjectURL(newDataUrl);
   }, [workflowId, getViewport, fitView, setViewport, nodes, edges]);
 

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { Button } from '@workspace/ui/components/button';
 import { ShieldX, Home } from 'lucide-react';
 
-
 const UnauthorizedPage = () => {
   return (
     <div className="flex min-h-[80vh] flex-col items-center justify-center px-4">
