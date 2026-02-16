@@ -6,6 +6,7 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "lint:fix": "turbo run lint -- --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mdx}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mdx}\"",
     "typecheck": "turbo run typecheck",
@@ -15,12 +16,16 @@
     "duplicate:check": "jscpd . --pattern \"**/*.{ts,tsx}\" --ignore \"**/node_modules/**,**/.next/**,**/dist/**,**/build/**\"",
     "test": "turbo run test",
     "unused": "knip",
-    "update:check": "npm-check-updates --deep"
+    "update:check": "npm-check-updates --deep",
+    "prepare": "husky",
+    "precommit": "lint-staged && pnpm typecheck"
   },
   "devDependencies": {
     "@workspace/typescript-config": "workspace:*",
+    "husky": "^9.1.7",
     "jscpd": "^4.0.8",
     "knip": "^5.83.1",
+    "lint-staged": "^16.2.7",
     "npm-check-updates": "^19.3.2",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
