@@ -4,7 +4,7 @@ import { Position } from '@xyflow/react';
 import type { Node, Edge, ExecutionContext } from '../types';
 import type { ELK as ElkInstance } from 'elkjs/lib/elk-api';
 
-import { type NodeRuntime } from '../core/node-runtime';
+import { type NodeRuntime } from '../core/runtime';
 
 const DEFAULT_NODE_WIDTH = 172;
 const DEFAULT_NODE_HEIGHT = 36;

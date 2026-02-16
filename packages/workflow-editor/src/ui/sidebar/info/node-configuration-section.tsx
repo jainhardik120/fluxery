@@ -14,7 +14,7 @@ import {
   toObjectSchema,
   type NodeConfigurationField,
   type NodeSchemaLike,
-} from '../../../core/node-runtime';
+} from '../../../core/runtime';
 import { useFlow } from '../../flow-context';
 import { JsonSchemaBuilder } from '../../json-schema-builder';
 import { WorkflowCodeEditor } from '../../workflow-code-editor';

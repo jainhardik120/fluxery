@@ -4,7 +4,7 @@ import InputOutputNode from './input-output-node';
 
 import type { NodeSchema, NodeSchemas } from '../../types';
 
-import { createNodeRuntime, type NodeHandlerRegistry } from '../../core/node-runtime';
+import { createNodeRuntime, type NodeHandlerRegistry } from '../../core/runtime';
 import { createDisplayName } from '../../core/utils';
 
 const makeNodeComponent = (type: string, nodeSchema?: NodeSchema) => {

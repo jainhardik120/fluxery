@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'react';
 import type { Edge } from '../../types';
 import type { z } from 'zod';
 
-import { type ResolvedNodeSchema } from '../../core/node-runtime';
+import { type ResolvedNodeSchema } from '../../core/runtime';
 import { useFlow } from '../flow-context';
 
 type InputEntry = [string, z.core.JSONSchema._JSONSchema];

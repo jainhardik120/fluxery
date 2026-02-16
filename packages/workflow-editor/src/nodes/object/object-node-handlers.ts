@@ -9,7 +9,7 @@ import {
   type NodeExecutionArgs,
   type NodeSchemaResolutionContext,
   type ResolvedObjectSchema,
-} from '../../core/node-runtime';
+} from '../../core/runtime';
 import { getSchemaFromConfiguration, getSourcePropertySchema } from '../shared/handler-utils';
 
 export class SpreadObjectNodeHandler extends WorkflowNodeHandler {

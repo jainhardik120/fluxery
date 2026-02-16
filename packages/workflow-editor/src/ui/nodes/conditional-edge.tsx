@@ -10,7 +10,7 @@ import {
 } from '@hardik-jain/ui/components/select';
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyflow/react';
 
-import { getSchemaProperty } from '../../core/node-runtime';
+import { getSchemaProperty } from '../../core/runtime';
 import { createDisplayName, isEventHandle } from '../../core/utils';
 import { useFlow } from '../flow-context';
 

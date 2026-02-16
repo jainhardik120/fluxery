@@ -2,7 +2,7 @@ import { type Connection } from '@xyflow/react';
 
 import type { Edge, ExecutionContext, Node } from '../../types';
 
-import { getSchemaProperty, type NodeRuntime } from '../node-runtime';
+import { getSchemaProperty, type NodeRuntime } from '../runtime';
 import { isJsonSchemaSubset } from '../schema/schema-validator';
 import { isEventHandle } from '../utils';
 

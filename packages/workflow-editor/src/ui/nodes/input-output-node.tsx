@@ -11,7 +11,7 @@ import { LabeledHandle } from './labeled-handle';
 import NodeOutputTooltipContent from './node-output-tooltip-content';
 import { getTypeString } from './node-schema-utils';
 
-import { toObjectSchema, type ResolvedNodeEventSchema } from '../../core/node-runtime';
+import { toObjectSchema, type ResolvedNodeEventSchema } from '../../core/runtime';
 import { createDisplayName } from '../../core/utils';
 import { getNodeRunStatus } from '../../inngest-graphql/helpers';
 import { type NodeEvent, NodeRunStatus, type NodeSchema } from '../../types';

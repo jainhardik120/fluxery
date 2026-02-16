@@ -1,4 +1,3 @@
-import { SpreadObjectNodeHandler } from 'src/nodes';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
@@ -8,7 +7,8 @@ import {
   BasicInputOutputNodeHandler,
   WorkflowNodeHandler,
   createNodeRuntime,
-} from '../core/node-runtime';
+} from '../core/runtime';
+import { SpreadObjectNodeHandler } from '../nodes/object/object-node-handlers';
 
 const createNode = (
   id: string,

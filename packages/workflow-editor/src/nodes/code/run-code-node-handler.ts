@@ -8,7 +8,7 @@ import {
   type NodeConfigurationField,
   type NodeExecutionArgs,
   type NodeSchemaResolutionContext,
-} from '../../core/node-runtime';
+} from '../../core/runtime';
 import { TypeScriptExecutor } from '../../execution/typescript-executor';
 import { getNodeConfiguration, getSchemaFromConfiguration } from '../shared/handler-utils';
 

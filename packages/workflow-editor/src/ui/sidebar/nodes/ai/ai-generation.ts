@@ -4,7 +4,7 @@ import { GenerateWorkflowSchema } from './schema';
 
 import type { NodeSchemas } from '../../../../types';
 
-import { createNodeRuntime, type NodeHandlerRegistry } from '../../../../core/node-runtime';
+import { createNodeRuntime, type NodeHandlerRegistry } from '../../../../core/runtime';
 import { jsonSchemaToTypeString } from '../../../../core/schema/json-schema-to-type-string';
 
 const INVALID_AI_ROUTE = 'Invalid AI route parameter';

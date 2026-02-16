@@ -37,11 +37,7 @@ import type {
   ExecutionContext,
 } from '../types';
 
-import {
-  type NodeRuntime,
-  createNodeRuntime,
-  type NodeHandlerRegistry,
-} from '../core/node-runtime';
+import { type NodeRuntime, createNodeRuntime, type NodeHandlerRegistry } from '../core/runtime';
 import { validateConnection } from '../core/validation/connection-validator';
 import { FunctionRunStatus } from '../inngest-graphql/graphql';
 

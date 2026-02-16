@@ -23,7 +23,7 @@ import {
   type NodeHandlerRegistry,
   type NodeRuntime,
   type RuntimeNodeFunctionRegistry,
-} from '../core/node-runtime';
+} from '../core/runtime';
 import { buildNodeEventId, buildNodeInput, isEventHandle } from '../core/utils';
 import { validateWorkflow } from '../core/validation/workflow-validator';
 

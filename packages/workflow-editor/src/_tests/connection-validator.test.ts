@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import type { Edge, Node, NodeSchemas } from '../types';
 
-import { createNodeRuntime } from '../core/node-runtime';
+import { createNodeRuntime } from '../core/runtime';
 import { validateConnection } from '../core/validation/connection-validator';
 
 const TEST_DESCRIPTION = 'should return $expected when $description';

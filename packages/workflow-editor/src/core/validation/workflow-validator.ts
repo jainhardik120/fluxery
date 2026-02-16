@@ -1,10 +1,6 @@
 import type { DependencyInfo, Edge, Node, NodeSchemas } from '../../types';
 
-import {
-  createNodeRuntime,
-  type NodeHandlerRegistry,
-  type ResolvedObjectSchema,
-} from '../node-runtime';
+import { createNodeRuntime, type NodeHandlerRegistry, type ResolvedObjectSchema } from '../runtime';
 
 const buildAsyncDependencyMap = (
   nodes: Node[],

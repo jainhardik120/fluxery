@@ -17,7 +17,7 @@ import { type GenerateEdgeSchema, GenerateWorkflowSchema, type GenerateNodeSchem
 
 import type { Node } from '../../../../types';
 
-import { createNodeRuntime } from '../../../../core/node-runtime';
+import { createNodeRuntime } from '../../../../core/runtime';
 import { useFlow } from '../../../flow-context';
 
 const DEFAULT_NODE_WIDTH = 300;
