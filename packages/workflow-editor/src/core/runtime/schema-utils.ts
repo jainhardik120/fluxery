@@ -143,11 +143,9 @@ export const parseSchemaOrThrow = (
   return parsed.data;
 };
 
-/* eslint-disable sonarjs/function-return-type */
 export const getSchemaProperty = (
   schema: ResolvedObjectSchema | undefined,
   propertyName: string,
 ): z.core.JSONSchema._JSONSchema | undefined => {
   return schema?.properties[propertyName];
 };
-/* eslint-enable sonarjs/function-return-type */

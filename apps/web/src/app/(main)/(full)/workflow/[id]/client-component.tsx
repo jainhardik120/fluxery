@@ -191,6 +191,7 @@ const WorkflowClientComponent = ({
         nodeHandlers={memoizedNodeHandlers}
         nodeSchemas={memoizedNodeSchemas}
         queryClient={queryClient}
+        runPollingEnabled={false}
         selectedRunId={runId}
         setRunId={(value) => {
           setLastEventId(null);

@@ -50,7 +50,6 @@ const getStringValue = (val: unknown): string => {
   return '';
 };
 
-// eslint-disable-next-line sonarjs/function-return-type
 export const getDefaultValue = (type: string): FieldValue => {
   if (type === 'array') {
     return [];

@@ -157,7 +157,6 @@ const FieldError = ({
 }: React.ComponentProps<'div'> & {
   errors?: Array<{ message?: string } | undefined>;
 }) => {
-  // eslint-disable-next-line sonarjs/function-return-type
   const content = useMemo((): React.ReactNode => {
     if (children !== undefined && children !== null) {
       return children;

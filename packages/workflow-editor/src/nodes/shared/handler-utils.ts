@@ -1,5 +1,3 @@
-/* eslint-disable sonarjs/function-return-type */
-
 import type { NodeSchemaResolutionContext } from '../../core/runtime';
 import type { Edge, Node } from '../../types';
 import type { z } from 'zod';

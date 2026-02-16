@@ -1,5 +1,3 @@
-/* eslint-disable sonarjs/function-return-type */
-
 import type { z } from 'zod';
 
 import {

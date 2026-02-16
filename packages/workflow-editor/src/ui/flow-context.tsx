@@ -90,6 +90,7 @@ type FlowContextProviderProps = {
   getRuns: (opts: { startTime: Date; workflowId: string }) => Promise<WorkflowRun[]>;
   getRunDetails: (opts: { runId: string }) => Promise<WorkflowRunData>;
   layoutEngine?: LayoutEngine;
+  runPollingEnabled?: boolean;
 } & ContextProps;
 
 const RUNS_POLL_INTERVAL = 2000;
@@ -289,10 +290,16 @@ const FlowContextProviderChild = ({
         startTime: new Date(0),
         workflowId: rest.workflowId,
       }),
-    refetchInterval: (data) => {
-      return data.state.data?.find((run) => run.status === FunctionRunStatus.Running) !== undefined
-        ? RUNS_POLL_INTERVAL
-        : RUNS_POLL_INTERVAL_LONG;
+    refetchInterval: (data): number | false => {
+      const hasRunningRun =
+        data.state.data?.find((run) => run.status === FunctionRunStatus.Running) !== undefined;
+      if (hasRunningRun) {
+        return RUNS_POLL_INTERVAL;
+      }
+      if (rest.runPollingEnabled === true) {
+        return RUNS_POLL_INTERVAL_LONG;
+      }
+      return false;
     },
   });
 
