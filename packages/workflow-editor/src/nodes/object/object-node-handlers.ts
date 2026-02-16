@@ -73,10 +73,6 @@ export class SpreadObjectNodeHandler extends WorkflowNodeHandler {
   override getDescription(): string {
     return 'Spreads properties from an incoming object into individual output handles.';
   }
-
-  override getCustomNode(): string {
-    return 'spread-object';
-  }
 }
 
 export class CombineObjectNodeHandler extends WorkflowNodeHandler {
@@ -181,9 +177,5 @@ export class CombineObjectNodeHandler extends WorkflowNodeHandler {
 
   override getDescription(): string {
     return 'Combines all node inputs into a single output object.';
-  }
-
-  override getCustomNode(): string {
-    return 'combine-object';
   }
 }

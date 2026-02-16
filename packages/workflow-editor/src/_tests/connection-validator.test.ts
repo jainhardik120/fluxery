@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import type { Edge, Node, NodeSchemas } from '../types';
 
+import { createNodeRuntime } from '../core/node-runtime';
 import { validateConnection } from '../core/validation/connection-validator';
 
 const TEST_DESCRIPTION = 'should return $expected when $description';
@@ -73,6 +74,20 @@ describe('validateConnection', () => {
     },
   };
 
+  const validateConnectionWithRuntime = (
+    edge: Connection | Edge,
+    nodes: Node[],
+    edges: Edge[],
+    nodeSchemas: NodeSchemas = mockNodeSchemas,
+  ) => {
+    const nodeRuntime = createNodeRuntime({
+      nodes,
+      edges,
+      nodeSchemas,
+    });
+    return validateConnection(edge, nodes, edges, nodeRuntime);
+  };
+
   describe('invalid handle cases', () => {
     const invalidHandleTestCases = [
       {
@@ -107,7 +122,7 @@ describe('validateConnection', () => {
       const edges: Edge[] = [];
 
       expect(
-        validateConnection(edge as unknown as Edge | Connection, nodes, edges, mockNodeSchemas),
+        validateConnectionWithRuntime(edge as unknown as Edge | Connection, nodes, edges),
       ).toBe(expected);
     });
   });
@@ -156,7 +171,7 @@ describe('validateConnection', () => {
     ];
 
     it.each(triggerTestCases)(TEST_DESCRIPTION, ({ nodes, edges, connection, expected }) => {
-      expect(validateConnection(connection, nodes(), edges, mockNodeSchemas)).toBe(expected);
+      expect(validateConnectionWithRuntime(connection, nodes(), edges)).toBe(expected);
     });
   });
 
@@ -219,7 +234,7 @@ describe('validateConnection', () => {
     ];
 
     it.each(nodeExistenceTestCases)(TEST_DESCRIPTION, ({ nodes, edges, connection, expected }) => {
-      expect(validateConnection(connection, nodes(), edges, mockNodeSchemas)).toBe(expected);
+      expect(validateConnectionWithRuntime(connection, nodes(), edges)).toBe(expected);
     });
   });
 
@@ -260,7 +275,7 @@ describe('validateConnection', () => {
     ];
 
     it.each(duplicateTestCases)(TEST_DESCRIPTION, ({ nodes, edges, connection, expected }) => {
-      expect(validateConnection(connection, nodes(), edges, mockNodeSchemas)).toBe(expected);
+      expect(validateConnectionWithRuntime(connection, nodes(), edges)).toBe(expected);
     });
   });
 
@@ -311,7 +326,7 @@ describe('validateConnection', () => {
     ];
 
     it.each(configurationTestCases)(TEST_DESCRIPTION, ({ nodes, edges, connection, expected }) => {
-      expect(validateConnection(connection, nodes(), edges, mockNodeSchemas)).toBe(expected);
+      expect(validateConnectionWithRuntime(connection, nodes(), edges)).toBe(expected);
     });
   });
 
@@ -368,7 +383,7 @@ describe('validateConnection', () => {
     ];
 
     it.each(schemaTestCases)(TEST_DESCRIPTION, ({ nodes, edges, connection, expected }) => {
-      expect(validateConnection(connection, nodes(), edges, mockNodeSchemas)).toBe(expected);
+      expect(validateConnectionWithRuntime(connection, nodes(), edges)).toBe(expected);
     });
   });
 
@@ -427,7 +442,7 @@ describe('validateConnection', () => {
     it.each(typeCompatibilityTestCases)(
       TEST_DESCRIPTION,
       ({ nodes, edges, connection, expected }) => {
-        expect(validateConnection(connection, nodes(), edges, mockNodeSchemas)).toBe(expected);
+        expect(validateConnectionWithRuntime(connection, nodes(), edges)).toBe(expected);
       },
     );
   });
@@ -509,7 +524,7 @@ describe('validateConnection', () => {
     ];
 
     it.each(eventHandleTestCases)(TEST_DESCRIPTION, ({ nodes, edges, connection, expected }) => {
-      expect(validateConnection(connection, nodes(), edges, mockNodeSchemas)).toBe(expected);
+      expect(validateConnectionWithRuntime(connection, nodes(), edges)).toBe(expected);
     });
   });
 
@@ -542,7 +557,7 @@ describe('validateConnection', () => {
     ];
 
     it.each(optionalFieldTestCases)(TEST_DESCRIPTION, ({ nodes, edges, connection, expected }) => {
-      expect(validateConnection(connection, nodes(), edges, mockNodeSchemas)).toBe(expected);
+      expect(validateConnectionWithRuntime(connection, nodes(), edges)).toBe(expected);
     });
   });
 
@@ -601,7 +616,7 @@ describe('validateConnection', () => {
     it.each(complexScenarioTestCases)(
       TEST_DESCRIPTION,
       ({ nodes, edges, connection, expected }) => {
-        expect(validateConnection(connection, nodes(), edges, mockNodeSchemas)).toBe(expected);
+        expect(validateConnectionWithRuntime(connection, nodes(), edges)).toBe(expected);
       },
     );
   });

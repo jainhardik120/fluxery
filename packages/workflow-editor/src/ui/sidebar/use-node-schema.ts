@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'react';
 import type { Edge } from '../../types';
 import type { z } from 'zod';
 
-import { createNodeRuntime, type ResolvedNodeSchema } from '../../core/node-runtime';
+import { type ResolvedNodeSchema } from '../../core/node-runtime';
 import { useFlow } from '../flow-context';
 
 type InputEntry = [string, z.core.JSONSchema._JSONSchema];
@@ -27,8 +27,7 @@ const isConfigured = (propName: string, configuration: unknown): boolean => {
 
 export const useNodeSchema = ({ id: selectedNode }: { id: string | null }) => {
   const {
-    nodeSchemas,
-    nodeHandlers,
+    nodeRuntime,
     flow: { edges, nodes },
   } = useFlow();
 
@@ -43,17 +42,6 @@ export const useNodeSchema = ({ id: selectedNode }: { id: string | null }) => {
   const nodeEdges = useMemo(
     () => edges.filter((edge) => edge.source === selectedNode || edge.target === selectedNode),
     [edges, selectedNode],
-  );
-
-  const nodeRuntime = useMemo(
-    () =>
-      createNodeRuntime({
-        nodes,
-        edges,
-        nodeSchemas,
-        nodeHandlers,
-      }),
-    [nodes, edges, nodeSchemas, nodeHandlers],
   );
 
   const resolvedNodeSchema = useMemo<ResolvedNodeSchema | undefined>(() => {

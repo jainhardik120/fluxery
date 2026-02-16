@@ -581,14 +581,14 @@ describe('TypeScriptExecutor', () => {
 
         const code = SIMPLE_MULTIPLY_CODE;
         const input = { value: TEST_VALUE };
-        const inputSchema = {
+        const inputSchema: z.core.JSONSchema.JSONSchema = {
           type: 'object',
           properties: {
             value: { type: 'number' },
           },
           required: ['value'],
         };
-        const outputSchema = {
+        const outputSchema: z.core.JSONSchema.JSONSchema = {
           type: 'object',
           properties: {
             result: { type: 'number' },

@@ -23,9 +23,8 @@ import {
 } from '@xyflow/react';
 import equal from 'fast-deep-equal';
 
-import { createDagreLayout, type LayoutEngine } from './layout';
+import { getLayoutEngine, type LayoutEngine } from './layout';
 
-import type { NodeHandlerRegistry } from '../core/node-runtime';
 import type {
   Node,
   Edge,
@@ -35,12 +34,18 @@ import type {
   NodeSchemas,
   SpecialFields,
   NodeRunDetails,
+  ExecutionContext,
 } from '../types';
 
+import {
+  type NodeRuntime,
+  createNodeRuntime,
+  type NodeHandlerRegistry,
+} from '../core/node-runtime';
 import { validateConnection } from '../core/validation/connection-validator';
 import { FunctionRunStatus } from '../inngest-graphql/graphql';
 
-const defaultLayoutEngine = createDagreLayout();
+const defaultLayoutEngine = getLayoutEngine('dagre');
 
 type FlowProps = {
   nodes: Node[];
@@ -77,6 +82,7 @@ type FlowEditorContextType = {
   runData?: WorkflowRunData;
   onLayout: () => Promise<void>;
   flow: FlowProps;
+  nodeRuntime: NodeRuntime<ExecutionContext>;
 } & ContextProps;
 
 const FlowEditorContext = createContext<FlowEditorContextType | null>(null);
@@ -155,6 +161,17 @@ const FlowContextProviderChild = ({
     onDataChange?.(currentData);
   }, [nodes, edges, dataLoaded, onDataChange]);
 
+  const nodeRuntime = useMemo(
+    () =>
+      createNodeRuntime({
+        nodes,
+        edges,
+        nodeSchemas: rest.nodeSchemas,
+        nodeHandlers: rest.nodeHandlers,
+      }),
+    [nodes, edges, rest.nodeSchemas, rest.nodeHandlers],
+  );
+
   const onConnect = useCallback(
     (params: Connection) => {
       const edgeType = params.targetHandle === 'trigger' ? 'conditionalEdge' : undefined;
@@ -211,9 +228,9 @@ const FlowContextProviderChild = ({
 
   const isValidConnection = useCallback(
     (edge: Connection | Edge) => {
-      return validateConnection(edge, nodes, edges, rest.nodeSchemas, rest.nodeHandlers);
+      return validateConnection(edge, nodes, edges, nodeRuntime);
     },
-    [edges, nodes, rest.nodeSchemas, rest.nodeHandlers],
+    [edges, nodes, nodeRuntime],
   );
 
   const selectedNode = useMemo(() => {
@@ -294,6 +311,7 @@ const FlowContextProviderChild = ({
         workflowRuns,
         addNode,
         onLayout: rest.selectedRunId === undefined ? onLayout : async () => {},
+        nodeRuntime,
         flow:
           rest.selectedRunId === undefined
             ? {

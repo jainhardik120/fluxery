@@ -141,8 +141,4 @@ export class RunCodeNodeHandler extends WorkflowNodeHandler {
   override getDescription(): string {
     return 'Executes user-provided TypeScript/JavaScript with dynamic input and output schemas.';
   }
-
-  override getCustomNode(): string {
-    return 'run-code';
-  }
 }

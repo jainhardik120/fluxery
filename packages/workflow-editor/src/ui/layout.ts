@@ -1,10 +1,10 @@
 import dagre from '@dagrejs/dagre';
 import { Position } from '@xyflow/react';
 
-import type { Node, Edge, NodeSchemas } from '../types';
+import type { Node, Edge, ExecutionContext } from '../types';
 import type { ELK as ElkInstance } from 'elkjs/lib/elk-api';
 
-import { createNodeRuntime, type NodeHandlerRegistry } from '../core/node-runtime';
+import { type NodeRuntime } from '../core/node-runtime';
 
 const DEFAULT_NODE_WIDTH = 172;
 const DEFAULT_NODE_HEIGHT = 36;
@@ -17,14 +17,14 @@ export interface LayoutEngine {
   layout: (nodes: Node[], edges: Edge[], direction?: LayoutDirection) => Promise<LayoutResult>;
 }
 
-export interface DagreOptions {
+interface DagreOptions {
   /** Space between nodes on the same rank (default 100) */
   nodesep?: number;
   /** Space between ranks (default 180) */
   ranksep?: number;
 }
 
-export const createDagreLayout = (options: DagreOptions = {}): LayoutEngine => {
+const createDagreLayout = (options: DagreOptions = {}): LayoutEngine => {
   const { nodesep = 100, ranksep = 180 } = options;
 
   return {
@@ -67,7 +67,7 @@ export const createDagreLayout = (options: DagreOptions = {}): LayoutEngine => {
   };
 };
 
-export interface ElkOptions {
+interface ElkOptions {
   /** ELK algorithm (default "layered") */
   algorithm?: string;
   /** Space between nodes on the same layer (default 80) */
@@ -78,20 +78,17 @@ export interface ElkOptions {
   edgeNodeBetweenLayersSpacing?: string;
   /** Node placement strategy (default "SIMPLE") */
   nodePlacementStrategy?: string;
-  /** Node schemas used to derive deterministic, ordered ports */
-  nodeSchemas?: NodeSchemas;
-  /** Optional dynamic node handlers used to derive runtime schemas */
-  nodeHandlers?: NodeHandlerRegistry;
+
+  nodeRuntime: NodeRuntime<ExecutionContext>;
 }
 
-export const createElkLayout = (options: ElkOptions = {}): LayoutEngine => {
+const createElkLayout = (options: ElkOptions): LayoutEngine => {
   const {
     algorithm = 'layered',
     nodeNodeSpacing = '100',
     layerSpacing = '150',
     nodePlacementStrategy = 'SIMPLE',
-    nodeSchemas,
-    nodeHandlers,
+    nodeRuntime,
   } = options;
 
   const EVENT_HANDLE_SEP = '###';
@@ -109,12 +106,6 @@ export const createElkLayout = (options: ElkOptions = {}): LayoutEngine => {
     layout: async (nodes, edges, direction: LayoutDirection = 'RIGHT') => {
       const elk = await getElk();
       const isHorizontal = direction === 'RIGHT';
-      const nodeRuntime = createNodeRuntime({
-        nodes,
-        edges,
-        nodeSchemas: nodeSchemas ?? {},
-        nodeHandlers,
-      });
 
       const getSchemaHandles = (
         node: Node,

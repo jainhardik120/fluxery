@@ -40,7 +40,6 @@ export type ResolvedNodeSchema = {
   configurationFields?: NodeConfigurationField[];
   category: string;
   description: string;
-  customNode?: string;
 };
 
 export type ResolvedNodeSchemaSource = {
@@ -50,16 +49,9 @@ export type ResolvedNodeSchemaSource = {
   configurationFields?: NodeConfigurationField[];
   category: string;
   description: string;
-  customNode?: string;
 };
 
-export type NodeConfigurationFieldType =
-  | 'string'
-  | 'number'
-  | 'integer'
-  | 'boolean'
-  | 'object'
-  | 'array';
+type NodeConfigurationFieldType = 'string' | 'number' | 'integer' | 'boolean' | 'object' | 'array';
 
 export type NodeConfigurationField = {
   key: string;
@@ -265,10 +257,6 @@ export abstract class WorkflowNodeHandler<Context extends ExecutionContext = Exe
     return undefined;
   }
 
-  getCustomNode(_context: NodeSchemaResolutionContext): string | undefined {
-    return undefined;
-  }
-
   getConfigurationFields(
     _context: NodeSchemaResolutionContext,
   ): NodeConfigurationField[] | undefined {
@@ -312,10 +300,6 @@ export class BasicInputOutputNodeHandler<
     return this.nodeSchema.description;
   }
 
-  override getCustomNode(): string | undefined {
-    return this.nodeSchema.customNode;
-  }
-
   override async execute(args: NodeExecutionArgs<Context>): Promise<NodeOutput> {
     if (this.nodeFunction === undefined) {
       throw new Error(
@@ -345,7 +329,6 @@ const getStaticSchemaSource = (
     events: toEventSchemaLike(nodeSchema.events),
     category: nodeSchema.category,
     description: nodeSchema.description,
-    customNode: nodeSchema.customNode,
   };
 };
 
@@ -455,7 +438,6 @@ export const createNodeRuntime = <Context extends ExecutionContext = ExecutionCo
         configurationFields: handler?.getConfigurationFields(context),
         category: handler?.getCategory(context) ?? fallback?.category ?? 'custom',
         description: handler?.getDescription(context) ?? fallback?.description ?? '',
-        customNode: handler?.getCustomNode(context) ?? fallback?.customNode,
       };
 
       schemaSourceCache.set(node.id, resolved);
@@ -483,7 +465,6 @@ export const createNodeRuntime = <Context extends ExecutionContext = ExecutionCo
       configurationFields: source.configurationFields,
       category: source.category,
       description: source.description,
-      customNode: source.customNode,
     };
 
     schemaCache.set(node.id, resolved);

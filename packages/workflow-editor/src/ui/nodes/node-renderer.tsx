@@ -28,6 +28,7 @@ export const nodeTypes = (nodeSchemas: NodeSchemas, nodeHandlers?: NodeHandlerRe
     }),
   ) as unknown as Record<string, React.FC>;
 
+/* This is only used for rendering preview nodes in the sidebar for picking up new nodes */
 export const nodes = (nodeSchemas: NodeSchemas, nodeHandlers?: NodeHandlerRegistry) => {
   const typeList = getKnownNodeTypes(nodeSchemas, nodeHandlers);
   const previewNodes = typeList.map((type, index) => ({

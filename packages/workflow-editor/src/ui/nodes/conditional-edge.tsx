@@ -10,7 +10,7 @@ import {
 } from '@hardik-jain/ui/components/select';
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyflow/react';
 
-import { createNodeRuntime, getSchemaProperty } from '../../core/node-runtime';
+import { getSchemaProperty } from '../../core/node-runtime';
 import { createDisplayName, isEventHandle } from '../../core/utils';
 import { useFlow } from '../flow-context';
 
@@ -27,21 +27,10 @@ const ConditionalInput = ({
 }: Pick<EdgeProps, 'source' | 'sourceHandleId' | 'data' | 'id'>) => {
   const {
     flow: { nodes, onEdgesChange, edges },
-    nodeSchemas,
-    nodeHandlers,
+    nodeRuntime,
   } = useFlow();
   const sourceNode = useMemo(() => nodes.find((node) => node.id === source), [nodes, source]);
   const edge = useMemo(() => edges.find((edge) => edge.id === id), [edges, id]);
-  const nodeRuntime = useMemo(
-    () =>
-      createNodeRuntime({
-        nodes,
-        edges,
-        nodeSchemas,
-        nodeHandlers,
-      }),
-    [nodes, edges, nodeSchemas, nodeHandlers],
-  );
   const edgeOptions = useMemo(() => {
     if (sourceNode === undefined || sourceHandleId === undefined || sourceHandleId === null) {
       return [];

@@ -1,8 +1,8 @@
 import { type Connection } from '@xyflow/react';
 
-import type { Edge, Node, NodeSchemas } from '../../types';
+import type { Edge, ExecutionContext, Node } from '../../types';
 
-import { createNodeRuntime, getSchemaProperty, type NodeHandlerRegistry } from '../node-runtime';
+import { getSchemaProperty, type NodeRuntime } from '../node-runtime';
 import { isJsonSchemaSubset } from '../schema/schema-validator';
 import { isEventHandle } from '../utils';
 
@@ -23,8 +23,7 @@ export const validateConnection = (
   edge: Connection | Edge,
   nodes: Node[],
   edges: Edge[],
-  nodeSchemas: NodeSchemas,
-  nodeHandlers?: NodeHandlerRegistry,
+  nodeRuntime: NodeRuntime<ExecutionContext>,
 ) => {
   if (
     edge.targetHandle === undefined ||
@@ -71,12 +70,6 @@ export const validateConnection = (
   if (sourceNodeType === undefined || targetNodeType === undefined) {
     return false;
   }
-  const nodeRuntime = createNodeRuntime({
-    nodes,
-    edges,
-    nodeSchemas,
-    nodeHandlers,
-  });
   const sourceNodeSchema = nodeRuntime.resolveNodeSchema(sourceNode);
   const targetNodeSchema = nodeRuntime.resolveNodeSchema(targetNode);
   if (sourceNodeSchema === undefined || targetNodeSchema === undefined) {
