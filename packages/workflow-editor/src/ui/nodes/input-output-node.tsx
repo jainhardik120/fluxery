@@ -16,7 +16,7 @@ import { createDisplayName } from '../../core/utils';
 import { getNodeRunStatus } from '../../inngest-graphql/helpers';
 import { type NodeEvent, NodeRunStatus, type NodeSchema } from '../../types';
 import { useFlow } from '../flow-context';
-import { useNodeSchema } from '../sidebar/use-node-schema';
+import { useNodeSchemaData } from '../sidebar/use-node-schema';
 
 type JSONSchema = z.core.JSONSchema.JSONSchema;
 
@@ -146,9 +146,20 @@ const NodeEventRenderer = ({
 };
 
 const InputOutputNode = ({ nodeSchema, title }: { nodeSchema?: NodeSchema; title: string }) => {
-  const { selectedRunId, runData } = useFlow();
+  const {
+    selectedRunId,
+    runData,
+    getNodeRunDetails,
+    nodeRuntime,
+    flow: { nodes, edges },
+  } = useFlow();
   const nodeId = useNodeId();
-  const { allInputs, inputsViaConfiguration, resolvedNodeSchema } = useNodeSchema({ id: nodeId });
+  const { allInputs, inputsViaConfiguration, resolvedNodeSchema } = useNodeSchemaData({
+    id: nodeId,
+    edges,
+    nodeRuntime,
+    nodes,
+  });
   const inputJson = useMemo(() => {
     if (resolvedNodeSchema !== undefined) {
       return resolvedNodeSchema.input;
@@ -287,7 +298,11 @@ const InputOutputNode = ({ nodeSchema, title }: { nodeSchema?: NodeSchema; title
             </BaseNodeContent>
           </BaseNode>
         </TooltipTrigger>
-        <NodeOutputTooltipContent tooltipDisplayed={tooltipDisplayed} />
+        <NodeOutputTooltipContent
+          getNodeRunDetails={getNodeRunDetails}
+          selectedRunId={selectedRunId}
+          tooltipDisplayed={tooltipDisplayed}
+        />
       </Tooltip>
     </TooltipProvider>
   );

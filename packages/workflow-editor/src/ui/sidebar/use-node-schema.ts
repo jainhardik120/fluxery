@@ -1,9 +1,9 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 
-import type { Edge } from '../../types';
+import type { NodeRuntime, ResolvedNodeSchema } from '../../core/runtime';
+import type { Edge, ExecutionContext, Node } from '../../types';
 import type { z } from 'zod';
 
-import { type ResolvedNodeSchema } from '../../core/runtime';
 import { useFlow } from '../flow-context';
 
 type InputEntry = [string, z.core.JSONSchema._JSONSchema];
@@ -25,82 +25,63 @@ const isConfigured = (propName: string, configuration: unknown): boolean => {
   return Object.keys(configuration).includes(propName);
 };
 
-export const useNodeSchema = ({ id: selectedNode }: { id: string | null }) => {
-  const {
-    nodeRuntime,
-    flow: { edges, nodes },
-  } = useFlow();
+type ResolveNodeSchemaArgs = {
+  selectedNode: string | null;
+  nodeRuntime: NodeRuntime<ExecutionContext>;
+  nodes: Node[];
+  edges: Edge[];
+};
 
-  const nodeData = useMemo(() => {
-    if (selectedNode === null) {
-      return null;
-    }
-    const node = nodes.find((node) => node.id === selectedNode);
-    return node ?? null;
-  }, [nodes, selectedNode]);
+export const resolveNodeSchemaState = ({
+  selectedNode,
+  nodeRuntime,
+  nodes,
+  edges,
+}: ResolveNodeSchemaArgs) => {
+  const nodeData =
+    selectedNode === null ? null : (nodes.find((node) => node.id === selectedNode) ?? null);
 
-  const nodeEdges = useMemo(
-    () => edges.filter((edge) => edge.source === selectedNode || edge.target === selectedNode),
-    [edges, selectedNode],
+  const nodeEdges = edges.filter(
+    (edge) => edge.source === selectedNode || edge.target === selectedNode,
   );
 
-  const resolvedNodeSchema = useMemo<ResolvedNodeSchema | undefined>(() => {
-    if (nodeData === null) {
-      return undefined;
-    }
-    return nodeRuntime.resolveNodeSchema(nodeData);
-  }, [nodeData, nodeRuntime]);
+  const resolvedNodeSchema: ResolvedNodeSchema | undefined =
+    nodeData === null ? undefined : nodeRuntime.resolveNodeSchema(nodeData);
 
-  const inputSchema = useMemo(() => {
-    return resolvedNodeSchema?.input ?? { type: 'object' as const, properties: {} };
-  }, [resolvedNodeSchema]);
+  const inputSchema = resolvedNodeSchema?.input ?? { type: 'object' as const, properties: {} };
 
-  const allInputs = useMemo(() => {
-    return Object.entries(inputSchema.properties) as InputEntry[];
-  }, [inputSchema.properties]);
+  const allInputs = Object.entries(inputSchema.properties) as InputEntry[];
 
-  const filterAllInputs = useCallback(
-    (hasEdge?: boolean, hasConfig?: boolean) => {
-      const nodeHasConfiguration =
-        nodeData?.data.configuration !== undefined &&
-        hasValidConfiguration(nodeData.data.configuration);
-      return allInputs.filter(([propName]) => {
-        const edgeExists = hasIncomingEdge(propName, nodeEdges, selectedNode);
-        const configExists =
-          nodeHasConfiguration && isConfigured(propName, nodeData.data.configuration);
-        if (hasEdge === undefined && hasConfig === undefined) {
-          return true;
-        }
-        if (hasEdge !== undefined && hasConfig !== undefined) {
-          return hasEdge === edgeExists && hasConfig === configExists;
-        }
-        if (hasEdge !== undefined) {
-          return hasEdge === edgeExists;
-        }
-        if (hasConfig !== undefined) {
-          return hasConfig === configExists;
-        }
+  const filterAllInputs = (hasEdge?: boolean, hasConfig?: boolean) => {
+    const nodeHasConfiguration =
+      nodeData?.data.configuration !== undefined &&
+      hasValidConfiguration(nodeData.data.configuration);
+
+    return allInputs.filter(([propName]) => {
+      const edgeExists = hasIncomingEdge(propName, nodeEdges, selectedNode);
+      const configExists =
+        nodeHasConfiguration && isConfigured(propName, nodeData.data.configuration);
+
+      if (hasEdge === undefined && hasConfig === undefined) {
         return true;
-      });
-    },
-    [allInputs, nodeData, nodeEdges, selectedNode],
-  );
+      }
+      if (hasEdge !== undefined && hasConfig !== undefined) {
+        return hasEdge === edgeExists && hasConfig === configExists;
+      }
+      if (hasEdge !== undefined) {
+        return hasEdge === edgeExists;
+      }
+      if (hasConfig !== undefined) {
+        return hasConfig === configExists;
+      }
+      return true;
+    });
+  };
 
-  const inputsViaEdges = useMemo(() => {
-    return filterAllInputs(true);
-  }, [filterAllInputs]);
-
-  const inputsNotViaEdges = useMemo(() => {
-    return filterAllInputs(false);
-  }, [filterAllInputs]);
-
-  const inputsViaConfiguration = useMemo(() => {
-    return filterAllInputs(false, true);
-  }, [filterAllInputs]);
-
-  const inputsAvailableForConfiguration = useMemo(() => {
-    return filterAllInputs(false, false);
-  }, [filterAllInputs]);
+  const inputsViaEdges = filterAllInputs(true);
+  const inputsNotViaEdges = filterAllInputs(false);
+  const inputsViaConfiguration = filterAllInputs(false, true);
+  const inputsAvailableForConfiguration = filterAllInputs(false, false);
 
   return {
     selectedNode,
@@ -112,4 +93,39 @@ export const useNodeSchema = ({ id: selectedNode }: { id: string | null }) => {
     inputsAvailableForConfiguration,
     inputsNotViaEdges,
   };
+};
+
+export const useNodeSchemaData = ({
+  id,
+  nodeRuntime,
+  nodes,
+  edges,
+}: {
+  id: string | null;
+  nodeRuntime: NodeRuntime<ExecutionContext>;
+  nodes: Node[];
+  edges: Edge[];
+}) => {
+  return useMemo(() => {
+    return resolveNodeSchemaState({
+      selectedNode: id,
+      nodeRuntime,
+      nodes,
+      edges,
+    });
+  }, [id, nodeRuntime, nodes, edges]);
+};
+
+export const useNodeSchema = ({ id }: { id: string | null }) => {
+  const {
+    nodeRuntime,
+    flow: { edges, nodes },
+  } = useFlow();
+
+  return useNodeSchemaData({
+    id,
+    nodeRuntime,
+    nodes,
+    edges,
+  });
 };

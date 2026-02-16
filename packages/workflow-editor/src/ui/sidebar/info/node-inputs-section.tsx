@@ -1,19 +1,20 @@
 import { Button } from '@hardik-jain/ui/components/button';
 import { X } from 'lucide-react';
 
-import type { Node } from '../../../types';
+import type { Edge } from '../../../types';
+import type { z } from 'zod';
 
-import { useFlow } from '../../flow-context';
-import { useNodeSchema } from '../use-node-schema';
-
-export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
-  const { setEdges } = useFlow();
-  const { selectedNode, nodeEdges: selectedNodeEdges, inputsViaEdges } = useNodeSchema(nodeData);
-
-  const handleDeleteEdge = (edgeId: string) => {
-    setEdges((eds) => eds.filter((edge) => edge.id !== edgeId));
-  };
-
+export const NodeInputsSection = ({
+  selectedNode,
+  selectedNodeEdges,
+  inputsViaEdges,
+  onDeleteEdge,
+}: {
+  selectedNode: string | null;
+  selectedNodeEdges: Edge[];
+  inputsViaEdges: [string, z.core.JSONSchema._JSONSchema][];
+  onDeleteEdge: (edgeId: string) => void;
+}) => {
   return (
     <div>
       <h3 className="mb-2 text-sm font-semibold">Inputs</h3>
@@ -37,7 +38,7 @@ export const NodeInputsSection = ({ nodeData }: { nodeData: Node }) => {
                     variant="ghost"
                     onClick={() => {
                       if (edge?.id !== undefined) {
-                        handleDeleteEdge(edge.id);
+                        onDeleteEdge(edge.id);
                       }
                     }}
                   >

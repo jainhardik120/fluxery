@@ -15,18 +15,17 @@ import { Settings } from 'lucide-react';
 import { ConfigurationSection } from './configuration-dialog';
 import { InputField } from './form-fields';
 
-import type { Node } from '../../../types';
+import type { Node, SpecialFields } from '../../../types';
 import type { z } from 'zod';
 
 import {
   toObjectSchema,
   type NodeConfigurationField,
   type NodeSchemaLike,
+  type ResolvedNodeSchema,
 } from '../../../core/runtime';
-import { useFlow } from '../../flow-context';
 import { JsonSchemaBuilder } from '../../json-schema-builder';
 import { WorkflowCodeEditor } from '../../workflow-code-editor';
-import { useNodeSchema } from '../use-node-schema';
 
 const isConfigurationObject = (value: unknown): value is Record<string, unknown> => {
   return value !== null && value !== undefined && typeof value === 'object';
@@ -82,13 +81,14 @@ const isDialogOnlyHandlerField = (field: NodeConfigurationField) => {
 const HandlerConfigurationSection = ({
   nodeData,
   fields,
+  onNodesChange,
+  specialFields,
 }: {
   nodeData: Node;
   fields: NodeConfigurationField[];
+  onNodesChange: (changes: { type: 'replace'; id: string; item: Node }[]) => void;
+  specialFields?: SpecialFields;
 }) => {
-  const {
-    flow: { onNodesChange },
-  } = useFlow();
   const existingConfiguration = useMemo(() => {
     if (!isConfigurationObject(nodeData.data.configuration)) {
       return {};
@@ -229,6 +229,7 @@ const HandlerConfigurationSection = ({
         <InputField
           placeholder={field.placeholder ?? `Enter ${field.label.toLowerCase()}`}
           schema={schema}
+          specialFields={specialFields}
           value={value}
           onChange={(nextValue) => {
             onChange(field.key, nextValue);
@@ -326,9 +327,19 @@ const HandlerConfigurationSection = ({
   );
 };
 
-export const NodeConfigurationSection = ({ nodeData }: { nodeData: Node }) => {
-  const { inputsNotViaEdges: availableConfigurationInputs, resolvedNodeSchema } =
-    useNodeSchema(nodeData);
+export const NodeConfigurationSection = ({
+  nodeData,
+  availableConfigurationInputs,
+  resolvedNodeSchema,
+  onNodesChange,
+  specialFields,
+}: {
+  nodeData: Node;
+  availableConfigurationInputs: [string, z.core.JSONSchema._JSONSchema][];
+  resolvedNodeSchema?: ResolvedNodeSchema;
+  onNodesChange: (changes: { type: 'replace'; id: string; item: Node }[]) => void;
+  specialFields?: SpecialFields;
+}) => {
   const configurationFields = useMemo(() => {
     return resolvedNodeSchema?.configurationFields ?? [];
   }, [resolvedNodeSchema?.configurationFields]);
@@ -345,9 +356,16 @@ export const NodeConfigurationSection = ({ nodeData }: { nodeData: Node }) => {
           key={handlerConfigurationKey}
           fields={configurationFields}
           nodeData={nodeData}
+          specialFields={specialFields}
+          onNodesChange={onNodesChange}
         />
       ) : null}
-      <ConfigurationSection availableInputs={availableConfigurationInputs} nodeData={nodeData} />
+      <ConfigurationSection
+        availableInputs={availableConfigurationInputs}
+        nodeData={nodeData}
+        specialFields={specialFields}
+        onNodesChange={onNodesChange}
+      />
     </div>
   );
 };

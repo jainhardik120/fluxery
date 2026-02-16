@@ -17,30 +17,39 @@ import { Search } from 'lucide-react';
 
 import GenerateWithAIButton from './ai/generate-with-ai-button';
 import { DraggableNode } from './draggable-node';
+import {
+  categorizeSidebarNodes,
+  filterCategorizedSidebarNodes,
+  type CategorizedSidebarNodes,
+} from './sidebar-nodes-tab-utils';
 
 import { createDisplayName } from '../../../core/utils';
 import { useFlow } from '../../flow-context';
 import { nodes } from '../../nodes/node-renderer';
 
-const fuzzyMatch = (text: string, search: string): boolean => {
-  const searchLower = search.toLowerCase();
-  const textLower = text.toLowerCase();
-  if (textLower.includes(searchLower)) {
-    return true;
-  }
-  let searchIndex = 0;
-  for (let i = 0; i < textLower.length && searchIndex < searchLower.length; i++) {
-    if (textLower[i] === searchLower[searchIndex]) {
-      searchIndex++;
-    }
-  }
-  return searchIndex === searchLower.length;
-};
-
 const DEBOUNCE_DELAY = 300;
 
-export const SidebarNodesTab = ({ aiRoute }: { aiRoute: string }) => {
-  const { nodeSchemas, nodeHandlers } = useFlow();
+const SidebarNodesTabView = ({
+  aiRoute,
+  categorizedNodes,
+  onTypeSelect,
+  addNode,
+  onConnect,
+  nodeSchemas,
+  nodeHandlers,
+}: {
+  aiRoute: string;
+  categorizedNodes: CategorizedSidebarNodes;
+  onTypeSelect: (type: string) => void;
+  addNode: (params: {
+    type: string;
+    position: { x: number; y: number };
+    data: { configuration?: Record<string, unknown> | undefined | null };
+  }) => string;
+  onConnect: ReturnType<typeof useFlow>['flow']['onConnect'];
+  nodeSchemas: ReturnType<typeof useFlow>['nodeSchemas'];
+  nodeHandlers: ReturnType<typeof useFlow>['nodeHandlers'];
+}) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [accordionValue, setAccordionValue] = useState<string[]>([]);
@@ -56,44 +65,8 @@ export const SidebarNodesTab = ({ aiRoute }: { aiRoute: string }) => {
     };
   }, [searchQuery]);
 
-  const categorizedNodes = useMemo(() => {
-    const categorizedNodes: Partial<
-      Record<string, { type: string; displayName: string; description: string }[]>
-    > = {};
-    const nnodes = nodes(nodeSchemas, nodeHandlers);
-    for (const node of nnodes) {
-      const { category } = node;
-      categorizedNodes[category] ??= [];
-      categorizedNodes[category].push(node);
-    }
-    return categorizedNodes;
-  }, [nodeHandlers, nodeSchemas]);
-
   const { filteredNodes, totalResults } = useMemo(() => {
-    if (debouncedSearch.trim() === '') {
-      return { filteredNodes: categorizedNodes, totalResults: 0 };
-    }
-
-    const filtered: typeof categorizedNodes = {};
-    let count = 0;
-
-    for (const [category, nodes] of Object.entries(categorizedNodes)) {
-      const matchedNodes = nodes?.filter((node) => {
-        return (
-          fuzzyMatch(node.displayName, debouncedSearch) ||
-          fuzzyMatch(node.type, debouncedSearch) ||
-          fuzzyMatch(node.description, debouncedSearch) ||
-          fuzzyMatch(category, debouncedSearch)
-        );
-      });
-
-      if (matchedNodes != null && matchedNodes.length > 0) {
-        filtered[category] = matchedNodes;
-        count += matchedNodes.length;
-      }
-    }
-
-    return { filteredNodes: filtered, totalResults: count };
+    return filterCategorizedSidebarNodes(categorizedNodes, debouncedSearch);
   }, [categorizedNodes, debouncedSearch]);
 
   useEffect(() => {
@@ -138,19 +111,20 @@ export const SidebarNodesTab = ({ aiRoute }: { aiRoute: string }) => {
             value={accordionValue}
             onValueChange={setAccordionValue}
           >
-            {Object.entries(filteredNodes).map(([category, nodes]) => (
-              <AccordionItem key={`${category}-${nodes?.length}`} value={category}>
+            {Object.entries(filteredNodes).map(([category, categoryNodes]) => (
+              <AccordionItem key={`${category}-${categoryNodes?.length}`} value={category}>
                 <AccordionTrigger>
                   <h3 className="text-sm font-semibold">{createDisplayName(category)}</h3>
                 </AccordionTrigger>
                 <AccordionContent>
                   <div className="space-y-2">
-                    {nodes?.map((node) => (
+                    {categoryNodes?.map((node) => (
                       <DraggableNode
                         key={node.type}
                         description={node.description}
                         displayName={node.displayName}
                         type={node.type}
+                        onTypeSelect={onTypeSelect}
                       />
                     ))}
                   </div>
@@ -159,9 +133,41 @@ export const SidebarNodesTab = ({ aiRoute }: { aiRoute: string }) => {
             ))}
           </Accordion>
         </ScrollArea>
-        <GenerateWithAIButton apiRoute={aiRoute} />
+        <GenerateWithAIButton
+          addNode={addNode}
+          apiRoute={aiRoute}
+          nodeHandlers={nodeHandlers}
+          nodeSchemas={nodeSchemas}
+          onConnect={onConnect}
+        />
       </div>
     </TooltipProvider>
+  );
+};
+
+export const SidebarNodesTab = ({ aiRoute }: { aiRoute: string }) => {
+  const {
+    nodeSchemas,
+    nodeHandlers,
+    setType,
+    addNode,
+    flow: { onConnect },
+  } = useFlow();
+
+  const categorizedNodes = useMemo(() => {
+    return categorizeSidebarNodes(nodes(nodeSchemas, nodeHandlers));
+  }, [nodeHandlers, nodeSchemas]);
+
+  return (
+    <SidebarNodesTabView
+      addNode={addNode}
+      aiRoute={aiRoute}
+      categorizedNodes={categorizedNodes}
+      nodeHandlers={nodeHandlers}
+      nodeSchemas={nodeSchemas}
+      onConnect={onConnect}
+      onTypeSelect={setType}
+    />
   );
 };
 

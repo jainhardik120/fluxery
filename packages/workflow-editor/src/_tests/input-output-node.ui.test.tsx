@@ -31,7 +31,7 @@ vi.mock('../ui/flow-context', () => ({
 
 const mockUseNodeSchema = vi.fn();
 vi.mock('../ui/sidebar/use-node-schema', () => ({
-  useNodeSchema: (opts: { id: string | null }) => mockUseNodeSchema(opts) as unknown,
+  useNodeSchemaData: (opts: Record<string, unknown>) => mockUseNodeSchema(opts) as unknown,
 }));
 
 vi.mock('../inngest-graphql/helpers', () => ({
@@ -56,6 +56,8 @@ beforeEach(async () => {
   mockUseFlow.mockReturnValue({
     selectedRunId: undefined,
     runData: undefined,
+    getNodeRunDetails: vi.fn(),
+    nodeRuntime: {},
     nodeSchemas: {},
     flow: { nodes: [], edges: [] },
   });

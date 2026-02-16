@@ -24,6 +24,7 @@ import {
 import equal from 'fast-deep-equal';
 
 import { getLayoutEngine, type LayoutEngine } from './layout';
+import { serializeWorkflowData } from './workflow-data-utils';
 
 import type {
   Node,
@@ -133,25 +134,9 @@ const FlowContextProviderChild = ({
     if (!dataLoaded) {
       return;
     }
-    const normalizedNodes = nodes.map((node) => ({
-      id: node.id,
-      type: node.type,
-      position: node.position,
-      data: node.data,
-      measured: node.measured,
-    }));
-    const normalizedEdges = edges.map((edge) => ({
-      source: edge.source,
-      sourceHandle: edge.sourceHandle,
-      target: edge.target,
-      targetHandle: edge.targetHandle,
-      id: edge.id,
-      data: edge.data,
-      type: edge.type,
-      animated: edge.animated,
-    }));
-    const currentData = { nodes: normalizedNodes, edges: normalizedEdges };
+    const currentData = serializeWorkflowData(nodes, edges);
     if (skipNextOnDataChangeRef.current) {
+      // Initial hydration and local insertions should not trigger external save callbacks.
       skipNextOnDataChangeRef.current = false;
       previousDataRef.current = currentData;
       return;

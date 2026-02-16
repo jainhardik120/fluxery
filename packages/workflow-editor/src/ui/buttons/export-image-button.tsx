@@ -7,9 +7,8 @@ import { Download } from 'lucide-react';
 import encode from 'png-chunks-encode';
 import extract from 'png-chunks-extract';
 
-import type { WorkflowData } from '../../types';
-
 import { useFlow } from '../flow-context';
+import { serializeWorkflowData } from '../workflow-data-utils';
 
 export const ExportImageButton = (props: ComponentPropsWithoutRef<typeof Button>) => {
   const { getViewport, fitView, setViewport } = useReactFlow();
@@ -34,25 +33,7 @@ export const ExportImageButton = (props: ComponentPropsWithoutRef<typeof Button>
     const bgColor = isDark ? '#1a1a1a' : '#ffffff';
     const { width, height } = flowElement.getBoundingClientRect();
     const currentViewport = getViewport();
-    const data: WorkflowData = {
-      nodes: nodes.map((node) => ({
-        id: node.id,
-        type: node.type,
-        position: node.position,
-        data: node.data,
-        measured: node.measured,
-      })),
-      edges: edges.map((edge) => ({
-        source: edge.source,
-        sourceHandle: edge.sourceHandle,
-        target: edge.target,
-        targetHandle: edge.targetHandle,
-        id: edge.id,
-        data: edge.data,
-        type: edge.type,
-        animated: edge.animated,
-      })),
-    };
+    const data = serializeWorkflowData(nodes, edges);
     const dataUrl = await toPng(flowElement, {
       backgroundColor: bgColor,
       width,

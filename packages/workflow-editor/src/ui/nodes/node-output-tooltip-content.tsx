@@ -2,11 +2,17 @@ import { TooltipContent } from '@hardik-jain/ui/components/tooltip';
 import { useQuery } from '@tanstack/react-query';
 import { useNodeId } from '@xyflow/react';
 
-import { NodeRunStatus } from '../../types';
-import { useFlow } from '../flow-context';
+import { NodeRunStatus, type NodeRunDetails } from '../../types';
 
-const NodeOutputTooltipContent = ({ tooltipDisplayed }: { tooltipDisplayed?: boolean }) => {
-  const { getNodeRunDetails, selectedRunId } = useFlow();
+const NodeOutputTooltipContent = ({
+  tooltipDisplayed,
+  selectedRunId,
+  getNodeRunDetails,
+}: {
+  tooltipDisplayed?: boolean;
+  selectedRunId?: string;
+  getNodeRunDetails: (opts: { runId: string; nodeId: string }) => Promise<NodeRunDetails>;
+}) => {
   const nodeId = useNodeId();
 
   const { data: outputData } = useQuery({

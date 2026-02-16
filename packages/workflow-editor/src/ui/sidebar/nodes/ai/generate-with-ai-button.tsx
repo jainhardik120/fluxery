@@ -15,14 +15,30 @@ import { z } from 'zod';
 
 import { type GenerateEdgeSchema, GenerateWorkflowSchema, type GenerateNodeSchema } from './schema';
 
-import type { Node } from '../../../../types';
+import type { Node, NodeSchemas } from '../../../../types';
+import type { useFlow } from '../../../flow-context';
 
-import { createNodeRuntime } from '../../../../core/runtime';
-import { useFlow } from '../../../flow-context';
+import { createNodeRuntime, type NodeHandlerRegistry } from '../../../../core/runtime';
 
 const DEFAULT_NODE_WIDTH = 300;
 
-const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
+const GenerateWithAIButton = ({
+  apiRoute,
+  addNode,
+  onConnect,
+  nodeHandlers,
+  nodeSchemas,
+}: {
+  apiRoute: string;
+  addNode: (params: {
+    type: string;
+    position: { x: number; y: number };
+    data: { configuration?: Record<string, unknown> | undefined | null };
+  }) => string;
+  onConnect: ReturnType<typeof useFlow>['flow']['onConnect'];
+  nodeHandlers?: NodeHandlerRegistry;
+  nodeSchemas: NodeSchemas;
+}) => {
   const { submit, object } = useObject({
     api: `${apiRoute}/generate-workflow`,
     schema: GenerateWorkflowSchema,
@@ -35,12 +51,7 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
     lastEdgeRef.current = null;
     addedNodeIds.current = null;
   };
-  const {
-    addNode,
-    flow: { onConnect },
-    nodeHandlers,
-    nodeSchemas,
-  } = useFlow();
+
   useEffect(() => {
     const newNodesInObject = (() => {
       if (object?.nodes === undefined) {

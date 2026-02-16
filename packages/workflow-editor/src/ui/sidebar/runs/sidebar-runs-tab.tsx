@@ -5,67 +5,55 @@ import { ScrollArea } from '@hardik-jain/ui/components/scroll-area';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 
-import type { WorkflowData } from '../../../types';
+import {
+  getRunStatusVariant,
+  getWorkflowDataOutputId,
+  hasRunningOrQueuedRuns,
+  parseWorkflowData,
+  RUN_POLL_INTERVAL,
+  RUNS_DATE_FORMAT,
+  RUNS_POLL_INTERVAL,
+  RUNS_POLL_INTERVAL_LONG,
+} from './sidebar-runs-tab-utils';
+
+import type { WorkflowRun } from '../../../types';
 
 import { FunctionRunStatus } from '../../../inngest-graphql/graphql';
 import { useFlow } from '../../flow-context';
 import { useSidebar } from '../sidebar-context';
 
-const dateFormat = 'MMM d, h:mm:ss a';
-const RUNS_POLL_INTERVAL = 2000;
-const RUNS_POLL_INTERVAL_LONG = 5000;
-const RUN_POLL_INTERVAL = 400;
+type RunsDataConfig = Pick<
+  ReturnType<typeof useFlow>,
+  | 'workflowId'
+  | 'selectedRunId'
+  | 'runPollingEnabled'
+  | 'getRuns'
+  | 'getRunDetails'
+  | 'getTraceResult'
+  | 'setWorkflowRuns'
+  | 'setRunData'
+  | 'setDummyWorkflowData'
+  | 'setUseDummyWorkflow'
+>;
 
-const getStatusVariant = (status: FunctionRunStatus) => {
-  switch (status) {
-    case FunctionRunStatus.Completed:
-      return 'default';
-    case FunctionRunStatus.Failed:
-    case FunctionRunStatus.Cancelled:
-      return 'destructive';
-    case FunctionRunStatus.Running:
-      return 'secondary';
-    case FunctionRunStatus.Queued:
-      return 'outline';
-  }
-};
-
-const parseWorkflowData = (rawWorkflowData: string | undefined) => {
-  if (rawWorkflowData === undefined) {
-    return undefined;
-  }
-
-  try {
-    const parsed = JSON.parse(rawWorkflowData) as unknown;
-    if (typeof parsed === 'object' && parsed !== null && 'nodes' in parsed && 'edges' in parsed) {
-      return parsed as WorkflowData;
-    }
-    return undefined;
-  } catch {
-    return undefined;
-  }
-};
-
-const useRunsData = () => {
-  const {
-    workflowId,
-    selectedRunId,
-    runPollingEnabled,
-    getRuns,
-    getRunDetails,
-    getTraceResult,
-    setWorkflowRuns,
-    setRunData,
-    setDummyWorkflowData,
-    setUseDummyWorkflow,
-  } = useFlow();
-
+const useRunsData = ({
+  workflowId,
+  selectedRunId,
+  runPollingEnabled,
+  getRuns,
+  getRunDetails,
+  getTraceResult,
+  setWorkflowRuns,
+  setRunData,
+  setDummyWorkflowData,
+  setUseDummyWorkflow,
+}: RunsDataConfig) => {
   const { data: workflowRuns } = useQuery({
     queryKey: ['runs', workflowId],
     queryFn: () =>
       getRuns({
         startTime: new Date(0),
-        workflowId: workflowId,
+        workflowId,
       }),
     refetchInterval: (data): number | false => {
       const hasRunningRun =
@@ -99,11 +87,7 @@ const useRunsData = () => {
     setRunData(runData);
   }, [runData, setRunData]);
 
-  const workflowDataOutputId = useMemo(
-    () =>
-      runData?.trace?.childrenSpans.find((span) => span.name === 'get-workflow')?.outputID ?? null,
-    [runData],
-  );
+  const workflowDataOutputId = useMemo(() => getWorkflowDataOutputId(runData), [runData]);
 
   const { data: rawWorkflowData } = useQuery({
     queryKey: ['workflowData', workflowDataOutputId],
@@ -140,9 +124,14 @@ const useRunsData = () => {
   }, [selectedRunId, parsedWorkflowData, setDummyWorkflowData, setUseDummyWorkflow]);
 };
 
-export const SidebarRunsTab = () => {
-  const { workflowRuns, setRunId } = useFlow();
-  if (workflowRuns === undefined || workflowRuns.length === 0) {
+const RunsList = ({
+  workflowRuns,
+  onRunSelect,
+}: {
+  workflowRuns: WorkflowRun[];
+  onRunSelect: (runId: string) => void;
+}) => {
+  if (workflowRuns.length === 0) {
     return (
       <div className="text-muted-foreground flex h-32 items-center justify-center p-4 text-center text-sm">
         No workflow runs yet
@@ -161,31 +150,31 @@ export const SidebarRunsTab = () => {
               key={run.id as string}
               className="border-border bg-card hover:bg-accent/50 w-full border p-3 transition-colors"
               onClick={() => {
-                setRunId(run.id as string);
+                onRunSelect(run.id as string);
               }}
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-start">
-                  <Badge variant={getStatusVariant(run.status)}>{run.status}</Badge>
+                  <Badge variant={getRunStatusVariant(run.status)}>{run.status}</Badge>
                 </div>
 
                 <div className="text-muted-foreground space-y-1 text-xs">
                   {queuedAt !== null && (
                     <div className="flex justify-between">
                       <span>Queued:</span>
-                      <span>{format(queuedAt, dateFormat)}</span>
+                      <span>{format(queuedAt, RUNS_DATE_FORMAT)}</span>
                     </div>
                   )}
                   {startedAt !== null && (
                     <div className="flex justify-between">
                       <span>Started:</span>
-                      <span>{format(startedAt, dateFormat)}</span>
+                      <span>{format(startedAt, RUNS_DATE_FORMAT)}</span>
                     </div>
                   )}
                   {endedAt !== null && (
                     <div className="flex justify-between">
                       <span>Ended:</span>
-                      <span>{format(endedAt, dateFormat)}</span>
+                      <span>{format(endedAt, RUNS_DATE_FORMAT)}</span>
                     </div>
                   )}
                 </div>
@@ -198,10 +187,29 @@ export const SidebarRunsTab = () => {
   );
 };
 
+export const SidebarRunsTab = () => {
+  const { workflowRuns, setRunId } = useFlow();
+
+  return <RunsList workflowRuns={workflowRuns ?? []} onRunSelect={setRunId} />;
+};
+
 const useRunsAutoSwitch = () => {
-  useRunsData();
   const { setTab } = useSidebar();
-  const { selectedRunId } = useFlow();
+  const flow = useFlow();
+  const { selectedRunId } = flow;
+
+  useRunsData({
+    workflowId: flow.workflowId,
+    selectedRunId: flow.selectedRunId,
+    runPollingEnabled: flow.runPollingEnabled,
+    getRuns: flow.getRuns,
+    getRunDetails: flow.getRunDetails,
+    getTraceResult: flow.getTraceResult,
+    setWorkflowRuns: flow.setWorkflowRuns,
+    setRunData: flow.setRunData,
+    setDummyWorkflowData: flow.setDummyWorkflowData,
+    setUseDummyWorkflow: flow.setUseDummyWorkflow,
+  });
 
   const setTabEffect = useEffectEvent(() => {
     setTab('runs');
@@ -214,13 +222,7 @@ const useRunsAutoSwitch = () => {
   }, [selectedRunId]);
 };
 
-const RunsTrigger = () => {
-  const { workflowRuns } = useFlow();
-  const isRunning =
-    workflowRuns?.some(
-      (run) => run.status === FunctionRunStatus.Running || run.status === FunctionRunStatus.Queued,
-    ) ?? false;
-
+const RunsTrigger = ({ isRunning }: { isRunning: boolean }) => {
   return (
     <div className="grid grid-cols-[1fr_auto_1fr] items-center">
       <div />
@@ -232,7 +234,13 @@ const RunsTrigger = () => {
   );
 };
 
+const RunsTriggerContainer = () => {
+  const { workflowRuns } = useFlow();
+  const isRunning = hasRunningOrQueuedRuns(workflowRuns);
+  return <RunsTrigger isRunning={isRunning} />;
+};
+
 SidebarRunsTab.__sidebarTabId = 'runs';
-SidebarRunsTab.__renderTrigger = () => <RunsTrigger />;
+SidebarRunsTab.__renderTrigger = () => <RunsTriggerContainer />;
 SidebarRunsTab.__contentClassName = 'min-h-0';
 SidebarRunsTab.__useAutoSwitch = useRunsAutoSwitch;

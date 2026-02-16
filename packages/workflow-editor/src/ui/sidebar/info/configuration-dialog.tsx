@@ -13,21 +13,20 @@ import {
   type FormData,
 } from './form-fields';
 
-import type { Node } from '../../../types';
+import type { Node, SpecialFields } from '../../../types';
 import type { z } from 'zod';
-
-import { useFlow } from '../../flow-context';
 
 export const ConfigurationSection = ({
   nodeData,
   availableInputs,
+  onNodesChange,
+  specialFields,
 }: {
   nodeData: Node;
   availableInputs: [string, z.core.JSONSchema._JSONSchema][];
+  onNodesChange: (changes: { type: 'replace'; id: string; item: Node }[]) => void;
+  specialFields?: SpecialFields;
 }) => {
-  const {
-    flow: { onNodesChange },
-  } = useFlow();
   const [formData, setFormData] = useState<FormData>({});
   const [error, setError] = useState<string>('');
   const [selectedFieldToAdd, setSelectedFieldToAdd] = useState<string>('');
@@ -140,6 +139,7 @@ export const ConfigurationSection = ({
           description={description}
           propName={propName}
           schema={itemsSchema}
+          specialFields={specialFields}
           value={arrayValue}
           onFieldRemove={() => {
             removeField(propName);
@@ -162,6 +162,7 @@ export const ConfigurationSection = ({
         key={propName}
         propName={propName}
         schema={schema}
+        specialFields={specialFields}
         value={value}
         onChange={(newValue) => {
           updateFormData(propName, newValue as FieldValue);

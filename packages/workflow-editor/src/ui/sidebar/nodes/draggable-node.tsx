@@ -2,21 +2,19 @@ import type { DragEvent } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@hardik-jain/ui/components/tooltip';
 
-import { useFlow } from '../../flow-context';
-
 export const DraggableNode = ({
   type,
   displayName,
   description,
+  onTypeSelect,
 }: {
   type: string;
   displayName: string;
   description: string;
+  onTypeSelect: (type: string) => void;
 }) => {
-  const { setType } = useFlow();
-
   const onDragStart = (event: DragEvent<HTMLDivElement>, nodeType: string) => {
-    setType(nodeType);
+    onTypeSelect(nodeType);
     event.dataTransfer.effectAllowed = 'move';
   };
 

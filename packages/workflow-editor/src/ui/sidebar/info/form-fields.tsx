@@ -16,10 +16,10 @@ import {
 import { Textarea } from '@hardik-jain/ui/components/textarea';
 import { Plus, Trash2, X } from 'lucide-react';
 
+import type { SpecialFields } from '../../../types';
 import type { z } from 'zod';
 
 import { createDisplayName } from '../../../core/utils';
-import { useFlow } from '../../flow-context';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -190,6 +190,7 @@ type SpecialFieldProps = {
   value: unknown;
   onChange: (value: unknown) => void;
   specialField: string;
+  specialFields?: SpecialFields;
 };
 
 const FixedSpecialField = (props: SpecialFieldProps & { options: Record<string, string> }) => {
@@ -224,11 +225,10 @@ const QueriedSpecialField = (
 };
 
 const SpecialField = (props: SpecialFieldProps) => {
-  const { specialFields } = useFlow();
-  if (specialFields === undefined) {
+  if (props.specialFields === undefined) {
     return null;
   }
-  const specialFieldConfig = specialFields[props.specialField];
+  const specialFieldConfig = props.specialFields[props.specialField];
   if (specialFieldConfig === undefined) {
     return null;
   }
@@ -252,11 +252,13 @@ export const InputField = ({
   value,
   onChange,
   placeholder,
+  specialFields,
 }: {
   schema: z.core.JSONSchema.JSONSchema;
   value: unknown;
   onChange: (value: unknown) => void;
   placeholder?: string;
+  specialFields?: SpecialFields;
 }) => {
   const { type } = schema;
   if (
@@ -268,6 +270,7 @@ export const InputField = ({
       <SpecialField
         schema={schema}
         specialField={schema['specialField'] as string}
+        specialFields={specialFields}
         value={value}
         onChange={onChange}
       />
@@ -314,6 +317,7 @@ export const ArrayField = ({
   onItemAdd,
   onItemDelete,
   onFieldRemove,
+  specialFields,
 }: {
   propName: string;
   value: unknown[];
@@ -323,6 +327,7 @@ export const ArrayField = ({
   onItemAdd: () => void;
   onItemDelete: (index: number) => void;
   onFieldRemove: () => void;
+  specialFields?: SpecialFields;
 }) => {
   const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
   return (
@@ -355,6 +360,7 @@ export const ArrayField = ({
                 <InputField
                   placeholder={`Item ${index + 1}`}
                   schema={schema}
+                  specialFields={specialFields}
                   value={item}
                   onChange={(newValue) => {
                     onItemChange(index, newValue);
@@ -385,12 +391,14 @@ export const RegularField = ({
   onChange,
   onFieldRemove,
   schema,
+  specialFields,
 }: {
   propName: string;
   value: unknown;
   onChange: (value: unknown) => void;
   onFieldRemove: () => void;
   schema: z.core.JSONSchema.JSONSchema;
+  specialFields?: SpecialFields;
 }) => {
   const { type, description } = schema;
   const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
@@ -408,6 +416,7 @@ export const RegularField = ({
       <InputField
         placeholder={`Enter ${readableTitle}`}
         schema={schema}
+        specialFields={specialFields}
         value={value}
         onChange={onChange}
       />
