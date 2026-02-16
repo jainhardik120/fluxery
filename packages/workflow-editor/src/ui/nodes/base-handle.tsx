@@ -8,7 +8,7 @@ import {
 import { cn } from '@hardik-jain/ui/lib/utils';
 import { Handle, type HandleProps, type OnConnect } from '@xyflow/react';
 
-export type BaseHandleProps = HandleProps;
+type BaseHandleProps = HandleProps;
 
 export const BaseHandle: ForwardRefExoticComponent<
   HandleProps &

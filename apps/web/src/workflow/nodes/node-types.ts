@@ -16,6 +16,4 @@ export enum NodeCategory {
   Math = 'math',
   Date = 'date',
   Custom = 'custom',
-  Code = 'code',
-  Object = 'object',
 }

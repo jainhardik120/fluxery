@@ -57,15 +57,3 @@ export const BaseNodeContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDiv
   ),
 );
 BaseNodeContent.displayName = 'BaseNodeContent';
-
-export const BaseNodeFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn('flex flex-col items-center gap-y-2 border-t px-3 pt-2 pb-3', className)}
-      data-slot="base-node-footer"
-      {...props}
-    />
-  ),
-);
-BaseNodeFooter.displayName = 'BaseNodeFooter';

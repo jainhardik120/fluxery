@@ -10,7 +10,7 @@ import type { JSONSchema } from 'zod/v4/core';
 
 import { jsonSchemaToTypeString } from '../core/schema/json-schema-to-type-string';
 
-export interface WorkflowCodeEditorProps {
+interface WorkflowCodeEditorProps {
   value?: string;
   onChange?: (value: string) => void;
   inputSchema?: JSONSchema._JSONSchema;

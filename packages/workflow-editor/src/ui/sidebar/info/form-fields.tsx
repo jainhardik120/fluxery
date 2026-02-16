@@ -40,7 +40,7 @@ export type FormData = Record<string, FieldValue>;
 // Utilities
 // ---------------------------------------------------------------------------
 
-export const getStringValue = (val: unknown): string => {
+const getStringValue = (val: unknown): string => {
   if (typeof val === 'string') {
     return val;
   }
