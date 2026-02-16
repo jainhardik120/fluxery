@@ -101,6 +101,8 @@ export const WorkflowCodeEditor = ({
   className,
 }: WorkflowCodeEditorProps) => {
   const editorRef = useRef<monacoEditor.IStandaloneCodeEditor | null>(null);
+  const monacoRef = useRef<Monaco | null>(null);
+  const typesLibDisposableRef = useRef<{ dispose: () => void } | null>(null);
   const isInternalUpdate = useRef(false);
   const valueRef = useRef(value);
 
@@ -130,13 +132,22 @@ export const WorkflowCodeEditor = ({
   const TS_DIAG_CANNOT_FIND_MODULE = 2307;
   const TS_DIAG_EXPECTED_SEMICOLON = 1005;
 
-  const handleBeforeMount = useCallback(
+  const syncTypeDeclarations = useCallback(
     (monaco: Monaco) => {
+      typesLibDisposableRef.current?.dispose();
       const typeDeclaration = generateTypeDeclaration(inputSchema, outputSchema);
-      monaco.languages.typescript.typescriptDefaults.addExtraLib(
+      typesLibDisposableRef.current = monaco.languages.typescript.typescriptDefaults.addExtraLib(
         typeDeclaration,
         'ts:workflow-types.d.ts',
       );
+    },
+    [inputSchema, outputSchema],
+  );
+
+  const handleBeforeMount = useCallback(
+    (monaco: Monaco) => {
+      monacoRef.current = monaco;
+      syncTypeDeclarations(monaco);
       monaco.languages.typescript.typescriptDefaults.setCompilerOptions({
         target: monaco.languages.typescript.ScriptTarget.ESNext,
         module: monaco.languages.typescript.ModuleKind.ESNext,
@@ -154,7 +165,7 @@ export const WorkflowCodeEditor = ({
         ],
       });
     },
-    [inputSchema, outputSchema],
+    [syncTypeDeclarations],
   );
 
   const handleEditorDidMount = useCallback(
@@ -195,6 +206,20 @@ export const WorkflowCodeEditor = ({
   useEffect(() => {
     valueRef.current = value;
   }, [value]);
+
+  useEffect(() => {
+    const monaco = monacoRef.current;
+    if (monaco == null) return;
+    syncTypeDeclarations(monaco);
+  }, [syncTypeDeclarations]);
+
+  useEffect(
+    () => () => {
+      typesLibDisposableRef.current?.dispose();
+      typesLibDisposableRef.current = null;
+    },
+    [],
+  );
 
   useEffect(() => {
     const editor = editorRef.current;

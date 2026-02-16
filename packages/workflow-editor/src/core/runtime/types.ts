@@ -22,22 +22,13 @@ export type NodeEventSchemaLike = {
   data: NodeSchemaLike;
 };
 
-export type NodeConfigurationFieldType =
-  | 'string'
-  | 'number'
-  | 'integer'
-  | 'boolean'
-  | 'object'
-  | 'array';
-
 export type NodeConfigurationField = {
   key: string;
   label: string;
   description?: string;
   placeholder?: string;
   defaultValue?: unknown;
-  type: NodeConfigurationFieldType;
-  editor?: 'default' | 'jsonSchemaBuilder' | 'codeEditor';
+  editor?: 'jsonSchemaBuilder' | 'codeEditor';
   codeEditorInputSchemaField?: string;
   codeEditorOutputSchemaField?: string;
 };

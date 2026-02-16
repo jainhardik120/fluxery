@@ -198,11 +198,12 @@ const WorkflowClientComponent = ({
           setRunId(value);
         }}
         specialFields={specialFields}
+        theme={theme}
         workflowId={workflowId}
         onDataChange={onDataChange}
       >
         <FlowEditorContainer>
-          <FlowEditorCore theme={theme}>
+          <FlowEditorCore>
             <FlowEditorTopLeftPanel>
               <AutoLayoutButton />
               <ExportImageButton />

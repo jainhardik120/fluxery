@@ -55,6 +55,7 @@ type FlowProps = {
 };
 
 type ContextProps = {
+  theme: 'light' | 'dark' | 'system';
   workflowId: string;
   nodeSchemas: NodeSchemas;
   nodeHandlers?: NodeHandlerRegistry;

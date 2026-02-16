@@ -56,7 +56,6 @@ export const SidebarInfoTab = () => {
           key={handlerConfigurationKey}
           fields={configurationFields}
           nodeData={selectedNodeData}
-          specialFields={specialFields}
           onNodesChange={onNodesChange}
         />
       ) : null}

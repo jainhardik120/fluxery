@@ -20,14 +20,8 @@ export const FlowEditorContainer = ({ children }: { children: React.ReactNode })
   return <div className="flex h-full w-full">{children}</div>;
 };
 
-export const FlowEditorCore = ({
-  theme,
-  children,
-}: {
-  theme: 'light' | 'dark' | 'system';
-  children?: React.ReactNode;
-}) => {
-  const { flow, nodeSchemas, nodeHandlers } = useFlow();
+export const FlowEditorCore = ({ children }: { children?: React.ReactNode }) => {
+  const { flow, nodeSchemas, nodeHandlers, theme } = useFlow();
   const nnodeTypes = useMemo(
     () => nodeTypes(nodeSchemas, nodeHandlers),
     [nodeSchemas, nodeHandlers],
