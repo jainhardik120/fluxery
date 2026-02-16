@@ -6,7 +6,7 @@ import type { z } from 'zod';
 
 import { isEventHandle } from '../../core/utils';
 
-export const hasObjectConfiguration = (value: unknown): value is Record<string, unknown> => {
+const hasObjectConfiguration = (value: unknown): value is Record<string, unknown> => {
   return value !== null && value !== undefined && typeof value === 'object';
 };
 
