@@ -33,10 +33,22 @@ const SUFFIX_LINES = ['', '}'];
 const PREFIX = PREFIX_LINES.join('\n');
 const SUFFIX = SUFFIX_LINES.join('\n');
 
+const getBodyBounds = (fullText: string): { start: number; end: number } | null => {
+  const prefixStart = fullText.indexOf(PREFIX);
+  if (prefixStart === -1) return null;
+
+  const bodyStart = prefixStart + PREFIX.length;
+  const suffixStart = fullText.lastIndexOf(SUFFIX);
+  if (suffixStart === -1 || suffixStart < bodyStart) return null;
+
+  return { start: bodyStart, end: suffixStart };
+};
+
 const extractBody = (fullText: string): string => {
-  const prefixLen = PREFIX.length;
-  const suffixLen = SUFFIX.length;
-  const body = fullText.slice(prefixLen, fullText.length - suffixLen);
+  const bodyBounds = getBodyBounds(fullText);
+  if (bodyBounds == null) return '';
+
+  const body = fullText.slice(bodyBounds.start, bodyBounds.end);
   return body
     .split('\n')
     .map((line) => {
@@ -93,21 +105,24 @@ export const WorkflowCodeEditor = ({
   const valueRef = useRef(value);
 
   const getEditableRange = useCallback((model: monacoEditor.ITextModel): IRange => {
-    const prefixLineCount = PREFIX_LINES.length;
-    const totalLines = model.getLineCount() as number;
-    const suffixLineCount = SUFFIX_LINES.length;
+    const bodyBounds = getBodyBounds(model.getValue());
+    if (bodyBounds == null) {
+      return {
+        startLineNumber: 1,
+        startColumn: 1,
+        endLineNumber: 1,
+        endColumn: 1,
+      };
+    }
 
-    const startLine = prefixLineCount;
-    const startCol = (PREFIX_LINES[prefixLineCount - 1] ?? '').length + 1;
-
-    const endLine = totalLines - suffixLineCount + 1;
-    const endCol = (model.getLineContent(endLine) as string).length + 1;
+    const start = model.getPositionAt(bodyBounds.start);
+    const end = model.getPositionAt(bodyBounds.end);
 
     return {
-      startLineNumber: startLine,
-      startColumn: startCol,
-      endLineNumber: endLine,
-      endColumn: endCol,
+      startLineNumber: start.lineNumber,
+      startColumn: start.column,
+      endLineNumber: end.lineNumber,
+      endColumn: end.column,
     };
   }, []);
 
@@ -155,7 +170,7 @@ export const WorkflowCodeEditor = ({
         const currentText = model.getValue();
         const fullDoc = buildFullDocument(valueRef.current, inputSchema, outputSchema);
 
-        if (!currentText.startsWith(PREFIX) || !currentText.endsWith(SUFFIX)) {
+        if (getBodyBounds(currentText) == null) {
           isInternalUpdate.current = true;
           model.setValue(fullDoc);
           isInternalUpdate.current = false;
@@ -163,6 +178,7 @@ export const WorkflowCodeEditor = ({
         }
 
         const body = extractBody(currentText);
+        if (body === valueRef.current) return;
         onChange?.(body);
       });
 
@@ -186,10 +202,9 @@ export const WorkflowCodeEditor = ({
     const model = editor.getModel();
     if (model == null) return;
 
-    const currentBody = extractBody(model.getValue());
-    if (currentBody === value) return;
-
     const fullDoc = buildFullDocument(value, inputSchema, outputSchema);
+    if (model.getValue() === fullDoc) return;
+
     isInternalUpdate.current = true;
     model.setValue(fullDoc);
     isInternalUpdate.current = false;

@@ -2,6 +2,8 @@ import { getQuickJS, shouldInterruptAfterDeadline } from 'quickjs-emscripten';
 import { transform } from 'sucrase';
 import { z } from 'zod';
 
+import type { Logger } from 'inngest';
+
 const DEFAULT_MEMORY_LIMIT_MB = 128;
 const BYTES_PER_KB = 1024;
 const KB_PER_MB = 1024;
@@ -69,6 +71,7 @@ export class TypeScriptExecutor {
     input: TInput,
     inputSchema: z.core.JSONSchema.JSONSchema,
     outputSchema: z.core.JSONSchema.JSONSchema,
+    _logger?: Logger,
   ): Promise<TypescriptExecutionResult<TOutput>> {
     const startTime = Date.now();
 
@@ -128,7 +131,6 @@ export class TypeScriptExecutor {
             return result;
           })()
         `;
-
         // Execute the code
         const resultHandle = vm.unwrapResult(vm.evalCode(wrappedCode));
         executionResult = vm.dump(resultHandle);
@@ -144,7 +146,6 @@ export class TypeScriptExecutor {
 
       const outputValidator = z.fromJSONSchema(outputSchema);
       const validatedOutput = outputValidator.parse(executionResult) as TOutput;
-
       const executionTimeMs = Date.now() - startTime;
 
       return {
@@ -178,6 +179,7 @@ export class TypeScriptExecutor {
     input: z.infer<TInput>,
     inputSchema: TInput,
     outputSchema: TOutput,
+    logger?: Logger,
   ): Promise<TypescriptExecutionResult<z.infer<TOutput>>> {
     const inputJsonSchema = z.toJSONSchema(inputSchema);
     const outputJsonSchema = z.toJSONSchema(outputSchema);
@@ -186,6 +188,7 @@ export class TypeScriptExecutor {
       input,
       inputJsonSchema,
       outputJsonSchema,
+      logger,
     );
   }
 }

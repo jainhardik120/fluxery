@@ -291,7 +291,7 @@ const HandlerConfigurationSection = ({
             }
           }}
         >
-          <DialogContent className="max-h-[85vh] max-w-4xl overflow-y-auto">
+          <DialogContent className="max-h-[85vh] max-w-4xl overflow-y-auto sm:max-w-4xl">
             <DialogHeader>
               <DialogTitle>Advanced Node Settings</DialogTitle>
               <DialogDescription>

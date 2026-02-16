@@ -92,8 +92,20 @@ export class RunCodeNodeHandler extends WorkflowNodeHandler {
     const outputSchema = toObjectSchema(
       getSchemaFromConfiguration(args.node, this.outputSchemaField),
     );
+    const inputs = inputSchema.properties;
+    const input = Object.fromEntries(Object.entries(args.input).filter(([key]) => key in inputs));
+    const completeCode = `
+    (input) => {
+      ${code}
+    }`;
 
-    const result = await executor.execute(code, args.input, inputSchema, outputSchema);
+    const result = await executor.execute(
+      completeCode,
+      input,
+      inputSchema,
+      outputSchema,
+      args.logger,
+    );
     if (!result.success) {
       throw new Error(result.error ?? 'Run code execution failed');
     }
