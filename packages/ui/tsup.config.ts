@@ -1,7 +1,7 @@
 import { readdirSync } from 'fs';
 import { defineConfig } from 'tsup';
 
-const components = readdirSync('src/components')
+const components = readdirSync(new URL('src/components', import.meta.url))
   .filter((f) => f.endsWith('.tsx'))
   .reduce(
     (acc, f) => {

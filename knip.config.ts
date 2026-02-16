@@ -22,7 +22,7 @@ const config: KnipConfig = {
       entry: ['src/components/**/*.tsx', 'src/lib/**/*.ts', 'src/hooks/**/*.ts'],
       project: ['src/**/*.{ts,tsx}'],
       ignoreDependencies: ['postcss-load-config', '@tailwindcss/postcss'],
-      ignore: ['src/styles/globals.css'],
+      ignore: ['src/styles/globals.css', 'tsup.config.ts'],
     },
     'packages/workflow-editor': {
       entry: ['src/index.ts', 'src/ui.ts'],
@@ -31,6 +31,7 @@ const config: KnipConfig = {
         'codegen.ts',
         'src/inngest-graphql/graphql.ts',
         'src/inngest-graphql/queries.graphql.ts',
+        'tsup.config.ts',
       ],
     },
     'packages/eslint-config': {
