@@ -1,10 +1,18 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { Button } from '@hardik-jain/ui/components/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@hardik-jain/ui/components/dialog';
 import { Label } from '@hardik-jain/ui/components/label';
 import { Settings } from 'lucide-react';
 
-import { ConfigurationDialog } from './configuration-dialog';
+import { ConfigurationSection } from './configuration-dialog';
 import { InputField } from './form-fields';
 
 import type { Node } from '../../../types';
@@ -50,6 +58,9 @@ const createDefaultValue = (field: NodeConfigurationField): unknown => {
   return '';
 };
 
+const INLINE_CODE_EDITOR_HEIGHT = 280;
+const DIALOG_CODE_EDITOR_HEIGHT = 380;
+
 const normalizeConfigurationForFields = (
   configuration: Record<string, unknown>,
   fields: NodeConfigurationField[],
@@ -62,6 +73,10 @@ const normalizeConfigurationForFields = (
     data[field.key] = createDefaultValue(field);
   }
   return data;
+};
+
+const isDialogOnlyHandlerField = (field: NodeConfigurationField) => {
+  return field.editor === 'jsonSchemaBuilder' || field.editor === 'codeEditor';
 };
 
 const HandlerConfigurationSection = ({
@@ -84,28 +99,75 @@ const HandlerConfigurationSection = ({
   const [formData, setFormData] = useState<Record<string, unknown>>(() => {
     return normalizeConfigurationForFields(existingConfiguration, fields);
   });
+  const [isAdvancedDialogOpen, setIsAdvancedDialogOpen] = useState(false);
+  const [advancedDialogData, setAdvancedDialogData] = useState<Record<string, unknown> | null>(
+    null,
+  );
+  const inlineFields = useMemo(
+    () => fields.filter((field) => !isDialogOnlyHandlerField(field)),
+    [fields],
+  );
+  const dialogOnlyFields = useMemo(
+    () => fields.filter((field) => isDialogOnlyHandlerField(field)),
+    [fields],
+  );
 
   const updateField = useCallback((fieldKey: string, value: unknown) => {
     setFormData((prev) => ({ ...prev, [fieldKey]: value }));
   }, []);
+  const updateAdvancedField = useCallback((fieldKey: string, value: unknown) => {
+    setAdvancedDialogData((prev) => ({ ...(prev ?? {}), [fieldKey]: value }));
+  }, []);
 
-  const saveConfiguration = useCallback(() => {
-    const updatedNode: Node = {
-      ...nodeData,
-      data: {
-        ...nodeData.data,
-        configuration: {
-          ...existingConfiguration,
-          ...formData,
+  const saveConfiguration = useCallback(
+    (values: Record<string, unknown> = formData) => {
+      const updatedNode: Node = {
+        ...nodeData,
+        data: {
+          ...nodeData.data,
+          configuration: {
+            ...existingConfiguration,
+            ...values,
+          },
         },
-      },
-    };
+      };
 
-    onNodesChange([{ type: 'replace', id: nodeData.id, item: updatedNode }]);
-  }, [existingConfiguration, formData, nodeData, onNodesChange]);
+      onNodesChange([{ type: 'replace', id: nodeData.id, item: updatedNode }]);
+    },
+    [existingConfiguration, formData, nodeData, onNodesChange],
+  );
 
-  const renderField = (field: NodeConfigurationField) => {
-    const value = formData[field.key];
+  const openAdvancedDialog = useCallback(() => {
+    setAdvancedDialogData(formData);
+    setIsAdvancedDialogOpen(true);
+  }, [formData]);
+
+  const closeAdvancedDialog = useCallback(() => {
+    setIsAdvancedDialogOpen(false);
+    setAdvancedDialogData(null);
+  }, []);
+
+  const saveAdvancedDialog = useCallback(() => {
+    if (advancedDialogData === null) {
+      return;
+    }
+    setFormData(advancedDialogData);
+    saveConfiguration(advancedDialogData);
+    closeAdvancedDialog();
+  }, [advancedDialogData, closeAdvancedDialog, saveConfiguration]);
+
+  const renderField = ({
+    field,
+    isDialog,
+    values,
+    onChange,
+  }: {
+    field: NodeConfigurationField;
+    isDialog: boolean;
+    values: Record<string, unknown>;
+    onChange: (fieldKey: string, value: unknown) => void;
+  }) => {
+    const value = values[field.key];
     if (field.editor === 'jsonSchemaBuilder') {
       const schemaValue = toObjectSchema(value as NodeSchemaLike | undefined);
       return (
@@ -115,10 +177,10 @@ const HandlerConfigurationSection = ({
             <p className="text-muted-foreground text-xs">{field.description}</p>
           )}
           <JsonSchemaBuilder
-            maxHeight="220px"
+            maxHeight={isDialog ? '360px' : '220px'}
             value={schemaValue}
             onValueChange={(nextSchema) => {
-              updateField(field.key, nextSchema);
+              onChange(field.key, nextSchema);
             }}
           />
         </div>
@@ -129,12 +191,12 @@ const HandlerConfigurationSection = ({
       const inputSchema = toObjectSchema(
         field.codeEditorInputSchemaField === undefined
           ? undefined
-          : (formData[field.codeEditorInputSchemaField] as NodeSchemaLike | undefined),
+          : (values[field.codeEditorInputSchemaField] as NodeSchemaLike | undefined),
       );
       const outputSchema = toObjectSchema(
         field.codeEditorOutputSchemaField === undefined
           ? undefined
-          : (formData[field.codeEditorOutputSchemaField] as NodeSchemaLike | undefined),
+          : (values[field.codeEditorOutputSchemaField] as NodeSchemaLike | undefined),
       );
 
       return (
@@ -144,12 +206,12 @@ const HandlerConfigurationSection = ({
             <p className="text-muted-foreground text-xs">{field.description}</p>
           )}
           <WorkflowCodeEditor
-            height={280}
+            height={isDialog ? DIALOG_CODE_EDITOR_HEIGHT : INLINE_CODE_EDITOR_HEIGHT}
             inputSchema={inputSchema}
             outputSchema={outputSchema}
             value={typeof value === 'string' ? value : ''}
             onChange={(nextCode) => {
-              updateField(field.key, nextCode);
+              onChange(field.key, nextCode);
             }}
           />
         </div>
@@ -169,7 +231,7 @@ const HandlerConfigurationSection = ({
           schema={schema}
           value={value}
           onChange={(nextValue) => {
-            updateField(field.key, nextValue);
+            onChange(field.key, nextValue);
           }}
         />
       </div>
@@ -180,25 +242,93 @@ const HandlerConfigurationSection = ({
     <div>
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-sm font-semibold">Node Settings</h3>
+        {dialogOnlyFields.length > 0 ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              openAdvancedDialog();
+            }}
+          >
+            <Settings className="mr-1 h-3 w-3" />
+            Configure Advanced
+          </Button>
+        ) : null}
       </div>
       <div className="space-y-3 border p-3">
-        {fields.map(renderField)}
-        <Button className="w-full" size="sm" variant="outline" onClick={saveConfiguration}>
+        {inlineFields.length > 0
+          ? inlineFields.map((field) =>
+              renderField({
+                field,
+                isDialog: false,
+                values: formData,
+                onChange: updateField,
+              }),
+            )
+          : null}
+        {dialogOnlyFields.length > 0 && inlineFields.length === 0 ? (
+          <p className="text-muted-foreground text-xs">
+            Advanced code and JSON schema settings are available in the dialog.
+          </p>
+        ) : null}
+        <Button
+          className="w-full"
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            saveConfiguration();
+          }}
+        >
           Save Node Settings
         </Button>
       </div>
+      {dialogOnlyFields.length > 0 ? (
+        <Dialog
+          open={isAdvancedDialogOpen}
+          onOpenChange={(open) => {
+            if (!open) {
+              closeAdvancedDialog();
+            }
+          }}
+        >
+          <DialogContent className="max-h-[85vh] max-w-4xl overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Advanced Node Settings</DialogTitle>
+              <DialogDescription>
+                Configure code and JSON schema fields for this node.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3">
+              {dialogOnlyFields.map((field) =>
+                renderField({
+                  field,
+                  isDialog: true,
+                  values: advancedDialogData ?? formData,
+                  onChange: updateAdvancedField,
+                }),
+              )}
+            </div>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  closeAdvancedDialog();
+                }}
+              >
+                Cancel
+              </Button>
+              <Button onClick={saveAdvancedDialog}>Save Node Settings</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </div>
   );
 };
 
 export const NodeConfigurationSection = ({ nodeData }: { nodeData: Node }) => {
-  const {
-    inputsViaConfiguration: configuredInputs,
-    inputsAvailableForConfiguration: availableInputs,
-    inputsNotViaEdges: availableConfigurationInputs,
-    resolvedNodeSchema,
-  } = useNodeSchema(nodeData);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { inputsNotViaEdges: availableConfigurationInputs, resolvedNodeSchema } =
+    useNodeSchema(nodeData);
   const configurationFields = useMemo(() => {
     return resolvedNodeSchema?.configurationFields ?? [];
   }, [resolvedNodeSchema?.configurationFields]);
@@ -217,69 +347,7 @@ export const NodeConfigurationSection = ({ nodeData }: { nodeData: Node }) => {
           nodeData={nodeData}
         />
       ) : null}
-
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-sm font-semibold">Configuration</h3>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              setIsDialogOpen(true);
-            }}
-          >
-            <Settings className="mr-1 h-3 w-3" />
-            Set Config
-          </Button>
-        </div>
-
-        <div className="space-y-3 border p-3">
-          {configuredInputs.length > 0 ? (
-            <div>
-              <p className="text-muted-foreground mb-2 text-xs font-semibold">
-                Configured Properties:
-              </p>
-              <div className="space-y-1">
-                {configuredInputs.map(([propName, value]) => (
-                  <div key={propName} className="bg-muted/50 rounded p-2 text-xs">
-                    <span className="font-mono font-semibold">{propName}:</span>{' '}
-                    <span className="text-muted-foreground font-mono">{JSON.stringify(value)}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {availableInputs.length > 0 ? (
-            <div>
-              <p className="text-muted-foreground mb-2 text-xs font-semibold">
-                Available to Configure:
-              </p>
-              <ul className="space-y-1 text-xs">
-                {availableInputs.map(([propName]) => (
-                  <li key={propName} className="flex items-center gap-2">
-                    <span className="font-mono font-medium">{propName}</span>
-                    <span className="text-muted-foreground">(needs configuration)</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          {availableInputs.length === 0 && configuredInputs.length === 0 ? (
-            <p className="text-muted-foreground text-xs">
-              All inputs are either connected or configured
-            </p>
-          ) : null}
-        </div>
-
-        <ConfigurationDialog
-          availableInputs={availableConfigurationInputs}
-          nodeData={nodeData}
-          open={isDialogOpen}
-          onOpenChange={setIsDialogOpen}
-        />
-      </div>
+      <ConfigurationSection availableInputs={availableConfigurationInputs} nodeData={nodeData} />
     </div>
   );
 };

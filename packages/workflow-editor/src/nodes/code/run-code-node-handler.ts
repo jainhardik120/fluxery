@@ -22,28 +22,20 @@ export class RunCodeNodeHandler extends WorkflowNodeHandler {
   private readonly codeField: string;
   private readonly inputSchemaField: string;
   private readonly outputSchemaField: string;
-  private readonly timeoutMsField: string;
-  private readonly memoryLimitBytesField: string;
 
   constructor({
     codeField = 'code',
     inputSchemaField = 'inputSchema',
     outputSchemaField = 'outputSchema',
-    timeoutMsField = 'timeoutMs',
-    memoryLimitBytesField = 'memoryLimitBytes',
   }: {
     codeField?: string;
     inputSchemaField?: string;
     outputSchemaField?: string;
-    timeoutMsField?: string;
-    memoryLimitBytesField?: string;
   } = {}) {
     super();
     this.codeField = codeField;
     this.inputSchemaField = inputSchemaField;
     this.outputSchemaField = outputSchemaField;
-    this.timeoutMsField = timeoutMsField;
-    this.memoryLimitBytesField = memoryLimitBytesField;
   }
 
   override getInputSchema(context: NodeSchemaResolutionContext): z.core.JSONSchema._JSONSchema {
@@ -82,18 +74,6 @@ export class RunCodeNodeHandler extends WorkflowNodeHandler {
         codeEditorInputSchemaField: this.inputSchemaField,
         codeEditorOutputSchemaField: this.outputSchemaField,
       },
-      {
-        key: this.timeoutMsField,
-        label: 'Timeout (ms)',
-        description: 'Maximum execution time in milliseconds.',
-        type: 'number',
-      },
-      {
-        key: this.memoryLimitBytesField,
-        label: 'Memory Limit (bytes)',
-        description: 'Maximum QuickJS memory limit in bytes.',
-        type: 'number',
-      },
     ];
   }
 
@@ -104,12 +84,7 @@ export class RunCodeNodeHandler extends WorkflowNodeHandler {
       throw new Error(`Run code node requires a non-empty '${this.codeField}' field`);
     }
 
-    const timeoutMsRaw = configuration[this.timeoutMsField];
-    const memoryLimitBytesRaw = configuration[this.memoryLimitBytesField];
-    const timeoutMs = typeof timeoutMsRaw === 'number' ? timeoutMsRaw : undefined;
-    const memoryLimitBytes =
-      typeof memoryLimitBytesRaw === 'number' ? memoryLimitBytesRaw : undefined;
-    const executor = new TypeScriptExecutor({ timeoutMs, memoryLimitBytes });
+    const executor = new TypeScriptExecutor({});
 
     const inputSchema = toObjectSchema(
       getSchemaFromConfiguration(args.node, this.inputSchemaField),
