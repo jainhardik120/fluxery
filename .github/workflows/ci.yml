@@ -6,27 +6,51 @@ on:
   pull_request:
     branches: ["**"]
 
+permissions:
+  contents: read
+  issues: write
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  lint:
-    name: Lint
+  checks:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Lint
+            command: pnpm lint
+            log_file: lint.log
+            comment_marker: ci-failure-comment:lint
+          - name: TypeScript
+            command: pnpm typecheck
+            log_file: typecheck.log
+            comment_marker: ci-failure-comment:typecheck
+          - name: Tests
+            command: pnpm test
+            log_file: test.log
+            comment_marker: ci-failure-comment:test
+          - name: Unused Code
+            command: pnpm unused
+            log_file: unused.log
+            comment_marker: ci-failure-comment:unused
+          - name: Duplicate Code
+            command: pnpm duplicate:check
+            log_file: duplicate-check.log
+            comment_marker: ci-failure-comment:duplicate-check
+          - name: Dependency Updates
+            command: pnpm update:check
+            log_file: update-check.log
+            comment_marker: ci-failure-comment:update-check
+          - name: Formatting
+            command: pnpm format:check
+            log_file: format-check.log
+            comment_marker: ci-failure-comment:format-check
 
-  typecheck:
-    name: TypeScript
-    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -35,69 +59,112 @@ jobs:
           node-version: 20
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
 
-  test:
-    name: Tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test
+      - name: Run check
+        run: |
+          set -o pipefail
+          ${{ matrix.command }} 2>&1 | tee ${{ matrix.log_file }}
 
-  unused:
-    name: Unused Code
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - name: Comment PR on failure
+        if: failure() && github.event_name == 'pull_request'
+        continue-on-error: true
+        uses: actions/github-script@v7
+        env:
+          JOB_NAME: ${{ matrix.name }}
+          LOG_FILE: ${{ matrix.log_file }}
+          COMMENT_MARKER: ${{ matrix.comment_marker }}
         with:
-          node-version: 20
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm unused
+          script: |
+            const fs = require("fs");
 
-  duplicate-check:
-    name: Duplicate Code
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm duplicate:check
+            const marker = `<!-- ${process.env.COMMENT_MARKER} -->`;
+            const logPath = process.env.LOG_FILE;
+            const jobName = process.env.JOB_NAME;
 
-  update-check:
-    name: Dependency Updates
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm update:check
+            let output = fs.existsSync(logPath)
+              ? fs.readFileSync(logPath, "utf8").trim()
+              : "No log file was found.";
 
-  format-check:
-    name: Formatting
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+            const maxLines = 200;
+            const lines = output.split("\n");
+            if (lines.length > maxLines) {
+              output = `... showing last ${maxLines} of ${lines.length} lines ...\n${lines.slice(-maxLines).join("\n")}`;
+            }
+
+            if (output.length > 60000) {
+              output = `... output truncated ...\n${output.slice(output.length - 60000)}`;
+            }
+
+            output = output.replace(/```/g, "'''");
+
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              marker,
+              `**${jobName}** failed in [CI run](${runUrl}).`,
+              "",
+              "<details>",
+              "<summary>Check output</summary>",
+              "",
+              "```text",
+              output || "No output captured.",
+              "```",
+              "</details>",
+            ].join("\n");
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+
+            const existing = comments.find(
+              (comment) =>
+                comment.user?.type === "Bot" &&
+                comment.body?.includes(marker)
+            );
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      - name: Remove stale PR failure comment
+        if: success() && github.event_name == 'pull_request'
+        continue-on-error: true
+        uses: actions/github-script@v7
+        env:
+          COMMENT_MARKER: ${{ matrix.comment_marker }}
         with:
-          node-version: 20
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
+          script: |
+            const marker = `<!-- ${process.env.COMMENT_MARKER} -->`;
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+
+            const existing = comments.find(
+              (comment) =>
+                comment.user?.type === "Bot" &&
+                comment.body?.includes(marker)
+            );
+
+            if (existing) {
+              await github.rest.issues.deleteComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+              });
+            }
