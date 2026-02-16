@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Tooltip, TooltipProvider, TooltipTrigger } from '@hardik-jain/ui/components/tooltip';
 import { cn } from '@hardik-jain/ui/lib/utils';
-import { Position, useNodeId } from '@xyflow/react';
+import { Position, useNodeId, useUpdateNodeInternals } from '@xyflow/react';
 import { z } from 'zod';
 
 import { BaseHandle } from './base-handle';
@@ -75,6 +75,13 @@ const InputOutputHandle = ({
   tooltipEnabled?: boolean;
 }) => {
   const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
+  const updateNodeInternals = useUpdateNodeInternals();
+  const id = useNodeId();
+  useEffect(() => {
+    if (id !== null) {
+      updateNodeInternals(id);
+    }
+  }, [rest.connectable, id, updateNodeInternals]);
   return (
     <LabeledHandle
       key={propName}
