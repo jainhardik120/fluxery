@@ -3,14 +3,6 @@
 import { useEffect, useState } from 'react';
 
 import { Button } from '@hardik-jain/ui/components/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@hardik-jain/ui/components/dialog';
 
 import {
   ArrayField,
@@ -26,18 +18,12 @@ import type { z } from 'zod';
 
 import { useFlow } from '../../flow-context';
 
-// ---------------------------------------------------------------------------
-// Dialog content (form state management + field rendering)
-// ---------------------------------------------------------------------------
-
-const ConfigurationDialogContent = ({
+export const ConfigurationSection = ({
   nodeData,
   availableInputs,
-  onOpenChange,
 }: {
   nodeData: Node;
   availableInputs: [string, z.core.JSONSchema._JSONSchema][];
-  onOpenChange: (open: boolean) => void;
 }) => {
   const {
     flow: { onNodesChange },
@@ -50,10 +36,10 @@ const ConfigurationDialogContent = ({
     const config = nodeData.data.configuration;
     if (config !== null && config !== undefined && typeof config === 'object') {
       setFormData(config as FormData);
-    } else {
-      setFormData({});
+      return;
     }
-  }, [nodeData, availableInputs]);
+    setFormData({});
+  }, [nodeData.data.configuration, nodeData.id]);
 
   const updateFormData = (fieldName: string, value: FieldValue) => {
     setFormData((prev) => ({ ...prev, [fieldName]: value }));
@@ -114,7 +100,7 @@ const ConfigurationDialogContent = ({
   const saveConfiguration = () => {
     try {
       setError('');
-      const updatedNode = {
+      const updatedNode: Node = {
         ...nodeData,
         data: {
           ...nodeData.data,
@@ -122,7 +108,6 @@ const ConfigurationDialogContent = ({
         },
       };
       onNodesChange([{ type: 'replace', id: nodeData.id, item: updatedNode }]);
-      onOpenChange(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error saving configuration');
     }
@@ -192,14 +177,14 @@ const ConfigurationDialogContent = ({
   const unconfiguredFields = availableInputs.filter(([propName]) => !(propName in formData));
 
   return (
-    <>
-      <DialogHeader>
-        <DialogTitle>Configure Node</DialogTitle>
-        <DialogDescription>
+    <div>
+      <div className="mb-2 flex items-center justify-between">
+        <h3 className="text-sm font-semibold">Configuration</h3>
+      </div>
+      <div className="space-y-4 border p-3">
+        <p className="text-muted-foreground text-xs">
           Add fields to configure, or remove fields to allow connection from other nodes.
-        </DialogDescription>
-      </DialogHeader>
-      <div className="space-y-4">
+        </p>
         <FieldAddSelector
           selectedField={selectedFieldToAdd}
           unconfiguredFields={unconfiguredFields}
@@ -222,47 +207,10 @@ const ConfigurationDialogContent = ({
           })
         )}
         {error.length > 0 ? <p className="text-destructive text-sm">{error}</p> : null}
-      </div>
-      <DialogFooter>
-        <Button
-          variant="outline"
-          onClick={() => {
-            onOpenChange(false);
-            setError('');
-          }}
-        >
-          Cancel
+        <Button className="w-full" size="sm" onClick={saveConfiguration}>
+          Save Configuration
         </Button>
-        <Button onClick={saveConfiguration}>Save Configuration</Button>
-      </DialogFooter>
-    </>
-  );
-};
-
-// ---------------------------------------------------------------------------
-// Dialog wrapper
-// ---------------------------------------------------------------------------
-
-export const ConfigurationDialog = ({
-  nodeData,
-  open,
-  onOpenChange,
-  availableInputs,
-}: {
-  nodeData: Node;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  availableInputs: [string, z.core.JSONSchema._JSONSchema][];
-}) => {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
-        <ConfigurationDialogContent
-          availableInputs={availableInputs}
-          nodeData={nodeData}
-          onOpenChange={onOpenChange}
-        />
-      </DialogContent>
-    </Dialog>
+      </div>
+    </div>
   );
 };

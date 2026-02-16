@@ -201,8 +201,18 @@ export const getNodeOutputFromRunData = async (
       attempts: nodeExecutionSpan?.attempts ?? null,
     };
   }
-  const executionOutput = await getTraceResult(client, executionOutputId ?? '');
   if (nodeStatus === NodeRunStatus.Failing || nodeStatus === NodeRunStatus.Retrying) {
+    const failingOutputId = nodeExecutionSpan?.childrenSpans
+      .filter((span) => span.outputID !== null)
+      .sort((a, b) => {
+        const aQueuedAt = parseDateSafe(a.queuedAt)?.getTime() ?? 0;
+        const bQueuedAt = parseDateSafe(b.queuedAt)?.getTime() ?? 0;
+        return bQueuedAt - aQueuedAt;
+      })[0]?.outputID;
+    const executionOutput = await getTraceResult(
+      client,
+      failingOutputId ?? executionOutputId ?? '',
+    );
     const failingErrorMessage = executionOutput.error?.message;
     const failureErrorStack = executionOutput.error?.stack;
     return {
@@ -215,6 +225,7 @@ export const getNodeOutputFromRunData = async (
       attempts: nodeExecutionSpan?.attempts ?? null,
     };
   }
+  const executionOutput = await getTraceResult(client, executionOutputId ?? '');
   const executionOutputRawData =
     ((executionOutput.data ?? '{}') as string).length > 0
       ? ((executionOutput.data ?? '{}') as string)

@@ -27,6 +27,7 @@
     "./ui": "./src/ui.ts",
     "./ui/flow-editor": "./src/ui/flow-editor.tsx",
     "./core/utils": "./src/core/utils/index.ts",
+    "./core/node-runtime": "./src/core/node-runtime.ts",
     "./styles.css": "./src/styles.css"
   },
   "publishConfig": {
@@ -49,6 +50,10 @@
       "./core/utils": {
         "import": "./dist/core/utils.js",
         "types": "./dist/core/utils.d.ts"
+      },
+      "./core/node-runtime": {
+        "import": "./dist/core/node-runtime.js",
+        "types": "./dist/core/node-runtime.d.ts"
       },
       "./styles.css": "./dist/styles.css"
     }

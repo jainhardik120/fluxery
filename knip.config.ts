@@ -1,7 +1,7 @@
 import type { KnipConfig } from 'knip';
 
 const config: KnipConfig = {
-  ignoreDependencies: ['@workspace/*', 'eslint-*', '@types/*', 'postcss'],
+  ignoreDependencies: ['eslint-*', '@types/*', 'postcss'],
   ignore: ['**/node_modules/**', '**/.next/**', '**/dist/**', '**/build/**', '**/*.d.ts'],
   drizzle: false,
   workspaces: {
@@ -21,12 +21,18 @@ const config: KnipConfig = {
     'packages/ui': {
       entry: ['src/components/**/*.tsx', 'src/lib/**/*.ts', 'src/hooks/**/*.ts'],
       project: ['src/**/*.{ts,tsx}'],
-      ignoreDependencies: ['postcss-load-config', '@tailwindcss/postcss'],
+      ignoreDependencies: [
+        'postcss-load-config',
+        '@tailwindcss/postcss',
+        'next-themes',
+        'react-hook-form',
+      ],
       ignore: ['src/styles/globals.css', 'tsup.config.ts'],
     },
     'packages/workflow-editor': {
-      entry: ['src/index.ts', 'src/ui.ts'],
       project: ['src/**/*.{ts,tsx}'],
+      ignoreDependencies: ['@ai-sdk/react', '@monaco-editor/react', 'ai', 'monaco-editor'],
+      ignoreUnresolved: [/^\.\/\*\*\/\*\.\{ts,tsx\}$/],
       ignore: [
         'codegen.ts',
         'src/inngest-graphql/graphql.ts',

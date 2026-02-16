@@ -40,7 +40,7 @@ const fuzzyMatch = (text: string, search: string): boolean => {
 const DEBOUNCE_DELAY = 300;
 
 export const SidebarNodesTab = ({ aiRoute }: { aiRoute: string }) => {
-  const { nodeSchemas } = useFlow();
+  const { nodeSchemas, nodeHandlers } = useFlow();
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [accordionValue, setAccordionValue] = useState<string[]>([]);
@@ -60,18 +60,14 @@ export const SidebarNodesTab = ({ aiRoute }: { aiRoute: string }) => {
     const categorizedNodes: Partial<
       Record<string, { type: string; displayName: string; description: string }[]>
     > = {};
-    const nnodes = nodes(nodeSchemas);
+    const nnodes = nodes(nodeSchemas, nodeHandlers);
     for (const node of nnodes) {
-      const nSchema = nodeSchemas[node.type];
-      if (nSchema === undefined) {
-        continue;
-      }
-      const { category } = nSchema;
+      const { category } = node;
       categorizedNodes[category] ??= [];
       categorizedNodes[category].push(node);
     }
     return categorizedNodes;
-  }, [nodeSchemas]);
+  }, [nodeHandlers, nodeSchemas]);
 
   const { filteredNodes, totalResults } = useMemo(() => {
     if (debouncedSearch.trim() === '') {

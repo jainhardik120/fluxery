@@ -1,6 +1,6 @@
-import { z } from 'zod';
+import type { DependencyInfo, Edge, Node, NodeSchemas } from '../../types';
 
-import type { DependencyInfo, Edge, Node, NodeSchema, NodeSchemas } from '../../types';
+import { createNodeRuntime, type NodeHandlerRegistry, type ResolvedObjectSchema } from '../runtime';
 
 const buildAsyncDependencyMap = (
   nodes: Node[],
@@ -97,11 +97,9 @@ const topologicalSort = (nodes: Node[], edges: Edge[]) => {
   return { dependencyMap };
 };
 
-const getRequiredInputFields = (nodeDefinition: NodeSchema) => {
-  const inputSchema = nodeDefinition.input;
-  const inputJson = z.toJSONSchema(inputSchema);
-  const properties = (inputJson.properties ?? {}) as Record<string, { default?: unknown }>;
-  const required = inputJson.required ?? Object.keys(properties);
+const getRequiredInputFields = (inputSchema: ResolvedObjectSchema) => {
+  const properties = inputSchema.properties as Record<string, { default?: unknown }>;
+  const required = inputSchema.required ?? Object.keys(properties);
   return required.filter((field) => {
     const prop = properties[field];
     return prop === undefined || !('default' in prop);
@@ -111,9 +109,9 @@ const getRequiredInputFields = (nodeDefinition: NodeSchema) => {
 const validateNodeInputs = (
   node: Node,
   edges: Edge[],
-  nodeDefinition: NodeSchema,
+  inputSchema: ResolvedObjectSchema,
 ): { valid: boolean; missingInputs: string[] } => {
-  const requiredFields = getRequiredInputFields(nodeDefinition);
+  const requiredFields = getRequiredInputFields(inputSchema);
   const configuredInputs = new Set<string>(Object.keys(node.data.configuration ?? {}));
   const edgeInputs = new Set<string>(
     edges
@@ -137,6 +135,7 @@ export const validateWorkflow = (
   edges: Edge[],
   nodeSchemas: NodeSchemas,
   asyncNodeTypes?: Set<string>,
+  nodeHandlers?: NodeHandlerRegistry,
 ):
   | { valid: false; errors: string[] }
   | {
@@ -146,6 +145,12 @@ export const validateWorkflow = (
     } => {
   const errors: string[] = [];
   const nodeTypes = Object.keys(nodeSchemas);
+  const nodeRuntime = createNodeRuntime({
+    nodes,
+    edges,
+    nodeSchemas,
+    nodeHandlers,
+  });
   if (nodes.length === 0) {
     return { valid: true, dependencyMap: {}, asyncDependencyMap: {} };
   }
@@ -171,16 +176,16 @@ export const validateWorkflow = (
       continue;
     }
     const nodeName = node.id;
-    if (!nodeTypes.includes(nodeType)) {
+    if (!nodeTypes.includes(nodeType) && nodeHandlers?.[nodeType] === undefined) {
       errors.push(`Node '${nodeName}' has invalid type: ${nodeType}`);
       continue;
     }
-    const nodeDefinition = nodeSchemas[nodeType];
+    const nodeDefinition = nodeRuntime.resolveNodeSchema(node);
     if (nodeDefinition === undefined) {
       errors.push(`Node '${nodeName}' has undefined type: ${nodeType}`);
       continue;
     }
-    const inputValidation = validateNodeInputs(node, edges, nodeDefinition);
+    const inputValidation = validateNodeInputs(node, edges, nodeDefinition.input);
     if (!inputValidation.valid) {
       errors.push(
         `Node '${nodeName}' is missing required inputs: ${inputValidation.missingInputs.join(', ')}`,

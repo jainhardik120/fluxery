@@ -208,7 +208,7 @@ export const config = [
       // SonarJS rules
       'sonarjs/cognitive-complexity': ['off', 15],
       'sonarjs/different-types-comparison': 'warn',
-      'sonarjs/function-return-type': 'warn',
+      'sonarjs/function-return-type': 'off',
       'sonarjs/max-switch-cases': ['warn', 10],
       'sonarjs/no-collapsible-if': 'warn',
       'sonarjs/no-commented-code': 'warn',

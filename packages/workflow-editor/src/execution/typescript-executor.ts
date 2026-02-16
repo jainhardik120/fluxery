@@ -2,6 +2,8 @@ import { getQuickJS, shouldInterruptAfterDeadline } from 'quickjs-emscripten';
 import { transform } from 'sucrase';
 import { z } from 'zod';
 
+import type { Logger } from 'inngest';
+
 const DEFAULT_MEMORY_LIMIT_MB = 128;
 const BYTES_PER_KB = 1024;
 const KB_PER_MB = 1024;
@@ -9,14 +11,9 @@ const MB_TO_BYTES = BYTES_PER_KB * KB_PER_MB;
 const DEFAULT_TIMEOUT_MS = 5000;
 
 /**
- * JSON Schema type
- */
-export type JSONSchema = Record<string, unknown> | boolean;
-
-/**
  * Configuration options for the TypeScript executor
  */
-export interface TypeScriptExecutorOptions {
+interface TypeScriptExecutorOptions {
   /**
    * Memory limit in bytes (default: 128MB)
    */
@@ -31,7 +28,7 @@ export interface TypeScriptExecutorOptions {
 /**
  * Result of executing TypeScript code
  */
-export interface TypescriptExecutionResult<T = unknown> {
+interface TypescriptExecutionResult<T = unknown> {
   /**
    * Whether the execution was successful
    */
@@ -72,8 +69,9 @@ export class TypeScriptExecutor {
   async execute<TInput = unknown, TOutput = unknown>(
     code: string,
     input: TInput,
-    inputSchema: JSONSchema,
-    outputSchema: JSONSchema,
+    inputSchema: z.core.JSONSchema.JSONSchema,
+    outputSchema: z.core.JSONSchema.JSONSchema,
+    _logger?: Logger,
   ): Promise<TypescriptExecutionResult<TOutput>> {
     const startTime = Date.now();
 
@@ -133,7 +131,6 @@ export class TypeScriptExecutor {
             return result;
           })()
         `;
-
         // Execute the code
         const resultHandle = vm.unwrapResult(vm.evalCode(wrappedCode));
         executionResult = vm.dump(resultHandle);
@@ -149,7 +146,6 @@ export class TypeScriptExecutor {
 
       const outputValidator = z.fromJSONSchema(outputSchema);
       const validatedOutput = outputValidator.parse(executionResult) as TOutput;
-
       const executionTimeMs = Date.now() - startTime;
 
       return {
@@ -183,6 +179,7 @@ export class TypeScriptExecutor {
     input: z.infer<TInput>,
     inputSchema: TInput,
     outputSchema: TOutput,
+    logger?: Logger,
   ): Promise<TypescriptExecutionResult<z.infer<TOutput>>> {
     const inputJsonSchema = z.toJSONSchema(inputSchema);
     const outputJsonSchema = z.toJSONSchema(outputSchema);
@@ -191,6 +188,7 @@ export class TypeScriptExecutor {
       input,
       inputJsonSchema,
       outputJsonSchema,
+      logger,
     );
   }
 }

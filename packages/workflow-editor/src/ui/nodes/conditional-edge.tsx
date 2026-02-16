@@ -9,8 +9,8 @@ import {
   SelectValue,
 } from '@hardik-jain/ui/components/select';
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyflow/react';
-import { z } from 'zod';
 
+import { getSchemaProperty } from '../../core/runtime';
 import { createDisplayName, isEventHandle } from '../../core/utils';
 import { useFlow } from '../flow-context';
 
@@ -27,7 +27,7 @@ const ConditionalInput = ({
 }: Pick<EdgeProps, 'source' | 'sourceHandleId' | 'data' | 'id'>) => {
   const {
     flow: { nodes, onEdgesChange, edges },
-    nodeSchemas,
+    nodeRuntime,
   } = useFlow();
   const sourceNode = useMemo(() => nodes.find((node) => node.id === source), [nodes, source]);
   const edge = useMemo(() => edges.find((edge) => edge.id === id), [edges, id]);
@@ -35,11 +35,7 @@ const ConditionalInput = ({
     if (sourceNode === undefined || sourceHandleId === undefined || sourceHandleId === null) {
       return [];
     }
-    const sourceNodeType = sourceNode.type;
-    if (sourceNodeType === undefined) {
-      return [];
-    }
-    const sourceNodeSchema = nodeSchemas[sourceNodeType];
+    const sourceNodeSchema = nodeRuntime.resolveNodeSchema(sourceNode);
     if (sourceNodeSchema === undefined) {
       return [];
     }
@@ -50,23 +46,23 @@ const ConditionalInput = ({
     if (outputSchema === undefined) {
       return [];
     }
-    const schemaJson = z.toJSONSchema(outputSchema);
     const sourceHandle = event.isEvent ? (event.eventHandle as string | undefined) : sourceHandleId;
     if (sourceHandle === undefined) {
       return [];
     }
-    const property = schemaJson.properties?.[sourceHandle];
-    if (property === undefined || typeof property !== 'object') {
+    const property = getSchemaProperty(outputSchema, sourceHandle);
+    if (property === undefined || typeof property !== 'object' || Array.isArray(property)) {
       return [];
     }
-    if (property.type === 'boolean') {
+    const propertySchema = property as Record<string, unknown>;
+    if (propertySchema.type === 'boolean') {
       return [true, false];
     }
-    if (property.type === 'string' && property.enum !== undefined) {
-      return property.enum.filter((v) => v !== null);
+    if (propertySchema.type === 'string' && Array.isArray(propertySchema.enum)) {
+      return propertySchema.enum.filter((v): v is string => typeof v === 'string');
     }
     return [];
-  }, [sourceNode, sourceHandleId, nodeSchemas]);
+  }, [sourceNode, sourceHandleId, nodeRuntime]);
 
   if (edge === undefined || edgeOptions.length === 0) {
     return null;

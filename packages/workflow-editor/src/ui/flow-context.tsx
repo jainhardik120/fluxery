@@ -10,7 +10,7 @@ import {
   useMemo,
 } from 'react';
 
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   useNodesState,
   useEdgesState,
@@ -23,7 +23,7 @@ import {
 } from '@xyflow/react';
 import equal from 'fast-deep-equal';
 
-import { createDagreLayout, type LayoutEngine } from './layout';
+import { getLayoutEngine, type LayoutEngine } from './layout';
 
 import type {
   Node,
@@ -34,12 +34,13 @@ import type {
   NodeSchemas,
   SpecialFields,
   NodeRunDetails,
+  ExecutionContext,
 } from '../types';
 
+import { type NodeRuntime, createNodeRuntime, type NodeHandlerRegistry } from '../core/runtime';
 import { validateConnection } from '../core/validation/connection-validator';
-import { FunctionRunStatus } from '../inngest-graphql/graphql';
 
-const defaultLayoutEngine = createDagreLayout();
+const defaultLayoutEngine = getLayoutEngine('dagre');
 
 type FlowProps = {
   nodes: Node[];
@@ -55,9 +56,13 @@ type FlowProps = {
 type ContextProps = {
   workflowId: string;
   nodeSchemas: NodeSchemas;
+  nodeHandlers?: NodeHandlerRegistry;
   specialFields?: SpecialFields;
   selectedRunId?: string;
+  runPollingEnabled?: boolean;
   setRunId: (runId: string | undefined) => void;
+  getRuns: (opts: { startTime: Date; workflowId: string }) => Promise<WorkflowRun[]>;
+  getRunDetails: (opts: { runId: string }) => Promise<WorkflowRunData>;
   getNodeRunDetails: (opts: { runId: string; nodeId: string }) => Promise<NodeRunDetails>;
   getTraceResult: (opts: { outputId: string }) => Promise<string>;
 };
@@ -72,9 +77,16 @@ type FlowEditorContextType = {
   }) => string;
   selectedNode: string | null;
   workflowRuns?: WorkflowRun[];
+  setWorkflowRuns: React.Dispatch<React.SetStateAction<WorkflowRun[] | undefined>>;
   runData?: WorkflowRunData;
+  setRunData: React.Dispatch<React.SetStateAction<WorkflowRunData | undefined>>;
+  dummyWorkflowData?: WorkflowData;
+  setDummyWorkflowData: React.Dispatch<React.SetStateAction<WorkflowData | undefined>>;
+  useDummyWorkflow: boolean;
+  setUseDummyWorkflow: React.Dispatch<React.SetStateAction<boolean>>;
   onLayout: () => Promise<void>;
   flow: FlowProps;
+  nodeRuntime: NodeRuntime<ExecutionContext>;
 } & ContextProps;
 
 const FlowEditorContext = createContext<FlowEditorContextType | null>(null);
@@ -83,14 +95,8 @@ type FlowContextProviderProps = {
   children: React.ReactNode;
   initialData?: WorkflowData;
   onDataChange?: (d: WorkflowData) => void;
-  getRuns: (opts: { startTime: Date; workflowId: string }) => Promise<WorkflowRun[]>;
-  getRunDetails: (opts: { runId: string }) => Promise<WorkflowRunData>;
   layoutEngine?: LayoutEngine;
 } & ContextProps;
-
-const RUNS_POLL_INTERVAL = 2000;
-const RUNS_POLL_INTERVAL_LONG = 5000;
-const RUN_POLL_INTERVAL = 400;
 
 const FlowContextProviderChild = ({
   children,
@@ -106,6 +112,10 @@ const FlowContextProviderChild = ({
   const skipNextOnDataChangeRef = useRef(true);
   const previousDataRef = useRef<WorkflowData | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
+  const [workflowRuns, setWorkflowRuns] = useState<WorkflowRun[] | undefined>(undefined);
+  const [runData, setRunData] = useState<WorkflowRunData | undefined>(undefined);
+  const [dummyWorkflowData, setDummyWorkflowData] = useState<WorkflowData | undefined>(undefined);
+  const [useDummyWorkflow, setUseDummyWorkflow] = useState(false);
 
   useEffect(() => {
     if (initialData === undefined) {
@@ -152,6 +162,17 @@ const FlowContextProviderChild = ({
     previousDataRef.current = currentData;
     onDataChange?.(currentData);
   }, [nodes, edges, dataLoaded, onDataChange]);
+
+  const nodeRuntime = useMemo(
+    () =>
+      createNodeRuntime({
+        nodes,
+        edges,
+        nodeSchemas: rest.nodeSchemas,
+        nodeHandlers: rest.nodeHandlers,
+      }),
+    [nodes, edges, rest.nodeSchemas, rest.nodeHandlers],
+  );
 
   const onConnect = useCallback(
     (params: Connection) => {
@@ -209,9 +230,9 @@ const FlowContextProviderChild = ({
 
   const isValidConnection = useCallback(
     (edge: Connection | Edge) => {
-      return validateConnection(edge, nodes, edges, rest.nodeSchemas);
+      return validateConnection(edge, nodes, edges, nodeRuntime);
     },
-    [edges, nodes, rest.nodeSchemas],
+    [edges, nodes, nodeRuntime],
   );
 
   const selectedNode = useMemo(() => {
@@ -222,98 +243,63 @@ const FlowContextProviderChild = ({
     const { nodes: layoutedNodes } = await layoutEngine.layout(nodes, edges);
     setNodes([...layoutedNodes]);
   }, [nodes, edges, setNodes, layoutEngine]);
+  const isReadOnly = rest.selectedRunId !== undefined || useDummyWorkflow;
 
-  const { data: runData } = useQuery({
-    queryKey: ['runDetails', rest.selectedRunId],
-    queryFn: () => rest.getRunDetails({ runId: rest.selectedRunId ?? '' }),
-    enabled: rest.selectedRunId !== undefined,
-    refetchInterval: (data) =>
-      data.state.data?.status === FunctionRunStatus.Running ||
-      data.state.data?.status === FunctionRunStatus.Queued
-        ? RUN_POLL_INTERVAL
-        : false,
-  });
-
-  const workflowDataOutputId = useMemo(
-    () =>
-      runData?.trace?.childrenSpans.find((span) => span.name === 'get-workflow')?.outputID ?? null,
-    [runData],
-  );
-
-  const { data: rawWorkflowData } = useQuery({
-    queryKey: ['workflowData', workflowDataOutputId],
-    queryFn: () => {
-      if (workflowDataOutputId === null) {
-        return undefined;
-      }
-      return rest.getTraceResult({ outputId: workflowDataOutputId });
-    },
-    enabled: workflowDataOutputId !== null,
-    refetchInterval: (data) => (data.state.data === '' ? RUN_POLL_INTERVAL : false),
-  });
-
-  const parsedData = useMemo(() => {
-    if (rawWorkflowData === undefined) {
-      return undefined;
-    }
-    try {
-      const parsed = JSON.parse(rawWorkflowData) as unknown;
-      if (typeof parsed === 'object' && parsed !== null && 'nodes' in parsed && 'edges' in parsed) {
-        return parsed as WorkflowData;
-      }
-      return undefined;
-    } catch {
-      return undefined;
-    }
-  }, [rawWorkflowData]);
-
-  const { data: workflowRuns } = useQuery({
-    queryKey: ['runs', rest.workflowId],
-    queryFn: () =>
-      rest.getRuns({
-        startTime: new Date(0),
-        workflowId: rest.workflowId,
-      }),
-    refetchInterval: (data) => {
-      return data.state.data?.find((run) => run.status === FunctionRunStatus.Running) !== undefined
-        ? RUNS_POLL_INTERVAL
-        : RUNS_POLL_INTERVAL_LONG;
-    },
-  });
+  let flow: FlowProps;
+  if (useDummyWorkflow && dummyWorkflowData !== undefined) {
+    flow = {
+      nodes: dummyWorkflowData.nodes,
+      onNodesChange: () => {},
+      edges: dummyWorkflowData.edges,
+      onEdgesChange: () => {},
+      onConnect: () => {},
+      onDragOver: () => {},
+      onDrop: () => {},
+      isValidConnection,
+    };
+  } else if (!isReadOnly) {
+    flow = {
+      nodes,
+      onNodesChange,
+      edges,
+      onEdgesChange,
+      onConnect,
+      onDragOver,
+      onDrop,
+      isValidConnection,
+    };
+  } else {
+    flow = {
+      nodes,
+      onNodesChange: () => {},
+      edges,
+      onEdgesChange: () => {},
+      onConnect: () => {},
+      onDragOver: () => {},
+      onDrop: () => {},
+      isValidConnection,
+    };
+  }
 
   return (
     <FlowEditorContext.Provider
       value={{
         ...rest,
-        setType: rest.selectedRunId === undefined ? setType : () => {},
-        setEdges: rest.selectedRunId === undefined ? setEdges : () => {},
+        setType: !isReadOnly ? setType : () => {},
+        setEdges: !isReadOnly ? setEdges : () => {},
         selectedNode,
-        runData,
         workflowRuns,
+        setWorkflowRuns,
+        runData,
+        setRunData,
+        dummyWorkflowData,
+        setDummyWorkflowData,
+        useDummyWorkflow,
+        setUseDummyWorkflow,
         addNode,
-        onLayout: rest.selectedRunId === undefined ? onLayout : async () => {},
-        flow:
-          rest.selectedRunId === undefined
-            ? {
-                nodes,
-                onNodesChange,
-                edges,
-                onEdgesChange,
-                onConnect,
-                onDragOver,
-                onDrop,
-                isValidConnection,
-              }
-            : {
-                nodes: parsedData?.nodes ?? [],
-                onNodesChange: () => {},
-                edges: parsedData?.edges ?? [],
-                onEdgesChange: () => {},
-                onConnect: () => {},
-                onDragOver: () => {},
-                onDrop: () => {},
-                isValidConnection,
-              },
+        onLayout: !isReadOnly ? onLayout : async () => {},
+        nodeRuntime,
+        flow,
       }}
     >
       {children}

@@ -1,9 +1,9 @@
 import { useCallback, useMemo } from 'react';
 
-import { z } from 'zod';
-
 import type { Edge } from '../../types';
+import type { z } from 'zod';
 
+import { type ResolvedNodeSchema } from '../../core/runtime';
 import { useFlow } from '../flow-context';
 
 type InputEntry = [string, z.core.JSONSchema._JSONSchema];
@@ -27,7 +27,7 @@ const isConfigured = (propName: string, configuration: unknown): boolean => {
 
 export const useNodeSchema = ({ id: selectedNode }: { id: string | null }) => {
   const {
-    nodeSchemas,
+    nodeRuntime,
     flow: { edges, nodes },
   } = useFlow();
 
@@ -44,22 +44,18 @@ export const useNodeSchema = ({ id: selectedNode }: { id: string | null }) => {
     [edges, selectedNode],
   );
 
+  const resolvedNodeSchema = useMemo<ResolvedNodeSchema | undefined>(() => {
+    if (nodeData === null) {
+      return undefined;
+    }
+    return nodeRuntime.resolveNodeSchema(nodeData);
+  }, [nodeData, nodeRuntime]);
+
   const inputSchema = useMemo(() => {
-    const nodeType = nodeData?.type;
-    if (nodeType === undefined) {
-      return { properties: {} };
-    }
-    const schema = nodeSchemas[nodeType];
-    if (schema === undefined) {
-      return { properties: {} };
-    }
-    return z.toJSONSchema(schema.input);
-  }, [nodeData, nodeSchemas]);
+    return resolvedNodeSchema?.input ?? { type: 'object' as const, properties: {} };
+  }, [resolvedNodeSchema]);
 
   const allInputs = useMemo(() => {
-    if (inputSchema.properties === undefined) {
-      return [];
-    }
     return Object.entries(inputSchema.properties) as InputEntry[];
   }, [inputSchema.properties]);
 
@@ -108,6 +104,7 @@ export const useNodeSchema = ({ id: selectedNode }: { id: string | null }) => {
 
   return {
     selectedNode,
+    resolvedNodeSchema,
     nodeEdges,
     allInputs,
     inputsViaEdges,

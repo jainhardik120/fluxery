@@ -40,7 +40,7 @@ export type FormData = Record<string, FieldValue>;
 // Utilities
 // ---------------------------------------------------------------------------
 
-export const getStringValue = (val: unknown): string => {
+const getStringValue = (val: unknown): string => {
   if (typeof val === 'string') {
     return val;
   }
@@ -50,7 +50,6 @@ export const getStringValue = (val: unknown): string => {
   return '';
 };
 
-// eslint-disable-next-line sonarjs/function-return-type
 export const getDefaultValue = (type: string): FieldValue => {
   if (type === 'array') {
     return [];
