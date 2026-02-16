@@ -8,11 +8,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from '@hardik-jain/ui/components/dialog';
 import { Label } from '@hardik-jain/ui/components/label';
 import { Settings } from 'lucide-react';
 
-import { ConfigurationSection } from './configuration-dialog';
 import { InputField } from './form-fields';
 
 import type { Node, SpecialFields } from '../../../types';
@@ -22,7 +22,6 @@ import {
   toObjectSchema,
   type NodeConfigurationField,
   type NodeSchemaLike,
-  type ResolvedNodeSchema,
 } from '../../../core/runtime';
 import { JsonSchemaBuilder } from '../../json-schema-builder';
 import { WorkflowCodeEditor } from '../../workflow-code-editor';
@@ -78,7 +77,7 @@ const isDialogOnlyHandlerField = (field: NodeConfigurationField) => {
   return field.editor === 'jsonSchemaBuilder' || field.editor === 'codeEditor';
 };
 
-const HandlerConfigurationSection = ({
+export const HandlerConfigurationSection = ({
   nodeData,
   fields,
   onNodesChange,
@@ -242,130 +241,87 @@ const HandlerConfigurationSection = ({
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Node Settings</h3>
         {dialogOnlyFields.length > 0 ? (
+          <Dialog
+            open={isAdvancedDialogOpen}
+            onOpenChange={(open) => {
+              if (!open) {
+                closeAdvancedDialog();
+              }
+            }}
+          >
+            <DialogTrigger asChild>
+              <Button
+                className="w-full"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  openAdvancedDialog();
+                }}
+              >
+                <Settings className="mr-1 h-3 w-3" />
+                Configure Advanced
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[85vh] max-w-4xl overflow-y-auto sm:max-w-4xl">
+              <DialogHeader>
+                <DialogTitle>Advanced Node Settings</DialogTitle>
+                <DialogDescription>
+                  Configure code and JSON schema fields for this node.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-3">
+                {dialogOnlyFields.map((field) =>
+                  renderField({
+                    field,
+                    isDialog: true,
+                    values: advancedDialogData ?? formData,
+                    onChange: updateAdvancedField,
+                  }),
+                )}
+              </div>
+              <DialogFooter>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    closeAdvancedDialog();
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button onClick={saveAdvancedDialog}>Save Node Settings</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        ) : null}
+      </div>
+      {inlineFields.length > 0 ? (
+        <div className="space-y-3 border p-3">
+          {inlineFields.map((field) =>
+            renderField({
+              field,
+              isDialog: false,
+              values: formData,
+              onChange: updateField,
+            }),
+          )}
+          {dialogOnlyFields.length > 0 && inlineFields.length === 0 ? (
+            <p className="text-muted-foreground text-xs">
+              Advanced code and JSON schema settings are available in the dialog.
+            </p>
+          ) : null}
           <Button
+            className="w-full"
             size="sm"
             variant="outline"
             onClick={() => {
-              openAdvancedDialog();
+              saveConfiguration();
             }}
           >
-            <Settings className="mr-1 h-3 w-3" />
-            Configure Advanced
+            Save Node Settings
           </Button>
-        ) : null}
-      </div>
-      <div className="space-y-3 border p-3">
-        {inlineFields.length > 0
-          ? inlineFields.map((field) =>
-              renderField({
-                field,
-                isDialog: false,
-                values: formData,
-                onChange: updateField,
-              }),
-            )
-          : null}
-        {dialogOnlyFields.length > 0 && inlineFields.length === 0 ? (
-          <p className="text-muted-foreground text-xs">
-            Advanced code and JSON schema settings are available in the dialog.
-          </p>
-        ) : null}
-        <Button
-          className="w-full"
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            saveConfiguration();
-          }}
-        >
-          Save Node Settings
-        </Button>
-      </div>
-      {dialogOnlyFields.length > 0 ? (
-        <Dialog
-          open={isAdvancedDialogOpen}
-          onOpenChange={(open) => {
-            if (!open) {
-              closeAdvancedDialog();
-            }
-          }}
-        >
-          <DialogContent className="max-h-[85vh] max-w-4xl overflow-y-auto sm:max-w-4xl">
-            <DialogHeader>
-              <DialogTitle>Advanced Node Settings</DialogTitle>
-              <DialogDescription>
-                Configure code and JSON schema fields for this node.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-3">
-              {dialogOnlyFields.map((field) =>
-                renderField({
-                  field,
-                  isDialog: true,
-                  values: advancedDialogData ?? formData,
-                  onChange: updateAdvancedField,
-                }),
-              )}
-            </div>
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  closeAdvancedDialog();
-                }}
-              >
-                Cancel
-              </Button>
-              <Button onClick={saveAdvancedDialog}>Save Node Settings</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        </div>
       ) : null}
-    </div>
-  );
-};
-
-export const NodeConfigurationSection = ({
-  nodeData,
-  availableConfigurationInputs,
-  resolvedNodeSchema,
-  onNodesChange,
-  specialFields,
-}: {
-  nodeData: Node;
-  availableConfigurationInputs: [string, z.core.JSONSchema._JSONSchema][];
-  resolvedNodeSchema?: ResolvedNodeSchema;
-  onNodesChange: (changes: { type: 'replace'; id: string; item: Node }[]) => void;
-  specialFields?: SpecialFields;
-}) => {
-  const configurationFields = useMemo(() => {
-    return resolvedNodeSchema?.configurationFields ?? [];
-  }, [resolvedNodeSchema?.configurationFields]);
-  const handlerConfigurationKey = useMemo(() => {
-    return `${nodeData.id}:${JSON.stringify(nodeData.data.configuration ?? {})}:${configurationFields
-      .map((field) => field.key)
-      .join('|')}`;
-  }, [configurationFields, nodeData.data.configuration, nodeData.id]);
-
-  return (
-    <div className="space-y-3">
-      {configurationFields.length > 0 ? (
-        <HandlerConfigurationSection
-          key={handlerConfigurationKey}
-          fields={configurationFields}
-          nodeData={nodeData}
-          specialFields={specialFields}
-          onNodesChange={onNodesChange}
-        />
-      ) : null}
-      <ConfigurationSection
-        availableInputs={availableConfigurationInputs}
-        nodeData={nodeData}
-        specialFields={specialFields}
-        onNodesChange={onNodesChange}
-      />
     </div>
   );
 };

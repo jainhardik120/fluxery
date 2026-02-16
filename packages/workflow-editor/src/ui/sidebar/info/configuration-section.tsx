@@ -1,0 +1,289 @@
+'use client';
+
+import { useMemo } from 'react';
+
+import { Button } from '@hardik-jain/ui/components/button';
+import { X } from 'lucide-react';
+
+import { ArrayField, getDefaultValue, RegularField, type FieldValue } from './form-fields';
+
+import type { Edge, Node, SpecialFields } from '../../../types';
+import type { z } from 'zod';
+
+import { createDisplayName } from '../../../core/utils';
+
+export const ConfigurationSection = ({
+  nodeData,
+  allInputs,
+  nodeEdges,
+  onDeleteEdge,
+  onNodesChange,
+  specialFields,
+}: {
+  nodeData: Node;
+  allInputs: [string, z.core.JSONSchema._JSONSchema][];
+  nodeEdges: Edge[];
+  onDeleteEdge: (edgeId: string) => void;
+  onNodesChange: (changes: { type: 'replace'; id: string; item: Node }[]) => void;
+  specialFields?: SpecialFields;
+}) => {
+  const nodeConfiguration = useMemo<Record<string, FieldValue>>(() => {
+    const config = nodeData.data.configuration;
+    if (
+      config !== null &&
+      config !== undefined &&
+      typeof config === 'object' &&
+      !Array.isArray(config)
+    ) {
+      return config as Record<string, FieldValue>;
+    }
+    return {};
+  }, [nodeData.data.configuration]);
+  const incomingEdgesByInput = useMemo(() => {
+    const edgesByInput = new Map<string, Edge[]>();
+    for (const edge of nodeEdges) {
+      if (
+        edge.target !== nodeData.id ||
+        edge.targetHandle === undefined ||
+        edge.targetHandle === null ||
+        edge.targetHandle === '' ||
+        edge.targetHandle === 'trigger'
+      ) {
+        continue;
+      }
+      const existing = edgesByInput.get(edge.targetHandle) ?? [];
+      existing.push(edge);
+      edgesByInput.set(edge.targetHandle, existing);
+    }
+    return edgesByInput;
+  }, [nodeData.id, nodeEdges]);
+
+  const updateConfiguration = (
+    updater: (config: Record<string, FieldValue>) => Record<string, FieldValue>,
+  ) => {
+    const updatedNode: Node = {
+      ...nodeData,
+      data: {
+        ...nodeData.data,
+        configuration: updater(nodeConfiguration),
+      },
+    };
+    onNodesChange([{ type: 'replace', id: nodeData.id, item: updatedNode }]);
+  };
+
+  const updateFieldValue = (fieldName: string, value: FieldValue) => {
+    updateConfiguration((prev) => ({ ...prev, [fieldName]: value }));
+  };
+
+  const removeField = (fieldName: string) => {
+    updateConfiguration((prev) => {
+      const { [fieldName]: _, ...newData } = prev;
+      return newData;
+    });
+  };
+
+  const addField = (fieldName: string, fieldSchema: z.core.JSONSchema._JSONSchema) => {
+    if (typeof fieldSchema !== 'object' || Array.isArray(fieldSchema)) {
+      return;
+    }
+
+    const schema = fieldSchema as Record<string, unknown>;
+    const type = schema.type as string;
+    const defaultValue = getDefaultValue(type);
+
+    updateConfiguration((prev) => ({ ...prev, [fieldName]: defaultValue }));
+  };
+
+  const updateArrayItem = (fieldName: string, index: number, value: unknown) => {
+    updateConfiguration((prev) => {
+      const currentArray = Array.isArray(prev[fieldName]) ? prev[fieldName] : [];
+      const newArray = [...currentArray];
+      newArray[index] = value;
+      return { ...prev, [fieldName]: newArray };
+    });
+  };
+
+  const addArrayItem = (fieldName: string, itemType: string) => {
+    updateConfiguration((prev) => {
+      const currentArray = Array.isArray(prev[fieldName]) ? prev[fieldName] : [];
+      const defaultValue = getDefaultValue(itemType);
+      return { ...prev, [fieldName]: [...currentArray, defaultValue] };
+    });
+  };
+
+  const deleteArrayItem = (fieldName: string, index: number) => {
+    updateConfiguration((prev) => {
+      const currentArray = Array.isArray(prev[fieldName]) ? prev[fieldName] : [];
+      const newArray = currentArray.filter((_, i) => i !== index);
+      return { ...prev, [fieldName]: newArray };
+    });
+  };
+  const removeConnectedInput = (propName: string, edges: Edge[]) => {
+    if (propName in nodeConfiguration) {
+      removeField(propName);
+    }
+    edges.forEach((edge) => {
+      onDeleteEdge(edge.id);
+    });
+  };
+
+  const renderField = (propName: string, propSchema: z.core.JSONSchema.JSONSchema) => {
+    const schema = propSchema as Record<string, unknown>;
+    const type = schema.type as string;
+    const value = nodeConfiguration[propName];
+    const description =
+      typeof schema.description === 'string' ? String(schema.description) : undefined;
+
+    if (type === 'array') {
+      const arrayValue = Array.isArray(value) ? value : [];
+      const itemsSchema = propSchema.items;
+      if (
+        itemsSchema === undefined ||
+        Array.isArray(itemsSchema) ||
+        typeof itemsSchema !== 'object'
+      ) {
+        return null;
+      }
+      const itemType = itemsSchema.type;
+      if (itemType === undefined) {
+        return null;
+      }
+      return (
+        <ArrayField
+          key={propName}
+          description={description}
+          propName={propName}
+          schema={itemsSchema}
+          specialFields={specialFields}
+          value={arrayValue}
+          onFieldRemove={() => {
+            removeField(propName);
+          }}
+          onItemAdd={() => {
+            addArrayItem(propName, itemType);
+          }}
+          onItemChange={(index, newValue) => {
+            updateArrayItem(propName, index, newValue);
+          }}
+          onItemDelete={(index) => {
+            deleteArrayItem(propName, index);
+          }}
+        />
+      );
+    }
+
+    return (
+      <RegularField
+        key={propName}
+        propName={propName}
+        schema={schema}
+        specialFields={specialFields}
+        value={value}
+        onChange={(newValue) => {
+          updateFieldValue(propName, newValue as FieldValue);
+        }}
+        onFieldRemove={() => {
+          removeField(propName);
+        }}
+      />
+    );
+  };
+
+  const renderConnectedInput = (propName: string, connectedEdges: Edge[]) => {
+    const readableTitle = createDisplayName(propName);
+    const connectedSources = Array.from(
+      new Set(
+        connectedEdges.map((edge) => {
+          if (
+            edge.sourceHandle === undefined ||
+            edge.sourceHandle === null ||
+            edge.sourceHandle === ''
+          ) {
+            return edge.source;
+          }
+          return `${edge.source}.${edge.sourceHandle}`;
+        }),
+      ),
+    );
+
+    return (
+      <div key={propName} className="space-y-2 border p-3">
+        <div className="flex items-center justify-between">
+          <div className="flex flex-col">
+            <span className="text-sm font-medium">{readableTitle}</span>
+            <span className="text-muted-foreground text-xs">
+              Connected from: {connectedSources.join(', ')}
+            </span>
+          </div>
+          <Button
+            size="sm"
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              removeConnectedInput(propName, connectedEdges);
+            }}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderUnconfiguredInput = (propName: string, propSchema: z.core.JSONSchema.JSONSchema) => {
+    const readableTitle = createDisplayName(propName);
+    const description =
+      typeof propSchema.description === 'string' ? String(propSchema.description) : undefined;
+    return (
+      <Button
+        key={propName}
+        className="h-auto w-full justify-start border-dashed px-3 py-3 text-left"
+        size="sm"
+        type="button"
+        variant="outline"
+        onClick={() => {
+          addField(propName, propSchema);
+        }}
+      >
+        <div className="flex flex-col items-start">
+          <span className="text-sm font-medium">{readableTitle}</span>
+          <span className="text-muted-foreground text-xs">Unconfigured. Click to configure.</span>
+          {description === undefined ? null : (
+            <span className="text-muted-foreground text-xs">{description}</span>
+          )}
+        </div>
+      </Button>
+    );
+  };
+
+  const renderedInputs = allInputs.map(([propName, propSchema]) => {
+    if (typeof propSchema !== 'object' || Array.isArray(propSchema)) {
+      return null;
+    }
+    const connectedEdges = incomingEdgesByInput.get(propName) ?? [];
+    if (connectedEdges.length > 0) {
+      return renderConnectedInput(propName, connectedEdges);
+    }
+    if (propName in nodeConfiguration) {
+      return renderField(propName, propSchema);
+    }
+    return renderUnconfiguredInput(propName, propSchema);
+  });
+
+  const hasRenderableInputs = renderedInputs.some((input) => input !== null);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold">Inputs</h3>
+      </div>
+      {allInputs.length === 0 || !hasRenderableInputs ? (
+        <div className="border border-dashed p-4 text-center">
+          <p className="text-muted-foreground text-sm">No inputs available for this node.</p>
+        </div>
+      ) : (
+        <div className="space-y-2">{renderedInputs}</div>
+      )}
+    </div>
+  );
+};

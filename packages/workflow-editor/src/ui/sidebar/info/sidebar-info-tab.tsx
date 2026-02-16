@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useMemo } from 'react';
 
-import { NodeConfigurationSection } from './node-configuration-section';
-import { NodeInputsSection } from './node-inputs-section';
+import { ConfigurationSection } from './configuration-section';
+import { HandlerConfigurationSection } from './handler-configuration-section';
 
 import { useFlow } from '../../flow-context';
 import { useSidebar } from '../sidebar-context';
@@ -31,6 +31,15 @@ export const SidebarInfoTab = () => {
     },
     [setEdges],
   );
+  const configurationFields = useMemo(() => {
+    return nodeSchemaState.resolvedNodeSchema?.configurationFields ?? [];
+  }, [nodeSchemaState.resolvedNodeSchema?.configurationFields]);
+
+  const handlerConfigurationKey = useMemo(() => {
+    return `${selectedNodeData?.id}:${JSON.stringify(selectedNodeData?.data.configuration ?? {})}:${configurationFields
+      .map((field) => field.key)
+      .join('|')}`;
+  }, [configurationFields, selectedNodeData?.data.configuration, selectedNodeData?.id]);
 
   if (selectedNodeData === undefined) {
     return (
@@ -42,17 +51,21 @@ export const SidebarInfoTab = () => {
 
   return (
     <div className="space-y-3">
-      <NodeInputsSection
-        inputsViaEdges={nodeSchemaState.inputsViaEdges}
-        selectedNode={nodeSchemaState.selectedNode}
-        selectedNodeEdges={nodeSchemaState.nodeEdges}
-        onDeleteEdge={deleteEdge}
-      />
-      <NodeConfigurationSection
-        availableConfigurationInputs={nodeSchemaState.inputsNotViaEdges}
+      {configurationFields.length > 0 ? (
+        <HandlerConfigurationSection
+          key={handlerConfigurationKey}
+          fields={configurationFields}
+          nodeData={selectedNodeData}
+          specialFields={specialFields}
+          onNodesChange={onNodesChange}
+        />
+      ) : null}
+      <ConfigurationSection
+        allInputs={nodeSchemaState.allInputs}
         nodeData={selectedNodeData}
-        resolvedNodeSchema={nodeSchemaState.resolvedNodeSchema}
+        nodeEdges={nodeSchemaState.nodeEdges}
         specialFields={specialFields}
+        onDeleteEdge={deleteEdge}
         onNodesChange={onNodesChange}
       />
     </div>
