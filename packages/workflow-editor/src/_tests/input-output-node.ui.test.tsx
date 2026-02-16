@@ -12,6 +12,7 @@ vi.mock('@xyflow/react', async (importOriginal) => {
   return {
     ...actual,
     useNodeId: () => 'test-node-1',
+    useUpdateNodeInternals: () => vi.fn(),
     Handle: ({ children, ...props }: Record<string, unknown>) => (
       <div
         data-handle-type={props.type}

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z, type ZodTypeAny } from 'zod';
 
+import type { JSONSchema } from 'zod/v4/core';
+
 import { isJsonSchemaSubset } from '../core/schema/schema-validator';
 
 const TEST_DESCRIPTION = 'should return $expected when $description';
@@ -255,6 +257,38 @@ describe('isJsonSchemaSubset', () => {
 
     it.each(objectTestCases)(TEST_DESCRIPTION, ({ schemaA, schemaB, expected }) => {
       expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), z.toJSONSchema(schemaB))).toBe(expected);
+    });
+  });
+  describe('object schemas2', () => {
+    const objectTestCases: Array<{
+      schemaA: ZodTypeAny;
+      schemaB: JSONSchema._JSONSchema;
+      expected: boolean;
+      description: string;
+    }> = [
+      {
+        schemaA: z.object({
+          object: z.object({
+            val: z.string(),
+          }),
+        }),
+        schemaB: {
+          type: 'object',
+          properties: {
+            object: {
+              type: 'object',
+            },
+          },
+          required: ['object'],
+          additionalProperties: false,
+        },
+        expected: true,
+        description: 'object with properties vs empty object',
+      },
+    ];
+
+    it.each(objectTestCases)(TEST_DESCRIPTION, ({ schemaA, schemaB, expected }) => {
+      expect(isJsonSchemaSubset(z.toJSONSchema(schemaA), schemaB)).toBe(expected);
     });
   });
 

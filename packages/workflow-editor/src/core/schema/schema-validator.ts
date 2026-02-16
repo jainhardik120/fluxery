@@ -87,6 +87,13 @@ export const isJsonSchemaSubset = (
       return true;
     }
     if (
+      schemaB.properties === undefined &&
+      schemaB.propertyNames === undefined &&
+      schemaB.additionalProperties === undefined
+    ) {
+      return true;
+    }
+    if (
       schemaA.propertyNames !== undefined &&
       schemaB.propertyNames !== undefined &&
       schemaA.additionalProperties !== undefined &&
