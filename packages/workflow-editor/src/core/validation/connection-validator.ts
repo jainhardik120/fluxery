@@ -1,8 +1,8 @@
 import { type Connection } from '@xyflow/react';
-import { z } from 'zod';
 
 import type { Edge, Node, NodeSchemas } from '../../types';
 
+import { createNodeRuntime, getSchemaProperty, type NodeHandlerRegistry } from '../node-runtime';
 import { isJsonSchemaSubset } from '../schema/schema-validator';
 import { isEventHandle } from '../utils';
 
@@ -24,6 +24,7 @@ export const validateConnection = (
   nodes: Node[],
   edges: Edge[],
   nodeSchemas: NodeSchemas,
+  nodeHandlers?: NodeHandlerRegistry,
 ) => {
   if (
     edge.targetHandle === undefined ||
@@ -70,19 +71,26 @@ export const validateConnection = (
   if (sourceNodeType === undefined || targetNodeType === undefined) {
     return false;
   }
-  let sourceNodeSchema = nodeSchemas[sourceNodeType]?.output;
-  let { sourceHandle } = edge;
-  const isEvent = isEventHandle(edge.sourceHandle);
-  if (isEvent.isEvent) {
-    sourceNodeSchema = nodeSchemas[sourceNodeType]?.events?.[isEvent.eventName]?.data;
-    sourceHandle = isEvent.eventHandle;
-  }
-  const targetNodeSchema = nodeSchemas[targetNodeType];
+  const nodeRuntime = createNodeRuntime({
+    nodes,
+    edges,
+    nodeSchemas,
+    nodeHandlers,
+  });
+  const sourceNodeSchema = nodeRuntime.resolveNodeSchema(sourceNode);
+  const targetNodeSchema = nodeRuntime.resolveNodeSchema(targetNode);
   if (sourceNodeSchema === undefined || targetNodeSchema === undefined) {
     return false;
   }
-  const sourceSchema = z.toJSONSchema(sourceNodeSchema).properties?.[sourceHandle];
-  const targetSchema = z.toJSONSchema(targetNodeSchema.input).properties?.[edge.targetHandle];
+  let sourceSchema = getSchemaProperty(sourceNodeSchema.output, edge.sourceHandle);
+  const isEvent = isEventHandle(edge.sourceHandle);
+  if (isEvent.isEvent) {
+    sourceSchema = getSchemaProperty(
+      sourceNodeSchema.events?.[isEvent.eventName]?.data,
+      isEvent.eventHandle,
+    );
+  }
+  const targetSchema = getSchemaProperty(targetNodeSchema.input, edge.targetHandle);
   if (sourceSchema === undefined || targetSchema === undefined) {
     return false;
   }

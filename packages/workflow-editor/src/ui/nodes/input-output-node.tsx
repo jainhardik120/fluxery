@@ -11,6 +11,7 @@ import { LabeledHandle } from './labeled-handle';
 import NodeOutputTooltipContent from './node-output-tooltip-content';
 import { getTypeString } from './node-schema-utils';
 
+import { toObjectSchema, type ResolvedNodeEventSchema } from '../../core/node-runtime';
 import { createDisplayName } from '../../core/utils';
 import { getNodeRunStatus } from '../../inngest-graphql/helpers';
 import { type NodeEvent, NodeRunStatus, type NodeSchema } from '../../types';
@@ -117,17 +118,17 @@ const NodeEventRenderer = ({
   selectedRunId,
 }: {
   eventName: string;
-  eventSchema: NodeEvent;
+  eventSchema: NodeEvent | ResolvedNodeEventSchema;
   selectedRunId?: string;
 }) => {
   const readableEventName = useMemo(() => createDisplayName(eventName), [eventName]);
-  const outputJson = useMemo(() => z.toJSONSchema(eventSchema.data), [eventSchema]);
+  const outputJson = useMemo(() => toObjectSchema(eventSchema.data), [eventSchema]);
   return (
     <div key={eventName} className="flex flex-col gap-4 border-t py-2">
       <p className="text-center text-sm font-semibold">{readableEventName}</p>
       <div className="flex flex-col items-end justify-center gap-4">
-        {Object.entries(outputJson.properties ?? {}).map(([propName]) => {
-          const propSchema = outputJson.properties?.[propName] as JSONSchema | undefined;
+        {Object.entries(outputJson.properties).map(([propName]) => {
+          const propSchema = outputJson.properties[propName] as JSONSchema | undefined;
 
           return (
             <EventOutputHandle
@@ -144,18 +145,39 @@ const NodeEventRenderer = ({
   );
 };
 
-const InputOutputNode = ({
-  nodeSchema: { output, input, events },
-  title,
-}: {
-  nodeSchema: NodeSchema;
-  title: string;
-}) => {
-  const outputJson = useMemo(() => z.toJSONSchema(output), [output]);
-  const inputJson = useMemo(() => z.toJSONSchema(input), [input]);
+const InputOutputNode = ({ nodeSchema, title }: { nodeSchema?: NodeSchema; title: string }) => {
   const { selectedRunId, runData } = useFlow();
   const nodeId = useNodeId();
-  const { allInputs, inputsViaConfiguration } = useNodeSchema({ id: nodeId });
+  const { allInputs, inputsViaConfiguration, resolvedNodeSchema } = useNodeSchema({ id: nodeId });
+  const inputJson = useMemo(() => {
+    if (resolvedNodeSchema !== undefined) {
+      return resolvedNodeSchema.input;
+    }
+    return nodeSchema !== undefined
+      ? (z.toJSONSchema(nodeSchema.input) as JSONSchema)
+      : ({
+          type: 'object',
+          properties: {},
+        } as JSONSchema);
+  }, [nodeSchema, resolvedNodeSchema]);
+
+  const outputJson = useMemo(() => {
+    if (resolvedNodeSchema !== undefined) {
+      return resolvedNodeSchema.output;
+    }
+    return nodeSchema !== undefined
+      ? (z.toJSONSchema(nodeSchema.output) as JSONSchema)
+      : ({
+          type: 'object',
+          properties: {},
+        } as JSONSchema);
+  }, [nodeSchema, resolvedNodeSchema]);
+
+  const events = resolvedNodeSchema?.events ?? nodeSchema?.events;
+  const eventEntries = useMemo(
+    () => Object.entries(events ?? {}) as Array<[string, NodeEvent | ResolvedNodeEventSchema]>,
+    [events],
+  );
 
   const { nodeStatus } = useMemo(() => {
     if (nodeId === null || runData === undefined) {
@@ -252,8 +274,8 @@ const InputOutputNode = ({
                   })}
                 </div>
               </div>
-              {events !== undefined && Object.keys(events).length > 0
-                ? Object.entries(events).map(([eventName, eventSchema]) => (
+              {eventEntries.length > 0
+                ? eventEntries.map(([eventName, eventSchema]) => (
                     <NodeEventRenderer
                       key={eventName}
                       eventName={eventName}

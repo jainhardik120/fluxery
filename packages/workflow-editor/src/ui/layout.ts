@@ -1,9 +1,10 @@
 import dagre from '@dagrejs/dagre';
 import { Position } from '@xyflow/react';
-import { z } from 'zod';
 
 import type { Node, Edge, NodeSchemas } from '../types';
 import type { ELK as ElkInstance } from 'elkjs/lib/elk-api';
+
+import { createNodeRuntime, type NodeHandlerRegistry } from '../core/node-runtime';
 
 const DEFAULT_NODE_WIDTH = 172;
 const DEFAULT_NODE_HEIGHT = 36;
@@ -79,6 +80,8 @@ export interface ElkOptions {
   nodePlacementStrategy?: string;
   /** Node schemas used to derive deterministic, ordered ports */
   nodeSchemas?: NodeSchemas;
+  /** Optional dynamic node handlers used to derive runtime schemas */
+  nodeHandlers?: NodeHandlerRegistry;
 }
 
 export const createElkLayout = (options: ElkOptions = {}): LayoutEngine => {
@@ -88,51 +91,10 @@ export const createElkLayout = (options: ElkOptions = {}): LayoutEngine => {
     layerSpacing = '150',
     nodePlacementStrategy = 'SIMPLE',
     nodeSchemas,
+    nodeHandlers,
   } = options;
 
   const EVENT_HANDLE_SEP = '###';
-
-  /**
-   * Build an ordered list of target and source handle IDs for a node by
-   * reading its schema. The order matches what the UI renders:
-   *   targets: "trigger", then each input property
-   *   sources: each output property, then each event's output properties
-   *
-   * When nodeSchemas is not provided we fall back to deriving ports from
-   * edges (unordered).
-   */
-  const getSchemaHandles = (
-    nodeType: string | undefined,
-  ): { targetHandles: string[]; sourceHandles: string[] } | null => {
-    if (nodeSchemas === undefined || nodeType === undefined) return null;
-    const schema = nodeSchemas[nodeType];
-    if (schema === undefined) return null;
-
-    const inputJson = z.toJSONSchema(schema.input);
-    const outputJson = z.toJSONSchema(schema.output);
-
-    const targetHandles: string[] = [
-      'trigger',
-      ...Object.keys((inputJson.properties as Record<string, unknown> | undefined) ?? {}),
-    ];
-
-    const sourceHandles: string[] = [
-      ...Object.keys((outputJson.properties as Record<string, unknown> | undefined) ?? {}),
-    ];
-
-    if (schema.events !== undefined) {
-      for (const [eventName, eventSchema] of Object.entries(schema.events)) {
-        const eventJson = z.toJSONSchema(eventSchema.data);
-        for (const propName of Object.keys(
-          (eventJson.properties as Record<string, unknown> | undefined) ?? {},
-        )) {
-          sourceHandles.push(`${eventName}${EVENT_HANDLE_SEP}${propName}`);
-        }
-      }
-    }
-
-    return { targetHandles, sourceHandles };
-  };
 
   let elkInstance: ElkInstance | null = null;
 
@@ -147,6 +109,32 @@ export const createElkLayout = (options: ElkOptions = {}): LayoutEngine => {
     layout: async (nodes, edges, direction: LayoutDirection = 'RIGHT') => {
       const elk = await getElk();
       const isHorizontal = direction === 'RIGHT';
+      const nodeRuntime = createNodeRuntime({
+        nodes,
+        edges,
+        nodeSchemas: nodeSchemas ?? {},
+        nodeHandlers,
+      });
+
+      const getSchemaHandles = (
+        node: Node,
+      ): { targetHandles: string[]; sourceHandles: string[] } | null => {
+        const schema = nodeRuntime.resolveNodeSchema(node);
+        if (schema === undefined) {
+          return null;
+        }
+        const targetHandles: string[] = ['trigger', ...Object.keys(schema.input.properties)];
+        const sourceHandles: string[] = [...Object.keys(schema.output.properties)];
+
+        if (schema.events !== undefined) {
+          for (const [eventName, eventSchema] of Object.entries(schema.events)) {
+            for (const propName of Object.keys(eventSchema.data.properties)) {
+              sourceHandles.push(`${eventName}${EVENT_HANDLE_SEP}${propName}`);
+            }
+          }
+        }
+        return { targetHandles, sourceHandles };
+      };
 
       const sourceSide = isHorizontal ? 'EAST' : 'SOUTH';
       const targetSide = isHorizontal ? 'WEST' : 'NORTH';
@@ -184,7 +172,7 @@ export const createElkLayout = (options: ElkOptions = {}): LayoutEngine => {
           'elk.layered.nodePlacement.strategy': nodePlacementStrategy,
         },
         children: nodes.map((node) => {
-          const schemaHandles = getSchemaHandles(node.type);
+          const schemaHandles = getSchemaHandles(node);
 
           let targetPorts: { id: string; properties: Record<string, string> }[];
           let sourcePorts: { id: string; properties: Record<string, string> }[];

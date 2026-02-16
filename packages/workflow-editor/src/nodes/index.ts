@@ -5,3 +5,5 @@ export { ArrayNodeSchemas, ArrayNodeFunctions } from './arrays';
 export { LogicNodeSchemas, LogicNodeFunctions } from './logic';
 export { DateTimeNodeSchemas, DateTimeNodeFunctions } from './datetime';
 export { HttpNodeSchemas, HttpNodeFunctions } from './http';
+export { RunCodeNodeHandler } from './code/run-code-node-handler';
+export { CombineObjectNodeHandler, SpreadObjectNodeHandler } from './object/object-node-handlers';

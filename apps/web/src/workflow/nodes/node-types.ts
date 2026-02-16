@@ -5,6 +5,9 @@ export enum NodeType {
   CurrentDate = 'current-date',
   CustomInput = 'custom-input',
   GenerateTicket = 'generate-ticket',
+  RunCode = 'run-code',
+  SpreadObject = 'spread-object',
+  CombineObject = 'combine-object',
 }
 
 export enum NodeCategory {
@@ -13,4 +16,6 @@ export enum NodeCategory {
   Math = 'math',
   Date = 'date',
   Custom = 'custom',
+  Code = 'code',
+  Object = 'object',
 }

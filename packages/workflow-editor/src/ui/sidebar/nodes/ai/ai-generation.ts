@@ -1,19 +1,38 @@
 import { Output, streamText } from 'ai';
-import { z } from 'zod';
 
 import { GenerateWorkflowSchema } from './schema';
 
 import type { NodeSchemas } from '../../../../types';
 
+import { createNodeRuntime, type NodeHandlerRegistry } from '../../../../core/node-runtime';
 import { jsonSchemaToTypeString } from '../../../../core/schema/json-schema-to-type-string';
 
 const INVALID_AI_ROUTE = 'Invalid AI route parameter';
 
-const generateNodesContext = (nodeSchemas: NodeSchemas) => {
-  return Object.entries(nodeSchemas)
-    .map(([type, schema]) => {
-      const inputJsonSchema = jsonSchemaToTypeString(z.toJSONSchema(schema.input));
-      const outputJsonSchema = jsonSchemaToTypeString(z.toJSONSchema(schema.output));
+const generateNodesContext = (nodeSchemas: NodeSchemas, nodeHandlers?: NodeHandlerRegistry) => {
+  const nodeTypes = Array.from(
+    new Set([...Object.keys(nodeSchemas), ...Object.keys(nodeHandlers ?? {})]),
+  );
+  const previewNodes = nodeTypes.map((type, index) => ({
+    id: `__ai-preview__${index}__${type}`,
+    type,
+    position: { x: 0, y: 0 },
+    data: { configuration: null },
+  }));
+  const nodeRuntime = createNodeRuntime({
+    nodes: previewNodes,
+    edges: [],
+    nodeSchemas,
+    nodeHandlers,
+  });
+  return nodeTypes
+    .map((type, index) => {
+      const schema = nodeRuntime.resolveNodeSchemaById(`__ai-preview__${index}__${type}`);
+      if (schema === undefined) {
+        return null;
+      }
+      const inputJsonSchema = jsonSchemaToTypeString(schema.input);
+      const outputJsonSchema = jsonSchemaToTypeString(schema.output);
 
       let context =
         `Node Type: "${type}"\n` +
@@ -25,7 +44,7 @@ const generateNodesContext = (nodeSchemas: NodeSchemas) => {
       if (schema.events !== undefined) {
         const eventsContext = Object.entries(schema.events)
           .map(([eventName, event]) => {
-            const eventJsonSchema = jsonSchemaToTypeString(z.toJSONSchema(event.data));
+            const eventJsonSchema = jsonSchemaToTypeString(event.data);
             return (
               `    Event: "${eventName}"\n` +
               `      Description: ${event.description}\n` +
@@ -38,6 +57,7 @@ const generateNodesContext = (nodeSchemas: NodeSchemas) => {
 
       return context;
     })
+    .filter((value): value is string => value !== null)
     .join('\n\n---\n\n');
 };
 
@@ -109,12 +129,14 @@ If existing nodes are provided, you can connect to them by using their string id
 export const workflowAIRoutes = ({
   fastModel = 'xai/grok-4.1-fast-reasoning',
   nodeSchemas,
+  nodeHandlers,
 }: {
   fastModel?: string;
   intelligentModel?: string;
   nodeSchemas: NodeSchemas;
+  nodeHandlers?: NodeHandlerRegistry;
 }) => {
-  const nodesContext = generateNodesContext(nodeSchemas);
+  const nodesContext = generateNodesContext(nodeSchemas, nodeHandlers);
   return {
     POST: async (request: Request, { params }: { params: Promise<{ ai: string[] }> }) => {
       const { ai } = await params;

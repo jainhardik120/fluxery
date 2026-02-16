@@ -15,6 +15,9 @@ import { z } from 'zod';
 
 import { type GenerateEdgeSchema, GenerateWorkflowSchema, type GenerateNodeSchema } from './schema';
 
+import type { Node } from '../../../../types';
+
+import { createNodeRuntime } from '../../../../core/node-runtime';
 import { useFlow } from '../../../flow-context';
 
 const DEFAULT_NODE_WIDTH = 300;
@@ -35,6 +38,7 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
   const {
     addNode,
     flow: { onConnect },
+    nodeHandlers,
     nodeSchemas,
   } = useFlow();
   useEffect(() => {
@@ -89,14 +93,29 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
     if (newNodesInObject.length > 0) {
       newNodesInObject.forEach((node) => {
         const nodeSchema = nodeSchemas[node.type];
-        if (nodeSchema === undefined) {
-          return;
-        }
-        const inputSchema = z.toJSONSchema(nodeSchema.input);
+        const inputSchema = (() => {
+          if (nodeSchema !== undefined) {
+            return z.toJSONSchema(nodeSchema.input);
+          }
+          const previewNode: Node = {
+            id: `__ai-preview__${node.index}__${node.type}`,
+            type: node.type,
+            position: { x: 0, y: 0 },
+            data: { configuration: node.configuration },
+          };
+          const runtime = createNodeRuntime({
+            nodes: [previewNode],
+            edges: [],
+            nodeSchemas,
+            nodeHandlers,
+          });
+          return runtime.resolveNodeSchema(previewNode)?.input;
+        })();
         const configuration = Object.entries(node.configuration).reduce<Record<string, unknown>>(
           (acc, [key, value]) => {
-            const property = inputSchema.properties?.[key] as { type?: string } | undefined;
+            const property = inputSchema?.properties?.[key] as { type?: string } | undefined;
             if (property === undefined) {
+              acc[key] = value;
               return acc;
             }
             let parsedValue: unknown = value;
@@ -148,7 +167,7 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
       });
       lastEdgeRef.current = (lastEdgeRef.current ?? -1) + newEdgesInObject.length;
     }
-  }, [object, addNode, onConnect, nodeSchemas]);
+  }, [object, addNode, onConnect, nodeHandlers, nodeSchemas]);
 
   return (
     <Popover>

@@ -6,10 +6,9 @@ import {
   NonRetriableError,
 } from 'inngest';
 
-import { nodes } from './nodes';
-
 import type {
   DependencyInfo,
+  Edge,
   ExecutionContext,
   Node,
   ExecutionResult,
@@ -18,6 +17,13 @@ import type {
   WorkflowData,
 } from '../types';
 
+import {
+  createNodeRuntime,
+  safeParseSchema,
+  type NodeHandlerRegistry,
+  type NodeRuntime,
+  type RuntimeNodeFunctionRegistry,
+} from '../core/node-runtime';
 import { buildNodeEventId, buildNodeInput, isEventHandle } from '../core/utils';
 import { validateWorkflow } from '../core/validation/workflow-validator';
 
@@ -60,8 +66,15 @@ const fetchWorkflow = async (workflowId: string, getWorkflowData: GetWorkflowDat
 const runWorkflowValidation = (
   workflowChart: WorkflowData,
   nodeSchemas: NodeSchemas,
+  nodeHandlers?: NodeHandlerRegistry,
 ): WorkflowValidationResult => {
-  const validationResult = validateWorkflow(workflowChart.nodes, workflowChart.edges, nodeSchemas);
+  const validationResult = validateWorkflow(
+    workflowChart.nodes,
+    workflowChart.edges,
+    nodeSchemas,
+    undefined,
+    nodeHandlers,
+  );
   if (validationResult.valid) {
     return { result: validationResult.dependencyMap, valid: true };
   }
@@ -107,12 +120,11 @@ const buildWaitStepId = (context: ExecutionContext, sourceNodeId: string, target
   return `wait-for-${context.eventId}-${context.workflowId}-${sourceNodeId}-dep-${targetNodeId}`;
 };
 
-const processEventDependencyData = (
+const processEventDependencyData = <Context extends ExecutionContext>(
   eventData: EventPayload | null,
   dep: DependencyInfo,
   eventName: string,
-  workflowNodes: Node[],
-  nodeSchemas: NodeSchemas,
+  nodeRuntime: NodeRuntime<Context>,
   resultMap: Map<string, ExecutionResult>,
 ): void => {
   const nodeEventId = buildNodeEventId(dep.sourceNodeId, eventName);
@@ -126,61 +138,74 @@ const processEventDependencyData = (
     return;
   }
 
-  const sourceNodeType = workflowNodes.find((n) => n.id === dep.sourceNodeId)?.type;
-  if (sourceNodeType === undefined) {
+  const sourceNodeSchema = nodeRuntime.resolveNodeSchemaSourceById(dep.sourceNodeId);
+  if (sourceNodeSchema === undefined) {
     setFailureResult(
       resultMap,
       nodeEventId,
-      `Source node type not found for node ${dep.sourceNodeId}`,
+      `Source node schema not found for node ${dep.sourceNodeId}`,
     );
     return;
   }
 
-  const parsedData = nodeSchemas[sourceNodeType]?.events?.[eventName]?.data.safeParse(
-    eventData.data,
-  );
-  if (parsedData?.success === true) {
+  const eventSchema = sourceNodeSchema.events?.[eventName]?.data;
+  if (eventSchema === undefined) {
+    setFailureResult(
+      resultMap,
+      nodeEventId,
+      `Event schema not found for event ${eventName} from node ${dep.sourceNodeId}`,
+    );
+    return;
+  }
+
+  const parsedData = safeParseSchema(eventSchema, eventData.data);
+  if (parsedData.success) {
     resultMap.set(nodeEventId, { id: nodeEventId, success: true, data: parsedData.data });
   } else {
     setFailureResult(
       resultMap,
       nodeEventId,
-      `Invalid event data for event ${eventName} from node ${dep.sourceNodeId}: ${parsedData?.error.message}`,
+      `Invalid event data for event ${eventName} from node ${dep.sourceNodeId}: ${parsedData.error}`,
     );
   }
 };
 
-const executeNode = async <S extends NodeSchemas, Context extends ExecutionContext>(
+const executeNode = async <Context extends ExecutionContext>(
   node: Node,
   dependencies: DependencyInfo[],
   resultMap: Map<string, ExecutionResult>,
   context: Context,
-  nodeSchemas: S,
-  nodeFunctions: NodeFunctions<S, Context>,
+  nodeRuntime: NodeRuntime<Context>,
   logger: Logger,
 ): Promise<ExecutionResult> => {
   const nodeId = node.id;
-  const nodetype = node.type;
-  if (nodetype === undefined) {
+  const nodeType = node.type;
+  if (nodeType === undefined) {
     throw new NonRetriableError(`Node type is undefined for node ${nodeId}`);
   }
-  const nnodes = nodes(nodeSchemas, nodeFunctions);
-  const nodeDefinition = nnodes[nodetype];
-  if (nodeDefinition === undefined) {
-    throw new NonRetriableError(`Node definition not found for node type ${nodetype}`);
+  const nodeHandler = nodeRuntime.getNodeHandler(nodeType);
+  if (nodeHandler === undefined) {
+    throw new NonRetriableError(`Node handler not found for node type ${nodeType}`);
   }
+  const nodeSchema = nodeRuntime.resolveNodeSchemaSource(node);
+  if (nodeSchema === undefined) {
+    throw new NonRetriableError(`Node schema not found for node type ${nodeType}`);
+  }
+
   const input = buildNodeInput(node, dependencies, resultMap);
-  const validateInput = nodeDefinition.input.safeParse(input);
-  if (!validateInput.success) {
-    throw new NonRetriableError(`Invalid input for node ${nodeId}: ${validateInput.error.message}`);
-  }
   const eventMap = Object.fromEntries(
-    Object.keys(nodeDefinition.events ?? {}).map((event) => {
+    Object.keys(nodeSchema.events ?? {}).map((event) => {
       return [event, generateEventName(context, nodeId, event)];
     }),
   );
-  logger.info(`Executing node ${nodeId} (${nodetype}) with input:`, input);
-  const output = await nodeDefinition.fn(validateInput.data, context, eventMap, logger);
+  logger.info(`Executing node ${nodeId} (${nodeType}) with input:`, input);
+  const output = await nodeHandler.execute({
+    node,
+    input,
+    context,
+    events: eventMap,
+    logger,
+  });
   logger.info(`Node ${nodeId} completed successfully with output:`, output);
   return {
     id: nodeId,
@@ -207,6 +232,9 @@ export const automation = async <S extends NodeSchemas, ExContext>(
   nodeSchemas: S,
   nodeFunctions: NodeFunctions<S, ExContext & ExecutionContext>,
   getWorkflowData: GetWorkflowData,
+  options?: {
+    nodeHandlers?: NodeHandlerRegistry<ExContext & ExecutionContext>;
+  },
 ) => {
   const eventId = event.id;
   if (eventId === undefined) {
@@ -225,8 +253,17 @@ export const automation = async <S extends NodeSchemas, ExContext>(
   const workflowChart = await step.run('get-workflow', () =>
     fetchWorkflow(workflowId, getWorkflowData),
   );
+  const nodeRuntime = createNodeRuntime<ExContext & ExecutionContext>({
+    nodes: workflowChart.nodes as Node[],
+    edges: workflowChart.edges as Edge[],
+    nodeSchemas,
+    nodeFunctions: nodeFunctions as unknown as RuntimeNodeFunctionRegistry<
+      ExContext & ExecutionContext
+    >,
+    nodeHandlers: options?.nodeHandlers,
+  });
   const workflowValidationResult = await step.run('validate-workflow', () =>
-    runWorkflowValidation(workflowChart as WorkflowData, nodeSchemas),
+    runWorkflowValidation(workflowChart as WorkflowData, nodeSchemas, options?.nodeHandlers),
   );
   if (!workflowValidationResult.valid) {
     throw new NonRetriableError(
@@ -263,14 +300,7 @@ export const automation = async <S extends NodeSchemas, ExContext>(
                 timeout: '1y',
               })
               .then((eventData) => {
-                processEventDependencyData(
-                  eventData,
-                  dep,
-                  eventName,
-                  workflowChart.nodes as Node[],
-                  nodeSchemas,
-                  resultMap,
-                );
+                processEventDependencyData(eventData, dep, eventName, nodeRuntime, resultMap);
                 return eventData;
               }),
           ),
@@ -289,15 +319,7 @@ export const automation = async <S extends NodeSchemas, ExContext>(
       }
       try {
         const result = await step.run(`execute-${nodeId}`, () =>
-          executeNode(
-            node,
-            dependencies,
-            resultMap,
-            contextData,
-            nodeSchemas,
-            nodeFunctions,
-            logger,
-          ),
+          executeNode(node, dependencies, resultMap, contextData, nodeRuntime, logger),
         );
         resultMap.set(nodeId, result);
         await step.sendEvent(`emit-completion-${eventId}-${workflowId}-${nodeId}`, {

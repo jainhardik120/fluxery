@@ -28,6 +28,7 @@ import { useThemeFromCookie } from '@/components/theme-setter';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
 import { api, useTRPCMutation, useTRPCQuery } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
+import { nodeHandlers } from '@/workflow/nodes/node-handlers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 import { specialFields } from '@/workflow/nodes/special-fields';
 
@@ -48,7 +49,13 @@ const WorkflowClientComponent = ({
     async (data: WorkflowData) => {
       setSaveStatus('Saving');
       try {
-        const validationResult = validateWorkflow(data.nodes, data.edges, nodeSchemas);
+        const validationResult = validateWorkflow(
+          data.nodes,
+          data.edges,
+          nodeSchemas,
+          undefined,
+          nodeHandlers,
+        );
         if (!validationResult.valid) {
           setSaveStatus({ error: validationResult.errors });
           return;
@@ -154,6 +161,7 @@ const WorkflowClientComponent = ({
   const theme = useThemeFromCookie();
   const apiUtils = api.useUtils();
   const memoizedNodeSchemas = useMemo(() => nodeSchemas, []);
+  const memoizedNodeHandlers = useMemo(() => nodeHandlers, []);
   const queryClient = useQueryClient();
   const staleTimeOpts = {
     staleTime: 100,
@@ -180,6 +188,7 @@ const WorkflowClientComponent = ({
           return apiUtils.flowRuns.getTraceResult.fetch(opts, staleTimeOpts);
         }}
         initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
+        nodeHandlers={memoizedNodeHandlers}
         nodeSchemas={memoizedNodeSchemas}
         queryClient={queryClient}
         selectedRunId={runId}

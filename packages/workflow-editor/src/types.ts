@@ -50,7 +50,7 @@ export type NodeEvent = {
   data: z.ZodObject;
 };
 
-export type CustomNode = 'code';
+export type CustomNode = string;
 
 export type NodeSchema<I extends z.ZodObject = z.ZodObject, O extends z.ZodObject = z.ZodObject> = {
   input: I;

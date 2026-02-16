@@ -25,6 +25,7 @@ import equal from 'fast-deep-equal';
 
 import { createDagreLayout, type LayoutEngine } from './layout';
 
+import type { NodeHandlerRegistry } from '../core/node-runtime';
 import type {
   Node,
   Edge,
@@ -55,6 +56,7 @@ type FlowProps = {
 type ContextProps = {
   workflowId: string;
   nodeSchemas: NodeSchemas;
+  nodeHandlers?: NodeHandlerRegistry;
   specialFields?: SpecialFields;
   selectedRunId?: string;
   setRunId: (runId: string | undefined) => void;
@@ -209,9 +211,9 @@ const FlowContextProviderChild = ({
 
   const isValidConnection = useCallback(
     (edge: Connection | Edge) => {
-      return validateConnection(edge, nodes, edges, rest.nodeSchemas);
+      return validateConnection(edge, nodes, edges, rest.nodeSchemas, rest.nodeHandlers);
     },
-    [edges, nodes, rest.nodeSchemas],
+    [edges, nodes, rest.nodeSchemas, rest.nodeHandlers],
   );
 
   const selectedNode = useMemo(() => {

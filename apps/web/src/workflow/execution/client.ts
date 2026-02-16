@@ -8,6 +8,7 @@ import logger from '@/lib/logger';
 import { getWorkflowData } from './helpers';
 
 import { nodeFns } from '../nodes/node-functions';
+import { nodeHandlers } from '../nodes/node-handlers';
 import { nodeSchemas } from '../nodes/node-schemas';
 
 const devSuffix = env.NODE_ENV === 'development' ? '-dev' : '';
@@ -24,7 +25,9 @@ export const workflowAutomation = inngest.createFunction(
   { id: functionId, retries: 2 },
   { event: eventName },
   async (context) => {
-    return automation(context, nodeSchemas, nodeFns, (id) => getWorkflowData(id, db));
+    return automation(context, nodeSchemas, nodeFns, (id) => getWorkflowData(id, db), {
+      nodeHandlers,
+    });
   },
 );
 
