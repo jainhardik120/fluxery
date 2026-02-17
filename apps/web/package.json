@@ -19,6 +19,7 @@
     "@aws-sdk/client-ses": "^3.990.0",
     "@aws-sdk/s3-request-presigner": "^3.990.0",
     "@better-auth/passkey": "^1.4.18",
+    "@hardik-jain/email-editor": "workspace:*",
     "@hardik-jain/ui": "workspace:*",
     "@hardik-jain/workflow-editor": "workspace:*",
     "@hookform/resolvers": "5.2.2",
