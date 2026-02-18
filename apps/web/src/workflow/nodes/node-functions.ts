@@ -6,45 +6,16 @@ import {
   LogicNodeFunctions,
   DateTimeNodeFunctions,
   HttpNodeFunctions,
+  createWorkflowTriggerNodeFunctions,
 } from '@hardik-jain/workflow-editor';
 import { defineNodeFunctions } from '@hardik-jain/workflow-editor/core/utils';
 
 import type { createCaller } from '@/server/routers';
-import type { WorkflowTriggerContext } from '@/workflow/triggers/types';
 
 import { NodeType } from './node-types';
 
 import type { nodeSchemas } from './node-schemas';
-
-const toTriggerData = (
-  data: Record<string, unknown> | null,
-  fallbackData: Record<string, unknown>,
-): Record<string, unknown> => {
-  if (data === null) {
-    return fallbackData;
-  }
-
-  return data;
-};
-
-const toTriggerOutput = (
-  context: {
-    trigger: WorkflowTriggerContext;
-  },
-  options: {
-    active: boolean;
-    fallbackData: Record<string, unknown>;
-  },
-) => {
-  return {
-    active: options.active,
-    data: options.active ? toTriggerData(context.trigger.data, options.fallbackData) : {},
-    eventName: context.trigger.eventName ?? '',
-    triggerId: context.trigger.id,
-    triggerName: context.trigger.name,
-    triggerType: context.trigger.type,
-  };
-};
+import type { WorkflowTriggerContext } from '@hardik-jain/workflow-editor/triggers';
 
 export const nodeFns = defineNodeFunctions<
   typeof nodeSchemas,
@@ -61,40 +32,11 @@ export const nodeFns = defineNodeFunctions<
   ...LogicNodeFunctions,
   ...DateTimeNodeFunctions,
   ...HttpNodeFunctions,
-  [NodeType.ManualTrigger]: (input, context) => {
-    const active = input.enabled && context.trigger.type === 'manual';
-
-    return toTriggerOutput(context, {
-      active,
-      fallbackData: input.payload,
-    });
-  },
-  [NodeType.CronTrigger]: (input, context) => {
-    const active = input.enabled && context.trigger.type === 'cron';
-
-    return toTriggerOutput(context, {
-      active,
-      fallbackData: input.payload,
-    });
-  },
-  [NodeType.HttpTrigger]: (input, context) => {
-    const active = input.enabled && context.trigger.type === 'http';
-
-    return toTriggerOutput(context, {
-      active,
-      fallbackData: input.payload,
-    });
-  },
-  [NodeType.EventTrigger]: (input, context) => {
-    const eventNameMatches =
-      input.eventName.trim().length === 0 || input.eventName === (context.trigger.eventName ?? '');
-    const active = input.enabled && context.trigger.type === 'event' && eventNameMatches;
-
-    return toTriggerOutput(context, {
-      active,
-      fallbackData: input.payload,
-    });
-  },
+  ...createWorkflowTriggerNodeFunctions<{
+    userId: string;
+    caller: ReturnType<typeof createCaller>;
+    trigger: WorkflowTriggerContext;
+  }>(),
   [NodeType.SumArrayElements]: (input) => {
     const sum = Object.values(input.elements).reduce((acc, v) => acc + v, 0);
     return { sum };

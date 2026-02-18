@@ -28,6 +28,7 @@
     "./ui/flow-editor": "./src/ui/flow-editor.tsx",
     "./core/utils": "./src/core/utils/index.ts",
     "./core/node-runtime": "./src/core/node-runtime.ts",
+    "./triggers": "./src/triggers/index.ts",
     "./styles.css": "./src/styles.css"
   },
   "publishConfig": {
@@ -54,6 +55,10 @@
       "./core/node-runtime": {
         "import": "./dist/core/node-runtime.js",
         "types": "./dist/core/node-runtime.d.ts"
+      },
+      "./triggers": {
+        "import": "./dist/triggers/index.js",
+        "types": "./dist/triggers/index.d.ts"
       },
       "./styles.css": "./dist/styles.css"
     }
