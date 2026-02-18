@@ -1,4 +1,8 @@
 export enum NodeType {
+  CronTrigger = 'trigger-cron',
+  EventTrigger = 'trigger-event',
+  HttpTrigger = 'trigger-http',
+  ManualTrigger = 'trigger-manual',
   SumArrayElements = 'sum-array-elements',
   GreaterThan = 'greater-than',
   SubtractNumbers = 'subtract-numbers',
@@ -11,6 +15,7 @@ export enum NodeType {
 }
 
 export enum NodeCategory {
+  Trigger = 'trigger',
   Aggregation = 'aggregation',
   Condition = 'condition',
   Math = 'math',

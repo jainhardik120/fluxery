@@ -1,13 +1,14 @@
-import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 
-import { db } from '@/db';
-import { flows } from '@/db/schema';
-import { createCaller } from '@/server/routers';
-import { triggerWorkflow } from '@/workflow/execution/client';
+import { runWorkflowFromTrigger } from '@/workflow/triggers/run-workflow';
+import {
+  toWorkflowTriggerContext,
+  workflowTriggerInvocationInputSchema,
+} from '@/workflow/triggers/types';
 
 const inputSchema = z.object({
   id: z.uuid(),
+  trigger: workflowTriggerInvocationInputSchema.optional(),
 });
 
 export const POST = async (req: Request) => {
@@ -15,25 +16,18 @@ export const POST = async (req: Request) => {
   if (input.error !== undefined) {
     return new Response(input.error.message, { status: 400 });
   }
-  const foundWorkflow = await db.select().from(flows).where(eq(flows.id, input.data.id));
-  if (foundWorkflow.length === 0) {
-    return new Response('Workflow not found', { status: 404 });
-  }
-  const trpcCallerHeaders = new Headers();
-  trpcCallerHeaders.set('x-workflow-id', input.data.id);
-  const trpcCaller = createCaller({
-    db: db,
-    headers: trpcCallerHeaders,
-    setHeader: async () => {},
-  });
+
   try {
-    const eventOutput = await triggerWorkflow({
-      workflowId: input.data.id,
-      userId: foundWorkflow[0]?.userId ?? '',
-      caller: trpcCaller,
-    });
+    const eventOutput = await runWorkflowFromTrigger(
+      input.data.id,
+      toWorkflowTriggerContext(input.data.id, input.data.trigger),
+    );
     return Response.json({ success: true, eventId: eventOutput });
   } catch (error) {
+    if (error instanceof Error && error.message === 'Workflow not found') {
+      return new Response('Workflow not found', { status: 404 });
+    }
+
     return Response.json(
       { error: `Failed to trigger workflow : ${(error as Error).message}` },
       { status: 500 },

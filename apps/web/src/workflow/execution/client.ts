@@ -36,5 +36,10 @@ export const triggerWorkflow = async (data: InferContext<typeof nodeFns, typeof 
     name: eventName,
     data: data,
   });
-  return eventData.ids[0];
+  const triggeredEventId = eventData.ids[0];
+  if (triggeredEventId === undefined) {
+    throw new Error('Inngest did not return an event id for workflow trigger');
+  }
+
+  return triggeredEventId;
 };

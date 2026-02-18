@@ -15,6 +15,16 @@ import { z } from 'zod';
 
 import { NodeCategory, NodeType } from './node-types';
 
+const TriggerTypeSchema = z.enum(['cron', 'manual', 'http', 'event']);
+const TriggerOutputSchema = z.object({
+  active: z.boolean(),
+  data: z.record(z.string(), z.unknown()),
+  eventName: z.string(),
+  triggerId: z.string(),
+  triggerName: z.string(),
+  triggerType: TriggerTypeSchema,
+});
+
 export const nodeSchemas = defineNodeSchemaRegistry({
   ...ArithmeticNodeSchemas,
   ...ConditionalNodeSchemas,
@@ -23,6 +33,58 @@ export const nodeSchemas = defineNodeSchemaRegistry({
   ...LogicNodeSchemas,
   ...DateTimeNodeSchemas,
   ...HttpNodeSchemas,
+  [NodeType.ManualTrigger]: defineNodeSchema({
+    input: z.object({
+      enabled: z.boolean().default(true),
+      name: z.string().default('Manual Trigger'),
+      payload: z.record(z.string(), z.unknown()).default({}),
+      payloadSchema: z.record(z.string(), z.unknown()).default({}),
+    }),
+    output: TriggerOutputSchema,
+    category: NodeCategory.Trigger,
+    description:
+      'Entry trigger for manual runs. Emits trigger metadata and payload when the workflow is run manually.',
+  }),
+  [NodeType.CronTrigger]: defineNodeSchema({
+    input: z.object({
+      cronExpression: z.string().default(''),
+      enabled: z.boolean().default(true),
+      name: z.string().default('Cron Trigger'),
+      payload: z.record(z.string(), z.unknown()).default({}),
+      payloadSchema: z.record(z.string(), z.unknown()).default({}),
+    }),
+    output: TriggerOutputSchema,
+    category: NodeCategory.Trigger,
+    description:
+      'Entry trigger for scheduler-based runs. Uses cronExpression to register periodic workflow runs.',
+  }),
+  [NodeType.HttpTrigger]: defineNodeSchema({
+    input: z.object({
+      enabled: z.boolean().default(true),
+      httpKey: z.string().default(''),
+      name: z.string().default('HTTP Trigger'),
+      payload: z.record(z.string(), z.unknown()).default({}),
+      payloadSchema: z.record(z.string(), z.unknown()).default({}),
+    }),
+    output: TriggerOutputSchema,
+    category: NodeCategory.Trigger,
+    description:
+      'Entry trigger invoked via webhook endpoint using httpKey. Emits trigger metadata and request payload.',
+  }),
+  [NodeType.EventTrigger]: defineNodeSchema({
+    input: z.object({
+      enabled: z.boolean().default(true),
+      eventFilter: z.record(z.string(), z.unknown()).default({}),
+      eventName: z.string().default(''),
+      name: z.string().default('Event Trigger'),
+      payload: z.record(z.string(), z.unknown()).default({}),
+      payloadSchema: z.record(z.string(), z.unknown()).default({}),
+    }),
+    output: TriggerOutputSchema,
+    category: NodeCategory.Trigger,
+    description:
+      'Entry trigger invoked by internal app events. eventName identifies the event stream and eventFilter narrows matching.',
+  }),
   [NodeType.SumArrayElements]: defineNodeSchema({
     input: z.object({ elements: z.union([z.record(z.string(), z.number()), z.array(z.number())]) }),
     output: z.object({ sum: z.number() }),
