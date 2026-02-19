@@ -1,6 +1,10 @@
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { validateWorkflow, type WorkflowData } from '@hardik-jain/workflow-editor';
+import {
+  extractFlowTriggersFromWorkflow,
+  formatTriggerExtractionErrors,
+} from '@hardik-jain/workflow-editor/triggers';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -12,10 +16,6 @@ import { createFlowSchema } from '@/types';
 import { getWorkflowData } from '@/workflow/execution/helpers';
 import { nodeHandlers } from '@/workflow/nodes/node-handlers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
-import {
-  extractFlowTriggersFromWorkflow,
-  formatTriggerExtractionErrors,
-} from '@/workflow/triggers/extract';
 import { syncFlowTriggersForWorkflow } from '@/workflow/triggers/sync';
 
 import { createTRPCRouter, protectedProcedure } from '../trpc';

@@ -34,8 +34,6 @@ export type FieldValue =
   | null
   | undefined;
 
-export type FormData = Record<string, FieldValue>;
-
 // ---------------------------------------------------------------------------
 // Utilities
 // ---------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 import { boolean, jsonb, pgEnum, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 
-export const flowTriggerTypeEnum = pgEnum('flow_trigger_type', ['cron', 'manual', 'http', 'event']);
+const flowTriggerTypeEnum = pgEnum('flow_trigger_type', ['cron', 'manual', 'http', 'event']);
 
 export const flows = pgTable('flows', {
   id: uuid('id').primaryKey(),
