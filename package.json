@@ -17,6 +17,7 @@
     "test": "turbo run test",
     "unused": "knip",
     "update:check": "npm-check-updates --deep --errorLevel 2 --reject recharts,html-to-image",
+    "update:apply": "npm-check-updates --deep -u --reject recharts,html-to-image",
     "prepare": "husky",
     "precommit": "lint-staged && pnpm typecheck"
   },
