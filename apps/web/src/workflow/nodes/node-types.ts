@@ -12,6 +12,7 @@ export enum NodeType {
   RunCode = 'run-code',
   SpreadObject = 'spread-object',
   CombineObject = 'combine-object',
+  MergeAny = 'merge-any',
 }
 
 export enum NodeCategory {

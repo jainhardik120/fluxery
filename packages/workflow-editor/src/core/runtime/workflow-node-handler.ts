@@ -1,6 +1,7 @@
 import { parseSchemaOrThrow, toEventSchemaLike } from './schema-utils';
 
 import type {
+  DependencyMode,
   MaybePromise,
   NodeConfigurationField,
   NodeEventSchemaLike,
@@ -35,6 +36,10 @@ export abstract class WorkflowNodeHandler<Context extends ExecutionContext = Exe
     _context: NodeSchemaResolutionContext,
   ): NodeConfigurationField[] | undefined {
     return undefined;
+  }
+
+  getDependencyMode(_context: NodeSchemaResolutionContext): DependencyMode {
+    return 'all';
   }
 
   execute(_args: NodeExecutionArgs<Context>): MaybePromise<NodeOutput> {

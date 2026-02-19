@@ -7,6 +7,7 @@ export type JSONSchemaLike = z.core.JSONSchema._JSONSchema;
 export type JSONSchemaObject = z.core.JSONSchema.JSONSchema;
 export type NodeOutput = Record<string, unknown>;
 export type MaybePromise<T> = Promise<T> | T;
+export type DependencyMode = 'all' | 'any';
 
 export type RuntimeNodeFunction<Context extends ExecutionContext> = (
   input: Record<string, unknown>,
