@@ -4,8 +4,6 @@ import type { NodeRuntime, ResolvedNodeSchema } from '../../core/runtime';
 import type { Edge, ExecutionContext, Node } from '../../types';
 import type { z } from 'zod';
 
-import { useFlow } from '../flow-context';
-
 type InputEntry = [string, z.core.JSONSchema._JSONSchema];
 
 const hasValidConfiguration = (
@@ -114,18 +112,4 @@ export const useNodeSchemaData = ({
       edges,
     });
   }, [id, nodeRuntime, nodes, edges]);
-};
-
-export const useNodeSchema = ({ id }: { id: string | null }) => {
-  const {
-    nodeRuntime,
-    flow: { edges, nodes },
-  } = useFlow();
-
-  return useNodeSchemaData({
-    id,
-    nodeRuntime,
-    nodes,
-    edges,
-  });
 };

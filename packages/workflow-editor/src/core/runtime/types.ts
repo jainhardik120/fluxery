@@ -1,5 +1,11 @@
 import type { WorkflowNodeHandler } from './workflow-node-handler';
-import type { Edge, ExecutionContext, Node, NodeSchemas } from '../../types';
+import type {
+  Edge,
+  ExecutionContext,
+  Node,
+  NodeConfigurationField,
+  NodeSchemas,
+} from '../../types';
 import type { Logger } from 'inngest';
 import type { z } from 'zod';
 
@@ -21,17 +27,6 @@ export type NodeSchemaLike = z.ZodTypeAny | JSONSchemaLike;
 export type NodeEventSchemaLike = {
   description: string;
   data: NodeSchemaLike;
-};
-
-export type NodeConfigurationField = {
-  key: string;
-  label: string;
-  description?: string;
-  placeholder?: string;
-  defaultValue?: unknown;
-  editor?: 'jsonSchemaBuilder' | 'codeEditor';
-  codeEditorInputSchemaField?: string;
-  codeEditorOutputSchemaField?: string;
 };
 
 export type ResolvedObjectSchema = JSONSchemaObject & {

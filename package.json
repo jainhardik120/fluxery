@@ -16,7 +16,7 @@
     "duplicate:check": "jscpd . --pattern \"**/*.{ts,tsx}\" --ignore \"**/node_modules/**,**/.next/**,**/dist/**,**/build/**\"",
     "test": "turbo run test",
     "unused": "knip",
-    "update:check": "npm-check-updates --deep",
+    "update:check": "npm-check-updates --deep --errorLevel 2 --reject recharts,html-to-image",
     "prepare": "husky",
     "precommit": "lint-staged && pnpm typecheck"
   },
@@ -24,12 +24,12 @@
     "@workspace/typescript-config": "workspace:*",
     "husky": "^9.1.7",
     "jscpd": "^4.0.8",
-    "knip": "^5.83.1",
+    "knip": "^5.84.1",
     "lint-staged": "^16.2.7",
-    "npm-check-updates": "^19.3.2",
+    "npm-check-updates": "^19.4.0",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
-    "turbo": "^2.8.8",
+    "turbo": "^2.8.10",
     "typescript": "5.9.3"
   },
   "pnpm": {
@@ -48,7 +48,7 @@
       "msw"
     ]
   },
-  "packageManager": "pnpm@10.29.3",
+  "packageManager": "pnpm@10.30.0",
   "engines": {
     "node": ">=20"
   }

@@ -50,12 +50,24 @@ export type NodeEvent = {
   data: z.ZodObject;
 };
 
+export type NodeConfigurationField = {
+  key: string;
+  label: string;
+  description?: string;
+  placeholder?: string;
+  defaultValue?: unknown;
+  editor?: 'jsonSchemaBuilder' | 'codeEditor' | 'cronBuilder';
+  codeEditorInputSchemaField?: string;
+  codeEditorOutputSchemaField?: string;
+};
+
 export type NodeSchema<I extends z.ZodObject = z.ZodObject, O extends z.ZodObject = z.ZodObject> = {
   input: I;
   output: O;
   category: string;
   description: string;
   events?: Record<string, NodeEvent>;
+  configurationFields?: NodeConfigurationField[];
 };
 
 export type NodeSchemas = Record<string, NodeSchema>;

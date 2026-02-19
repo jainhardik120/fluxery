@@ -245,7 +245,7 @@ const SpecialField = (props: SpecialFieldProps) => {
 // Generic InputField (delegates to the right primitive)
 // ---------------------------------------------------------------------------
 
-export const InputField = ({
+const InputField = ({
   schema,
   value,
   onChange,
@@ -421,50 +421,6 @@ export const RegularField = ({
       {description === undefined ? null : (
         <p className="text-muted-foreground text-xs">{description}</p>
       )}
-    </div>
-  );
-};
-
-export const FieldAddSelector = ({
-  unconfiguredFields,
-  selectedField,
-  onFieldSelect,
-  onFieldAdd,
-}: {
-  unconfiguredFields: [string, z.core.JSONSchema._JSONSchema][];
-  selectedField: string;
-  onFieldSelect: (field: string) => void;
-  onFieldAdd: () => void;
-}) => {
-  if (unconfiguredFields.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className="flex items-center gap-2">
-      <Select value={selectedField} onValueChange={onFieldSelect}>
-        <SelectTrigger className="flex-1">
-          <SelectValue placeholder="Select a field to add..." />
-        </SelectTrigger>
-        <SelectContent>
-          {unconfiguredFields.map(([propName]) => {
-            return (
-              <SelectItem key={propName} value={propName}>
-                {propName}
-              </SelectItem>
-            );
-          })}
-        </SelectContent>
-      </Select>
-      <Button
-        disabled={selectedField.length === 0}
-        type="button"
-        variant="outline"
-        onClick={onFieldAdd}
-      >
-        <Plus className="mr-1 h-4 w-4" />
-        Add Field
-      </Button>
     </div>
   );
 };

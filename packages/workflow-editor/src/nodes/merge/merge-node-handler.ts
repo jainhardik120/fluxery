@@ -4,10 +4,10 @@ import {
   getMergeInputsFromConfig,
 } from './merge-node-utils';
 
+import type { NodeConfigurationField } from '../../types';
 import type { z } from 'zod';
 
 import {
-  type NodeConfigurationField,
   type NodeExecutionArgs,
   type NodeSchemaResolutionContext,
   type ResolvedObjectSchema,

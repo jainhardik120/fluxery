@@ -1,9 +1,9 @@
+import type { NodeConfigurationField } from '../../types';
 import type { z } from 'zod';
 
 import {
   WorkflowNodeHandler,
   toObjectSchema,
-  type NodeConfigurationField,
   type NodeExecutionArgs,
   type NodeSchemaResolutionContext,
   type ResolvedObjectSchema,

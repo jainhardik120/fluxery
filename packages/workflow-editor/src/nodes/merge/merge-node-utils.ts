@@ -39,16 +39,3 @@ export const getMergeInputsFromConfig = (
 export const buildMergeHandleId = (inputId: string, field: string): string => {
   return `${inputId}${MERGE_HANDLE_SEPARATOR}${field}`;
 };
-
-export const parseMergeHandleId = (handleId: string): { inputId: string; field: string } | null => {
-  const parts = handleId.split(MERGE_HANDLE_SEPARATOR);
-  if (parts.length < 2) {
-    return null;
-  }
-  const inputId = parts[0] ?? '';
-  const field = parts.slice(1).join(MERGE_HANDLE_SEPARATOR);
-  if (inputId === '' || field === '') {
-    return null;
-  }
-  return { inputId, field };
-};

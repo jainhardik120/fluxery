@@ -1,9 +1,10 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+'use client';
+
+import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 
 import { Input } from '@hardik-jain/ui/components/input';
 import { ToggleGroup, ToggleGroupItem } from '@hardik-jain/ui/components/toggle-group';
-
-import { getCronText } from '@/lib/cron';
+import cronstrue from 'cronstrue';
 
 interface CronBuilderProps {
   onChange: (cronExpression: string) => void;
@@ -27,6 +28,20 @@ interface ParsedCron {
     custom?: string;
   };
 }
+
+interface CronTextResult {
+  status: boolean;
+  value?: string;
+}
+
+const getCronText = (cronString: string): CronTextResult => {
+  try {
+    const value = cronstrue.toString(cronString.trim());
+    return { status: true, value };
+  } catch {
+    return { status: false };
+  }
+};
 
 const SCHEDULE_TYPES: ScheduleType[] = [
   { value: 'never', label: 'Never' },
@@ -228,7 +243,6 @@ const ScheduleFields = React.memo<ScheduleFieldsProps>(
 
 ScheduleFields.displayName = 'ScheduleFields';
 
-// Month button component with pressed state
 interface MonthButtonProps {
   month: string;
   index: number;
@@ -338,6 +352,7 @@ const WEEKEND_SATURDAY = 6;
 
 export const CronBuilder = ({ onChange, defaultValue, className }: CronBuilderProps) => {
   const defaultSchedule = defaultValue ?? '0 0 * * 0';
+  const onChangeRef = useRef(onChange);
 
   const parseCronExpression = (cronExpr: string): ParsedCron => {
     if (cronExpr === '') {
@@ -466,8 +481,12 @@ export const CronBuilder = ({ onChange, defaultValue, className }: CronBuilderPr
   }, [scheduleType, minutes, hours, daysOfMonth, months, daysOfWeek, custom]);
 
   useEffect(() => {
-    onChange(cronExpression);
-  }, [cronExpression, onChange]);
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    onChangeRef.current(cronExpression);
+  }, [cronExpression]);
 
   const handleMonthToggle = useCallback((monthIndex: number | string) => {
     const monthNum = (typeof monthIndex === 'number' ? monthIndex : parseInt(monthIndex, 10)) + 1;
@@ -597,7 +616,7 @@ export const CronBuilder = ({ onChange, defaultValue, className }: CronBuilderPr
             setShowAllMinutes(!showAllMinutes);
           }}
         >
-          {showAllMinutes ? '−' : '+'}
+          {showAllMinutes ? '-' : '+'}
         </button>
       </div>
       <div className={`grid w-fit gap-1 ${showAllMinutes ? 'grid-cols-12' : 'grid-cols-6'}`}>
@@ -613,7 +632,6 @@ export const CronBuilder = ({ onChange, defaultValue, className }: CronBuilderPr
     </div>
   );
 
-  // Render Cron expression builder UI
   return (
     <div className={`flex flex-grow flex-col ${className ?? ''}`}>
       <div className="flex h-full flex-col gap-3">

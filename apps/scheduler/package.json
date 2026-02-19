@@ -12,8 +12,8 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "bullmq": "^5.63.0",
-    "dotenv": "^17.2.3",
+    "bullmq": "^5.69.3",
+    "dotenv": "^17.3.1",
     "drizzle-orm": "^0.45.1",
     "pg": "^8.18.0",
     "pg-listen": "^1.7.0",
@@ -22,12 +22,12 @@
   },
   "devDependencies": {
     "@types/node": "^25",
-    "@types/pg": "^8.15.5",
+    "@types/pg": "^8.16.0",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "eslint": "^10.0.0",
-    "tsup": "^8.5.0",
-    "tsx": "^4.20.6",
+    "tsup": "^8.5.1",
+    "tsx": "^4.21.0",
     "typescript": "^5"
   }
 }

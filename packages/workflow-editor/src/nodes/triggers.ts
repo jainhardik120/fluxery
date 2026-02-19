@@ -42,7 +42,6 @@ export const WorkflowTriggerNodeSchemas = defineNodeSchemaRegistry({
   }),
   [WorkflowTriggerNodeTypes.Cron]: defineNodeSchema({
     input: z.object({
-      cronExpression: z.string().default(''),
       enabled: z.boolean().default(true),
       name: z.string().default('Cron Trigger'),
       payload: z.record(z.string(), z.unknown()).default({}),
@@ -52,6 +51,15 @@ export const WorkflowTriggerNodeSchemas = defineNodeSchemaRegistry({
     category: TRIGGER_CATEGORY,
     description:
       'Entry trigger for scheduler-based runs. Uses cronExpression to register periodic workflow runs.',
+    configurationFields: [
+      {
+        key: 'cronExpression',
+        label: 'Cron Schedule',
+        description: 'Define the cron schedule for this trigger.',
+        editor: 'cronBuilder',
+        defaultValue: '',
+      },
+    ],
   }),
   [WorkflowTriggerNodeTypes.Http]: defineNodeSchema({
     input: z.object({
