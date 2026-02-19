@@ -4,10 +4,10 @@ import { Position, useNodeId, useUpdateNodeInternals } from '@xyflow/react';
 import { z } from 'zod';
 
 import { LabeledHandle } from './labeled-handle';
-import { getTypeString } from './node-schema-utils';
 import { SchemaNodeShell } from './schema-node-shell';
 
 import { toObjectSchema, type ResolvedNodeEventSchema } from '../../core/runtime';
+import { jsonSchemaToTypeString } from '../../core/schema/json-schema-to-type-string';
 import { createDisplayName } from '../../core/utils';
 import { type NodeEvent, type NodeSchema } from '../../types';
 import { useFlow } from '../flow-context';
@@ -15,24 +15,36 @@ import { useNodeSchemaData } from '../sidebar/use-node-schema';
 
 type JSONSchema = z.core.JSONSchema.JSONSchema;
 
+const DisplayType = ({ schema }: { schema: JSONSchema }) => {
+  const typeStr = useMemo(() => jsonSchemaToTypeString(schema), [schema]);
+  if (typeStr.split('\n').length > 1) {
+    return (
+      <div>
+        <strong>Type:</strong>
+        <pre className="text-xs">
+          <code>{typeStr}</code>
+        </pre>
+      </div>
+    );
+  }
+  return (
+    <p>
+      <strong>Type:</strong> {typeStr}
+    </p>
+  );
+};
+
 const getInputTooltipContent = (
   propSchema: JSONSchema | undefined,
   configuredValue: unknown,
   isConfigured: boolean,
 ): React.ReactElement => {
-  const typeStr = getTypeString(propSchema);
-
   if (isConfigured && configuredValue !== undefined) {
     return (
       <div className="space-y-1">
-        <p>
-          <strong>Type:</strong> {typeStr}
-        </p>
+        <DisplayType schema={propSchema ?? {}} />
         <p>
           <strong>Value:</strong> {JSON.stringify(configuredValue)}
-        </p>
-        <p className="mt-2 text-xs">
-          {`This input is configured via the node's configuration and cannot be connected via edges. To modify this input, please update the node's configuration.`}
         </p>
       </div>
     );
@@ -40,20 +52,15 @@ const getInputTooltipContent = (
 
   return (
     <div>
-      <p>
-        <strong>Type:</strong> {typeStr}
-      </p>
+      <DisplayType schema={propSchema ?? {}} />
     </div>
   );
 };
 
 const getOutputTooltipContent = (propSchema: JSONSchema | undefined): React.ReactElement => {
-  const typeStr = getTypeString(propSchema);
   return (
     <div>
-      <p>
-        <strong>Type:</strong> {typeStr}
-      </p>
+      <DisplayType schema={propSchema ?? {}} />
     </div>
   );
 };
@@ -154,7 +161,7 @@ const InputOutputNode = ({ nodeSchema, title }: { nodeSchema?: NodeSchema; title
     flow: { nodes, edges },
   } = useFlow();
   const nodeId = useNodeId();
-  const { allInputs, inputsViaConfiguration, resolvedNodeSchema } = useNodeSchemaData({
+  const { allInputs, inputsViaConfiguration, resolvedNodeSchema, config } = useNodeSchemaData({
     id: nodeId,
     edges,
     nodeRuntime,
@@ -200,7 +207,7 @@ const InputOutputNode = ({ nodeSchema, title }: { nodeSchema?: NodeSchema; title
               ([configName]) => configName === propName,
             );
             const isConfigured = configuredEntry !== undefined;
-            const configuredValue = configuredEntry?.[1];
+            const configuredValue = config[propName];
 
             return (
               <InputOutputHandle

@@ -12,9 +12,9 @@ export enum NodeType {
 }
 
 export enum NodeCategory {
-  Aggregation = 'aggregation',
-  Condition = 'condition',
-  Math = 'math',
-  Date = 'date',
-  Custom = 'custom',
+  Aggregation = 'Array Operations',
+  Condition = 'Conditionals',
+  Math = 'Arithmetic',
+  Date = 'Date & Time',
+  Custom = 'Custom',
 }

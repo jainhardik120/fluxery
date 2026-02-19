@@ -90,6 +90,7 @@ export const resolveNodeSchemaState = ({
     inputsViaConfiguration,
     inputsAvailableForConfiguration,
     inputsNotViaEdges,
+    config: nodeData?.data.configuration ?? {},
   };
 };
 
