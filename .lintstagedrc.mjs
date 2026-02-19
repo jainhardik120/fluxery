@@ -35,8 +35,14 @@ export default {
     const workflowEditorFiles = stripWorkspacePrefix(repoFiles, 'packages/workflow-editor');
 
     return [
-      makeCommand('pnpm --filter web exec eslint --max-warnings=0 --no-warn-ignored --fix', webFiles),
-      makeCommand('pnpm --filter @hardik-jain/ui exec eslint --max-warnings=0 --no-warn-ignored --fix', uiFiles),
+      makeCommand(
+        'pnpm --filter web exec eslint --max-warnings=0 --no-warn-ignored --fix',
+        webFiles,
+      ),
+      makeCommand(
+        'pnpm --filter @hardik-jain/ui exec eslint --max-warnings=0 --no-warn-ignored --fix',
+        uiFiles,
+      ),
       makeCommand(
         'pnpm --filter @hardik-jain/workflow-editor exec eslint --max-warnings=0 --no-warn-ignored --fix',
         workflowEditorFiles,

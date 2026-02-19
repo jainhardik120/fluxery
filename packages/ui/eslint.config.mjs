@@ -6,7 +6,7 @@ import { config } from '@workspace/eslint-config/react-internal';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const eslintConfig =  [
+const eslintConfig = [
   ...config,
   {
     languageOptions: {
@@ -17,12 +17,7 @@ const eslintConfig =  [
     },
   },
   {
-    ignores: [
-      'dist/',
-      'postcss.config.mjs',
-      'eslint.config.mjs',
-      'tsup.config.ts',
-    ],
+    ignores: ['dist/', 'postcss.config.mjs', 'eslint.config.mjs', 'tsup.config.ts'],
   },
 ];
 
