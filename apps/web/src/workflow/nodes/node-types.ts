@@ -8,12 +8,13 @@ export enum NodeType {
   RunCode = 'run-code',
   SpreadObject = 'spread-object',
   CombineObject = 'combine-object',
+  MergeAny = 'merge-any',
 }
 
 export enum NodeCategory {
-  Aggregation = 'aggregation',
-  Condition = 'condition',
-  Math = 'math',
-  Date = 'date',
-  Custom = 'custom',
+  Aggregation = 'Array Operations',
+  Condition = 'Conditionals',
+  Math = 'Arithmetic',
+  Date = 'Date & Time',
+  Custom = 'Custom',
 }

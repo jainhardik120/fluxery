@@ -32,7 +32,13 @@ const eslintConfig = [
     },
   },
   {
-    ignores: ['postcss.config.mjs', 'eslint.config.mjs', 'tsup.config.ts', 'coverage/**', 'dist/**'],
+    ignores: [
+      'postcss.config.mjs',
+      'eslint.config.mjs',
+      'tsup.config.ts',
+      'coverage/**',
+      'dist/**',
+    ],
   },
   {
     files: ['**/*.test.ts', '**/*.test.tsx'],

@@ -1,7 +1,7 @@
-@import "tailwindcss";
-@source "./**/*.{ts,tsx}";
+@import 'tailwindcss';
+@source './**/*.{ts,tsx}';
 
-@import "@xyflow/react/dist/style.css";
+@import '@xyflow/react/dist/style.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -136,4 +136,8 @@
 
 .react-flow__node.selected .base-node {
   @apply border-muted-foreground shadow-lg;
+}
+
+.react-flow__edges {
+  z-index: 4;
 }

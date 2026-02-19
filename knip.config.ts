@@ -1,22 +1,14 @@
 import type { KnipConfig } from 'knip';
 
 const config: KnipConfig = {
-  ignoreDependencies: ['eslint-*', '@types/*', 'postcss'],
-  ignore: ['**/node_modules/**', '**/.next/**', '**/dist/**', '**/build/**', '**/*.d.ts'],
+  ignoreDependencies: ['eslint-*', '@types/*'],
   drizzle: false,
   workspaces: {
     'apps/web': {
       entry: ['src/db/schema.ts', 'src/scripts/**/*.ts'],
       project: ['src/**/*.{ts,tsx}'],
-      ignore: [
-        '.next/**',
-        'drizzle/**',
-        '**/*.d.ts',
-        'next-env.d.ts',
-        'drizzle.config.ts',
-        'knip.config.ts',
-      ],
       ignoreBinaries: ['email'],
+      ignoreDependencies: ['@tailwindcss/postcss'],
     },
     'packages/ui': {
       entry: ['src/components/**/*.tsx', 'src/lib/**/*.ts', 'src/hooks/**/*.ts'],
@@ -27,18 +19,11 @@ const config: KnipConfig = {
         'next-themes',
         'react-hook-form',
       ],
-      ignore: ['src/styles/globals.css', 'tsup.config.ts'],
     },
     'packages/workflow-editor': {
       project: ['src/**/*.{ts,tsx}'],
       ignoreDependencies: ['@ai-sdk/react', '@monaco-editor/react', 'ai', 'monaco-editor'],
-      ignoreUnresolved: [/^\.\/\*\*\/\*\.\{ts,tsx\}$/],
-      ignore: [
-        'codegen.ts',
-        'src/inngest-graphql/graphql.ts',
-        'src/inngest-graphql/queries.graphql.ts',
-        'tsup.config.ts',
-      ],
+      ignore: ['src/inngest-graphql/graphql.ts', 'src/inngest-graphql/queries.graphql.ts'],
     },
     'packages/eslint-config': {
       entry: ['*.js'],

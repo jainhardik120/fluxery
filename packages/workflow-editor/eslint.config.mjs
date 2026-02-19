@@ -17,7 +17,14 @@ const eslintConfig = [
     },
   },
   {
-    ignores: ['postcss.config.mjs', 'eslint.config.mjs', 'tsup.config.ts', 'src/inngest-graphql/graphql.ts', 'coverage/**', 'dist/**'],
+    ignores: [
+      'postcss.config.mjs',
+      'eslint.config.mjs',
+      'tsup.config.ts',
+      'src/inngest-graphql/graphql.ts',
+      'coverage/**',
+      'dist/**',
+    ],
   },
   {
     files: ['**/*.test.ts'],

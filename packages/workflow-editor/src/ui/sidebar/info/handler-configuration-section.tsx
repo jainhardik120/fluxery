@@ -14,13 +14,10 @@ import { Label } from '@hardik-jain/ui/components/label';
 import { Settings } from 'lucide-react';
 import { type z } from 'zod';
 
-import type { Node } from '../../../types';
+import type { Node, NodeConfigurationField } from '../../../types';
 
-import {
-  toObjectSchema,
-  type NodeConfigurationField,
-  type NodeSchemaLike,
-} from '../../../core/runtime';
+import { toObjectSchema, type NodeSchemaLike } from '../../../core/runtime';
+import { CronBuilder } from '../../cron-builder';
 import { useFlow } from '../../flow-context';
 import { JsonSchemaBuilder } from '../../json-schema-builder';
 import { WorkflowCodeEditor } from '../../workflow-code-editor';
@@ -184,6 +181,22 @@ export const HandlerConfigurationSection = ({
         </div>
       );
     }
+    if (field.editor === 'cronBuilder') {
+      return (
+        <div key={field.key} className="space-y-2 border p-3">
+          <Label className="text-xs font-semibold">{field.label}</Label>
+          {field.description === undefined ? null : (
+            <p className="text-muted-foreground text-xs">{field.description}</p>
+          )}
+          <CronBuilder
+            defaultValue={typeof value === 'string' ? value : ''}
+            onChange={(nextCron) => {
+              onChange(field.key, nextCron);
+            }}
+          />
+        </div>
+      );
+    }
     return null;
   };
 
@@ -216,9 +229,7 @@ export const HandlerConfigurationSection = ({
       <DialogContent className="max-h-[85vh] max-w-4xl overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>Advanced Node Settings</DialogTitle>
-          <DialogDescription>
-            Configure code and JSON schema fields for this node.
-          </DialogDescription>
+          <DialogDescription>Configure advanced fields for this node.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           {fields.map((field) =>

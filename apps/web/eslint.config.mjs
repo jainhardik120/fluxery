@@ -17,13 +17,7 @@ const eslintConfig = [
     },
   },
   {
-    ignores: [
-      '.next/**',
-      'out/**',
-      'build/**',
-      'next-env.d.ts',
-      'postcss.config.mjs',
-    ],
+    ignores: ['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'postcss.config.mjs'],
   },
 ];
 

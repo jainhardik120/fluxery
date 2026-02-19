@@ -41,7 +41,7 @@ const WorkflowClientComponent = ({
   workflowId: string;
   flowData: RouterOutput['flow']['getFlowData'];
 }) => {
-  const getUploadUrlMutation = useTRPCMutation((api) => api.flow.getUploadUrl.mutationOptions());
+  const saveFlowMutation = useTRPCMutation((api) => api.flow.saveFlow.mutationOptions());
   const [runId, setRunId] = useState<string | undefined>(undefined);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('Saved');
 
@@ -60,24 +60,16 @@ const WorkflowClientComponent = ({
           setSaveStatus({ error: validationResult.errors });
           return;
         }
-        const { uploadUrl } = await getUploadUrlMutation.mutateAsync({ workflowId });
-        const response = await fetch(uploadUrl, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(data),
+        await saveFlowMutation.mutateAsync({
+          workflowData: data,
+          workflowId,
         });
-
-        if (!response.ok) {
-          throw new Error('Failed to upload workflow data');
-        }
         setSaveStatus('Saved');
       } catch (error) {
         setSaveStatus({ error: [(error as Error).message] });
       }
     },
-    [workflowId, getUploadUrlMutation],
+    [workflowId, saveFlowMutation],
   );
 
   const DEBOUNCE_DELAY = 2000;

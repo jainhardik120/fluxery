@@ -42,6 +42,7 @@ export default defineConfig([
       index: 'src/index.ts',
       'core/utils': 'src/core/utils/index.ts',
       'core/node-runtime': 'src/core/node-runtime.ts',
+      'triggers/index': 'src/triggers/index.ts',
     },
     clean: true,
   },

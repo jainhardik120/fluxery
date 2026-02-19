@@ -116,8 +116,19 @@ const setFailureResult = (
   resultMap.set(id, { id, success: false, error });
 };
 
-const buildWaitStepId = (context: ExecutionContext, sourceNodeId: string, targetNodeId: string) => {
-  return `wait-for-${context.eventId}-${context.workflowId}-${sourceNodeId}-dep-${targetNodeId}`;
+const DEPENDENCY_FAILURE_REASON = 'Dependency failure';
+
+const buildWaitStepId = (
+  context: ExecutionContext,
+  sourceNodeId: string,
+  targetNodeId: string,
+  suffix?: string,
+) => {
+  const base = `wait-for-${context.eventId}-${context.workflowId}-${sourceNodeId}-dep-${targetNodeId}`;
+  if (suffix !== undefined && suffix !== '') {
+    return `${base}-${suffix}`;
+  }
+  return base;
 };
 
 const processEventDependencyData = <Context extends ExecutionContext>(
@@ -273,53 +284,195 @@ export const automation = async <S extends NodeSchemas, ExContext>(
 
   const dependencyMap = workflowValidationResult.result;
   const resultMap = new Map<string, ExecutionResult>();
+  const nodes = workflowChart.nodes as Node[];
+  const edges = workflowChart.edges as Edge[];
+
+  const getDependencyModeForNode = (node: Node) => {
+    const handler = nodeRuntime.getNodeHandler(node.type);
+    if (handler === undefined) {
+      return 'all';
+    }
+    return handler.getDependencyMode({
+      node,
+      nodes,
+      edges,
+      nodeSchemas,
+      resolveNodeSchema: nodeRuntime.resolveNodeSchemaById,
+      resolveNodeSchemaSource: nodeRuntime.resolveNodeSchemaSourceById,
+    });
+  };
+
+  type AnyDependencyWaitResult =
+    | { kind: 'source'; sourceNodeId: string; eventData: EventPayload | null }
+    | { kind: 'merge'; sourceNodeId: string };
+
+  const waitForAnyDependency = async (node: Node, dependencies: DependencyInfo[]) => {
+    const dependencyGroups = new Map<string, DependencyInfo[]>();
+    for (const dep of dependencies) {
+      const entries = dependencyGroups.get(dep.sourceNodeId) ?? [];
+      entries.push(dep);
+      dependencyGroups.set(dep.sourceNodeId, entries);
+    }
+
+    const sourceNodeIds = Array.from(dependencyGroups.keys());
+    if (sourceNodeIds.length === 0) {
+      return null;
+    }
+
+    const mergeEventName = generateEventName(contextData, node.id, 'merge-any');
+    const waiters = new Map<string, Promise<AnyDependencyWaitResult>>();
+
+    for (const sourceNodeId of sourceNodeIds) {
+      const waitForSource = step
+        .waitForEvent(buildWaitStepId(contextData, sourceNodeId, node.id, 'completion'), {
+          event: generateEventName(contextData, sourceNodeId),
+          timeout: '1y',
+        })
+        .then((eventData) => ({
+          kind: 'source' as const,
+          sourceNodeId,
+          eventData,
+        }));
+      const waitForMerge = step
+        .waitForEvent(buildWaitStepId(contextData, sourceNodeId, node.id, 'merge'), {
+          event: mergeEventName,
+          timeout: '1y',
+        })
+        .then(() => ({
+          kind: 'merge' as const,
+          sourceNodeId,
+        }));
+
+      waiters.set(sourceNodeId, Promise.race([waitForSource, waitForMerge]));
+    }
+
+    const pendingSources = new Set(sourceNodeIds);
+    while (pendingSources.size > 0) {
+      const pendingWaiters = Array.from(pendingSources)
+        .map((sourceNodeId) => waiters.get(sourceNodeId))
+        .filter((waiter): waiter is Promise<AnyDependencyWaitResult> => waiter !== undefined);
+      if (pendingWaiters.length === 0) {
+        break;
+      }
+      const next = await Promise.race(pendingWaiters);
+      pendingSources.delete(next.sourceNodeId);
+
+      if (next.kind === 'merge') {
+        return null;
+      }
+
+      if (next.eventData === null) {
+        continue;
+      }
+
+      const depsForSource = dependencyGroups.get(next.sourceNodeId) ?? [];
+      const eventDeps = depsForSource.flatMap((dep) => {
+        const event = isEventHandle(dep.sourceHandle);
+        return event.isEvent ? [{ dep, eventName: event.eventName }] : [];
+      });
+
+      await Promise.all(
+        eventDeps.map(({ dep, eventName }) =>
+          step
+            .waitForEvent(
+              buildWaitStepId(contextData, dep.sourceNodeId, node.id, `event-${eventName}`),
+              {
+                event: generateEventName(contextData, dep.sourceNodeId, eventName),
+                timeout: '1y',
+              },
+            )
+            .then((eventData) => {
+              processEventDependencyData(eventData, dep, eventName, nodeRuntime, resultMap);
+              return eventData;
+            }),
+        ),
+      );
+
+      const hasDependencyFailure = depsForSource.some((dep) =>
+        checkDependencyFailure(dep, resultMap),
+      );
+      if (!hasDependencyFailure) {
+        await step.sendEvent(`emit-merge-${eventId}-${workflowId}-${node.id}`, {
+          name: mergeEventName,
+          data: { sourceNodeId: next.sourceNodeId },
+        });
+        return next.sourceNodeId;
+      }
+    }
+
+    return null;
+  };
+
   await Promise.all(
     workflowChart.nodes.map(async (node) => {
       const nodeId = node.id;
       const dependencies = dependencyMap[nodeId] ?? [];
+      const dependencyMode = getDependencyModeForNode(node);
+      let executionDependencies = dependencies;
+
       if (dependencies.length > 0) {
-        await Promise.all(
-          dependencies.map((dep) =>
-            step.waitForEvent(buildWaitStepId(contextData, dep.sourceNodeId, nodeId), {
-              event: generateEventName(contextData, dep.sourceNodeId),
-              timeout: '1y',
-            }),
-          ),
-        );
+        if (dependencyMode === 'any') {
+          const winnerSourceId = await waitForAnyDependency(node, dependencies);
+          if (winnerSourceId === null) {
+            setFailureResult(resultMap, nodeId, DEPENDENCY_FAILURE_REASON);
+            await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
+              name: generateEventName(contextData, nodeId),
+              data: { reason: DEPENDENCY_FAILURE_REASON },
+            });
+            return;
+          }
+          executionDependencies = dependencies.filter((dep) => dep.sourceNodeId === winnerSourceId);
+        } else {
+          await Promise.all(
+            dependencies.map((dep) =>
+              step.waitForEvent(
+                buildWaitStepId(contextData, dep.sourceNodeId, nodeId, 'completion'),
+                {
+                  event: generateEventName(contextData, dep.sourceNodeId),
+                  timeout: '1y',
+                },
+              ),
+            ),
+          );
 
-        const eventDeps = dependencies.flatMap((dep) => {
-          const event = isEventHandle(dep.sourceHandle);
-          return event.isEvent ? [{ dep, eventName: event.eventName }] : [];
-        });
-
-        await Promise.all(
-          eventDeps.map(({ dep, eventName }) =>
-            step
-              .waitForEvent(buildWaitStepId(contextData, dep.sourceNodeId, nodeId), {
-                event: generateEventName(contextData, dep.sourceNodeId, eventName),
-                timeout: '1y',
-              })
-              .then((eventData) => {
-                processEventDependencyData(eventData, dep, eventName, nodeRuntime, resultMap);
-                return eventData;
-              }),
-          ),
-        );
-        const hasDependencyFailure = dependencies.some((dep) =>
-          checkDependencyFailure(dep, resultMap),
-        );
-        if (hasDependencyFailure) {
-          setFailureResult(resultMap, nodeId, 'Dependency failure');
-          await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
-            name: generateEventName(contextData, nodeId),
-            data: { reason: 'Dependency failure' },
+          const eventDeps = dependencies.flatMap((dep) => {
+            const event = isEventHandle(dep.sourceHandle);
+            return event.isEvent ? [{ dep, eventName: event.eventName }] : [];
           });
-          return;
+
+          await Promise.all(
+            eventDeps.map(({ dep, eventName }) =>
+              step
+                .waitForEvent(
+                  buildWaitStepId(contextData, dep.sourceNodeId, nodeId, `event-${eventName}`),
+                  {
+                    event: generateEventName(contextData, dep.sourceNodeId, eventName),
+                    timeout: '1y',
+                  },
+                )
+                .then((eventData) => {
+                  processEventDependencyData(eventData, dep, eventName, nodeRuntime, resultMap);
+                  return eventData;
+                }),
+            ),
+          );
+          const hasDependencyFailure = dependencies.some((dep) =>
+            checkDependencyFailure(dep, resultMap),
+          );
+          if (hasDependencyFailure) {
+            setFailureResult(resultMap, nodeId, DEPENDENCY_FAILURE_REASON);
+            await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
+              name: generateEventName(contextData, nodeId),
+              data: { reason: DEPENDENCY_FAILURE_REASON },
+            });
+            return;
+          }
         }
       }
+
       try {
         const result = await step.run(`execute-${nodeId}`, () =>
-          executeNode(node, dependencies, resultMap, contextData, nodeRuntime, logger),
+          executeNode(node, executionDependencies, resultMap, contextData, nodeRuntime, logger),
         );
         resultMap.set(nodeId, result);
         await step.sendEvent(`emit-completion-${eventId}-${workflowId}-${nodeId}`, {

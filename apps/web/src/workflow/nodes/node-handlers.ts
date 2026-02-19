@@ -1,5 +1,6 @@
 import {
   CombineObjectNodeHandler,
+  MergeAnyNodeHandler,
   RunCodeNodeHandler,
   SpreadObjectNodeHandler,
   type NodeHandlerRegistry,
@@ -11,4 +12,5 @@ export const nodeHandlers = {
   [NodeType.RunCode]: new RunCodeNodeHandler(),
   [NodeType.SpreadObject]: new SpreadObjectNodeHandler(),
   [NodeType.CombineObject]: new CombineObjectNodeHandler(),
+  [NodeType.MergeAny]: new MergeAnyNodeHandler(),
 } as const satisfies NodeHandlerRegistry;

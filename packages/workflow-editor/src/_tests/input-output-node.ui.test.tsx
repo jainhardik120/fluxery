@@ -92,6 +92,7 @@ describe('InputOutputNode', () => {
           ['b', { type: 'number' }],
         ],
         inputsViaConfiguration: [],
+        config: {},
       });
 
       render(<InputOutputNode nodeSchema={schema} title="Add" />);
@@ -111,6 +112,7 @@ describe('InputOutputNode', () => {
           ['b', { type: 'number' }],
         ],
         inputsViaConfiguration: [],
+        config: {},
       });
 
       render(<InputOutputNode nodeSchema={schema} title="Add" />);
@@ -129,6 +131,7 @@ describe('InputOutputNode', () => {
       mockUseNodeSchema.mockReturnValue({
         allInputs: [['value', { type: 'string' }]],
         inputsViaConfiguration: [],
+        config: {},
       });
 
       render(<InputOutputNode nodeSchema={schema} title="Divide" />);
@@ -143,6 +146,7 @@ describe('InputOutputNode', () => {
       mockUseNodeSchema.mockReturnValue({
         allInputs: [],
         inputsViaConfiguration: [],
+        config: {},
       });
 
       render(<InputOutputNode nodeSchema={schema} title="Constant" />);
@@ -162,6 +166,7 @@ describe('InputOutputNode', () => {
       mockUseNodeSchema.mockReturnValue({
         allInputs: [['value', { type: 'string' }]],
         inputsViaConfiguration: [],
+        config: {},
       });
 
       render(<InputOutputNode nodeSchema={schema} title="Sink" />);
@@ -184,6 +189,7 @@ describe('InputOutputNode', () => {
           ['method', { type: 'string' }],
         ],
         inputsViaConfiguration: [['method', 'GET']],
+        config: { method: 'GET' },
       });
 
       render(<InputOutputNode nodeSchema={schema} title="HTTP Request" />);
@@ -207,6 +213,7 @@ describe('InputOutputNode', () => {
           ['lastName', { type: 'string' }],
         ],
         inputsViaConfiguration: [],
+        config: {},
       });
 
       render(<InputOutputNode nodeSchema={schema} title="Concat Names" />);
@@ -235,6 +242,7 @@ describe('InputOutputNode', () => {
       mockUseNodeSchema.mockReturnValue({
         allInputs: [['value', { type: 'string' }]],
         inputsViaConfiguration: [],
+        config: {},
       });
 
       render(<InputOutputNode nodeSchema={schema} title="Processing" />);
@@ -252,6 +260,7 @@ describe('InputOutputNode', () => {
       mockUseNodeSchema.mockReturnValue({
         allInputs: [['a', { type: 'number' }]],
         inputsViaConfiguration: [],
+        config: {},
       });
 
       const { container } = render(<InputOutputNode nodeSchema={schema} title="Simple" />);
@@ -269,6 +278,7 @@ describe('InputOutputNode', () => {
       mockUseNodeSchema.mockReturnValue({
         allInputs: [['a', { type: 'number' }]],
         inputsViaConfiguration: [],
+        config: {},
       });
 
       const { container } = render(<InputOutputNode nodeSchema={schema} title="Test" />);

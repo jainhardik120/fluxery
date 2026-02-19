@@ -26,6 +26,7 @@ const getStaticSchemaSource = (
     input: nodeSchema.input,
     output: nodeSchema.output,
     events: toEventSchemaLike(nodeSchema.events),
+    configurationFields: nodeSchema.configurationFields,
     category: nodeSchema.category,
     description: nodeSchema.description,
   };
@@ -130,7 +131,8 @@ export const createNodeRuntime = <Context extends ExecutionContext = ExecutionCo
           fallback?.output ??
           EMPTY_OBJECT_SCHEMA) as NodeSchemaLike,
         events: handler?.getEvents(context) ?? fallback?.events,
-        configurationFields: handler?.getConfigurationFields(context),
+        configurationFields:
+          handler?.getConfigurationFields(context) ?? fallback?.configurationFields,
         category: handler?.getCategory(context) ?? fallback?.category ?? 'custom',
         description: handler?.getDescription(context) ?? fallback?.description ?? '',
       };
