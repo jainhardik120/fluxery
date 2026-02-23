@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 
 import { Button } from '@hardik-jain/ui/components/button';
-import { validateWorkflow, type WorkflowData } from '@hardik-jain/workflow-editor';
+import { validateWorkflow, type WorkflowId, type WorkflowData } from '@hardik-jain/workflow-editor';
 import { FlowContextProvider } from '@hardik-jain/workflow-editor/ui';
 import {
   AutoLayoutButton,
@@ -38,14 +38,14 @@ const WorkflowClientComponent = ({
   workflowId,
   flowData,
 }: {
-  workflowId: string;
+  workflowId: WorkflowId;
   flowData: RouterOutput['flow']['getFlowData'];
 }) => {
   const saveFlowMutation = useTRPCMutation((api) => api.flow.saveFlow.mutationOptions());
   const [runId, setRunId] = useState<string | undefined>(undefined);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('Saved');
 
-  const saveToS3 = useCallback(
+  const saveWorkflow = useCallback(
     async (data: WorkflowData) => {
       setSaveStatus('Saving');
       try {
@@ -74,7 +74,7 @@ const WorkflowClientComponent = ({
 
   const DEBOUNCE_DELAY = 2000;
   const debouncedSave = useDebouncedCallback((data: WorkflowData) => {
-    void saveToS3(data);
+    void saveWorkflow(data);
   }, DEBOUNCE_DELAY);
 
   const onDataChange = useCallback(
