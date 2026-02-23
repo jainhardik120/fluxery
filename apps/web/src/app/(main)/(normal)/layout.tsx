@@ -9,7 +9,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
     <HeaderPortalProvider>
       <div className="relative flex w-full flex-col">
         <Header />
-        <div className="flex flex-1 flex-col">{children}</div>
+        <div className="flex flex-1 flex-col p-4">{children}</div>
       </div>
     </HeaderPortalProvider>
   );

@@ -1,22 +1,13 @@
-import Link from 'next/link';
+import { HydrateClient, prefetch } from '@/server/server';
 
-import { fetchQuery } from '@/server/server';
-
-import CreateFlowDialog from '../create-flow-dialog';
+import Table from './table';
 
 const HomePage = async () => {
-  const flows = await fetchQuery((trpc) => trpc.flow.listFlows.queryOptions());
+  prefetch((trpc) => trpc.flow.listFlows.queryOptions());
   return (
-    <div>
-      <CreateFlowDialog />
-      <div>
-        {flows.map((flow) => (
-          <Link key={flow.id} href={`/workflow/${flow.id}`}>
-            {flow.title}
-          </Link>
-        ))}
-      </div>
-    </div>
+    <HydrateClient>
+      <Table />
+    </HydrateClient>
   );
 };
 

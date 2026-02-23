@@ -38,7 +38,7 @@ export const DataTable = <TData extends object>({
   return (
     <div className={cn('flex w-full flex-col gap-2.5 overflow-auto', className)} {...props}>
       {children}
-      <div className={cn('overflow-hidden', showBorder && 'rounded-md border')}>
+      <div className={cn('overflow-hidden', showBorder && 'border')}>
         <Sortable
           getItemValue={(item) => getItemValue(item.original)}
           value={rows}

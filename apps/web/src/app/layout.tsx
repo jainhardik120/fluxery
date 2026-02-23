@@ -9,6 +9,8 @@ import { ThemeProvider } from '@/components/theme-provider';
 import ThemeSetter from '@/components/theme-setter';
 import { TRPCReactProvider } from '@/server/react';
 
+import type { Metadata } from 'next';
+
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-sans' });
 
 const geistSans = Geist({
@@ -21,6 +23,10 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+export const metadata: Metadata = {
+  title: 'Flow Editor',
+  description: 'Durable workflow editor using Inngest',
+};
 export default function RootLayout({
   children,
 }: Readonly<{

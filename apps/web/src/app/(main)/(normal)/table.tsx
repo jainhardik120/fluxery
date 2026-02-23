@@ -1,0 +1,47 @@
+'use client';
+
+import Link from 'next/link';
+
+import { DataTable } from '@hardik-jain/ui/components/data-table/data-table';
+import { DataTableToolbar } from '@hardik-jain/ui/components/data-table/data-table-toolbar';
+import { useDataTable } from '@hardik-jain/ui/hooks/use-data-table';
+
+import { useTRPCQuery } from '@/server/react';
+
+import CreateFlowDialog from '../create-flow-dialog';
+
+const Table = () => {
+  const { data = [] } = useTRPCQuery((trpc) => trpc.flow.listFlows.queryOptions());
+  const { table } = useDataTable({
+    data: data,
+    columns: [
+      {
+        accessorKey: 'title',
+        header: 'Title',
+        cell: ({ row }) => {
+          const { title } = row.original;
+          const { id } = row.original;
+          return <Link href={`/workflow/${id}`}>{title}</Link>;
+        },
+      },
+      {
+        accessorKey: 'createdAt',
+        header: 'Created At',
+      },
+      {
+        accessorKey: 'updatedAt',
+        header: 'Updated At',
+      },
+    ],
+    pageCount: 1,
+    shallow: false,
+  });
+  return (
+    <DataTable getItemValue={(item) => item.id} table={table}>
+      <DataTableToolbar table={table}>
+        <CreateFlowDialog />
+      </DataTableToolbar>
+    </DataTable>
+  );
+};
+export default Table;
