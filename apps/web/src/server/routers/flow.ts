@@ -68,16 +68,20 @@ export const flowRouter = createTRPCRouter({
     return flow[0];
   }),
   listFlows: protectedProcedure.query(({ ctx }) => {
-    return ctx.db.select().from(flows).where(eq(flows.userId, ctx.user.id));
+    return ctx.db.query.flows.findMany({
+      where: {
+        userId: ctx.user.id,
+      },
+    });
   }),
-  getFlowData: protectedProcedure.input(z.string()).query(({ ctx, input }) => {
+  getFlowData: protectedProcedure.input(z.string().brand('workflowId')).query(({ ctx, input }) => {
     return getWorkflowData(input, ctx.db);
   }),
   saveFlow: protectedProcedure
     .input(
       z.object({
         workflowData: workflowDataInputSchema,
-        workflowId: z.uuid(),
+        workflowId: z.string().brand('workflowId'),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -134,7 +138,7 @@ export const flowRouter = createTRPCRouter({
   getUploadUrl: protectedProcedure
     .input(
       z.object({
-        workflowId: z.uuid(),
+        workflowId: z.string().brand('workflowId'),
       }),
     )
     .mutation(async ({ ctx, input }) => {

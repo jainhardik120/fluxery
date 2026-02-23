@@ -8,6 +8,8 @@ import {
   type WorkflowTriggerType,
 } from './types';
 
+import type { TriggerId, WorkflowId } from '../types';
+
 import { WorkflowTriggerNodeTypes } from '../nodes/triggers';
 
 interface WorkflowChartInput {
@@ -88,8 +90,8 @@ const resolveTriggerType = (
   return triggerTypeByNodeType[nodeType.toLowerCase()] ?? null;
 };
 
-const toTriggerId = (flowId: string, nodeId: string): string => {
-  return `${flowId}:${nodeId}`;
+const toTriggerId = (flowId: WorkflowId, nodeId: string): TriggerId => {
+  return `${flowId}:${nodeId}` as TriggerId;
 };
 
 const defaultTriggerName = (type: WorkflowTriggerType): string => {
@@ -110,7 +112,7 @@ const resolveHttpKeyHash = (configuration: Record<string, unknown>): string | nu
 };
 
 export const extractFlowTriggersFromWorkflow = (
-  flowId: string,
+  flowId: WorkflowId,
   workflowData: WorkflowChartInput,
 ): {
   errors: TriggerExtractionError[];

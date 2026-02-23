@@ -10,11 +10,13 @@ import {
   type WorkflowTriggerContext,
 } from './types';
 
+import type { WorkflowId } from '../types';
+
 const SHA256_DIGEST = 'sha256';
 const WORKFLOW_NOT_FOUND = 'Workflow not found';
 
 const manualRouteInputSchema = z.object({
-  id: z.uuid(),
+  id: z.string().brand('workflowId'),
   trigger: workflowTriggerInvocationInputSchema.optional(),
 });
 
@@ -104,7 +106,7 @@ const defaultIsWorkflowNotFoundError = (error: unknown): boolean => {
 };
 
 export type WorkflowTriggerRunCallback = (
-  workflowId: string,
+  workflowId: WorkflowId,
   trigger: WorkflowTriggerContext,
 ) => Promise<string>;
 

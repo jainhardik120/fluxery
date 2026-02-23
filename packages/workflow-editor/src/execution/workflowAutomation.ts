@@ -15,6 +15,7 @@ import type {
   NodeFunctions,
   NodeSchemas,
   WorkflowData,
+  WorkflowId,
 } from '../types';
 
 import {
@@ -38,7 +39,7 @@ type WorkflowValidationFailure = {
 };
 
 type WorkflowValidationResult = WorkflowValidationSuccess | WorkflowValidationFailure;
-type GetWorkflowData = (id: string) => Promise<{ workflowChart: WorkflowData | null }>;
+type GetWorkflowData = (id: WorkflowId) => Promise<{ workflowChart: WorkflowData | null }>;
 
 const encodeEventName = (eventName: string) => {
   return Buffer.from(eventName, 'utf-8').toString('base64');
@@ -49,7 +50,7 @@ const generateEventName = (context: ExecutionContext, ...parts: string[]) => {
   return encodeEventName(base);
 };
 
-const fetchWorkflow = async (workflowId: string, getWorkflowData: GetWorkflowData) => {
+const fetchWorkflow = async (workflowId: WorkflowId, getWorkflowData: GetWorkflowData) => {
   try {
     const { workflowChart } = await getWorkflowData(workflowId);
     if (workflowChart === null) {
@@ -254,7 +255,7 @@ export const automation = async <S extends NodeSchemas, ExContext>(
   const executionTimestamp = event.ts !== undefined ? new Date(event.ts) : new Date();
   const contextData: ExecutionContext & ExContext = {
     ...(event.data as {
-      workflowId: string;
+      workflowId: WorkflowId;
     } & ExContext),
     runId,
     eventId,

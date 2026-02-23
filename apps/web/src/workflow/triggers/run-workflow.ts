@@ -5,12 +5,13 @@ import { flows } from '@/db/schema';
 import { createCaller } from '@/server/routers';
 import { triggerWorkflow } from '@/workflow/execution/client';
 
+import type { WorkflowId } from '@hardik-jain/workflow-editor';
 import type { WorkflowTriggerContext } from '@hardik-jain/workflow-editor/triggers';
 
 const WORKFLOW_NOT_FOUND = 'Workflow not found';
 
 export const runWorkflowFromTrigger = async (
-  workflowId: string,
+  workflowId: WorkflowId,
   trigger: WorkflowTriggerContext,
 ): Promise<string> => {
   const foundWorkflow = await db.select().from(flows).where(eq(flows.id, workflowId)).limit(1);

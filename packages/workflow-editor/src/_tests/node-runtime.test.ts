@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import type { Node } from '../types';
+import type { Node, WorkflowId } from '../types';
 
 import {
   BasicInputOutputNodeHandler,
@@ -122,7 +122,7 @@ describe('node-runtime', () => {
         node: createNode('n1', 'basic'),
         input: { value: 12 },
         context: {
-          workflowId: 'w1',
+          workflowId: 'w1' as WorkflowId,
           runId: 'r1',
           eventId: 'e1',
           invokeTimestamp: new Date(),

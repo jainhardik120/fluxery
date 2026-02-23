@@ -12,8 +12,10 @@ import {
 
 import { user } from './auth-schema';
 
+import type { TriggerId, WorkflowId } from '@hardik-jain/workflow-editor';
+
 export const flows = pgTable('flows', {
-  id: uuid('id').defaultRandom().primaryKey(),
+  id: uuid('id').defaultRandom().primaryKey().$type<WorkflowId>(),
   userId: text('user_id')
     .references(() => user.id, { onDelete: 'cascade' })
     .notNull(),
@@ -30,10 +32,11 @@ export const flowTriggerTypeEnum = pgEnum('flow_trigger_type', ['cron', 'manual'
 export const flowTriggers = pgTable(
   'flow_triggers',
   {
-    id: text('id').primaryKey(),
+    id: text('id').primaryKey().$type<TriggerId>(),
     flowId: uuid('flow_id')
       .references(() => flows.id, { onDelete: 'cascade' })
-      .notNull(),
+      .notNull()
+      .$type<WorkflowId>(),
     type: flowTriggerTypeEnum('type').notNull(),
     name: text('name').notNull(),
     enabled: boolean('enabled').default(true).notNull(),

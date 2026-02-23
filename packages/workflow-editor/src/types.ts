@@ -3,7 +3,7 @@ import { type Node as XYNode, type Edge as XYEdge } from '@xyflow/react';
 import type { GetRunQuery } from './inngest-graphql/graphql';
 import type { getRuns } from './inngest-graphql/helpers';
 import type { Logger } from 'inngest';
-import type { z } from 'zod';
+import type { $brand, z } from 'zod';
 
 export type Node = XYNode<{
   configuration?: Record<string, unknown> | undefined | null;
@@ -84,7 +84,7 @@ export type NodeEventEmitters<E extends Record<string, NodeEvent> | undefined> =
   E extends Record<string, NodeEvent> ? { [EventName in keyof E]: string } : Record<string, never>;
 
 export type ExecutionContext = {
-  workflowId: string;
+  workflowId: WorkflowId;
   runId: string;
   eventId: string;
   invokeTimestamp: Date;
@@ -133,3 +133,8 @@ export type NodeRunDetails = {
   failureErrorStack?: string | null;
   output?: unknown;
 };
+
+type Brand<T, B extends string> = T & $brand<B>;
+
+export type WorkflowId = Brand<string, 'workflowId'>;
+export type TriggerId = Brand<string, 'triggerId'>;

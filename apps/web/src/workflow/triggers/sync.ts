@@ -7,9 +7,11 @@ import { and, eq, notInArray } from 'drizzle-orm';
 import type { Database } from '@/db';
 import { flowTriggers } from '@/db/schema';
 
+import type { WorkflowId } from '@hardik-jain/workflow-editor';
+
 export const syncFlowTriggersForWorkflow = async (
   db: Database,
-  flowId: string,
+  flowId: WorkflowId,
   triggers: WorkflowTriggerRecord[],
 ): Promise<void> => {
   await db.transaction(async (tx) => {

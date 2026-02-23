@@ -1,11 +1,13 @@
-export interface WorkflowTriggerSyncCallbacks<TriggerInsert extends { id: string }> {
-  clearWorkflowTriggers: (workflowId: string) => Promise<void>;
-  deleteWorkflowTriggersNotIn: (workflowId: string, triggerIds: string[]) => Promise<void>;
+import type { TriggerId, WorkflowId } from '../types';
+
+export interface WorkflowTriggerSyncCallbacks<TriggerInsert extends { id: TriggerId }> {
+  clearWorkflowTriggers: (workflowId: WorkflowId) => Promise<void>;
+  deleteWorkflowTriggersNotIn: (workflowId: WorkflowId, triggerIds: TriggerId[]) => Promise<void>;
   upsertWorkflowTrigger: (trigger: TriggerInsert) => Promise<void>;
 }
 
-export const syncWorkflowTriggersWithCallbacks = async <TriggerInsert extends { id: string }>(
-  flowId: string,
+export const syncWorkflowTriggersWithCallbacks = async <TriggerInsert extends { id: TriggerId }>(
+  flowId: WorkflowId,
   triggers: TriggerInsert[],
   callbacks: WorkflowTriggerSyncCallbacks<TriggerInsert>,
 ): Promise<void> => {

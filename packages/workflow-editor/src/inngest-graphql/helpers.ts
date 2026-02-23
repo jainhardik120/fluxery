@@ -22,12 +22,12 @@ import {
 
 import type { GraphQLClient } from 'graphql-request';
 
-import { type NodeRunDetails, NodeRunStatus } from '../types';
+import { type NodeRunDetails, NodeRunStatus, type WorkflowId } from '../types';
 
 const parseDateSafe = (dateString: unknown) =>
   z.coerce.date().nullable().catch(null).parse(dateString);
 
-export const getRuns = async (client: GraphQLClient, startTime: Date, workflowId: string) => {
+export const getRuns = async (client: GraphQLClient, startTime: Date, workflowId: WorkflowId) => {
   const variables: GetRunsQueryVariables = {
     appIDs: null,
     startTime: startTime.toISOString(),

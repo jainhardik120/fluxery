@@ -6,6 +6,8 @@ import { Pool } from 'pg';
 import { env } from '@/lib/env';
 import logger from '@/lib/logger';
 
+import { relations } from './relations';
+
 const pool = new Pool({
   connectionString: env.DATABASE_URL,
   max: 20,
@@ -28,6 +30,7 @@ export const db = drizzle({
       });
     },
   },
+  relations,
 });
 
 instrumentDrizzleClient(db, { dbSystem: 'postgresql' });

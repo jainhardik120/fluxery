@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { TriggerId, WorkflowId } from '../types';
+
 export const workflowTriggerTypeSchema = z.enum(['cron', 'manual', 'http', 'event']);
 
 export type WorkflowTriggerType = z.infer<typeof workflowTriggerTypeSchema>;
@@ -29,9 +31,9 @@ export type WorkflowTriggerRecord = {
   enabled: boolean;
   eventFilter: Record<string, unknown> | null;
   eventName: string | null;
-  flowId: string;
+  flowId: WorkflowId;
   httpKeyHash: string | null;
-  id: string;
+  id: TriggerId;
   name: string;
   payload: Record<string, unknown> | null;
   payloadSchema: Record<string, unknown> | null;
@@ -40,7 +42,7 @@ export type WorkflowTriggerRecord = {
 };
 
 export type HttpWorkflowTriggerLookup = {
-  flowId: string;
+  flowId: WorkflowId;
   id: string;
   name: string;
   payload: Record<string, unknown> | null;
@@ -49,7 +51,7 @@ export type HttpWorkflowTriggerLookup = {
 
 export type EventWorkflowTriggerLookup = {
   eventFilter: Record<string, unknown> | null;
-  flowId: string;
+  flowId: WorkflowId;
   id: string;
   name: string;
   payload: Record<string, unknown> | null;

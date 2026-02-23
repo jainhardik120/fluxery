@@ -1,12 +1,10 @@
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import { eq, and } from 'drizzle-orm';
 
 import type { Database } from '@/db';
-import { flows } from '@/db/schema';
 import { config } from '@/lib/aws-config';
 import { env } from '@/lib/env';
 
-import type { WorkflowData } from '@hardik-jain/workflow-editor';
+import type { WorkflowData, WorkflowId } from '@hardik-jain/workflow-editor';
 
 const WORKFLOW_NOT_FOUND = 'Workflow not found';
 
@@ -37,15 +35,12 @@ const downloadFromS3 = async (key: string): Promise<string | null> => {
   }
 };
 
-export const getWorkflowData = async (workflowId: string, db: Database) => {
-  const existingWorkflows = await db
-    .select()
-    .from(flows)
-    .where(and(eq(flows.id, workflowId)));
-  if (existingWorkflows.length === 0) {
-    throw new Error(WORKFLOW_NOT_FOUND);
-  }
-  const existingWorkflow = existingWorkflows[0];
+export const getWorkflowData = async (workflowId: WorkflowId, db: Database) => {
+  const existingWorkflow = await db.query.flows.findFirst({
+    where: {
+      id: { eq: workflowId },
+    },
+  });
   if (existingWorkflow === undefined) {
     throw new Error(WORKFLOW_NOT_FOUND);
   }

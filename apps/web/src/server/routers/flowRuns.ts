@@ -16,7 +16,7 @@ export const flowRunRouter = createTRPCRouter({
     .input(
       z.object({
         startTime: z.date(),
-        workflowId: z.string(),
+        workflowId: z.string().brand('workflowId'),
       }),
     )
     .query(({ input }) => {
