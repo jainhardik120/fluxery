@@ -3,10 +3,9 @@ import { describe, expect, it } from 'vitest';
 import httpTestWorkflow from './test-workflows/http-test-workflow.json';
 import testWorkflow from './test-workflows/test-workflow.json';
 
-import type { Edge, Node } from '../types';
-
 import { validateWorkflow } from '../core/validation/workflow-validator';
 import { ConditionalNodeSchemas, DateTimeNodeSchemas, HttpNodeSchemas } from '../nodes';
+import { TriggerHandle, type Edge, type Node } from '../types';
 
 const makeNode = (id: string, type: string, config: Record<string, unknown> = {}): Node => ({
   id,
@@ -138,7 +137,10 @@ describe('workflow-validator', () => {
         makeNode('b', 'greaterThan', { b: 0 }),
         makeNode('c', 'getInvokeTime'),
       ];
-      const edges = [makeEdge('a', 'status', 'b', 'a'), makeEdge('b', 'result', 'c', 'trigger')];
+      const edges = [
+        makeEdge('a', 'status', 'b', 'a'),
+        makeEdge('b', 'result', 'c', TriggerHandle),
+      ];
       const result = validateWorkflow(nodes, edges, nodeSchemas, asyncNodeTypes);
       if (result.valid) {
         expect(result.asyncDependencyMap['a']).toEqual([]);
@@ -158,8 +160,8 @@ describe('workflow-validator', () => {
       ];
       const edges = [
         makeEdge('a', 'status', 'b', 'a'),
-        makeEdge('b', 'result', 'c', 'trigger'),
-        makeEdge('c', 'status', 'd', 'trigger'),
+        makeEdge('b', 'result', 'c', TriggerHandle),
+        makeEdge('c', 'status', 'd', TriggerHandle),
       ];
       const result = validateWorkflow(nodes, edges, nodeSchemas, asyncNodeTypes);
       if (result.valid) {
@@ -179,7 +181,10 @@ describe('workflow-validator', () => {
         makeNode('b', 'httpRequest', { url: EXAMPLE_URL }),
         makeNode('c', 'greaterThan', { b: 0 }),
       ];
-      const edges = [makeEdge('a', 'status', 'c', 'a'), makeEdge('b', 'status', 'c', 'trigger')];
+      const edges = [
+        makeEdge('a', 'status', 'c', 'a'),
+        makeEdge('b', 'status', 'c', TriggerHandle),
+      ];
       const result = validateWorkflow(nodes, edges, nodeSchemas, asyncNodeTypes);
       if (result.valid) {
         expect(result.asyncDependencyMap['a']).toEqual([]);
@@ -197,8 +202,8 @@ describe('workflow-validator', () => {
         makeNode('c', 'httpRequest', { url: EXAMPLE_URL }),
       ];
       const edges = [
-        makeEdge('a', 'status', 'b', 'trigger'),
-        makeEdge('b', 'status', 'c', 'trigger'),
+        makeEdge('a', 'status', 'b', TriggerHandle),
+        makeEdge('b', 'status', 'c', TriggerHandle),
       ];
       const result = validateWorkflow(nodes, edges, nodeSchemas, asyncNodeTypes);
       if (result.valid) {
@@ -235,8 +240,8 @@ describe('workflow-validator', () => {
       const edges = [
         makeEdge('a', 'status', 'b', 'a'),
         makeEdge('a', 'status', 'c', 'a'),
-        makeEdge('b', 'result', 'd', 'trigger'),
-        makeEdge('c', 'result', 'd', 'trigger'),
+        makeEdge('b', 'result', 'd', TriggerHandle),
+        makeEdge('c', 'result', 'd', TriggerHandle),
       ];
       const result = validateWorkflow(nodes, edges, nodeSchemas, asyncNodeTypes);
       if (result.valid) {
@@ -259,9 +264,9 @@ describe('workflow-validator', () => {
       ];
       const edges = [
         makeEdge('a', 'status', 'b', 'a'),
-        makeEdge('a', 'status', 'c', 'trigger'),
-        makeEdge('b', 'result', 'd', 'trigger'),
-        makeEdge('c', 'status', 'd', 'trigger'),
+        makeEdge('a', 'status', 'c', TriggerHandle),
+        makeEdge('b', 'result', 'd', TriggerHandle),
+        makeEdge('c', 'status', 'd', TriggerHandle),
       ];
       const result = validateWorkflow(nodes, edges, nodeSchemas, asyncNodeTypes);
       if (result.valid) {
@@ -278,7 +283,7 @@ describe('workflow-validator', () => {
       ];
       const edges = [
         makeEdge('a', 'timestamp', 'c', 'a'),
-        makeEdge('b', 'timestamp', 'c', 'trigger'),
+        makeEdge('b', 'timestamp', 'c', TriggerHandle),
       ];
       const result = validateWorkflow(nodes, edges, nodeSchemas, asyncNodeTypes);
       if (result.valid) {
@@ -307,7 +312,7 @@ describe('workflow-validator', () => {
         makeNode('a', 'httpRequest', { url: EXAMPLE_URL }),
         makeNode('b', 'httpRequest', { url: EXAMPLE_URL }),
       ];
-      const edges = [makeEdge('a', 'status', 'b', 'trigger')];
+      const edges = [makeEdge('a', 'status', 'b', TriggerHandle)];
       const result = validateWorkflow(nodes, edges, nodeSchemas, new Set());
       expect(result.valid).toBe(true);
       if (result.valid) {

@@ -1,13 +1,11 @@
 import { memo } from 'react';
 
 import InputOutputNode from './input-output-node';
-import MergeNode from './merge-node';
 
 import type { NodeSchema, NodeSchemas } from '../../types';
 
 import { createNodeRuntime, type NodeHandlerRegistry } from '../../core/runtime';
 import { createDisplayName } from '../../core/utils';
-import { MERGE_NODE_TYPE } from '../../nodes';
 
 const makeNodeComponent = (type: string, nodeSchema?: NodeSchema) => {
   const title = createDisplayName(type);
@@ -20,14 +18,18 @@ const makeNodeComponent = (type: string, nodeSchema?: NodeSchema) => {
 };
 
 const getKnownNodeTypes = (nodeSchemas: NodeSchemas, nodeHandlers?: NodeHandlerRegistry) => {
-  return Array.from(new Set([...Object.keys(nodeSchemas), ...Object.keys(nodeHandlers ?? {})]));
+  return Array.from([...Object.keys(nodeSchemas), ...Object.keys(nodeHandlers ?? {})]);
 };
 
 export const nodeTypes = (nodeSchemas: NodeSchemas, nodeHandlers?: NodeHandlerRegistry) =>
   Object.fromEntries(
     getKnownNodeTypes(nodeSchemas, nodeHandlers).map((type) => {
-      if (type === MERGE_NODE_TYPE) {
-        return [type, MergeNode];
+      if (
+        nodeHandlers !== undefined &&
+        Object.keys(nodeHandlers).includes(type) &&
+        nodeHandlers[type]?.getRenderer !== undefined
+      ) {
+        return [type, nodeHandlers[type].getRenderer()];
       }
       return [type, makeNodeComponent(type, nodeSchemas[type])];
     }),

@@ -26,20 +26,21 @@ import equal from 'fast-deep-equal';
 import { getLayoutEngine, type LayoutEngine } from './layout';
 import { serializeWorkflowData } from './workflow-data-utils';
 
-import type {
-  Node,
-  Edge,
-  WorkflowData,
-  WorkflowRun,
-  WorkflowRunData,
-  NodeSchemas,
-  SpecialFields,
-  NodeRunDetails,
-  ExecutionContext,
-} from '../types';
-
 import { type NodeRuntime, createNodeRuntime, type NodeHandlerRegistry } from '../core/runtime';
 import { validateConnection } from '../core/validation/connection-validator';
+import {
+  type Node,
+  type Edge,
+  type WorkflowData,
+  type WorkflowRun,
+  type WorkflowRunData,
+  type NodeSchemas,
+  type SpecialFields,
+  type NodeRunDetails,
+  type ExecutionContext,
+  TriggerHandle,
+  ConditionalEdgeType,
+} from '../types';
 
 const defaultLayoutEngine = getLayoutEngine('dagre');
 
@@ -162,7 +163,7 @@ const FlowContextProviderChild = ({
 
   const onConnect = useCallback(
     (params: Connection) => {
-      const edgeType = params.targetHandle === 'trigger' ? 'conditionalEdge' : undefined;
+      const edgeType = params.targetHandle === TriggerHandle ? ConditionalEdgeType : undefined;
       const newEdgeId = crypto.randomUUID();
       setEdges((eds) => addEdge({ ...params, type: edgeType, animated: true, id: newEdgeId }, eds));
       return newEdgeId;

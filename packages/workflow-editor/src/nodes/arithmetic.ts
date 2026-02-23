@@ -2,73 +2,50 @@ import { z } from 'zod';
 
 import { defineNodeFunctions, defineNodeSchema, defineNodeSchemaRegistry } from '../core/utils';
 
+const defineBasicDualOperatorOperationNodeSchema = (description: string) =>
+  defineNodeSchema({
+    input: z.object({ a: z.number(), b: z.number() }),
+    output: z.object({ result: z.number() }),
+    category: 'Arithmetic',
+    description,
+  });
+
+const defineBasicSingleOperatorOperationNodeSchema = (description: string) =>
+  defineNodeSchema({
+    input: z.object({ value: z.number() }),
+    output: z.object({ result: z.number() }),
+    category: 'Arithmetic',
+    description,
+  });
+
 export const ArithmeticNodeSchemas = defineNodeSchemaRegistry({
-  add: defineNodeSchema({
-    input: z.object({ a: z.number(), b: z.number() }),
-    output: z.object({ result: z.number() }),
-    category: 'Arithmetic',
-    description: 'Adds two numbers',
-  }),
-  subtract: defineNodeSchema({
-    input: z.object({ a: z.number(), b: z.number() }),
-    output: z.object({ result: z.number() }),
-    category: 'Arithmetic',
-    description: 'Subtracts the second number from the first',
-  }),
-  multiply: defineNodeSchema({
-    input: z.object({ a: z.number(), b: z.number() }),
-    output: z.object({ result: z.number() }),
-    category: 'Arithmetic',
-    description: 'Multiplies two numbers',
-  }),
-  divide: defineNodeSchema({
-    input: z.object({ a: z.number(), b: z.number() }),
-    output: z.object({ result: z.number() }),
-    category: 'Arithmetic',
-    description: 'Divides the first number by the second',
-  }),
-  modulo: defineNodeSchema({
-    input: z.object({ a: z.number(), b: z.number() }),
-    output: z.object({ result: z.number() }),
-    category: 'Arithmetic',
-    description: 'Returns the remainder of dividing the first number by the second',
-  }),
+  add: defineBasicDualOperatorOperationNodeSchema('Adds two numbers'),
+  subtract: defineBasicDualOperatorOperationNodeSchema(
+    'Subtracts the second number from the first',
+  ),
+  multiply: defineBasicDualOperatorOperationNodeSchema('Multiplies two numbers'),
+  divide: defineBasicDualOperatorOperationNodeSchema('Divides the first number by the second'),
+  modulo: defineBasicDualOperatorOperationNodeSchema(
+    'Returns the remainder of dividing the first number by the second',
+  ),
   power: defineNodeSchema({
     input: z.object({ base: z.number(), exponent: z.number() }),
     output: z.object({ result: z.number() }),
     category: 'Arithmetic',
     description: 'Raises the base to the power of the exponent',
   }),
-  squareRoot: defineNodeSchema({
-    input: z.object({ value: z.number() }),
-    output: z.object({ result: z.number() }),
-    category: 'Arithmetic',
-    description: 'Calculates the square root of a number',
-  }),
-  absolute: defineNodeSchema({
-    input: z.object({ value: z.number() }),
-    output: z.object({ result: z.number() }),
-    category: 'Arithmetic',
-    description: 'Returns the absolute value of a number',
-  }),
+  squareRoot: defineBasicSingleOperatorOperationNodeSchema('Returns the square root of a number'),
+  absolute: defineBasicSingleOperatorOperationNodeSchema('Returns the absolute value of a number'),
   round: defineNodeSchema({
     input: z.object({ value: z.number(), decimals: z.number().optional() }),
     output: z.object({ result: z.number() }),
     category: 'Arithmetic',
     description: 'Rounds a number to the specified number of decimal places',
   }),
-  floor: defineNodeSchema({
-    input: z.object({ value: z.number() }),
-    output: z.object({ result: z.number() }),
-    category: 'Arithmetic',
-    description: 'Rounds a number down to the nearest integer',
-  }),
-  ceil: defineNodeSchema({
-    input: z.object({ value: z.number() }),
-    output: z.object({ result: z.number() }),
-    category: 'Arithmetic',
-    description: 'Rounds a number up to the nearest integer',
-  }),
+  floor: defineBasicSingleOperatorOperationNodeSchema(
+    'Rounds a number down to the nearest integer',
+  ),
+  ceil: defineBasicSingleOperatorOperationNodeSchema('Rounds a number up to the nearest integer'),
   min: defineNodeSchema({
     input: z.object({ values: z.array(z.number()) }),
     output: z.object({ result: z.number() }),

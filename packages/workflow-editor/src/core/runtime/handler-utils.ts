@@ -1,15 +1,15 @@
-import type { NodeSchemaResolutionContext } from '../../core/runtime';
+import type { NodeSchemaResolutionContext } from '.';
 import type { Edge, Node } from '../../types';
 import type { z } from 'zod';
 
-import { isEventHandle } from '../../core/utils';
+import { isEventHandle } from '../utils';
 
-const hasObjectConfiguration = (value: unknown): value is Record<string, unknown> => {
+export const hasObjectConfiguration = (value: unknown): value is Record<string, unknown> => {
   return value !== null && value !== undefined && typeof value === 'object';
 };
 
-export const getNodeConfiguration = (node: Node): Record<string, unknown> => {
-  return hasObjectConfiguration(node.data.configuration) ? node.data.configuration : {};
+export const getNodeConfiguration = (node: Node | null): Record<string, unknown> => {
+  return hasObjectConfiguration(node?.data.configuration) ? node.data.configuration : {};
 };
 
 export const getSchemaFromConfiguration = (

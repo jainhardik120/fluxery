@@ -8,7 +8,7 @@ import {
   WorkflowNodeHandler,
   createNodeRuntime,
 } from '../core/runtime';
-import { SpreadObjectNodeHandler } from '../nodes/object/object-node-handlers';
+import { SpreadObjectNodeHandler } from '../nodes/spread-object-node-handler';
 
 const createNode = (
   id: string,

@@ -1,3 +1,5 @@
+import type React from 'react';
+
 import { parseSchemaOrThrow, toEventSchemaLike } from './schema-utils';
 
 import type {
@@ -40,6 +42,8 @@ export abstract class WorkflowNodeHandler<Context extends ExecutionContext = Exe
   getDependencyMode(_context: NodeSchemaResolutionContext): DependencyMode {
     return 'all';
   }
+
+  getRenderer?(): React.ComponentType<{ nodeId: string }>;
 
   execute(_args: NodeExecutionArgs<Context>): MaybePromise<NodeOutput> {
     throw new Error('Node execution is not implemented for this node type');

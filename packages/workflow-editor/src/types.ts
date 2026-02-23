@@ -138,3 +138,6 @@ type Brand<T, B extends string> = T & $brand<B>;
 
 export type WorkflowId = Brand<string, 'workflowId'>;
 export type TriggerId = Brand<string, 'triggerId'>;
+
+export const TriggerHandle = 'trigger';
+export const ConditionalEdgeType = 'conditionalEdge';

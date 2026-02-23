@@ -1,4 +1,4 @@
-import type { NodeConfigurationField } from '../../types';
+import type { NodeConfigurationField } from '../types';
 import type { z } from 'zod';
 
 import {
@@ -6,9 +6,9 @@ import {
   toObjectSchema,
   type NodeExecutionArgs,
   type NodeSchemaResolutionContext,
-} from '../../core/runtime';
-import { TypeScriptExecutor } from '../../execution/typescript-executor';
-import { getNodeConfiguration, getSchemaFromConfiguration } from '../shared/handler-utils';
+} from '../core/runtime';
+import { getNodeConfiguration, getSchemaFromConfiguration } from '../core/runtime/handler-utils';
+import { TypeScriptExecutor } from '../execution/typescript-executor';
 
 const EMPTY_SCHEMA: z.core.JSONSchema.JSONSchema = {
   type: 'object',

@@ -1,10 +1,10 @@
 import dagre from '@dagrejs/dagre';
 import { Position } from '@xyflow/react';
 
-import type { Node, Edge, ExecutionContext } from '../types';
 import type { ELK as ElkInstance } from 'elkjs/lib/elk-api';
 
 import { type NodeRuntime } from '../core/runtime';
+import { type Node, type Edge, type ExecutionContext, TriggerHandle } from '../types';
 
 const DEFAULT_NODE_WIDTH = 172;
 const DEFAULT_NODE_HEIGHT = 36;
@@ -114,7 +114,7 @@ const createElkLayout = (options: ElkOptions): LayoutEngine => {
         if (schema === undefined) {
           return null;
         }
-        const targetHandles: string[] = ['trigger', ...Object.keys(schema.input.properties)];
+        const targetHandles: string[] = [TriggerHandle, ...Object.keys(schema.input.properties)];
         const sourceHandles: string[] = [...Object.keys(schema.output.properties)];
 
         if (schema.events !== undefined) {

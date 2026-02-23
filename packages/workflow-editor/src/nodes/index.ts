@@ -11,7 +11,8 @@ export {
   createWorkflowTriggerNodeFunctions,
 } from './triggers';
 export type { WorkflowTriggerNodeContext, WorkflowTriggerNodeType } from './triggers';
-export { RunCodeNodeHandler } from './code/run-code-node-handler';
-export { CombineObjectNodeHandler, SpreadObjectNodeHandler } from './object/object-node-handlers';
+export { RunCodeNodeHandler } from './run-code-node-handler';
+export { CombineObjectNodeHandler } from './combine-object-node-handlers';
+export { SpreadObjectNodeHandler } from './spread-object-node-handler';
 export { MergeAnyNodeHandler } from './merge/merge-node-handler';
 export { MERGE_NODE_TYPE } from './merge/merge-node-utils';

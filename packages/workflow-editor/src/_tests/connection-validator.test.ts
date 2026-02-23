@@ -2,10 +2,9 @@ import { type Connection } from '@xyflow/react';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import type { Edge, Node, NodeSchemas } from '../types';
-
 import { createNodeRuntime } from '../core/runtime';
 import { validateConnection } from '../core/validation/connection-validator';
+import { TriggerHandle, type Edge, type Node, type NodeSchemas } from '../types';
 
 const TEST_DESCRIPTION = 'should return $expected when $description';
 const SUCCESS_EVENT_HANDLE = 'onSuccess###message';
@@ -47,7 +46,7 @@ describe('validateConnection', () => {
     triggerNode: {
       input: z.object({}),
       output: z.object({ data: z.string() }),
-      category: 'trigger',
+      category: TriggerHandle,
       description: 'Trigger node',
     },
     eventNode: {
@@ -137,7 +136,7 @@ describe('validateConnection', () => {
           source: 'trigger1',
           target: 'node1',
           sourceHandle: 'data',
-          targetHandle: 'trigger',
+          targetHandle: TriggerHandle,
         },
         expected: true,
       },
@@ -149,7 +148,7 @@ describe('validateConnection', () => {
           source: 'nonexistent',
           target: 'node1',
           sourceHandle: 'data',
-          targetHandle: 'trigger',
+          targetHandle: TriggerHandle,
         },
         expected: false,
       },
@@ -164,7 +163,7 @@ describe('validateConnection', () => {
           source: 'trigger1',
           target: 'node1',
           sourceHandle: 'data',
-          targetHandle: 'trigger',
+          targetHandle: TriggerHandle,
         },
         expected: false,
       },
@@ -591,7 +590,7 @@ describe('validateConnection', () => {
           source: 'trigger1',
           target: 'node2',
           sourceHandle: 'data',
-          targetHandle: 'trigger',
+          targetHandle: TriggerHandle,
         },
         expected: true,
       },

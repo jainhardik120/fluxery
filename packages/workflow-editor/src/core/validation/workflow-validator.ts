@@ -1,5 +1,10 @@
-import type { DependencyInfo, Edge, Node, NodeSchemas } from '../../types';
-
+import {
+  TriggerHandle,
+  type DependencyInfo,
+  type Edge,
+  type Node,
+  type NodeSchemas,
+} from '../../types';
 import { createNodeRuntime, type NodeHandlerRegistry, type ResolvedObjectSchema } from '../runtime';
 
 const buildAsyncDependencyMap = (
@@ -56,7 +61,7 @@ const buildDependencyMap = (
   for (const edge of edges) {
     const targetNodeId = edge.target;
     const dependencies = dependencyMap[targetNodeId] ?? [];
-    const conditional = edge.targetHandle === 'trigger';
+    const conditional = edge.targetHandle === TriggerHandle;
     dependencies.push({
       sourceNodeId: edge.source,
       sourceHandle: edge.sourceHandle ?? '',

@@ -1,22 +1,16 @@
 import { type Connection } from '@xyflow/react';
 
-import type { Edge, ExecutionContext, Node } from '../../types';
-
+import { TriggerHandle, type Edge, type ExecutionContext, type Node } from '../../types';
 import { getSchemaProperty, type NodeRuntime } from '../runtime';
+import { hasObjectConfiguration } from '../runtime/handler-utils';
 import { isJsonSchemaSubset } from '../schema/schema-validator';
 import { isEventHandle } from '../utils';
 
-const filterEdges = (edges: Edge[], nodeId?: string, type?: 'source' | 'target') => {
-  if (nodeId === undefined) {
-    return edges;
-  }
+const filterEdges = (edges: Edge[], nodeId: string, type: 'source' | 'target') => {
   if (type === 'source') {
     return edges.filter((edge) => edge.source === nodeId);
   }
-  if (type === 'target') {
-    return edges.filter((edge) => edge.target === nodeId);
-  }
-  return edges.filter((edge) => edge.source === nodeId || edge.target === nodeId);
+  return edges.filter((edge) => edge.target === nodeId);
 };
 
 export const validateConnection = (
@@ -33,7 +27,7 @@ export const validateConnection = (
   ) {
     return false;
   }
-  if (edge.targetHandle === 'trigger') {
+  if (edge.targetHandle === TriggerHandle) {
     const sourceNode = nodes.find((node) => node.id === edge.source);
     if (sourceNode === undefined) {
       return false;
@@ -54,9 +48,7 @@ export const validateConnection = (
     return false;
   }
   if (
-    targetNode.data.configuration !== null &&
-    targetNode.data.configuration !== undefined &&
-    typeof targetNode.data.configuration === 'object' &&
+    hasObjectConfiguration(targetNode.data.configuration) &&
     Object.keys(targetNode.data.configuration).includes(edge.targetHandle)
   ) {
     return false;

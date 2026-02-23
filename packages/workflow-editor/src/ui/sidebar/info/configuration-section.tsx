@@ -7,10 +7,11 @@ import { X } from 'lucide-react';
 
 import { ArrayField, getDefaultValue, RegularField, type FieldValue } from './form-fields';
 
-import type { Edge, Node, SpecialFields } from '../../../types';
 import type { z } from 'zod';
 
+import { getNodeConfiguration } from '../../../core/runtime/handler-utils';
 import { createDisplayName } from '../../../core/utils';
+import { TriggerHandle, type Edge, type Node, type SpecialFields } from '../../../types';
 
 export const ConfigurationSection = ({
   nodeData,
@@ -27,18 +28,10 @@ export const ConfigurationSection = ({
   onNodesChange: (changes: { type: 'replace'; id: string; item: Node }[]) => void;
   specialFields?: SpecialFields;
 }) => {
-  const nodeConfiguration = useMemo<Record<string, FieldValue>>(() => {
-    const config = nodeData.data.configuration;
-    if (
-      config !== null &&
-      config !== undefined &&
-      typeof config === 'object' &&
-      !Array.isArray(config)
-    ) {
-      return config as Record<string, FieldValue>;
-    }
-    return {};
-  }, [nodeData.data.configuration]);
+  const nodeConfiguration = useMemo<Record<string, FieldValue>>(
+    () => getNodeConfiguration(nodeData) as Record<string, FieldValue>,
+    [nodeData],
+  );
   const incomingEdgesByInput = useMemo(() => {
     const edgesByInput = new Map<string, Edge[]>();
     for (const edge of nodeEdges) {
@@ -47,7 +40,7 @@ export const ConfigurationSection = ({
         edge.targetHandle === undefined ||
         edge.targetHandle === null ||
         edge.targetHandle === '' ||
-        edge.targetHandle === 'trigger'
+        edge.targetHandle === TriggerHandle
       ) {
         continue;
       }

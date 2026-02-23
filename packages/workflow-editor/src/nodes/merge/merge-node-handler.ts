@@ -1,3 +1,4 @@
+import MergeNode from './merge-node';
 import {
   MERGE_OUTPUT_SCHEMA_KEY,
   buildMergeHandleId,
@@ -14,7 +15,7 @@ import {
   toObjectSchema,
   WorkflowNodeHandler,
 } from '../../core/runtime';
-import { getNodeConfiguration, getSchemaFromConfiguration } from '../shared/handler-utils';
+import { getNodeConfiguration, getSchemaFromConfiguration } from '../../core/runtime/handler-utils';
 
 const DEFAULT_OUTPUT_SCHEMA: ResolvedObjectSchema = {
   type: 'object',
@@ -158,5 +159,8 @@ export class MergeAnyNodeHandler extends WorkflowNodeHandler {
     }
 
     return output;
+  }
+  override getRenderer(): React.ComponentType<{ nodeId: string }> {
+    return MergeNode;
   }
 }

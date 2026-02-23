@@ -1,4 +1,3 @@
-import type { NodeConfigurationField } from '../../types';
 import type { z } from 'zod';
 
 import {
@@ -7,71 +6,9 @@ import {
   type NodeExecutionArgs,
   type NodeSchemaResolutionContext,
   type ResolvedObjectSchema,
-} from '../../core/runtime';
-import { getSchemaFromConfiguration, getSourcePropertySchema } from '../shared/handler-utils';
-
-export class SpreadObjectNodeHandler extends WorkflowNodeHandler {
-  private readonly inputHandle: string;
-
-  constructor({ inputHandle = 'object' }: { inputHandle?: string } = {}) {
-    super();
-    this.inputHandle = inputHandle;
-  }
-
-  override getInputSchema(): z.core.JSONSchema._JSONSchema {
-    return {
-      type: 'object',
-      properties: {
-        [this.inputHandle]: {
-          type: 'object',
-        },
-      },
-      required: [this.inputHandle],
-      additionalProperties: false,
-    };
-  }
-
-  override getOutputSchema(context: NodeSchemaResolutionContext): z.core.JSONSchema._JSONSchema {
-    const incomingObjectEdge = context.edges.find(
-      (edge) => edge.target === context.node.id && edge.targetHandle === this.inputHandle,
-    );
-    if (incomingObjectEdge === undefined) {
-      return {
-        type: 'object',
-        properties: {},
-        additionalProperties: false,
-      };
-    }
-    const sourcePropertySchema = getSourcePropertySchema(incomingObjectEdge, context);
-    const sourceObjectSchema = toObjectSchema(sourcePropertySchema);
-    return {
-      ...sourceObjectSchema,
-      type: 'object',
-      properties: { ...sourceObjectSchema.properties },
-    };
-  }
-
-  override async execute(args: NodeExecutionArgs): Promise<Record<string, unknown>> {
-    const value = args.input[this.inputHandle];
-    if (
-      value === null ||
-      value === undefined ||
-      typeof value !== 'object' ||
-      Array.isArray(value)
-    ) {
-      return {};
-    }
-    return value as Record<string, unknown>;
-  }
-
-  override getCategory(): string {
-    return 'object';
-  }
-
-  override getDescription(): string {
-    return 'Spreads properties from an incoming object into individual output handles.';
-  }
-}
+} from '../core/runtime';
+import { getSchemaFromConfiguration, getSourcePropertySchema } from '../core/runtime/handler-utils';
+import { TriggerHandle, type NodeConfigurationField } from '../types';
 
 export class CombineObjectNodeHandler extends WorkflowNodeHandler {
   private readonly outputHandle: string;
@@ -104,7 +41,7 @@ export class CombineObjectNodeHandler extends WorkflowNodeHandler {
         edge.targetHandle === undefined ||
         edge.targetHandle === null ||
         edge.targetHandle === '' ||
-        edge.targetHandle === 'trigger'
+        edge.targetHandle === TriggerHandle
       ) {
         continue;
       }

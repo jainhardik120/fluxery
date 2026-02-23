@@ -9,8 +9,10 @@ import { useFlow } from './flow-context';
 import { ConditionalEdge } from './nodes/conditional-edge';
 import { nodeTypes } from './nodes/node-renderer';
 
+import { ConditionalEdgeType } from '../types';
+
 const edgeTypes = {
-  conditionalEdge: ConditionalEdge,
+  [ConditionalEdgeType]: ConditionalEdge,
 };
 
 export * from './buttons';

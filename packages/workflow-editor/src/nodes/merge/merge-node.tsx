@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback, useEffect, useMemo } from 'react';
 
 import { Button } from '@hardik-jain/ui/components/button';
@@ -5,22 +7,23 @@ import { cn } from '@hardik-jain/ui/lib/utils';
 import { Position, useNodeId, useReactFlow, useUpdateNodeInternals } from '@xyflow/react';
 import { Plus, X } from 'lucide-react';
 
-import { LabeledHandle } from './labeled-handle';
-import { getTypeString } from './node-schema-utils';
-import { SchemaNodeShell } from './schema-node-shell';
-
-import type { z } from 'zod';
-
-import { createDisplayName } from '../../core/utils';
 import {
   buildMergeHandleId,
   getMergeInputsFromConfig,
   MERGE_HANDLE_SEPARATOR,
   MERGE_INPUTS_KEY,
   type MergeInputDefinition,
-} from '../../nodes/merge/merge-node-utils';
-import { useFlow } from '../flow-context';
-import { useNodeSchemaData } from '../sidebar/use-node-schema';
+} from './merge-node-utils';
+
+import type { z } from 'zod';
+
+import { getNodeConfiguration } from '../../core/runtime/handler-utils';
+import { jsonSchemaToTypeString } from '../../core/schema/json-schema-to-type-string';
+import { createDisplayName } from '../../core/utils';
+import { useFlow } from '../../ui/flow-context';
+import { LabeledHandle } from '../../ui/nodes/labeled-handle';
+import { SchemaNodeShell } from '../../ui/nodes/schema-node-shell';
+import { useNodeSchemaData } from '../../ui/sidebar/use-node-schema';
 
 type JSONSchema = z.core.JSONSchema.JSONSchema;
 
@@ -28,18 +31,26 @@ type MergeHandleProps = {
   handleId: string;
   label: string;
   type: 'input' | 'output';
-  schema?: JSONSchema;
+  schema: JSONSchema;
   tooltipEnabled?: boolean;
 };
 
-const getHandleTooltipContent = (propSchema: JSONSchema | undefined): React.ReactElement => {
-  const typeStr = getTypeString(propSchema);
+const getHandleTooltipContent = (schema: JSONSchema): React.ReactElement => {
+  const typeStr = jsonSchemaToTypeString(schema);
+  if (typeStr.split('\n').length > 1) {
+    return (
+      <div>
+        <strong>Type:</strong>
+        <pre className="text-xs">
+          <code>{typeStr}</code>
+        </pre>
+      </div>
+    );
+  }
   return (
-    <div>
-      <p>
-        <strong>Type:</strong> {typeStr}
-      </p>
-    </div>
+    <p>
+      <strong>Type:</strong> {typeStr}
+    </p>
   );
 };
 
@@ -101,14 +112,7 @@ const MergeNode = () => {
     return nodes.find((node) => node.id === nodeId) ?? null;
   }, [nodeId, nodes]);
 
-  const nodeConfiguration = nodeData?.data.configuration;
-  const configuration =
-    nodeConfiguration !== null &&
-    nodeConfiguration !== undefined &&
-    typeof nodeConfiguration === 'object'
-      ? (nodeConfiguration as Record<string, unknown>)
-      : {};
-
+  const configuration = getNodeConfiguration(nodeData);
   const nodeType = nodeData?.type;
   const title = nodeType !== undefined && nodeType !== '' ? createDisplayName(nodeType) : 'Merge';
 
@@ -125,11 +129,7 @@ const MergeNode = () => {
           if (node.id !== nodeId) {
             return node;
           }
-          const nextConfig = updater(
-            typeof node.data.configuration === 'object' && node.data.configuration !== null
-              ? (node.data.configuration as Record<string, unknown>)
-              : {},
-          );
+          const nextConfig = updater(getNodeConfiguration(node));
           return {
             ...node,
             data: {

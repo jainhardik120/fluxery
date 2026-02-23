@@ -1,13 +1,16 @@
-import type {
-  DependencyInfo,
-  Node,
-  ExecutionResult,
-  NodeSchema,
-  NodeSchemas,
-  NodeFunctions,
-  ExecutionContext,
-} from '../../types';
+import type { NodeHandlerRegistry } from '../runtime';
 import type { z } from 'zod';
+
+import {
+  type DependencyInfo,
+  type Node,
+  type ExecutionResult,
+  type NodeSchema,
+  type NodeSchemas,
+  type NodeFunctions,
+  type ExecutionContext,
+  TriggerHandle,
+} from '../../types';
 
 export const buildNodeEventId = (nodeId: string, eventName: string) => {
   return `${nodeId}###${eventName}`;
@@ -20,7 +23,7 @@ export const buildNodeInput = (
   const input: Record<string, unknown> = { ...(node.data.configuration ?? {}) };
 
   for (const dep of dependencies) {
-    if (dep.targetHandle === 'trigger') {
+    if (dep.targetHandle === TriggerHandle) {
       continue;
     }
     let resultId = dep.sourceNodeId;
@@ -187,3 +190,5 @@ export const defineNodeSchemaRegistry = <S extends NodeSchemas>(schemas: S) => {
 export const defineNodeFunctions = <S extends NodeSchemas, Context = object>(
   fnMap: NodeFunctions<S, Context & ExecutionContext>,
 ) => fnMap;
+
+export const defineNodeHandlerRegistry = (registry: NodeHandlerRegistry) => registry;
