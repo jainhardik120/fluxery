@@ -84,7 +84,6 @@ const SidebarNodesTabView = ({
   return (
     <TooltipProvider>
       <div className="flex h-full w-full flex-1 shrink-0 flex-col gap-4 px-4 pt-4">
-        {aiNodeGenerator}
         <InputGroup className="max-w-xs">
           <InputGroupInput
             placeholder="Search..."
@@ -129,6 +128,7 @@ const SidebarNodesTabView = ({
             ))}
           </Accordion>
         </ScrollArea>
+        {aiNodeGenerator}
       </div>
     </TooltipProvider>
   );
