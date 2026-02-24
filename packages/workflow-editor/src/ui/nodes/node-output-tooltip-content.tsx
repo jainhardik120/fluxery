@@ -7,18 +7,22 @@ import { NodeRunStatus, type NodeRunDetails } from '../../types';
 const NodeOutputTooltipContent = ({
   tooltipDisplayed,
   selectedRunId,
-  getNodeRunDetails,
+  getNodeRunTooltipDetails,
 }: {
   tooltipDisplayed?: boolean;
   selectedRunId?: string;
-  getNodeRunDetails: (opts: { runId: string; nodeId: string }) => Promise<NodeRunDetails>;
+  getNodeRunTooltipDetails?: (nodeId: string) => Promise<NodeRunDetails>;
 }) => {
   const nodeId = useNodeId();
 
   const { data: outputData } = useQuery({
     queryKey: ['nodeRunDetails', selectedRunId, nodeId],
-    queryFn: () => getNodeRunDetails({ runId: selectedRunId ?? '', nodeId: nodeId ?? '' }),
-    enabled: tooltipDisplayed === true && selectedRunId !== undefined && nodeId !== null,
+    queryFn: () => getNodeRunTooltipDetails?.(nodeId ?? ''),
+    enabled:
+      tooltipDisplayed === true &&
+      selectedRunId !== undefined &&
+      nodeId !== null &&
+      getNodeRunTooltipDetails !== undefined,
   });
 
   if (outputData === undefined) {

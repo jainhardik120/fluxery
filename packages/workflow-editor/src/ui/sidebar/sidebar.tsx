@@ -10,7 +10,8 @@ type SidebarTabMeta = {
   renderTrigger: () => React.ReactNode;
   contentClassName?: string;
   element: React.ReactElement;
-  useAutoSwitch?: () => void;
+  useAutoSwitch?: (props: Record<string, unknown>) => void;
+  autoSwitchProps: Record<string, unknown>;
 };
 
 const getTabMeta = (children: React.ReactNode): SidebarTabMeta[] => {
@@ -24,7 +25,10 @@ const getTabMeta = (children: React.ReactNode): SidebarTabMeta[] => {
         order: typeof type.__sidebarTabOrder === 'number' ? type.__sidebarTabOrder : 0,
         renderTrigger: type.__renderTrigger as () => React.ReactNode,
         contentClassName: type.__contentClassName as string | undefined,
-        useAutoSwitch: type.__useAutoSwitch as (() => void) | undefined,
+        useAutoSwitch: type.__useAutoSwitch as
+          | ((props: Record<string, unknown>) => void)
+          | undefined,
+        autoSwitchProps: (child.props as Record<string, unknown> | undefined) ?? {},
         element: child,
       });
     }
@@ -32,8 +36,14 @@ const getTabMeta = (children: React.ReactNode): SidebarTabMeta[] => {
   return tabs.sort((a, b) => a.order - b.order);
 };
 
-const AutoSwitchEffect = ({ useAutoSwitch }: { useAutoSwitch: () => void }) => {
-  useAutoSwitch();
+const AutoSwitchEffect = ({
+  useAutoSwitch,
+  autoSwitchProps,
+}: {
+  useAutoSwitch: (props: Record<string, unknown>) => void;
+  autoSwitchProps: Record<string, unknown>;
+}) => {
+  useAutoSwitch(autoSwitchProps);
   return null;
 };
 
@@ -42,7 +52,11 @@ const SidebarAutoSwitchEffects = ({ tabs }: { tabs: SidebarTabMeta[] }) => {
     <>
       {tabs.map((tab) =>
         tab.useAutoSwitch !== undefined ? (
-          <AutoSwitchEffect key={tab.id} useAutoSwitch={tab.useAutoSwitch} />
+          <AutoSwitchEffect
+            key={tab.id}
+            autoSwitchProps={tab.autoSwitchProps}
+            useAutoSwitch={tab.useAutoSwitch}
+          />
         ) : null,
       )}
     </>

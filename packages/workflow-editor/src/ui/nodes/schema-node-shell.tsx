@@ -8,7 +8,6 @@ import { BaseHandle } from './base-handle';
 import { BaseNode, BaseNodeContent, BaseNodeHeader, BaseNodeHeaderTitle } from './base-node';
 import NodeOutputTooltipContent from './node-output-tooltip-content';
 
-import { getNodeRunStatus } from '../../inngest-graphql/helpers';
 import { NodeRunStatus } from '../../types';
 import { useFlow } from '../flow-context';
 
@@ -23,19 +22,15 @@ export const SchemaNodeShell = ({
   showTriggerHandle?: boolean;
   children: React.ReactNode;
 }) => {
-  const { selectedRunId, runData, getNodeRunDetails } = useFlow();
+  const { selectedRunId, nodeRunStatuses, getNodeRunTooltipDetails } = useFlow();
   const nodeId = useNodeId();
 
-  const { nodeStatus } = useMemo(() => {
-    if (nodeId === null || runData === undefined) {
-      return {
-        nodeExecutionSpan: null,
-        nodeCompletionEvent: null,
-        nodeStatus: NodeRunStatus.Waiting,
-      };
+  const nodeStatus = useMemo(() => {
+    if (nodeId === null) {
+      return NodeRunStatus.Waiting;
     }
-    return getNodeRunStatus(runData, nodeId);
-  }, [nodeId, runData]);
+    return nodeRunStatuses[nodeId] ?? NodeRunStatus.Waiting;
+  }, [nodeId, nodeRunStatuses]);
 
   const borderClass = useMemo(() => {
     switch (nodeStatus) {
@@ -85,7 +80,7 @@ export const SchemaNodeShell = ({
           </BaseNode>
         </TooltipTrigger>
         <NodeOutputTooltipContent
-          getNodeRunDetails={getNodeRunDetails}
+          getNodeRunTooltipDetails={getNodeRunTooltipDetails}
           selectedRunId={selectedRunId}
           tooltipDisplayed={tooltipDisplayed}
         />

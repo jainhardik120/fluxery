@@ -33,7 +33,9 @@ import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 import { specialFields } from '@/workflow/nodes/special-fields';
 
 type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
-
+const staleTimeOpts = {
+  staleTime: 100,
+};
 const WorkflowClientComponent = ({
   workflowId,
   flowData,
@@ -155,9 +157,35 @@ const WorkflowClientComponent = ({
   const memoizedNodeSchemas = useMemo(() => nodeSchemas, []);
   const memoizedNodeHandlers = useMemo(() => nodeHandlers, []);
   const queryClient = useQueryClient();
-  const staleTimeOpts = {
-    staleTime: 100,
-  };
+
+  const getNodeRunDetails = useCallback(
+    (opts: { runId: string; nodeId: string }) => {
+      return apiUtils.flowRuns.getNodeRunDetails.fetch(opts, staleTimeOpts);
+    },
+    [apiUtils.flowRuns.getNodeRunDetails],
+  );
+  const getRunDetails = useCallback(
+    (opts: { runId: string }) => {
+      return apiUtils.flowRuns.getRun.fetch(opts, staleTimeOpts);
+    },
+    [apiUtils.flowRuns.getRun],
+  );
+  const getRuns = useCallback(
+    (opts: { startTime: Date; workflowId: string }) => {
+      return apiUtils.flowRuns.getRuns.fetch(opts, staleTimeOpts);
+    },
+    [apiUtils.flowRuns.getRuns],
+  );
+  const getTraceResult = useCallback(
+    (opts: { outputId: string }) => {
+      return apiUtils.flowRuns.getTraceResult.fetch(opts, staleTimeOpts);
+    },
+    [apiUtils.flowRuns.getTraceResult],
+  );
+  const onRunSelect = useCallback((value: string | undefined) => {
+    setLastEventId(null);
+    setRunId(value);
+  }, []);
   return (
     <>
       <HeaderPortal>
@@ -167,28 +195,10 @@ const WorkflowClientComponent = ({
         </Button>
       </HeaderPortal>
       <FlowContextProvider
-        getNodeRunDetails={(opts) => {
-          return apiUtils.flowRuns.getNodeRunDetails.fetch(opts, staleTimeOpts);
-        }}
-        getRunDetails={(opts) => {
-          return apiUtils.flowRuns.getRun.fetch(opts, staleTimeOpts);
-        }}
-        getRuns={(opts) => {
-          return apiUtils.flowRuns.getRuns.fetch(opts, staleTimeOpts);
-        }}
-        getTraceResult={(opts) => {
-          return apiUtils.flowRuns.getTraceResult.fetch(opts, staleTimeOpts);
-        }}
         initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
         nodeHandlers={memoizedNodeHandlers}
         nodeSchemas={memoizedNodeSchemas}
         queryClient={queryClient}
-        runPollingEnabled={false}
-        selectedRunId={runId}
-        setRunId={(value) => {
-          setLastEventId(null);
-          setRunId(value);
-        }}
         specialFields={specialFields}
         theme={theme}
         workflowId={workflowId}
@@ -218,7 +228,15 @@ const WorkflowClientComponent = ({
           <FlowEditorSidebar>
             <SidebarNodesTab aiRoute="/api/ai" />
             <SidebarInfoTab />
-            <SidebarRunsTab />
+            <SidebarRunsTab
+              getNodeRunDetails={getNodeRunDetails}
+              getRunDetails={getRunDetails}
+              getRuns={getRuns}
+              getTraceResult={getTraceResult}
+              runPollingEnabled={false}
+              selectedRunId={runId}
+              setRunId={onRunSelect}
+            />
           </FlowEditorSidebar>
         </FlowEditorContainer>
       </FlowContextProvider>

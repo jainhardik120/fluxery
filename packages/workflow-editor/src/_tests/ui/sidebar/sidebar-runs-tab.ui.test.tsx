@@ -11,16 +11,25 @@ vi.mock('../../../ui/flow-context', () => ({
 }));
 
 describe('SidebarRunsTab', () => {
+  const defaultProps = {
+    selectedRunId: undefined,
+    runPollingEnabled: false,
+    setRunId: vi.fn(),
+    getRuns: vi.fn(),
+    getRunDetails: vi.fn(),
+    getNodeRunDetails: vi.fn(),
+    getTraceResult: vi.fn(),
+  };
+
   beforeEach(() => {
     vi.clearAllMocks();
     mockUseFlow.mockReturnValue({
       workflowRuns: undefined,
-      setRunId: vi.fn(),
     });
   });
 
   it('shows empty state when no runs are available', () => {
-    render(<SidebarRunsTab />);
+    render(<SidebarRunsTab {...defaultProps} />);
 
     expect(screen.getByText('No workflow runs yet')).toBeInTheDocument();
   });
@@ -37,10 +46,9 @@ describe('SidebarRunsTab', () => {
           endedAt: null,
         },
       ],
-      setRunId,
     });
 
-    render(<SidebarRunsTab />);
+    render(<SidebarRunsTab {...defaultProps} setRunId={setRunId} />);
 
     fireEvent.click(screen.getByRole('button'));
     expect(setRunId).toHaveBeenCalledWith('run-1');

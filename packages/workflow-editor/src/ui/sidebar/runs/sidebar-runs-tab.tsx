@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from 'react';
 
 import { Badge } from '@hardik-jain/ui/components/badge';
 import { ScrollArea } from '@hardik-jain/ui/components/scroll-area';
@@ -16,45 +16,64 @@ import {
   RUNS_POLL_INTERVAL_LONG,
 } from './sidebar-runs-tab-utils';
 
-import type { WorkflowRun } from '../../../types';
+import type { NodeRunDetails, WorkflowData, WorkflowRun, WorkflowRunData } from '../../../types';
 
 import { FunctionRunStatus } from '../../../inngest-graphql/graphql';
+import { getNodeRunStatus } from '../../../inngest-graphql/helpers';
 import { useFlow } from '../../flow-context';
 import { useSidebar } from '../sidebar-context';
 
-type RunsDataConfig = Pick<
-  ReturnType<typeof useFlow>,
-  | 'workflowId'
-  | 'selectedRunId'
-  | 'runPollingEnabled'
-  | 'getRuns'
-  | 'getRunDetails'
-  | 'getTraceResult'
-  | 'setWorkflowRuns'
-  | 'setRunData'
-  | 'setDummyWorkflowData'
-  | 'setUseDummyWorkflow'
->;
+export type SidebarRunsTabProps = {
+  selectedRunId?: string;
+  runPollingEnabled?: boolean;
+  setRunId: (runId: string | undefined) => void;
+  getRuns: (opts: { startTime: Date; workflowId: string }) => Promise<WorkflowRun[]>;
+  getRunDetails: (opts: { runId: string }) => Promise<WorkflowRunData>;
+  getNodeRunDetails: (opts: { runId: string; nodeId: string }) => Promise<NodeRunDetails>;
+  getTraceResult: (opts: { outputId: string }) => Promise<string>;
+};
+
+type RunsDataConfig = {
+  workflowId: string;
+  displayedNodeIds: string[];
+  selectedRunId?: string;
+  runPollingEnabled?: boolean;
+  setWorkflowRuns: React.Dispatch<React.SetStateAction<WorkflowRun[] | undefined>>;
+  setDummyWorkflowData: React.Dispatch<React.SetStateAction<WorkflowData | undefined>>;
+  setUseDummyWorkflow: React.Dispatch<React.SetStateAction<boolean>>;
+  setNodeRunPresentation: ReturnType<typeof useFlow>['setNodeRunPresentation'];
+  clearNodeRunPresentation: ReturnType<typeof useFlow>['clearNodeRunPresentation'];
+  getRuns: SidebarRunsTabProps['getRuns'];
+  getRunDetails: SidebarRunsTabProps['getRunDetails'];
+  getNodeRunDetails: SidebarRunsTabProps['getNodeRunDetails'];
+  getTraceResult: SidebarRunsTabProps['getTraceResult'];
+};
 
 const useRunsData = ({
   workflowId,
+  displayedNodeIds,
   selectedRunId,
   runPollingEnabled,
   getRuns,
   getRunDetails,
+  getNodeRunDetails,
   getTraceResult,
   setWorkflowRuns,
-  setRunData,
   setDummyWorkflowData,
   setUseDummyWorkflow,
+  setNodeRunPresentation,
+  clearNodeRunPresentation,
 }: RunsDataConfig) => {
-  const { data: workflowRuns } = useQuery({
+  useQuery({
     queryKey: ['runs', workflowId],
-    queryFn: () =>
-      getRuns({
+    queryFn: async () => {
+      const runs = await getRuns({
         startTime: new Date(0),
         workflowId,
-      }),
+      });
+      setWorkflowRuns(runs);
+      return runs;
+    },
     refetchInterval: (data): number | false => {
       const hasRunningRun =
         data.state.data?.find((run) => run.status === FunctionRunStatus.Running) !== undefined;
@@ -68,10 +87,6 @@ const useRunsData = ({
     },
   });
 
-  useEffect(() => {
-    setWorkflowRuns(workflowRuns);
-  }, [workflowRuns, setWorkflowRuns]);
-
   const { data: runData } = useQuery({
     queryKey: ['runDetails', selectedRunId],
     queryFn: () => getRunDetails({ runId: selectedRunId ?? '' }),
@@ -82,10 +97,6 @@ const useRunsData = ({
         ? RUN_POLL_INTERVAL
         : false,
   });
-
-  useEffect(() => {
-    setRunData(runData);
-  }, [runData, setRunData]);
 
   const workflowDataOutputId = useMemo(() => getWorkflowDataOutputId(runData), [runData]);
 
@@ -103,17 +114,70 @@ const useRunsData = ({
 
   const parsedWorkflowData = useMemo(() => parseWorkflowData(rawWorkflowData), [rawWorkflowData]);
 
+  const nodeStatuses = useMemo(() => {
+    if (selectedRunId === undefined || runData === undefined) {
+      return {};
+    }
+    return Object.fromEntries(
+      displayedNodeIds.map((nodeId) => [nodeId, getNodeRunStatus(runData, nodeId).nodeStatus]),
+    );
+  }, [displayedNodeIds, runData, selectedRunId]);
+
+  const getNodeRunDetailsRef = useRef(getNodeRunDetails);
+  useEffect(() => {
+    getNodeRunDetailsRef.current = getNodeRunDetails;
+  }, [getNodeRunDetails]);
+
+  const getNodeRunTooltipDetails = useCallback(
+    (nodeId: string) => {
+      if (selectedRunId === undefined) {
+        throw new Error('No selected run id available for node run details');
+      }
+      return getNodeRunDetailsRef.current({ runId: selectedRunId, nodeId });
+    },
+    [selectedRunId],
+  );
+
+  const selectedRunTooltipResolver = useMemo(() => {
+    if (selectedRunId === undefined) {
+      return undefined;
+    }
+    return getNodeRunTooltipDetails;
+  }, [getNodeRunTooltipDetails, selectedRunId]);
+
   useEffect(() => {
     if (selectedRunId === undefined) {
-      setRunData(undefined);
+      clearNodeRunPresentation();
       setDummyWorkflowData(undefined);
       setUseDummyWorkflow(false);
       return;
     }
-    setRunData(undefined);
+    setNodeRunPresentation({
+      selectedRunId,
+      nodeStatuses: {},
+      getNodeRunTooltipDetails: selectedRunTooltipResolver,
+    });
     setDummyWorkflowData(undefined);
     setUseDummyWorkflow(false);
-  }, [selectedRunId, setRunData, setDummyWorkflowData, setUseDummyWorkflow]);
+  }, [
+    clearNodeRunPresentation,
+    selectedRunTooltipResolver,
+    selectedRunId,
+    setDummyWorkflowData,
+    setNodeRunPresentation,
+    setUseDummyWorkflow,
+  ]);
+
+  useEffect(() => {
+    if (selectedRunId === undefined) {
+      return;
+    }
+    setNodeRunPresentation({
+      selectedRunId,
+      nodeStatuses,
+      getNodeRunTooltipDetails: selectedRunTooltipResolver,
+    });
+  }, [nodeStatuses, selectedRunId, selectedRunTooltipResolver, setNodeRunPresentation]);
 
   useEffect(() => {
     if (selectedRunId === undefined || parsedWorkflowData === undefined) {
@@ -187,28 +251,40 @@ const RunsList = ({
   );
 };
 
-export const SidebarRunsTab = () => {
-  const { workflowRuns, setRunId } = useFlow();
+export const SidebarRunsTab = ({ setRunId }: SidebarRunsTabProps) => {
+  const { workflowRuns } = useFlow();
 
   return <RunsList workflowRuns={workflowRuns ?? []} onRunSelect={setRunId} />;
 };
 
-const useRunsAutoSwitch = () => {
+const useRunsAutoSwitch = (props: SidebarRunsTabProps) => {
   const { setTab } = useSidebar();
-  const flow = useFlow();
-  const { selectedRunId } = flow;
+  const {
+    workflowId,
+    flow,
+    setWorkflowRuns,
+    setDummyWorkflowData,
+    setUseDummyWorkflow,
+    setNodeRunPresentation,
+    clearNodeRunPresentation,
+  } = useFlow();
+
+  const displayedNodeIds = useMemo(() => flow.nodes.map((node) => node.id), [flow.nodes]);
 
   useRunsData({
-    workflowId: flow.workflowId,
-    selectedRunId: flow.selectedRunId,
-    runPollingEnabled: flow.runPollingEnabled,
-    getRuns: flow.getRuns,
-    getRunDetails: flow.getRunDetails,
-    getTraceResult: flow.getTraceResult,
-    setWorkflowRuns: flow.setWorkflowRuns,
-    setRunData: flow.setRunData,
-    setDummyWorkflowData: flow.setDummyWorkflowData,
-    setUseDummyWorkflow: flow.setUseDummyWorkflow,
+    workflowId,
+    displayedNodeIds,
+    selectedRunId: props.selectedRunId,
+    runPollingEnabled: props.runPollingEnabled,
+    getRuns: props.getRuns,
+    getRunDetails: props.getRunDetails,
+    getNodeRunDetails: props.getNodeRunDetails,
+    getTraceResult: props.getTraceResult,
+    setWorkflowRuns,
+    setDummyWorkflowData,
+    setUseDummyWorkflow,
+    setNodeRunPresentation,
+    clearNodeRunPresentation,
   });
 
   const setTabEffect = useEffectEvent(() => {
@@ -216,10 +292,10 @@ const useRunsAutoSwitch = () => {
   });
 
   useEffect(() => {
-    if (selectedRunId !== undefined) {
+    if (props.selectedRunId !== undefined) {
       setTabEffect();
     }
-  }, [selectedRunId]);
+  }, [props.selectedRunId]);
 };
 
 const RunsTrigger = ({ isRunning }: { isRunning: boolean }) => {

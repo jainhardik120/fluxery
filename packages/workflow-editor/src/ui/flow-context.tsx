@@ -33,10 +33,10 @@ import {
   type Edge,
   type WorkflowData,
   type WorkflowRun,
-  type WorkflowRunData,
   type NodeSchemas,
   type SpecialFields,
   type NodeRunDetails,
+  type NodeRunStatus,
   type ExecutionContext,
   TriggerHandle,
   ConditionalEdgeType,
@@ -61,13 +61,24 @@ type ContextProps = {
   nodeSchemas: NodeSchemas;
   nodeHandlers?: NodeHandlerRegistry;
   specialFields?: SpecialFields;
+};
+
+type NodeRunPresentation = {
   selectedRunId?: string;
-  runPollingEnabled?: boolean;
-  setRunId: (runId: string | undefined) => void;
-  getRuns: (opts: { startTime: Date; workflowId: string }) => Promise<WorkflowRun[]>;
-  getRunDetails: (opts: { runId: string }) => Promise<WorkflowRunData>;
-  getNodeRunDetails: (opts: { runId: string; nodeId: string }) => Promise<NodeRunDetails>;
-  getTraceResult: (opts: { outputId: string }) => Promise<string>;
+  nodeStatuses: Record<string, NodeRunStatus>;
+  getNodeRunTooltipDetails?: (nodeId: string) => Promise<NodeRunDetails>;
+};
+
+const areNodeStatusesEqual = (
+  a: Record<string, NodeRunStatus>,
+  b: Record<string, NodeRunStatus>,
+) => {
+  const aEntries = Object.entries(a);
+  const bEntries = Object.entries(b);
+  if (aEntries.length !== bEntries.length) {
+    return false;
+  }
+  return aEntries.every(([nodeId, status]) => b[nodeId] === status);
 };
 
 type FlowEditorContextType = {
@@ -81,8 +92,11 @@ type FlowEditorContextType = {
   selectedNode: string | null;
   workflowRuns?: WorkflowRun[];
   setWorkflowRuns: React.Dispatch<React.SetStateAction<WorkflowRun[] | undefined>>;
-  runData?: WorkflowRunData;
-  setRunData: React.Dispatch<React.SetStateAction<WorkflowRunData | undefined>>;
+  selectedRunId?: string;
+  nodeRunStatuses: Record<string, NodeRunStatus>;
+  getNodeRunTooltipDetails?: (nodeId: string) => Promise<NodeRunDetails>;
+  setNodeRunPresentation: (value: NodeRunPresentation) => void;
+  clearNodeRunPresentation: () => void;
   dummyWorkflowData?: WorkflowData;
   setDummyWorkflowData: React.Dispatch<React.SetStateAction<WorkflowData | undefined>>;
   useDummyWorkflow: boolean;
@@ -116,9 +130,33 @@ const FlowContextProviderChild = ({
   const previousDataRef = useRef<WorkflowData | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
   const [workflowRuns, setWorkflowRuns] = useState<WorkflowRun[] | undefined>(undefined);
-  const [runData, setRunData] = useState<WorkflowRunData | undefined>(undefined);
+  const [nodeRunPresentation, setNodeRunPresentationState] = useState<NodeRunPresentation>({
+    selectedRunId: undefined,
+    nodeStatuses: {},
+  });
   const [dummyWorkflowData, setDummyWorkflowData] = useState<WorkflowData | undefined>(undefined);
   const [useDummyWorkflow, setUseDummyWorkflow] = useState(false);
+
+  const setNodeRunPresentation = useCallback((value: NodeRunPresentation) => {
+    setNodeRunPresentationState((current) => {
+      if (
+        current.selectedRunId === value.selectedRunId &&
+        current.getNodeRunTooltipDetails === value.getNodeRunTooltipDetails &&
+        areNodeStatusesEqual(current.nodeStatuses, value.nodeStatuses)
+      ) {
+        return current;
+      }
+      return value;
+    });
+  }, []);
+
+  const clearNodeRunPresentation = useCallback(() => {
+    setNodeRunPresentationState({
+      selectedRunId: undefined,
+      nodeStatuses: {},
+      getNodeRunTooltipDetails: undefined,
+    });
+  }, []);
 
   useEffect(() => {
     if (initialData === undefined) {
@@ -230,7 +268,7 @@ const FlowContextProviderChild = ({
     const { nodes: layoutedNodes } = await layoutEngine.layout(nodes, edges);
     setNodes([...layoutedNodes]);
   }, [nodes, edges, setNodes, layoutEngine]);
-  const isReadOnly = rest.selectedRunId !== undefined || useDummyWorkflow;
+  const isReadOnly = nodeRunPresentation.selectedRunId !== undefined || useDummyWorkflow;
 
   let flow: FlowProps;
   if (useDummyWorkflow && dummyWorkflowData !== undefined) {
@@ -277,8 +315,11 @@ const FlowContextProviderChild = ({
         selectedNode,
         workflowRuns,
         setWorkflowRuns,
-        runData,
-        setRunData,
+        selectedRunId: nodeRunPresentation.selectedRunId,
+        nodeRunStatuses: nodeRunPresentation.nodeStatuses,
+        getNodeRunTooltipDetails: nodeRunPresentation.getNodeRunTooltipDetails,
+        setNodeRunPresentation,
+        clearNodeRunPresentation,
         dummyWorkflowData,
         setDummyWorkflowData,
         useDummyWorkflow,

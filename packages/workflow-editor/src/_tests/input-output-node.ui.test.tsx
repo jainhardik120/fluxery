@@ -56,8 +56,8 @@ beforeEach(async () => {
   // Default mock return values
   mockUseFlow.mockReturnValue({
     selectedRunId: undefined,
-    runData: undefined,
-    getNodeRunDetails: vi.fn(),
+    nodeRunStatuses: {},
+    getNodeRunTooltipDetails: vi.fn(),
     nodeRuntime: {},
     nodeSchemas: {},
     flow: { nodes: [], edges: [] },
