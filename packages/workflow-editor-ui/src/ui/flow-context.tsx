@@ -18,7 +18,7 @@ import {
   type Edge,
   type WorkflowData,
   type NodeSchemas,
-  type SpecialFields,
+  type NodeConfigurationField,
   type NodeRunDetails,
   type NodeRunStatus,
   type ExecutionContext,
@@ -62,31 +62,37 @@ type ContextProps = {
   workflowId: string;
   nodeSchemas: NodeSchemas;
   nodeHandlers?: NodeHandlerRegistry;
-  specialFields?: SpecialFields;
-  fieldEditors?: WorkflowEditorFieldEditors;
+  specialFields?: WorkflowEditorSpecialFields;
 };
 
-export type WorkflowCodeEditorFieldProps = {
-  value?: string;
-  onChange?: (value: string) => void;
-  inputSchema?: JSONSchema._JSONSchema;
-  outputSchema?: JSONSchema._JSONSchema;
-  theme?: 'vs-dark' | 'light';
-  height?: string | number;
-  width?: string | number;
-  className?: string;
+export type WorkflowEditorSpecialFieldContext = {
+  field?: NodeConfigurationField;
+  configuration?: Record<string, unknown>;
+  node?: Node;
+  schema?: JSONSchema._JSONSchema;
+  theme: 'light' | 'dark' | 'system';
 };
 
-export type CronBuilderFieldProps = {
-  onChange: (cronExpression: string) => void;
-  defaultValue?: string;
-  className?: string;
+export type WorkflowEditorSpecialFieldRendererProps = {
+  value: unknown;
+  onChange: (value: unknown) => void;
+  context?: WorkflowEditorSpecialFieldContext;
 };
 
-export type WorkflowEditorFieldEditors = {
-  codeEditor?: React.ComponentType<WorkflowCodeEditorFieldProps>;
-  cronBuilder?: React.ComponentType<CronBuilderFieldProps>;
-};
+export type WorkflowEditorSpecialFieldConfig =
+  | {
+      type: 'options';
+      options: (() => { data: Record<string, string> | undefined }) | Record<string, string>;
+    }
+  | {
+      type: 'editor';
+      component: React.ComponentType<WorkflowEditorSpecialFieldRendererProps>;
+      display?: 'inline' | 'dialog';
+      dialogTitle?: string;
+      dialogDescription?: string;
+    };
+
+export type WorkflowEditorSpecialFields = Record<string, WorkflowEditorSpecialFieldConfig>;
 
 type NodeRunPresentation = {
   selectedRunId?: string;

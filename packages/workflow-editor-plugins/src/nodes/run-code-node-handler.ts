@@ -66,10 +66,12 @@ export class RunCodeNodeHandler extends WorkflowNodeHandler {
         key: this.codeField,
         label: 'Code',
         description: 'Write JavaScript/TypeScript that returns an object matching output schema.',
-        editor: 'codeEditor',
+        specialField: 'codeEditor',
         defaultValue: 'return {};',
-        codeEditorInputSchemaField: this.inputSchemaField,
-        codeEditorOutputSchemaField: this.outputSchemaField,
+        specialFieldConfig: {
+          inputSchemaField: this.inputSchemaField,
+          outputSchemaField: this.outputSchemaField,
+        },
       },
     ];
   }

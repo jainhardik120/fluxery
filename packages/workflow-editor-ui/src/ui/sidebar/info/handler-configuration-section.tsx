@@ -1,15 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { Button } from '@hardik-jain/ui/components/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@hardik-jain/ui/components/dialog';
+import { Input } from '@hardik-jain/ui/components/input';
 import { Label } from '@hardik-jain/ui/components/label';
 import {
   toObjectSchema,
@@ -17,8 +8,9 @@ import {
   type NodeConfigurationField,
   type NodeSchemaLike,
 } from '@hardik-jain/workflow-editor-core';
-import { Settings } from 'lucide-react';
 import { type z } from 'zod';
+
+import { SpecialFieldInput } from './form-fields';
 
 import { useFlow } from '../../flow-context';
 import { JsonSchemaBuilder } from '../../json-schema-builder';
@@ -40,8 +32,6 @@ const createDefaultValue = (field: NodeConfigurationField): unknown => {
   }
   return '';
 };
-
-const DIALOG_CODE_EDITOR_HEIGHT = 380;
 
 const normalizeConfigurationForFields = (
   configuration: Record<string, unknown>,
@@ -66,7 +56,7 @@ export const HandlerConfigurationSection = ({
   fields: NodeConfigurationField[];
   onNodesChange: (changes: { type: 'replace'; id: string; item: Node }[]) => void;
 }) => {
-  const { theme, fieldEditors } = useFlow();
+  const { theme, specialFields } = useFlow();
   const existingConfiguration = useMemo(() => {
     if (!isConfigurationObject(nodeData.data.configuration)) {
       return {};
@@ -77,61 +67,30 @@ export const HandlerConfigurationSection = ({
   const [formData, setFormData] = useState<Record<string, unknown>>(() => {
     return normalizeConfigurationForFields(existingConfiguration, fields);
   });
-  const [isAdvancedDialogOpen, setIsAdvancedDialogOpen] = useState(false);
-  const [advancedDialogData, setAdvancedDialogData] = useState<Record<string, unknown> | null>(
-    null,
-  );
 
-  const updateAdvancedField = useCallback((fieldKey: string, value: unknown) => {
-    setAdvancedDialogData((prev) => ({ ...(prev ?? {}), [fieldKey]: value }));
-  }, []);
-
-  const saveConfiguration = useCallback(
-    (values: Record<string, unknown> = formData) => {
-      const updatedNode: Node = {
-        ...nodeData,
-        data: {
-          ...nodeData.data,
-          configuration: {
-            ...existingConfiguration,
-            ...values,
+  const updateField = useCallback(
+    (fieldKey: string, value: unknown) => {
+      setFormData((previous) => {
+        const nextValues = { ...previous, [fieldKey]: value };
+        const updatedNode: Node = {
+          ...nodeData,
+          data: {
+            ...nodeData.data,
+            configuration: {
+              ...existingConfiguration,
+              ...nextValues,
+            },
           },
-        },
-      };
-
-      onNodesChange([{ type: 'replace', id: nodeData.id, item: updatedNode }]);
+        };
+        onNodesChange([{ type: 'replace', id: nodeData.id, item: updatedNode }]);
+        return nextValues;
+      });
     },
-    [existingConfiguration, formData, nodeData, onNodesChange],
+    [existingConfiguration, nodeData, onNodesChange],
   );
-  const openAdvancedDialog = useCallback(() => {
-    setAdvancedDialogData(formData);
-    setIsAdvancedDialogOpen(true);
-  }, [formData]);
 
-  const closeAdvancedDialog = useCallback(() => {
-    setIsAdvancedDialogOpen(false);
-    setAdvancedDialogData(null);
-  }, []);
-
-  const saveAdvancedDialog = useCallback(() => {
-    if (advancedDialogData === null) {
-      return;
-    }
-    setFormData(advancedDialogData);
-    saveConfiguration(advancedDialogData);
-    closeAdvancedDialog();
-  }, [advancedDialogData, closeAdvancedDialog, saveConfiguration]);
-
-  const renderField = ({
-    field,
-    values,
-    onChange,
-  }: {
-    field: NodeConfigurationField;
-    values: Record<string, unknown>;
-    onChange: (fieldKey: string, value: unknown) => void;
-  }) => {
-    const value = values[field.key];
+  const renderField = (field: NodeConfigurationField) => {
+    const value = formData[field.key];
     if (field.editor === 'jsonSchemaBuilder') {
       const schemaValue = toObjectSchema(value as NodeSchemaLike | undefined);
       return (
@@ -144,129 +103,67 @@ export const HandlerConfigurationSection = ({
             maxHeight="360px"
             value={schemaValue}
             onValueChange={(nextSchema) => {
-              onChange(field.key, nextSchema);
+              updateField(field.key, nextSchema);
             }}
           />
         </div>
       );
     }
 
-    if (field.editor === 'codeEditor') {
-      const CodeEditor = fieldEditors?.codeEditor;
-      const inputSchema = toObjectSchema(
-        field.codeEditorInputSchemaField === undefined
-          ? undefined
-          : (values[field.codeEditorInputSchemaField] as NodeSchemaLike | undefined),
+    if (field.specialField !== undefined && field.specialField !== '') {
+      const specialFieldConfig = specialFields?.[field.specialField];
+      return (
+        <div key={field.key} className="space-y-2 border p-3">
+          <Label className="text-xs font-semibold">{field.label}</Label>
+          {field.description === undefined ? null : (
+            <p className="text-muted-foreground text-xs">{field.description}</p>
+          )}
+          {specialFieldConfig === undefined ? (
+            <p className="text-muted-foreground text-xs">
+              Special field `{field.specialField}` is not configured.
+            </p>
+          ) : (
+            <SpecialFieldInput
+              context={{
+                field,
+                configuration: formData,
+                node: nodeData,
+                theme,
+              }}
+              label={field.label}
+              specialField={field.specialField}
+              specialFields={specialFields}
+              value={value}
+              onChange={(nextValue) => {
+                updateField(field.key, nextValue);
+              }}
+            />
+          )}
+        </div>
       );
-      const outputSchema = toObjectSchema(
-        field.codeEditorOutputSchemaField === undefined
-          ? undefined
-          : (values[field.codeEditorOutputSchemaField] as NodeSchemaLike | undefined),
-      );
+    }
 
-      return (
-        <div key={field.key} className="space-y-2 border p-3">
-          <Label className="text-xs font-semibold">{field.label}</Label>
-          {field.description === undefined ? null : (
-            <p className="text-muted-foreground text-xs">{field.description}</p>
-          )}
-          {CodeEditor === undefined ? (
-            <p className="text-muted-foreground text-xs">
-              No code editor configured for this workflow editor instance.
-            </p>
-          ) : (
-            <CodeEditor
-              height={DIALOG_CODE_EDITOR_HEIGHT}
-              inputSchema={inputSchema}
-              outputSchema={outputSchema}
-              theme={theme === 'dark' ? 'vs-dark' : 'light'}
-              value={typeof value === 'string' ? value : ''}
-              onChange={(nextCode) => {
-                onChange(field.key, nextCode);
-              }}
-            />
-          )}
-        </div>
-      );
-    }
-    if (field.editor === 'cronBuilder') {
-      const CronBuilder = fieldEditors?.cronBuilder;
-      return (
-        <div key={field.key} className="space-y-2 border p-3">
-          <Label className="text-xs font-semibold">{field.label}</Label>
-          {field.description === undefined ? null : (
-            <p className="text-muted-foreground text-xs">{field.description}</p>
-          )}
-          {CronBuilder === undefined ? (
-            <p className="text-muted-foreground text-xs">
-              No cron builder configured for this workflow editor instance.
-            </p>
-          ) : (
-            <CronBuilder
-              defaultValue={typeof value === 'string' ? value : ''}
-              onChange={(nextCron) => {
-                onChange(field.key, nextCron);
-              }}
-            />
-          )}
-        </div>
-      );
-    }
-    return null;
+    return (
+      <div key={field.key} className="space-y-2 border p-3">
+        <Label className="text-xs font-semibold">{field.label}</Label>
+        {field.description === undefined ? null : (
+          <p className="text-muted-foreground text-xs">{field.description}</p>
+        )}
+        <Input
+          placeholder={field.placeholder ?? `Enter ${field.label}`}
+          type="text"
+          value={typeof value === 'string' ? value : ''}
+          onChange={(event) => {
+            updateField(field.key, event.target.value);
+          }}
+        />
+      </div>
+    );
   };
 
   if (fields.length === 0) {
     return null;
   }
 
-  return (
-    <Dialog
-      open={isAdvancedDialogOpen}
-      onOpenChange={(open) => {
-        if (!open) {
-          closeAdvancedDialog();
-        }
-      }}
-    >
-      <DialogTrigger asChild>
-        <Button
-          className="w-full"
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            openAdvancedDialog();
-          }}
-        >
-          <Settings className="mr-1 h-3 w-3" />
-          Configure Advanced
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-h-[85vh] max-w-4xl overflow-y-auto sm:max-w-4xl">
-        <DialogHeader>
-          <DialogTitle>Advanced Node Settings</DialogTitle>
-          <DialogDescription>Configure advanced fields for this node.</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          {fields.map((field) =>
-            renderField({
-              field,
-              values: advancedDialogData ?? formData,
-              onChange: updateAdvancedField,
-            }),
-          )}
-        </div>
-        <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={() => {
-              closeAdvancedDialog();
-            }}
-          >
-            Cancel
-          </Button>
-          <Button onClick={saveAdvancedDialog}>Save Node Settings</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
+  return <div className="space-y-3">{fields.map(renderField)}</div>;
 };

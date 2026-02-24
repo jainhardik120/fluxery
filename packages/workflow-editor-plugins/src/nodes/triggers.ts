@@ -59,7 +59,7 @@ export const WorkflowTriggerNodeSchemas = defineNodeSchemaRegistry({
         key: 'cronExpression',
         label: 'Cron Schedule',
         description: 'Define the cron schedule for this trigger.',
-        editor: 'cronBuilder',
+        specialField: 'cronBuilder',
         defaultValue: '',
       },
     ],

@@ -35,11 +35,9 @@ export const SidebarInfoTab = () => {
     return nodeSchemaState.resolvedNodeSchema?.configurationFields ?? [];
   }, [nodeSchemaState.resolvedNodeSchema?.configurationFields]);
 
-  const handlerConfigurationKey = useMemo(() => {
-    return `${selectedNodeData?.id}:${JSON.stringify(selectedNodeData?.data.configuration ?? {})}:${configurationFields
-      .map((field) => field.key)
-      .join('|')}`;
-  }, [configurationFields, selectedNodeData?.data.configuration, selectedNodeData?.id]);
+  const handlerConfigurationKey = `${selectedNodeData?.id}:${configurationFields
+    .map((field) => `${field.key}:${field.editor ?? ''}:${field.specialField ?? ''}`)
+    .join('|')}`;
 
   if (selectedNodeData === undefined) {
     return (

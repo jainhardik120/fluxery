@@ -10,7 +10,6 @@ import {
   ExportJsonButton,
   GenerateWithAIButton,
   SidebarRunsTab,
-  defaultFlowFieldEditors,
 } from '@hardik-jain/workflow-editor-plugins/ui';
 import { FlowContextProvider } from '@hardik-jain/workflow-editor-ui';
 import {
@@ -203,7 +202,6 @@ const WorkflowClientComponent = ({
         </Button>
       </HeaderPortal>
       <FlowContextProvider
-        fieldEditors={defaultFlowFieldEditors}
         initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
         nodeHandlers={memoizedNodeHandlers}
         nodeSchemas={memoizedNodeSchemas}

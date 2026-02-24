@@ -8,13 +8,13 @@ import {
   TriggerHandle,
   type Edge,
   type Node,
-  type SpecialFields,
 } from '@hardik-jain/workflow-editor-core';
 import { createDisplayName } from '@hardik-jain/workflow-editor-core/utils';
 import { X } from 'lucide-react';
 
 import { ArrayField, getDefaultValue, RegularField, type FieldValue } from './form-fields';
 
+import type { WorkflowEditorSpecialFields } from '../../flow-context';
 import type { z } from 'zod';
 
 export const ConfigurationSection = ({
@@ -30,7 +30,7 @@ export const ConfigurationSection = ({
   nodeEdges: Edge[];
   onDeleteEdge: (edgeId: string) => void;
   onNodesChange: (changes: { type: 'replace'; id: string; item: Node }[]) => void;
-  specialFields?: SpecialFields;
+  specialFields?: WorkflowEditorSpecialFields;
 }) => {
   const nodeConfiguration = useMemo<Record<string, FieldValue>>(
     () => getNodeConfiguration(nodeData) as Record<string, FieldValue>,

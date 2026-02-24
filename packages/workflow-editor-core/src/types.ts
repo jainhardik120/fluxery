@@ -77,9 +77,9 @@ export type NodeConfigurationField = {
   description?: string;
   placeholder?: string;
   defaultValue?: unknown;
-  editor?: 'jsonSchemaBuilder' | 'codeEditor' | 'cronBuilder';
-  codeEditorInputSchemaField?: string;
-  codeEditorOutputSchemaField?: string;
+  editor?: 'jsonSchemaBuilder';
+  specialField?: string;
+  specialFieldConfig?: Record<string, unknown>;
 };
 
 export type NodeSchema<I extends z.ZodObject = z.ZodObject, O extends z.ZodObject = z.ZodObject> = {

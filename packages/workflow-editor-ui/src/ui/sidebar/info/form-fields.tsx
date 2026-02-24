@@ -1,9 +1,17 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { Button } from '@hardik-jain/ui/components/button';
 import { Checkbox } from '@hardik-jain/ui/components/checkbox';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@hardik-jain/ui/components/dialog';
 import { Input } from '@hardik-jain/ui/components/input';
 import { Label } from '@hardik-jain/ui/components/label';
 import {
@@ -17,7 +25,10 @@ import { Textarea } from '@hardik-jain/ui/components/textarea';
 import { createDisplayName } from '@hardik-jain/workflow-editor-core/utils';
 import { Plus, Trash2, X } from 'lucide-react';
 
-import type { SpecialFields } from '@hardik-jain/workflow-editor-core';
+import type {
+  WorkflowEditorSpecialFieldContext,
+  WorkflowEditorSpecialFields,
+} from '../../flow-context';
 import type { z } from 'zod';
 
 // ---------------------------------------------------------------------------
@@ -183,11 +194,13 @@ const SelectField = ({
 };
 
 type SpecialFieldProps = {
-  schema: z.core.JSONSchema.JSONSchema;
+  schema?: z.core.JSONSchema.JSONSchema;
   value: unknown;
   onChange: (value: unknown) => void;
   specialField: string;
-  specialFields?: SpecialFields;
+  specialFields?: WorkflowEditorSpecialFields;
+  context?: WorkflowEditorSpecialFieldContext;
+  label?: string;
 };
 
 const FixedSpecialField = (props: SpecialFieldProps & { options: Record<string, string> }) => {
@@ -221,7 +234,46 @@ const QueriedSpecialField = (
   );
 };
 
-const SpecialField = (props: SpecialFieldProps) => {
+const SpecialEditorField = (
+  props: SpecialFieldProps & {
+    config: Extract<
+      WorkflowEditorSpecialFields[string],
+      {
+        type: 'editor';
+      }
+    >;
+  },
+) => {
+  const [open, setOpen] = useState(false);
+  const EditorComponent = props.config.component;
+  if (props.config.display !== 'dialog') {
+    return (
+      <EditorComponent context={props.context} value={props.value} onChange={props.onChange} />
+    );
+  }
+
+  const title = props.config.dialogTitle ?? `Edit ${props.label ?? 'Value'}`;
+  const description = props.config.dialogDescription ?? props.schema?.description;
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button className="w-full justify-start" size="sm" type="button" variant="outline">
+          {`Edit ${props.label ?? 'Value'}`}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[85vh] max-w-4xl overflow-y-auto sm:max-w-4xl">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          {description === undefined ? null : <DialogDescription>{description}</DialogDescription>}
+        </DialogHeader>
+        <EditorComponent context={props.context} value={props.value} onChange={props.onChange} />
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export const SpecialFieldInput = (props: SpecialFieldProps) => {
   if (props.specialFields === undefined) {
     return null;
   }
@@ -229,15 +281,16 @@ const SpecialField = (props: SpecialFieldProps) => {
   if (specialFieldConfig === undefined) {
     return null;
   }
-  const query = specialFieldConfig.options;
-  if (typeof query !== 'function') {
-    return <FixedSpecialField {...props} options={query} />;
-  }
-  if (typeof query === 'function') {
+
+  if (specialFieldConfig.type === 'options') {
+    const query = specialFieldConfig.options;
+    if (typeof query !== 'function') {
+      return <FixedSpecialField {...props} options={query} />;
+    }
     return <QueriedSpecialField {...props} query={query} />;
   }
 
-  return null;
+  return <SpecialEditorField {...props} config={specialFieldConfig} />;
 };
 
 // ---------------------------------------------------------------------------
@@ -249,13 +302,15 @@ const InputField = ({
   value,
   onChange,
   placeholder,
+  label,
   specialFields,
 }: {
   schema: z.core.JSONSchema.JSONSchema;
   value: unknown;
   onChange: (value: unknown) => void;
   placeholder?: string;
-  specialFields?: SpecialFields;
+  label?: string;
+  specialFields?: WorkflowEditorSpecialFields;
 }) => {
   const { type } = schema;
   if (
@@ -264,7 +319,8 @@ const InputField = ({
     schema['specialField'] !== ''
   ) {
     return (
-      <SpecialField
+      <SpecialFieldInput
+        label={label}
         schema={schema}
         specialField={schema['specialField'] as string}
         specialFields={specialFields}
@@ -324,7 +380,7 @@ export const ArrayField = ({
   onItemAdd: () => void;
   onItemDelete: (index: number) => void;
   onFieldRemove: () => void;
-  specialFields?: SpecialFields;
+  specialFields?: WorkflowEditorSpecialFields;
 }) => {
   const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
   return (
@@ -355,6 +411,7 @@ export const ArrayField = ({
             <div key={`${propName}-${index}`} className="flex items-start gap-2">
               <div className="flex-1">
                 <InputField
+                  label={`Item ${index + 1}`}
                   placeholder={`Item ${index + 1}`}
                   schema={schema}
                   specialFields={specialFields}
@@ -395,7 +452,7 @@ export const RegularField = ({
   onChange: (value: unknown) => void;
   onFieldRemove: () => void;
   schema: z.core.JSONSchema.JSONSchema;
-  specialFields?: SpecialFields;
+  specialFields?: WorkflowEditorSpecialFields;
 }) => {
   const { type, description } = schema;
   const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
@@ -411,6 +468,7 @@ export const RegularField = ({
         </Button>
       </div>
       <InputField
+        label={readableTitle}
         placeholder={`Enter ${readableTitle}`}
         schema={schema}
         specialFields={specialFields}
