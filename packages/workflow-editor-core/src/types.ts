@@ -1,6 +1,5 @@
 import { type Node as XYNode, type Edge as XYEdge } from '@xyflow/react';
 
-import type { Logger } from 'inngest';
 import type { $brand, z } from 'zod';
 
 export type Node = XYNode<{
@@ -112,6 +111,13 @@ export type ExecutionContext = {
   invokeTimestamp: Date;
 };
 
+export interface WorkflowLogger {
+  info: (...args: unknown[]) => void;
+  warn?: (...args: unknown[]) => void;
+  error?: (...args: unknown[]) => void;
+  debug?: (...args: unknown[]) => void;
+}
+
 export type NodeFunction<
   S extends NodeSchemas,
   K extends keyof S,
@@ -120,7 +126,7 @@ export type NodeFunction<
   input: z.output<S[K]['input']>,
   context: Context,
   events: NodeEventEmitters<S[K]['events']>,
-  logger: Logger,
+  logger: WorkflowLogger,
 ) => z.output<S[K]['output']> | Promise<z.output<S[K]['output']>>;
 
 export type NodeDefinition<
@@ -137,7 +143,7 @@ export type NodeDefinition<
     input: z.output<I>,
     context: Context,
     events: NodeEventEmitters<E>,
-    logger: Logger,
+    logger: WorkflowLogger,
   ) => z.output<O> | Promise<z.output<O>>;
 };
 export type NodeFunctions<S extends NodeSchemas, Context extends ExecutionContext> = {

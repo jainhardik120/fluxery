@@ -5,8 +5,8 @@ import type {
   Node,
   NodeConfigurationField,
   NodeSchemas,
+  WorkflowLogger,
 } from '../../types';
-import type { Logger } from 'inngest';
 import type { z } from 'zod';
 
 export type JSONSchemaLike = z.core.JSONSchema._JSONSchema;
@@ -19,7 +19,7 @@ export type RuntimeNodeFunction<Context extends ExecutionContext> = (
   input: Record<string, unknown>,
   context: Context,
   events: Record<string, string>,
-  logger: Logger,
+  logger: WorkflowLogger,
 ) => MaybePromise<NodeOutput>;
 
 export type NodeSchemaLike = z.ZodTypeAny | JSONSchemaLike;
@@ -71,7 +71,7 @@ export type NodeExecutionArgs<Context extends ExecutionContext = ExecutionContex
   node: Node;
   input: Record<string, unknown>;
   context: Context;
-  logger: Logger;
+  logger: WorkflowLogger;
   events: Record<string, string>;
 };
 

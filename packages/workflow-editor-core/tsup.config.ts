@@ -13,5 +13,5 @@ export default defineConfig({
   splitting: true,
   treeshake: true,
   clean: true,
-  external: ['react', '@xyflow/react', 'inngest', 'zod'],
+  external: ['react', '@xyflow/react', 'zod'],
 });
