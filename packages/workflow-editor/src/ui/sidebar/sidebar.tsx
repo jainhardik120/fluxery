@@ -7,7 +7,8 @@ import { SidebarProvider, useSidebar } from './sidebar-context';
 type SidebarTabMeta = {
   id: string;
   order: number;
-  renderTrigger: () => React.ReactNode;
+  renderTrigger: (props: Record<string, unknown>) => React.ReactNode;
+  triggerProps: Record<string, unknown>;
   contentClassName?: string;
   element: React.ReactElement;
   useAutoSwitch?: (props: Record<string, unknown>) => void;
@@ -23,7 +24,8 @@ const getTabMeta = (children: React.ReactNode): SidebarTabMeta[] => {
       tabs.push({
         id: type.__sidebarTabId,
         order: typeof type.__sidebarTabOrder === 'number' ? type.__sidebarTabOrder : 0,
-        renderTrigger: type.__renderTrigger as () => React.ReactNode,
+        renderTrigger: type.__renderTrigger as (props: Record<string, unknown>) => React.ReactNode,
+        triggerProps: (child.props as Record<string, unknown> | undefined) ?? {},
         contentClassName: type.__contentClassName as string | undefined,
         useAutoSwitch: type.__useAutoSwitch as
           | ((props: Record<string, unknown>) => void)
@@ -89,7 +91,7 @@ const SidebarCore = ({ children }: { children: React.ReactNode }) => {
           >
             {sortedTabs.map((tab) => (
               <TabsTrigger key={tab.id} value={tab.id}>
-                {tab.renderTrigger()}
+                {tab.renderTrigger(tab.triggerProps)}
               </TabsTrigger>
             ))}
           </TabsList>

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -24,33 +25,43 @@ describe('SidebarRunsTab', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUseFlow.mockReturnValue({
-      workflowRuns: undefined,
+      workflowId: 'workflow-1',
     });
+    defaultProps.getRuns.mockResolvedValue([]);
   });
 
+  const renderWithQueryClient = (element: React.ReactElement) => {
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: {
+          retry: false,
+        },
+      },
+    });
+    return render(<QueryClientProvider client={queryClient}>{element}</QueryClientProvider>);
+  };
+
   it('shows empty state when no runs are available', () => {
-    render(<SidebarRunsTab {...defaultProps} />);
+    renderWithQueryClient(<SidebarRunsTab {...defaultProps} />);
 
     expect(screen.getByText('No workflow runs yet')).toBeInTheDocument();
   });
 
-  it('renders runs and selects a run on click', () => {
+  it('renders runs and selects a run on click', async () => {
     const setRunId = vi.fn();
-    mockUseFlow.mockReturnValue({
-      workflowRuns: [
-        {
-          id: 'run-1',
-          status: FunctionRunStatus.Running,
-          queuedAt: new Date('2026-02-16T10:00:00.000Z'),
-          startedAt: new Date('2026-02-16T10:00:01.000Z'),
-          endedAt: null,
-        },
-      ],
-    });
+    defaultProps.getRuns.mockResolvedValue([
+      {
+        id: 'run-1',
+        status: FunctionRunStatus.Running,
+        queuedAt: new Date('2026-02-16T10:00:00.000Z'),
+        startedAt: new Date('2026-02-16T10:00:01.000Z'),
+        endedAt: null,
+      },
+    ]);
 
-    render(<SidebarRunsTab {...defaultProps} setRunId={setRunId} />);
+    renderWithQueryClient(<SidebarRunsTab {...defaultProps} setRunId={setRunId} />);
 
-    fireEvent.click(screen.getByRole('button'));
+    fireEvent.click(await screen.findByRole('button'));
     expect(setRunId).toHaveBeenCalledWith('run-1');
     expect(screen.getByText(FunctionRunStatus.Running)).toBeInTheDocument();
   });

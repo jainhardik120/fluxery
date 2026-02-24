@@ -32,7 +32,6 @@ import {
   type Node,
   type Edge,
   type WorkflowData,
-  type WorkflowRun,
   type NodeSchemas,
   type SpecialFields,
   type NodeRunDetails,
@@ -90,8 +89,6 @@ type FlowEditorContextType = {
     data: { configuration?: Record<string, unknown> | undefined | null };
   }) => string;
   selectedNode: string | null;
-  workflowRuns?: WorkflowRun[];
-  setWorkflowRuns: React.Dispatch<React.SetStateAction<WorkflowRun[] | undefined>>;
   selectedRunId?: string;
   nodeRunStatuses: Record<string, NodeRunStatus>;
   getNodeRunTooltipDetails?: (nodeId: string) => Promise<NodeRunDetails>;
@@ -129,7 +126,6 @@ const FlowContextProviderChild = ({
   const skipNextOnDataChangeRef = useRef(true);
   const previousDataRef = useRef<WorkflowData | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
-  const [workflowRuns, setWorkflowRuns] = useState<WorkflowRun[] | undefined>(undefined);
   const [nodeRunPresentation, setNodeRunPresentationState] = useState<NodeRunPresentation>({
     selectedRunId: undefined,
     nodeStatuses: {},
@@ -313,8 +309,6 @@ const FlowContextProviderChild = ({
         setType: !isReadOnly ? setType : () => {},
         setEdges: !isReadOnly ? setEdges : () => {},
         selectedNode,
-        workflowRuns,
-        setWorkflowRuns,
         selectedRunId: nodeRunPresentation.selectedRunId,
         nodeRunStatuses: nodeRunPresentation.nodeStatuses,
         getNodeRunTooltipDetails: nodeRunPresentation.getNodeRunTooltipDetails,

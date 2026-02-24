@@ -34,46 +34,33 @@ export type SidebarRunsTabProps = {
 };
 
 type RunsDataConfig = {
-  workflowId: string;
   displayedNodeIds: string[];
   selectedRunId?: string;
-  runPollingEnabled?: boolean;
-  setWorkflowRuns: React.Dispatch<React.SetStateAction<WorkflowRun[] | undefined>>;
   setDummyWorkflowData: React.Dispatch<React.SetStateAction<WorkflowData | undefined>>;
   setUseDummyWorkflow: React.Dispatch<React.SetStateAction<boolean>>;
   setNodeRunPresentation: ReturnType<typeof useFlow>['setNodeRunPresentation'];
   clearNodeRunPresentation: ReturnType<typeof useFlow>['clearNodeRunPresentation'];
-  getRuns: SidebarRunsTabProps['getRuns'];
   getRunDetails: SidebarRunsTabProps['getRunDetails'];
   getNodeRunDetails: SidebarRunsTabProps['getNodeRunDetails'];
   getTraceResult: SidebarRunsTabProps['getTraceResult'];
 };
 
-const useRunsData = ({
+const useWorkflowRuns = ({
   workflowId,
-  displayedNodeIds,
-  selectedRunId,
   runPollingEnabled,
   getRuns,
-  getRunDetails,
-  getNodeRunDetails,
-  getTraceResult,
-  setWorkflowRuns,
-  setDummyWorkflowData,
-  setUseDummyWorkflow,
-  setNodeRunPresentation,
-  clearNodeRunPresentation,
-}: RunsDataConfig) => {
-  useQuery({
+}: {
+  workflowId: string;
+  runPollingEnabled?: boolean;
+  getRuns: SidebarRunsTabProps['getRuns'];
+}) => {
+  const { data: workflowRuns } = useQuery({
     queryKey: ['runs', workflowId],
-    queryFn: async () => {
-      const runs = await getRuns({
+    queryFn: () =>
+      getRuns({
         startTime: new Date(0),
         workflowId,
-      });
-      setWorkflowRuns(runs);
-      return runs;
-    },
+      }),
     refetchInterval: (data): number | false => {
       const hasRunningRun =
         data.state.data?.find((run) => run.status === FunctionRunStatus.Running) !== undefined;
@@ -86,7 +73,20 @@ const useRunsData = ({
       return false;
     },
   });
+  return workflowRuns ?? [];
+};
 
+const useRunsData = ({
+  displayedNodeIds,
+  selectedRunId,
+  getRunDetails,
+  getNodeRunDetails,
+  getTraceResult,
+  setDummyWorkflowData,
+  setUseDummyWorkflow,
+  setNodeRunPresentation,
+  clearNodeRunPresentation,
+}: RunsDataConfig) => {
   const { data: runData } = useQuery({
     queryKey: ['runDetails', selectedRunId],
     queryFn: () => getRunDetails({ runId: selectedRunId ?? '' }),
@@ -251,18 +251,21 @@ const RunsList = ({
   );
 };
 
-export const SidebarRunsTab = ({ setRunId }: SidebarRunsTabProps) => {
-  const { workflowRuns } = useFlow();
+export const SidebarRunsTab = ({ setRunId, getRuns, runPollingEnabled }: SidebarRunsTabProps) => {
+  const { workflowId } = useFlow();
+  const workflowRuns = useWorkflowRuns({
+    workflowId,
+    getRuns,
+    runPollingEnabled,
+  });
 
-  return <RunsList workflowRuns={workflowRuns ?? []} onRunSelect={setRunId} />;
+  return <RunsList workflowRuns={workflowRuns} onRunSelect={setRunId} />;
 };
 
 const useRunsAutoSwitch = (props: SidebarRunsTabProps) => {
   const { setTab } = useSidebar();
   const {
-    workflowId,
     flow,
-    setWorkflowRuns,
     setDummyWorkflowData,
     setUseDummyWorkflow,
     setNodeRunPresentation,
@@ -272,15 +275,11 @@ const useRunsAutoSwitch = (props: SidebarRunsTabProps) => {
   const displayedNodeIds = useMemo(() => flow.nodes.map((node) => node.id), [flow.nodes]);
 
   useRunsData({
-    workflowId,
     displayedNodeIds,
     selectedRunId: props.selectedRunId,
-    runPollingEnabled: props.runPollingEnabled,
-    getRuns: props.getRuns,
     getRunDetails: props.getRunDetails,
     getNodeRunDetails: props.getNodeRunDetails,
     getTraceResult: props.getTraceResult,
-    setWorkflowRuns,
     setDummyWorkflowData,
     setUseDummyWorkflow,
     setNodeRunPresentation,
@@ -310,13 +309,20 @@ const RunsTrigger = ({ isRunning }: { isRunning: boolean }) => {
   );
 };
 
-const RunsTriggerContainer = () => {
-  const { workflowRuns } = useFlow();
+const RunsTriggerContainer = ({ getRuns, runPollingEnabled }: SidebarRunsTabProps) => {
+  const { workflowId } = useFlow();
+  const workflowRuns = useWorkflowRuns({
+    workflowId,
+    getRuns,
+    runPollingEnabled,
+  });
   const isRunning = hasRunningOrQueuedRuns(workflowRuns);
   return <RunsTrigger isRunning={isRunning} />;
 };
 
 SidebarRunsTab.__sidebarTabId = 'runs';
-SidebarRunsTab.__renderTrigger = () => <RunsTriggerContainer />;
+SidebarRunsTab.__renderTrigger = (props: SidebarRunsTabProps) => (
+  <RunsTriggerContainer {...props} />
+);
 SidebarRunsTab.__contentClassName = 'min-h-0';
 SidebarRunsTab.__useAutoSwitch = useRunsAutoSwitch;
