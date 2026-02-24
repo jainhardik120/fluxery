@@ -1,14 +1,14 @@
 import { useCallback, type ComponentPropsWithoutRef } from 'react';
 
 import { Button } from '@hardik-jain/ui/components/button';
+import { useFlow } from '@hardik-jain/workflow-editor-ui/internal/flow-context';
 import { useReactFlow } from '@xyflow/react';
 import { toPng } from 'html-to-image';
 import { Download } from 'lucide-react';
 import encode from 'png-chunks-encode';
 import extract from 'png-chunks-extract';
 
-import { useFlow } from '../flow-context';
-import { serializeWorkflowData } from '../workflow-data-utils';
+import { serializeWorkflowData } from './workflow-data-utils';
 
 export const ExportImageButton = (props: ComponentPropsWithoutRef<typeof Button>) => {
   const { getViewport, fitView, setViewport } = useReactFlow();

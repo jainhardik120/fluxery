@@ -9,6 +9,8 @@ import type { WorkflowEditorFieldEditors } from '@hardik-jain/workflow-editor-ui
 export { SidebarRunsTab } from './sidebar/runs/sidebar-runs-tab';
 export type { SidebarRunsTabProps } from './sidebar/runs/sidebar-runs-tab';
 export { GenerateWithAIButton };
+export { WorkflowImportViewer } from './workflow-import-viewer';
+export { AutoLayoutButton, ExportImageButton, ExportJsonButton } from './buttons';
 export { CronBuilder } from './cron-builder';
 export { WorkflowCodeEditor } from './workflow-code-editor';
 

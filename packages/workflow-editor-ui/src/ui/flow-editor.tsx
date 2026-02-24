@@ -14,7 +14,6 @@ const edgeTypes = {
   [ConditionalEdgeType]: ConditionalEdge,
 };
 
-export * from './buttons';
 export * from './sidebar';
 
 export const FlowEditorContainer = ({ children }: { children: React.ReactNode }) => {

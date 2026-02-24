@@ -1,6 +1,6 @@
 'use client';
 
-import { WorkflowImportViewer } from '@hardik-jain/workflow-editor-ui';
+import { WorkflowImportViewer } from '@hardik-jain/workflow-editor-plugins/ui';
 
 const Page = () => {
   return (
