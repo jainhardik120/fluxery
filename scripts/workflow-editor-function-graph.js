@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates an interactive function/method dependency graph for packages/workflow-editor/src
+// Generates an interactive function/method dependency graph for packages/workflow-editor-core/src
 // Usage: node scripts/workflow-editor-function-graph.js [output.html]
 
 'use strict';
@@ -9,7 +9,7 @@ const path = require('path');
 const fs = require('fs');
 
 // ── Config ──────────────────────────────────────────────────────────────────
-const SRC_ROOT = path.resolve(__dirname, '../packages/workflow-editor/src');
+const SRC_ROOT = path.resolve(__dirname, '../packages/workflow-editor-core/src');
 const OUT_FILE = process.argv[2]
   ? path.resolve(process.argv[2])
   : path.resolve(__dirname, '../workflow-editor-graph.html');

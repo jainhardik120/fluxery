@@ -1,3 +1,5 @@
+import { defineNodeFunctions } from '@hardik-jain/workflow-editor-core/utils';
+import { createWorkflowTriggerNodeFunctions } from '@hardik-jain/workflow-editor-plugins';
 import {
   ArithmeticNodeFunctions,
   ConditionalNodeFunctions,
@@ -6,16 +8,14 @@ import {
   LogicNodeFunctions,
   DateTimeNodeFunctions,
   HttpNodeFunctions,
-  createWorkflowTriggerNodeFunctions,
-} from '@hardik-jain/workflow-editor';
-import { defineNodeFunctions } from '@hardik-jain/workflow-editor/core/utils';
+} from '@hardik-jain/workflow-editor-schemas';
 
 import type { createCaller } from '@/server/routers';
 
 import { NodeType } from './node-types';
 
 import type { nodeSchemas } from './node-schemas';
-import type { WorkflowTriggerContext } from '@hardik-jain/workflow-editor/triggers';
+import type { WorkflowTriggerContext } from '@hardik-jain/workflow-editor-inngest-backend/triggers';
 
 export const nodeFns = defineNodeFunctions<
   typeof nodeSchemas,

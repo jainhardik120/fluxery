@@ -4,7 +4,7 @@ import type { Database } from '@/db';
 import { config } from '@/lib/aws-config';
 import { env } from '@/lib/env';
 
-import type { WorkflowData, WorkflowId } from '@hardik-jain/workflow-editor';
+import type { WorkflowData, WorkflowId } from '@hardik-jain/workflow-editor-core';
 
 const WORKFLOW_NOT_FOUND = 'Workflow not found';
 

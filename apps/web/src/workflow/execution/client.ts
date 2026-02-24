@@ -1,4 +1,4 @@
-import { automation, type InferContext } from '@hardik-jain/workflow-editor';
+import { automation, type InferContext } from '@hardik-jain/workflow-editor-inngest-backend';
 import { Inngest } from 'inngest';
 
 import { db } from '@/db';

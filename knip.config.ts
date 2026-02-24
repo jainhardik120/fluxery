@@ -20,10 +20,23 @@ const config: KnipConfig = {
         'react-hook-form',
       ],
     },
-    'packages/workflow-editor': {
+    'packages/workflow-editor-core': {
       project: ['src/**/*.{ts,tsx}'],
-      ignoreDependencies: ['@ai-sdk/react', '@monaco-editor/react', 'ai', 'monaco-editor'],
+    },
+    'packages/workflow-editor-inngest-backend': {
+      project: ['src/**/*.{ts,tsx}'],
       ignore: ['src/inngest-graphql/graphql.ts', 'src/inngest-graphql/queries.graphql.ts'],
+    },
+    'packages/workflow-editor-plugins': {
+      project: ['src/**/*.{ts,tsx}'],
+      ignoreDependencies: ['@ai-sdk/react', 'ai'],
+    },
+    'packages/workflow-editor-schemas': {
+      project: ['src/**/*.{ts,tsx}'],
+    },
+    'packages/workflow-editor-ui': {
+      project: ['src/**/*.{ts,tsx}'],
+      ignoreDependencies: ['@monaco-editor/react', 'monaco-editor'],
     },
     'packages/eslint-config': {
       entry: ['*.js'],

@@ -12,7 +12,7 @@ import {
 
 import { user } from './auth-schema';
 
-import type { TriggerId, WorkflowId } from '@hardik-jain/workflow-editor';
+import type { TriggerId, WorkflowId } from '@hardik-jain/workflow-editor-core';
 
 export const flows = pgTable('flows', {
   id: uuid('id').defaultRandom().primaryKey().$type<WorkflowId>(),

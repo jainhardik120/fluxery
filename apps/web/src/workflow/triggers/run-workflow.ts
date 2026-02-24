@@ -5,8 +5,8 @@ import { flows } from '@/db/schema';
 import { createCaller } from '@/server/routers';
 import { triggerWorkflow } from '@/workflow/execution/client';
 
-import type { WorkflowId } from '@hardik-jain/workflow-editor';
-import type { WorkflowTriggerContext } from '@hardik-jain/workflow-editor/triggers';
+import type { WorkflowId } from '@hardik-jain/workflow-editor-core';
+import type { WorkflowTriggerContext } from '@hardik-jain/workflow-editor-inngest-backend/triggers';
 
 const WORKFLOW_NOT_FOUND = 'Workflow not found';
 

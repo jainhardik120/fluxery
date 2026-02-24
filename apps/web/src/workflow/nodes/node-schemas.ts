@@ -1,4 +1,9 @@
 import {
+  defineNodeSchema,
+  defineNodeSchemaRegistry,
+} from '@hardik-jain/workflow-editor-core/utils';
+import { WorkflowTriggerNodeSchemas } from '@hardik-jain/workflow-editor-plugins';
+import {
   ArithmeticNodeSchemas,
   ConditionalNodeSchemas,
   StringNodeSchemas,
@@ -6,12 +11,7 @@ import {
   LogicNodeSchemas,
   DateTimeNodeSchemas,
   HttpNodeSchemas,
-  WorkflowTriggerNodeSchemas,
-} from '@hardik-jain/workflow-editor';
-import {
-  defineNodeSchema,
-  defineNodeSchemaRegistry,
-} from '@hardik-jain/workflow-editor/core/utils';
+} from '@hardik-jain/workflow-editor-schemas';
 import { z } from 'zod';
 
 import { NodeCategory, NodeType } from './node-types';

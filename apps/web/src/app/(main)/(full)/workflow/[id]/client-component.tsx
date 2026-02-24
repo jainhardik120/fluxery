@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 
 import { Button } from '@hardik-jain/ui/components/button';
-import { validateWorkflow, type WorkflowData } from '@hardik-jain/workflow-editor';
-import { FlowContextProvider } from '@hardik-jain/workflow-editor/ui';
+import { validateWorkflow, type WorkflowData } from '@hardik-jain/workflow-editor-core';
+import { SidebarRunsTab } from '@hardik-jain/workflow-editor-plugins/ui';
+import { FlowContextProvider } from '@hardik-jain/workflow-editor-ui';
 import {
   AutoLayoutButton,
   ExportImageButton,
@@ -16,8 +17,7 @@ import {
   FlowEditorSidebar,
   SidebarInfoTab,
   SidebarNodesTab,
-  SidebarRunsTab,
-} from '@hardik-jain/workflow-editor/ui/flow-editor';
+} from '@hardik-jain/workflow-editor-ui/flow-editor';
 import { useQueryClient } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
 import { toast } from 'sonner';
@@ -165,8 +165,12 @@ const WorkflowClientComponent = ({
     [apiUtils.flowRuns.getNodeRunDetails],
   );
   const getRunDetails = useCallback(
-    (opts: { runId: string }) => {
-      return apiUtils.flowRuns.getRun.fetch(opts, staleTimeOpts);
+    async (opts: { runId: string }) => {
+      const run = await apiUtils.flowRuns.getRun.fetch(opts, staleTimeOpts);
+      if (run === undefined || run === null) {
+        throw new Error(`Run ${opts.runId} not found`);
+      }
+      return run;
     },
     [apiUtils.flowRuns.getRun],
   );
