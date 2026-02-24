@@ -4,15 +4,14 @@ import { setCookieHeader } from '@/lib/set-cookie-header';
 import { appRouter } from '@/server/routers';
 import { createTRPCContextNext } from '@/server/trpc';
 
-const handler = (req: Request) => {
-  return createOpenApiFetchHandler({
+const handler = (req: Request) =>
+  createOpenApiFetchHandler({
     endpoint: '/api/external',
     router: appRouter,
     createContext: (opts) =>
       createTRPCContextNext(opts, (key, value) => setCookieHeader(key, value, opts)),
     req,
   });
-};
 
 export {
   handler as GET,
