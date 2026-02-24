@@ -28,10 +28,20 @@ import { nodes } from '../../nodes/node-renderer';
 
 const DEBOUNCE_DELAY = 300;
 
+type AiGeneratorButtonProps = {
+  apiRoute: string;
+  addNode: ReturnType<typeof useFlow>['addNode'];
+  onConnect: ReturnType<typeof useFlow>['flow']['onConnect'];
+  nodeHandlers?: ReturnType<typeof useFlow>['nodeHandlers'];
+  nodeSchemas: ReturnType<typeof useFlow>['nodeSchemas'];
+};
+
 const SidebarNodesTabView = ({
+  aiNodeGenerator,
   categorizedNodes,
   onTypeSelect,
 }: {
+  aiNodeGenerator?: React.ReactNode;
   categorizedNodes: CategorizedSidebarNodes;
   onTypeSelect: (type: string) => void;
 }) => {
@@ -74,6 +84,7 @@ const SidebarNodesTabView = ({
   return (
     <TooltipProvider>
       <div className="flex h-full w-full flex-1 shrink-0 flex-col gap-4 px-4 pt-4">
+        {aiNodeGenerator}
         <InputGroup className="max-w-xs">
           <InputGroupInput
             placeholder="Search..."
@@ -123,14 +134,37 @@ const SidebarNodesTabView = ({
   );
 };
 
-export const SidebarNodesTab = ({ aiRoute: _aiRoute }: { aiRoute?: string }) => {
-  const { nodeSchemas, nodeHandlers, setType } = useFlow();
+export const SidebarNodesTab = ({
+  aiRoute,
+  AiGeneratorButton,
+}: {
+  aiRoute?: string;
+  AiGeneratorButton?: React.ComponentType<AiGeneratorButtonProps>;
+}) => {
+  const { addNode, flow, nodeSchemas, nodeHandlers, setType } = useFlow();
 
   const categorizedNodes = useMemo(() => {
     return categorizeSidebarNodes(nodes(nodeSchemas, nodeHandlers));
   }, [nodeHandlers, nodeSchemas]);
 
-  return <SidebarNodesTabView categorizedNodes={categorizedNodes} onTypeSelect={setType} />;
+  const aiNodeGenerator =
+    AiGeneratorButton !== undefined && aiRoute !== undefined ? (
+      <AiGeneratorButton
+        addNode={addNode}
+        apiRoute={aiRoute}
+        nodeHandlers={nodeHandlers}
+        nodeSchemas={nodeSchemas}
+        onConnect={flow.onConnect}
+      />
+    ) : undefined;
+
+  return (
+    <SidebarNodesTabView
+      aiNodeGenerator={aiNodeGenerator}
+      categorizedNodes={categorizedNodes}
+      onTypeSelect={setType}
+    />
+  );
 };
 
 SidebarNodesTab.__sidebarTabId = 'nodes';

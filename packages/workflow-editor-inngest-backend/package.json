@@ -45,6 +45,7 @@
     "@types/node": "^25.3.0",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
+    "@vitest/coverage-v8": "^4.0.18",
     "eslint": "^10.0.2",
     "tsup": "^8.5.1",
     "typescript": "^5",

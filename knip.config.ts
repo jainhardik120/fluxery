@@ -1,7 +1,7 @@
 import type { KnipConfig } from 'knip';
 
 const config: KnipConfig = {
-  ignoreDependencies: ['eslint-*', '@types/*'],
+  ignoreDependencies: ['eslint-*'],
   drizzle: false,
   workspaces: {
     'apps/web': {
@@ -36,7 +36,6 @@ const config: KnipConfig = {
     },
     'packages/workflow-editor-ui': {
       project: ['src/**/*.{ts,tsx}'],
-      ignoreDependencies: ['@monaco-editor/react', 'monaco-editor'],
     },
     'packages/eslint-config': {
       entry: ['*.js'],

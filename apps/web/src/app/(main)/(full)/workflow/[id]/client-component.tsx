@@ -4,7 +4,11 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react
 
 import { Button } from '@hardik-jain/ui/components/button';
 import { validateWorkflow, type WorkflowData } from '@hardik-jain/workflow-editor-core';
-import { SidebarRunsTab, defaultFlowFieldEditors } from '@hardik-jain/workflow-editor-plugins/ui';
+import {
+  GenerateWithAIButton,
+  SidebarRunsTab,
+  defaultFlowFieldEditors,
+} from '@hardik-jain/workflow-editor-plugins/ui';
 import { FlowContextProvider } from '@hardik-jain/workflow-editor-ui';
 import {
   AutoLayoutButton,
@@ -231,7 +235,7 @@ const WorkflowClientComponent = ({
             </FlowEditorTopRightPanel>
           </FlowEditorCore>
           <FlowEditorSidebar>
-            <SidebarNodesTab aiRoute="/api/ai" />
+            <SidebarNodesTab AiGeneratorButton={GenerateWithAIButton} aiRoute="/api/ai" />
             <SidebarInfoTab />
             <SidebarRunsTab
               getNodeRunDetails={getNodeRunDetails}

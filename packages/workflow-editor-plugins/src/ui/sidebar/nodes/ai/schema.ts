@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const GenerateNodeSchema = z.object({
+const GenerateNodeSchema = z.object({
   index: z
     .number()
     .describe(
@@ -23,7 +23,7 @@ export const GenerateNodeSchema = z.object({
     ),
 });
 
-export const GenerateEdgeSchema = z.object({
+const GenerateEdgeSchema = z.object({
   sourceId: z
     .union([z.string(), z.number()])
     .describe(
@@ -65,3 +65,5 @@ export const GenerateWorkflowSchema = z.object({
       'The list of edges connecting nodes. Edges define data flow between node outputs and inputs, and can also define trigger/conditional connections.',
     ),
 });
+
+export type GenerateWorkflow = z.infer<typeof GenerateWorkflowSchema>;

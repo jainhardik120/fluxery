@@ -96,6 +96,7 @@
     "@types/react-dom": "^19.2.3",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
+    "@vitest/coverage-v8": "^4.0.18",
     "eslint": "^10.0.2",
     "jsdom": "^28.1.0",
     "tailwindcss": "^4.2.1",

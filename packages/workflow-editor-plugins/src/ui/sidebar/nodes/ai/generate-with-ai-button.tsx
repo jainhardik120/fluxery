@@ -19,7 +19,7 @@ import {
 import { Sparkles } from 'lucide-react';
 import { z } from 'zod';
 
-import { type GenerateEdgeSchema, GenerateWorkflowSchema, type GenerateNodeSchema } from './schema';
+import { GenerateWorkflowSchema, type GenerateWorkflow } from './schema';
 
 import type { useFlow } from '@hardik-jain/workflow-editor-ui/internal/flow-context';
 
@@ -78,7 +78,7 @@ const GenerateWithAIButton = ({
       if (completedObjectsCount === 0) {
         return [];
       }
-      return newObjects.slice(0, completedObjectsCount) as z.infer<typeof GenerateNodeSchema>[];
+      return newObjects.slice(0, completedObjectsCount) as GenerateWorkflow['nodes'];
     })();
     const newEdgesInObject = (() => {
       if (object?.edges === undefined) {
@@ -102,7 +102,7 @@ const GenerateWithAIButton = ({
       if (completedEdgesCount === 0) {
         return [];
       }
-      return newEdges.slice(0, completedEdgesCount) as z.infer<typeof GenerateEdgeSchema>[];
+      return newEdges.slice(0, completedEdgesCount) as GenerateWorkflow['edges'];
     })();
     if (newNodesInObject.length > 0) {
       newNodesInObject.forEach((node) => {
