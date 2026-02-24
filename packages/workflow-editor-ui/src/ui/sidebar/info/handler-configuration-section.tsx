@@ -20,10 +20,8 @@ import {
 import { Settings } from 'lucide-react';
 import { type z } from 'zod';
 
-import { CronBuilder } from '../../cron-builder';
 import { useFlow } from '../../flow-context';
 import { JsonSchemaBuilder } from '../../json-schema-builder';
-import { WorkflowCodeEditor } from '../../workflow-code-editor';
 
 const isConfigurationObject = (value: unknown): value is Record<string, unknown> => {
   return value !== null && value !== undefined && typeof value === 'object';
@@ -68,7 +66,7 @@ export const HandlerConfigurationSection = ({
   fields: NodeConfigurationField[];
   onNodesChange: (changes: { type: 'replace'; id: string; item: Node }[]) => void;
 }) => {
-  const { theme } = useFlow();
+  const { theme, fieldEditors } = useFlow();
   const existingConfiguration = useMemo(() => {
     if (!isConfigurationObject(nodeData.data.configuration)) {
       return {};
@@ -154,6 +152,7 @@ export const HandlerConfigurationSection = ({
     }
 
     if (field.editor === 'codeEditor') {
+      const CodeEditor = fieldEditors?.codeEditor;
       const inputSchema = toObjectSchema(
         field.codeEditorInputSchemaField === undefined
           ? undefined
@@ -171,32 +170,45 @@ export const HandlerConfigurationSection = ({
           {field.description === undefined ? null : (
             <p className="text-muted-foreground text-xs">{field.description}</p>
           )}
-          <WorkflowCodeEditor
-            height={DIALOG_CODE_EDITOR_HEIGHT}
-            inputSchema={inputSchema}
-            outputSchema={outputSchema}
-            theme={theme === 'dark' ? 'vs-dark' : 'light'}
-            value={typeof value === 'string' ? value : ''}
-            onChange={(nextCode) => {
-              onChange(field.key, nextCode);
-            }}
-          />
+          {CodeEditor === undefined ? (
+            <p className="text-muted-foreground text-xs">
+              No code editor configured for this workflow editor instance.
+            </p>
+          ) : (
+            <CodeEditor
+              height={DIALOG_CODE_EDITOR_HEIGHT}
+              inputSchema={inputSchema}
+              outputSchema={outputSchema}
+              theme={theme === 'dark' ? 'vs-dark' : 'light'}
+              value={typeof value === 'string' ? value : ''}
+              onChange={(nextCode) => {
+                onChange(field.key, nextCode);
+              }}
+            />
+          )}
         </div>
       );
     }
     if (field.editor === 'cronBuilder') {
+      const CronBuilder = fieldEditors?.cronBuilder;
       return (
         <div key={field.key} className="space-y-2 border p-3">
           <Label className="text-xs font-semibold">{field.label}</Label>
           {field.description === undefined ? null : (
             <p className="text-muted-foreground text-xs">{field.description}</p>
           )}
-          <CronBuilder
-            defaultValue={typeof value === 'string' ? value : ''}
-            onChange={(nextCron) => {
-              onChange(field.key, nextCron);
-            }}
-          />
+          {CronBuilder === undefined ? (
+            <p className="text-muted-foreground text-xs">
+              No cron builder configured for this workflow editor instance.
+            </p>
+          ) : (
+            <CronBuilder
+              defaultValue={typeof value === 'string' ? value : ''}
+              onChange={(nextCron) => {
+                onChange(field.key, nextCron);
+              }}
+            />
+          )}
         </div>
       );
     }

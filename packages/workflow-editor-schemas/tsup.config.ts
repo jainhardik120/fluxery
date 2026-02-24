@@ -11,5 +11,14 @@ export default defineConfig({
   splitting: true,
   treeshake: true,
   clean: true,
-  external: ['zod', '@hardik-jain/workflow-editor-core'],
+  external: [
+    'react',
+    'react-dom',
+    '@hardik-jain/ui',
+    '@xyflow/react',
+    'lucide-react',
+    'zod',
+    '@hardik-jain/workflow-editor-core',
+    '@hardik-jain/workflow-editor-ui',
+  ],
 });

@@ -1,7 +1,7 @@
 import {
   emitWorkflowEventWithCallbacks,
   type EmitWorkflowEventInput,
-} from '@hardik-jain/workflow-editor-inngest-backend/triggers';
+} from '@hardik-jain/workflow-editor-plugins/triggers';
 import { and, eq } from 'drizzle-orm';
 
 import { db } from '@/db';

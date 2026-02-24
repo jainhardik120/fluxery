@@ -593,12 +593,6 @@ importers:
       inngest:
         specifier: ^3.52.3
         version: 3.52.3(@opentelemetry/core@2.5.1(@opentelemetry/api@1.9.0))(h3@1.15.1)(next@16.1.6(@opentelemetry/api@1.9.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(typescript@5.9.3)(zod@4.3.6)
-      quickjs-emscripten:
-        specifier: ^0.32.0
-        version: 0.32.0
-      sucrase:
-        specifier: ^3.35.1
-        version: 3.35.1
       zod:
         specifier: '>=4.0.0'
         version: 4.3.6
@@ -648,18 +642,27 @@ importers:
       ai:
         specifier: ^6.0.0
         version: 6.0.97(zod@4.3.6)
+      cronstrue:
+        specifier: ^3.12.0
+        version: 3.12.0
       date-fns:
         specifier: ^4.1.0
         version: 4.1.0
       lucide-react:
         specifier: ^0.400.0
         version: 0.400.0(react@19.2.4)
+      quickjs-emscripten:
+        specifier: ^0.32.0
+        version: 0.32.0
       react:
         specifier: ^18.0.0 || ^19.0.0
         version: 19.2.4
       react-dom:
         specifier: ^18.0.0 || ^19.0.0
         version: 19.2.4(react@19.2.4)
+      sucrase:
+        specifier: ^3.35.1
+        version: 3.35.1
       zod:
         specifier: '>=4.0.0'
         version: 4.3.6
@@ -667,6 +670,9 @@ importers:
       '@ai-sdk/react':
         specifier: ^3.0.99
         version: 3.0.99(react@19.2.4)(zod@4.3.6)
+      '@monaco-editor/react':
+        specifier: ^4.7.0
+        version: 4.7.0(monaco-editor@0.55.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@testing-library/jest-dom':
         specifier: ^6.9.1
         version: 6.9.1
@@ -691,6 +697,9 @@ importers:
       jsdom:
         specifier: ^28.1.0
         version: 28.1.0(@noble/hashes@2.0.1)
+      monaco-editor:
+        specifier: ^0.55.1
+        version: 0.55.1
       tsup:
         specifier: ^8.5.1
         version: 8.5.1(jiti@2.6.1)(postcss@8.5.6)(tsx@4.21.0)(typescript@5.9.3)(yaml@2.8.2)
@@ -703,9 +712,27 @@ importers:
 
   packages/workflow-editor-schemas:
     dependencies:
+      '@hardik-jain/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@hardik-jain/workflow-editor-core':
         specifier: workspace:*
         version: link:../workflow-editor-core
+      '@hardik-jain/workflow-editor-ui':
+        specifier: workspace:*
+        version: link:../workflow-editor-ui
+      '@xyflow/react':
+        specifier: ^12.0.0
+        version: 12.10.1(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      lucide-react:
+        specifier: ^0.400.0
+        version: 0.400.0(react@19.2.4)
+      react:
+        specifier: ^18.0.0 || ^19.0.0
+        version: 19.2.4
+      react-dom:
+        specifier: ^18.0.0 || ^19.0.0
+        version: 19.2.4(react@19.2.4)
       zod:
         specifier: '>=4.0.0'
         version: 4.3.6
@@ -713,6 +740,12 @@ importers:
       '@types/node':
         specifier: ^25.3.0
         version: 25.3.0
+      '@types/react':
+        specifier: ^19.2.10
+        version: 19.2.14
+      '@types/react-dom':
+        specifier: ^19.2.3
+        version: 19.2.3(@types/react@19.2.14)
       '@workspace/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -749,12 +782,6 @@ importers:
       '@xyflow/react':
         specifier: ^12.0.0
         version: 12.10.1(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
-      cronstrue:
-        specifier: ^3.12.0
-        version: 3.12.0
-      date-fns:
-        specifier: ^4.1.0
-        version: 4.1.0
       elkjs:
         specifier: ^0.11.0
         version: 0.11.0
@@ -783,9 +810,6 @@ importers:
         specifier: '>=4.0.0'
         version: 4.3.6
     devDependencies:
-      '@monaco-editor/react':
-        specifier: ^4.7.0
-        version: 4.7.0(monaco-editor@0.55.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@tailwindcss/cli':
         specifier: ^4.2.1
         version: 4.2.1
@@ -822,9 +846,6 @@ importers:
       jsdom:
         specifier: ^28.1.0
         version: 28.1.0(@noble/hashes@2.0.1)
-      monaco-editor:
-        specifier: ^0.55.1
-        version: 0.55.1
       tailwindcss:
         specifier: ^4.2.1
         version: 4.2.1

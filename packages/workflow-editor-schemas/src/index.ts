@@ -5,3 +5,7 @@ export { ArrayNodeSchemas, ArrayNodeFunctions } from './nodes/arrays';
 export { LogicNodeSchemas, LogicNodeFunctions } from './nodes/logic';
 export { DateTimeNodeSchemas, DateTimeNodeFunctions } from './nodes/datetime';
 export { HttpNodeSchemas, HttpNodeFunctions } from './nodes/http';
+export { CombineObjectNodeHandler } from './nodes/combine-object-node-handlers';
+export { SpreadObjectNodeHandler } from './nodes/spread-object-node-handler';
+export { MergeAnyNodeHandler } from './nodes/merge/merge-node-handler';
+export { MERGE_NODE_TYPE } from './nodes/merge/merge-node-utils';

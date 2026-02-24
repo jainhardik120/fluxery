@@ -5,7 +5,7 @@ import {
 } from '@hardik-jain/workflow-editor-core/utils';
 import { z } from 'zod';
 
-import type { WorkflowTriggerContext } from '@hardik-jain/workflow-editor-inngest-backend/triggers';
+import type { WorkflowTriggerContext } from '../triggers';
 
 export const WorkflowTriggerNodeTypes = {
   Cron: 'trigger-cron',

@@ -42,6 +42,8 @@ import equal from 'fast-deep-equal';
 import { getLayoutEngine, type LayoutEngine } from './layout';
 import { serializeWorkflowData } from './workflow-data-utils';
 
+import type { JSONSchema } from 'zod/v4/core';
+
 const defaultLayoutEngine = getLayoutEngine('dagre');
 
 type FlowProps = {
@@ -61,6 +63,29 @@ type ContextProps = {
   nodeSchemas: NodeSchemas;
   nodeHandlers?: NodeHandlerRegistry;
   specialFields?: SpecialFields;
+  fieldEditors?: WorkflowEditorFieldEditors;
+};
+
+export type WorkflowCodeEditorFieldProps = {
+  value?: string;
+  onChange?: (value: string) => void;
+  inputSchema?: JSONSchema._JSONSchema;
+  outputSchema?: JSONSchema._JSONSchema;
+  theme?: 'vs-dark' | 'light';
+  height?: string | number;
+  width?: string | number;
+  className?: string;
+};
+
+export type CronBuilderFieldProps = {
+  onChange: (cronExpression: string) => void;
+  defaultValue?: string;
+  className?: string;
+};
+
+export type WorkflowEditorFieldEditors = {
+  codeEditor?: React.ComponentType<WorkflowCodeEditorFieldProps>;
+  cronBuilder?: React.ComponentType<CronBuilderFieldProps>;
 };
 
 type NodeRunPresentation = {

@@ -1,7 +1,7 @@
 import {
   syncWorkflowTriggersWithCallbacks,
   type WorkflowTriggerRecord,
-} from '@hardik-jain/workflow-editor-inngest-backend/triggers';
+} from '@hardik-jain/workflow-editor-plugins/triggers';
 import { and, eq, notInArray } from 'drizzle-orm';
 
 import type { Database } from '@/db';

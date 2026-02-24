@@ -4,7 +4,7 @@ import { validateWorkflow, type WorkflowData } from '@hardik-jain/workflow-edito
 import {
   extractFlowTriggersFromWorkflow,
   formatTriggerExtractionErrors,
-} from '@hardik-jain/workflow-editor-inngest-backend/triggers';
+} from '@hardik-jain/workflow-editor-plugins/triggers';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

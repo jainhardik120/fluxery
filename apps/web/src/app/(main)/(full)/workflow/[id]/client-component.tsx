@@ -4,7 +4,7 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react
 
 import { Button } from '@hardik-jain/ui/components/button';
 import { validateWorkflow, type WorkflowData } from '@hardik-jain/workflow-editor-core';
-import { SidebarRunsTab } from '@hardik-jain/workflow-editor-plugins/ui';
+import { SidebarRunsTab, defaultFlowFieldEditors } from '@hardik-jain/workflow-editor-plugins/ui';
 import { FlowContextProvider } from '@hardik-jain/workflow-editor-ui';
 import {
   AutoLayoutButton,
@@ -199,6 +199,7 @@ const WorkflowClientComponent = ({
         </Button>
       </HeaderPortal>
       <FlowContextProvider
+        fieldEditors={defaultFlowFieldEditors}
         initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
         nodeHandlers={memoizedNodeHandlers}
         nodeSchemas={memoizedNodeSchemas}

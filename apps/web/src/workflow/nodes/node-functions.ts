@@ -15,7 +15,7 @@ import type { createCaller } from '@/server/routers';
 import { NodeType } from './node-types';
 
 import type { nodeSchemas } from './node-schemas';
-import type { WorkflowTriggerContext } from '@hardik-jain/workflow-editor-inngest-backend/triggers';
+import type { WorkflowTriggerContext } from '@hardik-jain/workflow-editor-plugins/triggers';
 
 export const nodeFns = defineNodeFunctions<
   typeof nodeSchemas,

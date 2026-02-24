@@ -7,9 +7,10 @@ import {
   type NodeExecutionArgs,
   type NodeSchemaResolutionContext,
 } from '@hardik-jain/workflow-editor-core';
-import { TypeScriptExecutor } from '@hardik-jain/workflow-editor-inngest-backend';
 
 import type { z } from 'zod';
+
+import { TypeScriptExecutor } from '../execution/typescript-executor';
 
 const EMPTY_SCHEMA: z.core.JSONSchema.JSONSchema = {
   type: 'object',

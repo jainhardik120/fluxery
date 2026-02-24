@@ -1,10 +1,10 @@
 import { defineNodeHandlerRegistry } from '@hardik-jain/workflow-editor-core/utils';
+import { RunCodeNodeHandler } from '@hardik-jain/workflow-editor-plugins';
 import {
   CombineObjectNodeHandler,
   MergeAnyNodeHandler,
-  RunCodeNodeHandler,
   SpreadObjectNodeHandler,
-} from '@hardik-jain/workflow-editor-plugins';
+} from '@hardik-jain/workflow-editor-schemas';
 
 import { NodeType } from './node-types';
 

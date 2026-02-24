@@ -2,8 +2,6 @@ import { getQuickJS, shouldInterruptAfterDeadline } from 'quickjs-emscripten';
 import { transform } from 'sucrase';
 import { z } from 'zod';
 
-import type { Logger } from 'inngest';
-
 const DEFAULT_MEMORY_LIMIT_MB = 128;
 const BYTES_PER_KB = 1024;
 const KB_PER_MB = 1024;
@@ -71,7 +69,7 @@ export class TypeScriptExecutor {
     input: TInput,
     inputSchema: z.core.JSONSchema.JSONSchema,
     outputSchema: z.core.JSONSchema.JSONSchema,
-    _logger?: Logger,
+    _logger?: unknown,
   ): Promise<TypescriptExecutionResult<TOutput>> {
     const startTime = Date.now();
 
@@ -183,7 +181,7 @@ export class TypeScriptExecutor {
     input: z.infer<TInput>,
     inputSchema: TInput,
     outputSchema: TOutput,
-    logger?: Logger,
+    logger?: unknown,
   ): Promise<TypescriptExecutionResult<z.infer<TOutput>>> {
     const inputJsonSchema = z.toJSONSchema(inputSchema);
     const outputJsonSchema = z.toJSONSchema(outputSchema);
