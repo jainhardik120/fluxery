@@ -20,6 +20,7 @@ const shared = {
     'monaco-editor',
     'cronstrue',
     'date-fns',
+    'graphql-request',
     'html-to-image',
     'png-chunks-encode',
     'png-chunks-extract',

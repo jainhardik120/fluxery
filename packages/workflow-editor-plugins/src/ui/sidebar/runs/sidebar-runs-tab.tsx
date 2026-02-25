@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo } from 'react';
 
 import { Badge } from '@hardik-jain/ui/components/badge';
 import { ScrollArea } from '@hardik-jain/ui/components/scroll-area';
 import { FunctionRunStatus, getNodeRunStatus } from '@hardik-jain/workflow-editor-inngest-backend';
+import { useTRPCPluginAPIs } from '@hardik-jain/workflow-editor-ui';
 import { useFlow } from '@hardik-jain/workflow-editor-ui/internal/flow-context';
 import { useSidebar } from '@hardik-jain/workflow-editor-ui/internal/sidebar/sidebar-context';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 
 import {
@@ -19,101 +20,93 @@ import {
   RUNS_POLL_INTERVAL_LONG,
 } from './sidebar-runs-tab-utils';
 
-import type {
-  NodeRunDetails,
-  WorkflowData,
-  WorkflowRun,
-  WorkflowRunData,
-} from '@hardik-jain/workflow-editor-core';
+import type { RunsPlugin } from '../../../runs-router';
+import type { WorkflowData, WorkflowRun } from '@hardik-jain/workflow-editor-core';
 
 export type SidebarRunsTabProps = {
   workflowId: string;
   selectedRunId?: string;
   runPollingEnabled?: boolean;
   setRunId: (runId: string | undefined) => void;
-  getRuns: (opts: { startTime: Date; workflowId: string }) => Promise<WorkflowRun[]>;
-  getRunDetails: (opts: { runId: string }) => Promise<WorkflowRunData>;
-  getNodeRunDetails: (opts: { runId: string; nodeId: string }) => Promise<NodeRunDetails>;
-  getTraceResult: (opts: { outputId: string }) => Promise<string>;
 };
 
 type RunsDataConfig = {
+  trpc: ReturnType<typeof useTRPCPluginAPIs<RunsPlugin>>['client'];
   displayedNodeIds: string[];
   selectedRunId?: string;
   setDummyWorkflowData: React.Dispatch<React.SetStateAction<WorkflowData | undefined>>;
   setUseDummyWorkflow: React.Dispatch<React.SetStateAction<boolean>>;
   setNodeRunPresentation: ReturnType<typeof useFlow>['setNodeRunPresentation'];
   clearNodeRunPresentation: ReturnType<typeof useFlow>['clearNodeRunPresentation'];
-  getRunDetails: SidebarRunsTabProps['getRunDetails'];
-  getNodeRunDetails: SidebarRunsTabProps['getNodeRunDetails'];
-  getTraceResult: SidebarRunsTabProps['getTraceResult'];
 };
 
 const useWorkflowRuns = ({
+  trpc,
   workflowId,
   runPollingEnabled,
-  getRuns,
 }: {
+  trpc: ReturnType<typeof useTRPCPluginAPIs<RunsPlugin>>['client'];
   workflowId: string;
   runPollingEnabled?: boolean;
-  getRuns: SidebarRunsTabProps['getRuns'];
 }) => {
-  const { data: workflowRuns } = useQuery({
-    queryKey: ['runs', workflowId],
-    queryFn: () =>
-      getRuns({
+  const { data: workflowRuns } = useQuery(
+    trpc.getRuns.queryOptions(
+      {
         startTime: new Date(0),
         workflowId,
-      }),
-    refetchInterval: (data): number | false => {
-      const hasRunningRun = hasRunningOrQueuedRuns(data.state.data);
-      if (hasRunningRun) {
-        return RUNS_POLL_INTERVAL;
-      }
-      if (runPollingEnabled === true) {
-        return RUNS_POLL_INTERVAL_LONG;
-      }
-      return false;
-    },
-  });
+      },
+      {
+        refetchInterval: (data): number | false => {
+          const hasRunningRun = hasRunningOrQueuedRuns(data.state.data);
+          if (hasRunningRun) {
+            return RUNS_POLL_INTERVAL;
+          }
+          if (runPollingEnabled === true) {
+            return RUNS_POLL_INTERVAL_LONG;
+          }
+          return false;
+        },
+      },
+    ),
+  );
   return workflowRuns ?? [];
 };
 
 const useRunsData = ({
+  trpc,
   displayedNodeIds,
   selectedRunId,
-  getRunDetails,
-  getNodeRunDetails,
-  getTraceResult,
   setDummyWorkflowData,
   setUseDummyWorkflow,
   setNodeRunPresentation,
   clearNodeRunPresentation,
 }: RunsDataConfig) => {
-  const { data: runData } = useQuery({
-    queryKey: ['runDetails', selectedRunId],
-    queryFn: () => getRunDetails({ runId: selectedRunId ?? '' }),
-    enabled: selectedRunId !== undefined,
-    refetchInterval: (data) =>
-      data.state.data?.status === FunctionRunStatus.Running ||
-      data.state.data?.status === FunctionRunStatus.Queued
-        ? RUN_POLL_INTERVAL
-        : false,
-  });
+  const queryClient = useQueryClient();
+  const { data: runData } = useQuery(
+    trpc.getRunDetails.queryOptions(
+      { runId: selectedRunId ?? '' },
+      {
+        enabled: selectedRunId !== undefined,
+        refetchInterval: (data) =>
+          data.state.data?.status === FunctionRunStatus.Running ||
+          data.state.data?.status === FunctionRunStatus.Queued
+            ? RUN_POLL_INTERVAL
+            : false,
+      },
+    ),
+  );
 
   const workflowDataOutputId = useMemo(() => getWorkflowDataOutputId(runData), [runData]);
 
-  const { data: rawWorkflowData } = useQuery({
-    queryKey: ['workflowData', workflowDataOutputId],
-    queryFn: () => {
-      if (workflowDataOutputId === null) {
-        return undefined;
-      }
-      return getTraceResult({ outputId: workflowDataOutputId });
-    },
-    enabled: workflowDataOutputId !== null,
-    refetchInterval: (data) => (data.state.data === '' ? RUN_POLL_INTERVAL : false),
-  });
+  const { data: rawWorkflowData } = useQuery(
+    trpc.getTraceResult.queryOptions(
+      { outputId: workflowDataOutputId ?? '' },
+      {
+        enabled: workflowDataOutputId !== null,
+        refetchInterval: (data) => (data.state.data === '' ? RUN_POLL_INTERVAL : false),
+      },
+    ),
+  );
 
   const parsedWorkflowData = useMemo(() => parseWorkflowData(rawWorkflowData), [rawWorkflowData]);
 
@@ -126,19 +119,16 @@ const useRunsData = ({
     );
   }, [displayedNodeIds, runData, selectedRunId]);
 
-  const getNodeRunDetailsRef = useRef(getNodeRunDetails);
-  useEffect(() => {
-    getNodeRunDetailsRef.current = getNodeRunDetails;
-  }, [getNodeRunDetails]);
-
   const getNodeRunTooltipDetails = useCallback(
     (nodeId: string) => {
       if (selectedRunId === undefined) {
         throw new Error('No selected run id available for node run details');
       }
-      return getNodeRunDetailsRef.current({ runId: selectedRunId, nodeId });
+      return queryClient.fetchQuery(
+        trpc.getNodeRunDetails.queryOptions({ runId: selectedRunId, nodeId }),
+      );
     },
-    [selectedRunId],
+    [queryClient, selectedRunId, trpc],
   );
 
   const selectedRunTooltipResolver = useMemo(() => {
@@ -256,13 +246,13 @@ const RunsList = ({
 
 export const SidebarRunsTab = ({
   setRunId,
-  getRuns,
   runPollingEnabled,
   workflowId,
 }: SidebarRunsTabProps) => {
+  const { client: trpc } = useTRPCPluginAPIs<RunsPlugin>('runs');
   const workflowRuns = useWorkflowRuns({
+    trpc,
     workflowId,
-    getRuns,
     runPollingEnabled,
   });
 
@@ -280,13 +270,12 @@ const useRunsAutoSwitch = (props: SidebarRunsTabProps) => {
   } = useFlow();
 
   const displayedNodeIds = useMemo(() => flow.nodes.map((node) => node.id), [flow.nodes]);
+  const { client: trpc } = useTRPCPluginAPIs<RunsPlugin>('runs');
 
   useRunsData({
+    trpc,
     displayedNodeIds,
     selectedRunId: props.selectedRunId,
-    getRunDetails: props.getRunDetails,
-    getNodeRunDetails: props.getNodeRunDetails,
-    getTraceResult: props.getTraceResult,
     setDummyWorkflowData,
     setUseDummyWorkflow,
     setNodeRunPresentation,
@@ -316,10 +305,11 @@ const RunsTrigger = ({ isRunning }: { isRunning: boolean }) => {
   );
 };
 
-const RunsTriggerContainer = ({ getRuns, runPollingEnabled, workflowId }: SidebarRunsTabProps) => {
+const RunsTriggerContainer = ({ runPollingEnabled, workflowId }: SidebarRunsTabProps) => {
+  const { client: trpc } = useTRPCPluginAPIs<RunsPlugin>('runs');
   const workflowRuns = useWorkflowRuns({
+    trpc,
     workflowId,
-    getRuns,
     runPollingEnabled,
   });
   const isRunning = hasRunningOrQueuedRuns(workflowRuns);

@@ -48,6 +48,7 @@
     "@hardik-jain/workflow-editor-ui": "workspace:*",
     "cronstrue": "^3.12.0",
     "date-fns": "^4.1.0",
+    "graphql-request": "^7.4.0",
     "html-to-image": "1.11.11",
     "monaco-editor": "^0.55.1",
     "png-chunks-encode": "^1.0.0",

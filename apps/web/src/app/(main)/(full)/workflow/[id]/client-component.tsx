@@ -30,16 +30,13 @@ import { HeaderPortal } from '@/components/header-portal';
 import { useThemeFromCookie } from '@/components/theme-setter';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
 import { getBaseUrl } from '@/lib/getBaseUrl';
-import { api, useTRPCMutation, useTRPCQuery } from '@/server/react';
+import { useTRPCMutation, useTRPCQuery } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
 import { nodeHandlers } from '@/workflow/nodes/node-handlers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 import { specialFields } from '@/workflow/nodes/special-fields';
 
 type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
-const staleTimeOpts = {
-  staleTime: 100,
-};
 const WorkflowClientComponent = ({
   workflowId,
   flowData,
@@ -157,39 +154,9 @@ const WorkflowClientComponent = ({
     }
   };
   const theme = useThemeFromCookie();
-  const apiUtils = api.useUtils();
   const memoizedNodeSchemas = useMemo(() => nodeSchemas, []);
   const memoizedNodeHandlers = useMemo(() => nodeHandlers, []);
   const queryClient = useQueryClient();
-
-  const getNodeRunDetails = useCallback(
-    (opts: { runId: string; nodeId: string }) => {
-      return apiUtils.flowRuns.getNodeRunDetails.fetch(opts, staleTimeOpts);
-    },
-    [apiUtils.flowRuns.getNodeRunDetails],
-  );
-  const getRunDetails = useCallback(
-    async (opts: { runId: string }) => {
-      const run = await apiUtils.flowRuns.getRun.fetch(opts, staleTimeOpts);
-      if (run === undefined || run === null) {
-        throw new Error(`Run ${opts.runId} not found`);
-      }
-      return run;
-    },
-    [apiUtils.flowRuns.getRun],
-  );
-  const getRuns = useCallback(
-    (opts: { startTime: Date; workflowId: string }) => {
-      return apiUtils.flowRuns.getRuns.fetch(opts, staleTimeOpts);
-    },
-    [apiUtils.flowRuns.getRuns],
-  );
-  const getTraceResult = useCallback(
-    (opts: { outputId: string }) => {
-      return apiUtils.flowRuns.getTraceResult.fetch(opts, staleTimeOpts);
-    },
-    [apiUtils.flowRuns.getTraceResult],
-  );
   const onRunSelect = useCallback((value: string | undefined) => {
     setLastEventId(null);
     setRunId(value);
@@ -240,10 +207,6 @@ const WorkflowClientComponent = ({
             <SidebarNodesTab Footer={<GenerateWithAIButton apiRoute="/api/ai" />} />
             <SidebarInfoTab />
             <SidebarRunsTab
-              getNodeRunDetails={getNodeRunDetails}
-              getRunDetails={getRunDetails}
-              getRuns={getRuns}
-              getTraceResult={getTraceResult}
               runPollingEnabled={false}
               selectedRunId={runId}
               setRunId={onRunSelect}

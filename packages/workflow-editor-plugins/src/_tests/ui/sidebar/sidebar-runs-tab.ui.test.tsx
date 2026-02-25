@@ -7,8 +7,44 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SidebarRunsTab } from '../../../ui/sidebar/runs/sidebar-runs-tab';
 
 const mockUseFlow = vi.fn();
+const getRunsMock = vi.fn();
 vi.mock('@hardik-jain/workflow-editor-ui/internal/flow-context', () => ({
   useFlow: () => mockUseFlow() as unknown,
+}));
+vi.mock('@hardik-jain/workflow-editor-ui', () => ({
+  useTRPCPluginAPIs: () => ({
+    client: {
+      getRuns: {
+        queryOptions: (
+          input: { startTime: Date; workflowId: string },
+          opts?: Record<string, unknown>,
+        ) => ({
+          queryKey: ['runs', input.workflowId],
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+          queryFn: () => getRunsMock(input),
+          ...opts,
+        }),
+      },
+      getRunDetails: {
+        queryOptions: () => ({
+          queryKey: ['run-details'],
+          queryFn: vi.fn(),
+        }),
+      },
+      getNodeRunDetails: {
+        queryOptions: () => ({
+          queryKey: ['node-run-details'],
+          queryFn: vi.fn(),
+        }),
+      },
+      getTraceResult: {
+        queryOptions: () => ({
+          queryKey: ['trace-result'],
+          queryFn: vi.fn(),
+        }),
+      },
+    },
+  }),
 }));
 
 describe('SidebarRunsTab', () => {
@@ -16,10 +52,6 @@ describe('SidebarRunsTab', () => {
     selectedRunId: undefined,
     runPollingEnabled: false,
     setRunId: vi.fn(),
-    getRuns: vi.fn(),
-    getRunDetails: vi.fn(),
-    getNodeRunDetails: vi.fn(),
-    getTraceResult: vi.fn(),
     workflowId: 'workflow-1',
   };
 
@@ -28,7 +60,7 @@ describe('SidebarRunsTab', () => {
     mockUseFlow.mockReturnValue({
       workflowId: 'workflow-1',
     });
-    defaultProps.getRuns.mockResolvedValue([]);
+    getRunsMock.mockResolvedValue([]);
   });
 
   const renderWithQueryClient = (element: React.ReactElement) => {
@@ -50,7 +82,7 @@ describe('SidebarRunsTab', () => {
 
   it('renders runs and selects a run on click', async () => {
     const setRunId = vi.fn();
-    defaultProps.getRuns.mockResolvedValue([
+    getRunsMock.mockResolvedValue([
       {
         id: 'run-1',
         status: FunctionRunStatus.Running,

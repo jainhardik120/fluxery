@@ -6,8 +6,6 @@ import { FileJson } from 'lucide-react';
 
 import { serializeWorkflowData } from './workflow-data-utils';
 
-import { RunsConsumerDemo } from '../runs-consumer';
-
 export const ExportJsonButton = ({
   workflowId,
   ...props
@@ -28,20 +26,17 @@ export const ExportJsonButton = ({
   }, [nodes, edges, workflowId]);
 
   return (
-    <>
-      <Button
-        size="icon"
-        title="Export as JSON"
-        variant="outline"
-        {...props}
-        onClick={(e) => {
-          exportAsJson();
-          props.onClick?.(e);
-        }}
-      >
-        {props.children ?? <FileJson className="h-4 w-4" />}
-      </Button>
-      <RunsConsumerDemo />
-    </>
+    <Button
+      size="icon"
+      title="Export as JSON"
+      variant="outline"
+      {...props}
+      onClick={(e) => {
+        exportAsJson();
+        props.onClick?.(e);
+      }}
+    >
+      {props.children ?? <FileJson className="h-4 w-4" />}
+    </Button>
   );
 };

@@ -63,9 +63,23 @@ export type TRPCPluginContext = {
   middleware: MiddlewareBuilderRoot;
 };
 
+type TRPCHookPayload<Ctx extends object> = {
+  ctx: Ctx;
+  path: string;
+  type: 'query' | 'mutation' | 'subscription';
+  input: unknown;
+};
+
+export type TRPCCallHooks<Ctx extends object> = {
+  preCall?: (payload: TRPCHookPayload<Ctx>) => void | Promise<void>;
+  postCall?: (payload: TRPCHookPayload<Ctx> & { output: unknown }) => void | Promise<void>;
+  onError?: (payload: TRPCHookPayload<Ctx> & { error: unknown }) => void | Promise<void>;
+};
+
 export type TRPCPlugin<Name extends string = string, Router extends BuiltRouter = BuiltRouter> = {
   name: Name;
   handler: (context: TRPCPluginContext) => Router;
+  hooks?: TRPCCallHooks<Context>;
   __brand: 'TRPCPlugin';
 };
 
@@ -81,10 +95,12 @@ export type InferTRPCPluginName<Plugin extends TRPCPlugin> = Plugin['name'];
 export const defineTRPCPlugin = <const Name extends string, Router extends BuiltRouter>(opts: {
   name: Name;
   handlers: (context: TRPCPluginContext) => Router;
+  hooks?: TRPCCallHooks<Context>;
 }): TRPCPlugin<Name, Router> => {
   return {
     name: opts.name,
     handler: opts.handlers,
+    hooks: opts.hooks,
     __brand: 'TRPCPlugin',
   };
 };
@@ -129,7 +145,8 @@ export type PluginDefinition = TRPCPlugin | HTTPPlugin;
 export const createAPI = (opts: {
   endpoint: string;
   plugins?: PluginDefinition[];
-  createContext: () => Context;
+  createContext: (opts: { req: Request }) => Context | Promise<Context>;
+  hooks?: TRPCCallHooks<Context>;
 }): { handler: HttpHandler } => {
   const httpPlugins =
     (opts.plugins?.filter((plugin) => plugin.__brand === 'HTTPPlugin') as
@@ -159,12 +176,51 @@ export const createAPI = (opts: {
       },
     }),
   });
+
+  const withHooks = (
+    procedure: ProcedureBuilderRoot,
+    hooks: TRPCCallHooks<Context> | undefined,
+  ): ProcedureBuilderRoot => {
+    if (hooks === undefined) {
+      return procedure;
+    }
+    return procedure.use(
+      t.middleware(async ({ ctx, path, type, input, next }) => {
+        const payload = {
+          ctx: ctx as Context,
+          path,
+          type,
+          input,
+        } satisfies TRPCHookPayload<Context>;
+
+        await hooks.preCall?.(payload);
+        try {
+          const result = await next();
+          if (result.ok) {
+            await hooks.postCall?.({
+              ...payload,
+              output: result.data,
+            });
+          }
+          return result;
+        } catch (error) {
+          await hooks.onError?.({
+            ...payload,
+            error,
+          });
+          throw error;
+        }
+      }),
+    ) as ProcedureBuilderRoot;
+  };
+
   const router = t.router(
     Object.fromEntries(
       trpcPlugins.map((plugin) => {
+        const scopedProcedure = withHooks(withHooks(t.procedure, opts.hooks), plugin.hooks);
         const builtPluginRouter = plugin.handler({
           router: t.router,
-          procedure: t.procedure,
+          procedure: scopedProcedure,
           middleware: t.middleware,
         });
         return [plugin.name, builtPluginRouter];
@@ -190,7 +246,7 @@ export const createAPI = (opts: {
       router: router,
       req,
       endpoint: opts.endpoint,
-      createContext: opts.createContext,
+      createContext: () => opts.createContext({ req }),
     });
   };
   return { handler };
