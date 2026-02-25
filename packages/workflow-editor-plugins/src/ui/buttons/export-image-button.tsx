@@ -10,11 +10,12 @@ import extract from 'png-chunks-extract';
 
 import { serializeWorkflowData } from './workflow-data-utils';
 
-export const ExportImageButton = (
-  props: ComponentPropsWithoutRef<typeof Button> & {
-    workflowId: string;
-  },
-) => {
+export const ExportImageButton = ({
+  workflowId,
+  ...props
+}: ComponentPropsWithoutRef<typeof Button> & {
+  workflowId: string;
+}) => {
   const { getViewport, fitView, setViewport } = useReactFlow();
   const {
     flow: { nodes, edges },
@@ -95,12 +96,12 @@ export const ExportImageButton = (
     const newDataUrl = URL.createObjectURL(blob);
 
     const link = document.createElement('a');
-    link.download = `workflow-${props.workflowId}.png`;
+    link.download = `workflow-${workflowId}.png`;
     link.href = newDataUrl;
     link.click();
 
     URL.revokeObjectURL(newDataUrl);
-  }, [props.workflowId, getViewport, fitView, setViewport, nodes, edges]);
+  }, [workflowId, getViewport, fitView, setViewport, nodes, edges]);
 
   return (
     <Button
