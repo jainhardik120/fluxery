@@ -2,6 +2,7 @@ import {
   createNodeRuntime,
   safeParseSchema,
   validateWorkflow,
+  type WorkflowLogger,
   type DependencyInfo,
   type Edge,
   type ExecutionResult,
@@ -19,13 +20,7 @@ import {
   buildNodeInput,
   isEventHandle,
 } from '@hardik-jain/workflow-editor-core/utils';
-import {
-  type Context,
-  type EventPayload,
-  type Inngest,
-  type Logger,
-  NonRetriableError,
-} from 'inngest';
+import { type Context, type EventPayload, type Inngest, NonRetriableError } from 'inngest';
 
 type WorkflowValidationSuccess = {
   result: Partial<Record<string, DependencyInfo[]>>;
@@ -69,16 +64,41 @@ const fetchWorkflow = async (workflowId: WorkflowId, getWorkflowData: GetWorkflo
   }
 };
 
-const runWorkflowValidation = <Context>(
+const runWorkflowValidation = <S extends NodeSchemas, FContext, HContext>(
   workflowChart: WorkflowData,
-  nodeSchemas: NodeSchemas,
-  nodeHandlers?: NodeHandlerRegistry<Context>,
+  nodeSchemas: S,
+  nodeFunctions: NodeFunctions<S, FContext & ExecutionContext>,
+  nodeHandlers?: NodeHandlerRegistry<HContext & ExecutionContext>,
 ): WorkflowValidationResult => {
+  const asyncNodeTypes = new Set<string>();
+  for (const nodeType of Object.keys(nodeSchemas)) {
+    const nodeFn = nodeFunctions[nodeType];
+    const fnCtorName =
+      nodeFn === undefined
+        ? undefined
+        : (nodeFn as unknown as { constructor: { name: string } }).constructor.name;
+    const isAsync = fnCtorName === 'AsyncFunction';
+    if (isAsync) {
+      asyncNodeTypes.add(nodeType);
+    }
+  }
+  for (const nodeType of Object.keys(nodeHandlers ?? {})) {
+    const handler = nodeHandlers?.[nodeType];
+    if (handler === undefined) {
+      continue;
+    }
+    const executeCtorName = (handler.execute as unknown as { constructor: { name: string } })
+      .constructor.name;
+    const isAsync = executeCtorName === 'AsyncFunction';
+    if (isAsync) {
+      asyncNodeTypes.add(nodeType);
+    }
+  }
   const validationResult = validateWorkflow(
     workflowChart.nodes,
     workflowChart.edges,
     nodeSchemas,
-    undefined,
+    asyncNodeTypes,
     nodeHandlers,
   );
   if (validationResult.valid) {
@@ -193,7 +213,7 @@ const executeNode = async <Context extends ExecutionContext>(
   resultMap: Map<string, ExecutionResult>,
   context: Context,
   nodeRuntime: NodeRuntime<Context>,
-  logger: Logger,
+  logger: WorkflowLogger,
 ): Promise<ExecutionResult> => {
   const nodeId = node.id;
   const nodeType = node.type;
@@ -243,7 +263,7 @@ export const automation = async <S extends NodeSchemas, FContext, HContext>(
     }>,
     string,
     {
-      logger: Logger;
+      logger: WorkflowLogger;
     }
   >,
   nodeSchemas: S,
@@ -281,7 +301,12 @@ export const automation = async <S extends NodeSchemas, FContext, HContext>(
     nodeHandlers: options?.nodeHandlers,
   });
   const workflowValidationResult = await step.run('validate-workflow', () =>
-    runWorkflowValidation(workflowChart as WorkflowData, nodeSchemas, options?.nodeHandlers),
+    runWorkflowValidation(
+      workflowChart as WorkflowData,
+      nodeSchemas,
+      nodeFunctions,
+      options?.nodeHandlers,
+    ),
   );
   if (!workflowValidationResult.valid) {
     throw new NonRetriableError(

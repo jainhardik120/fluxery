@@ -129,7 +129,7 @@ export class MergeAnyNodeHandler<Context> extends WorkflowNodeHandler<Context> {
     return 'any';
   }
 
-  override async execute(args: NodeExecutionArgs<Context>): Promise<Record<string, unknown>> {
+  override execute(args: NodeExecutionArgs<Context>): Record<string, unknown> {
     const configuration = getNodeConfiguration(args.node);
     const inputs = getMergeInputsFromConfig(configuration);
     if (inputs.length === 0) {

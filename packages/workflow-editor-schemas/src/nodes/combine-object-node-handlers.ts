@@ -101,7 +101,7 @@ export class CombineObjectNodeHandler<Context> extends WorkflowNodeHandler<Conte
     ];
   }
 
-  override async execute(args: NodeExecutionArgs<Context>): Promise<Record<string, unknown>> {
+  override execute(args: NodeExecutionArgs<Context>): Record<string, unknown> {
     return {
       [this.outputHandle]: { ...args.input },
     };

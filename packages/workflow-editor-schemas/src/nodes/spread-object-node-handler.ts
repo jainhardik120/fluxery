@@ -49,7 +49,7 @@ export class SpreadObjectNodeHandler<Context> extends WorkflowNodeHandler<Contex
     };
   }
 
-  override async execute(args: NodeExecutionArgs<Context>): Promise<Record<string, unknown>> {
+  override execute(args: NodeExecutionArgs<Context>): Record<string, unknown> {
     const value = args.input[this.inputHandle];
     if (
       value === null ||
