@@ -7,7 +7,7 @@ import {
   type NodeSchema,
   type ResolvedNodeEventSchema,
 } from '@hardik-jain/workflow-editor-core';
-import { createDisplayName } from '@hardik-jain/workflow-editor-core/utils';
+import { buildNodeEventId, createDisplayName } from '@hardik-jain/workflow-editor-core/utils';
 import { Position, useNodeId, useUpdateNodeInternals } from '@xyflow/react';
 import { z } from 'zod';
 
@@ -115,7 +115,7 @@ const EventOutputHandle = ({
   return (
     <LabeledHandle
       key={propName}
-      id={`${eventName}###${propName}`}
+      id={buildNodeEventId(eventName, propName)}
       labelClassName="text-xs"
       position={Position.Right}
       title={readableTitle}

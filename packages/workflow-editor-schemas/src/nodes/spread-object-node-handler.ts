@@ -8,7 +8,7 @@ import {
 
 import type { z } from 'zod';
 
-export class SpreadObjectNodeHandler extends WorkflowNodeHandler {
+export class SpreadObjectNodeHandler<Context> extends WorkflowNodeHandler<Context> {
   private readonly inputHandle: string;
 
   constructor({ inputHandle = 'object' }: { inputHandle?: string } = {}) {
@@ -49,7 +49,7 @@ export class SpreadObjectNodeHandler extends WorkflowNodeHandler {
     };
   }
 
-  override async execute(args: NodeExecutionArgs): Promise<Record<string, unknown>> {
+  override async execute(args: NodeExecutionArgs<Context>): Promise<Record<string, unknown>> {
     const value = args.input[this.inputHandle];
     if (
       value === null ||

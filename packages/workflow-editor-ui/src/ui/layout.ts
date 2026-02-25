@@ -3,8 +3,8 @@ import {
   type NodeRuntime,
   type Node,
   type Edge,
-  type ExecutionContext,
   TriggerHandle,
+  buildNodeEventId,
 } from '@hardik-jain/workflow-editor-core';
 import { Position } from '@xyflow/react';
 
@@ -71,7 +71,7 @@ const createDagreLayout = (options: DagreOptions = {}): LayoutEngine => {
   };
 };
 
-interface ElkOptions {
+interface ElkOptions<Context> {
   /** ELK algorithm (default "layered") */
   algorithm?: string;
   /** Space between nodes on the same layer (default 80) */
@@ -83,10 +83,10 @@ interface ElkOptions {
   /** Node placement strategy (default "SIMPLE") */
   nodePlacementStrategy?: string;
 
-  nodeRuntime: NodeRuntime<ExecutionContext>;
+  nodeRuntime: NodeRuntime<Context>;
 }
 
-const createElkLayout = (options: ElkOptions): LayoutEngine => {
+const createElkLayout = <Context>(options: ElkOptions<Context>): LayoutEngine => {
   const {
     algorithm = 'layered',
     nodeNodeSpacing = '100',
@@ -94,8 +94,6 @@ const createElkLayout = (options: ElkOptions): LayoutEngine => {
     nodePlacementStrategy = 'SIMPLE',
     nodeRuntime,
   } = options;
-
-  const EVENT_HANDLE_SEP = '###';
 
   let elkInstance: ElkInstance | null = null;
 
@@ -124,7 +122,7 @@ const createElkLayout = (options: ElkOptions): LayoutEngine => {
         if (schema.events !== undefined) {
           for (const [eventName, eventSchema] of Object.entries(schema.events)) {
             for (const propName of Object.keys(eventSchema.data.properties)) {
-              sourceHandles.push(`${eventName}${EVENT_HANDLE_SEP}${propName}`);
+              sourceHandles.push(buildNodeEventId(eventName, propName));
             }
           }
         }
@@ -231,14 +229,14 @@ const createElkLayout = (options: ElkOptions): LayoutEngine => {
   };
 };
 
-export const getLayoutEngine = (
+export const getLayoutEngine = <Context>(
   name: 'dagre' | 'elk',
-  options?: DagreOptions | ElkOptions,
+  options?: DagreOptions | ElkOptions<Context>,
 ): LayoutEngine => {
   switch (name) {
     case 'dagre':
       return createDagreLayout(options as DagreOptions);
     case 'elk':
-      return createElkLayout(options as ElkOptions);
+      return createElkLayout(options as ElkOptions<Context>);
   }
 };

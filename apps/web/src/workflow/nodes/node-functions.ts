@@ -23,6 +23,7 @@ export const nodeFns = defineNodeFunctions<
     userId: string;
     caller: ReturnType<typeof createCaller>;
     trigger: WorkflowTriggerContext;
+    invokeTimestamp: Date;
   }
 >({
   ...ArithmeticNodeFunctions,

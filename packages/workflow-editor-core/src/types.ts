@@ -104,13 +104,6 @@ export type SpecialFields = Record<
 export type NodeEventEmitters<E extends Record<string, NodeEvent> | undefined> =
   E extends Record<string, NodeEvent> ? { [EventName in keyof E]: string } : Record<string, never>;
 
-export type ExecutionContext = {
-  workflowId: WorkflowId;
-  runId: string;
-  eventId: string;
-  invokeTimestamp: Date;
-};
-
 export interface WorkflowLogger {
   info: (...args: unknown[]) => void;
   warn?: (...args: unknown[]) => void;
@@ -118,11 +111,7 @@ export interface WorkflowLogger {
   debug?: (...args: unknown[]) => void;
 }
 
-export type NodeFunction<
-  S extends NodeSchemas,
-  K extends keyof S,
-  Context extends ExecutionContext,
-> = (
+export type NodeFunction<S extends NodeSchemas, K extends keyof S, Context> = (
   input: z.output<S[K]['input']>,
   context: Context,
   events: NodeEventEmitters<S[K]['events']>,
@@ -133,7 +122,7 @@ export type NodeDefinition<
   _S extends NodeSchemas,
   I extends z.ZodType,
   O extends z.ZodType,
-  Context extends ExecutionContext,
+  Context,
   E extends Record<string, NodeEvent> | undefined,
 > = {
   input: I;
@@ -146,7 +135,7 @@ export type NodeDefinition<
     logger: WorkflowLogger,
   ) => z.output<O> | Promise<z.output<O>>;
 };
-export type NodeFunctions<S extends NodeSchemas, Context extends ExecutionContext> = {
+export type NodeFunctions<S extends NodeSchemas, Context> = {
   [K in keyof S]: NodeFunction<S, K, Context>;
 };
 

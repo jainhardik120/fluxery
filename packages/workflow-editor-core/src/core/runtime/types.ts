@@ -1,12 +1,5 @@
 import type { WorkflowNodeHandler } from './workflow-node-handler';
-import type {
-  Edge,
-  ExecutionContext,
-  Node,
-  NodeConfigurationField,
-  NodeSchemas,
-  WorkflowLogger,
-} from '../../types';
+import type { Edge, Node, NodeConfigurationField, NodeSchemas, WorkflowLogger } from '../../types';
 import type { z } from 'zod';
 
 export type JSONSchemaLike = z.core.JSONSchema._JSONSchema;
@@ -15,7 +8,7 @@ export type NodeOutput = Record<string, unknown>;
 export type MaybePromise<T> = Promise<T> | T;
 export type DependencyMode = 'all' | 'any';
 
-export type RuntimeNodeFunction<Context extends ExecutionContext> = (
+export type RuntimeNodeFunction<Context> = (
   input: Record<string, unknown>,
   context: Context,
   events: Record<string, string>,
@@ -67,7 +60,7 @@ export type NodeSchemaResolutionContext = {
   resolveNodeSchemaSource: (nodeId: string) => ResolvedNodeSchemaSource | undefined;
 };
 
-export type NodeExecutionArgs<Context extends ExecutionContext = ExecutionContext> = {
+export type NodeExecutionArgs<Context> = {
   node: Node;
   input: Record<string, unknown>;
   context: Context;
@@ -75,14 +68,13 @@ export type NodeExecutionArgs<Context extends ExecutionContext = ExecutionContex
   events: Record<string, string>;
 };
 
-export type NodeHandlerRegistry<Context extends ExecutionContext = ExecutionContext> = Partial<
-  Record<string, WorkflowNodeHandler<Context>>
+export type NodeHandlerRegistry<Context> = Partial<Record<string, WorkflowNodeHandler<Context>>>;
+
+export type RuntimeNodeFunctionRegistry<Context> = Partial<
+  Record<string, RuntimeNodeFunction<Context>>
 >;
 
-export type RuntimeNodeFunctionRegistry<Context extends ExecutionContext = ExecutionContext> =
-  Partial<Record<string, RuntimeNodeFunction<Context>>>;
-
-export type NodeRuntime<Context extends ExecutionContext = ExecutionContext> = {
+export type NodeRuntime<Context> = {
   getNodeHandler: (nodeType: string | undefined) => WorkflowNodeHandler<Context> | undefined;
   resolveNodeSchema: (node: Node) => ResolvedNodeSchema | undefined;
   resolveNodeSchemaById: (nodeId: string) => ResolvedNodeSchema | undefined;
@@ -90,7 +82,7 @@ export type NodeRuntime<Context extends ExecutionContext = ExecutionContext> = {
   resolveNodeSchemaSourceById: (nodeId: string) => ResolvedNodeSchemaSource | undefined;
 };
 
-export type CreateNodeRuntimeArgs<Context extends ExecutionContext = ExecutionContext> = {
+export type CreateNodeRuntimeArgs<Context> = {
   nodes: Node[];
   edges: Edge[];
   nodeSchemas: NodeSchemas;

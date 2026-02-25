@@ -232,7 +232,7 @@ const WorkflowClientComponent = ({
             </FlowEditorTopRightPanel>
           </FlowEditorCore>
           <FlowEditorSidebar>
-            <SidebarNodesTab AiGeneratorButton={GenerateWithAIButton} aiRoute="/api/ai" />
+            <SidebarNodesTab Footer={<GenerateWithAIButton apiRoute="/api/ai" />} />
             <SidebarInfoTab />
             <SidebarRunsTab
               getNodeRunDetails={getNodeRunDetails}

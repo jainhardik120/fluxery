@@ -88,7 +88,7 @@ const selectMergeInputId = (
   return null;
 };
 
-export class MergeAnyNodeHandler extends WorkflowNodeHandler {
+export class MergeAnyNodeHandler<Context> extends WorkflowNodeHandler<Context> {
   override getInputSchema(context: NodeSchemaResolutionContext): z.core.JSONSchema._JSONSchema {
     const outputSchema = getMergeOutputSchema(context);
     const configuration = getNodeConfiguration(context.node);
@@ -129,7 +129,7 @@ export class MergeAnyNodeHandler extends WorkflowNodeHandler {
     return 'any';
   }
 
-  override async execute(args: NodeExecutionArgs): Promise<Record<string, unknown>> {
+  override async execute(args: NodeExecutionArgs<Context>): Promise<Record<string, unknown>> {
     const configuration = getNodeConfiguration(args.node);
     const inputs = getMergeInputsFromConfig(configuration);
     if (inputs.length === 0) {

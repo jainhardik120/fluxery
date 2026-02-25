@@ -3,7 +3,6 @@ import {
   WorkflowNodeHandler,
   createNodeRuntime,
   type Node,
-  type WorkflowId,
 } from '@hardik-jain/workflow-editor-core';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -62,8 +61,10 @@ describe('node-runtime', () => {
   });
 
   it('supports node types registered only through handlers', () => {
-    class HandlerOnlyNode extends WorkflowNodeHandler {
-      override getInputSchema(_context: Parameters<WorkflowNodeHandler['getInputSchema']>[0]) {
+    class HandlerOnlyNode<Context = object> extends WorkflowNodeHandler<Context> {
+      override getInputSchema(
+        _context: Parameters<WorkflowNodeHandler<Context>['getInputSchema']>[0],
+      ) {
         return {
           type: 'object' as const,
           properties: { value: { type: 'number' as const } },
@@ -72,7 +73,9 @@ describe('node-runtime', () => {
         };
       }
 
-      override getOutputSchema(_context: Parameters<WorkflowNodeHandler['getOutputSchema']>[0]) {
+      override getOutputSchema(
+        _context: Parameters<WorkflowNodeHandler<Context>['getOutputSchema']>[0],
+      ) {
         return {
           type: 'object' as const,
           properties: { doubled: { type: 'number' as const } },
@@ -121,12 +124,7 @@ describe('node-runtime', () => {
       handler.execute({
         node: createNode('n1', 'basic'),
         input: { value: 12 },
-        context: {
-          workflowId: 'w1' as WorkflowId,
-          runId: 'r1',
-          eventId: 'e1',
-          invokeTimestamp: new Date(),
-        },
+        context: {},
         logger: {
           info: () => {},
         } as never,

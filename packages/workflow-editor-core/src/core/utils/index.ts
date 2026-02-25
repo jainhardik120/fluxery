@@ -8,11 +8,10 @@ import {
   type NodeSchema,
   type NodeSchemas,
   type NodeFunctions,
-  type ExecutionContext,
   TriggerHandle,
 } from '../../types';
 
-export const buildNodeEventId = (nodeId: string, eventName: string) => {
+export const buildNodeEventId = (nodeId: string, eventName: string): `${string}###${string}` => {
   return `${nodeId}###${eventName}`;
 };
 export const buildNodeInput = (
@@ -187,8 +186,10 @@ export const defineNodeSchemaRegistry = <S extends NodeSchemas>(schemas: S) => {
   return schemas;
 };
 
-export const defineNodeFunctions = <S extends NodeSchemas, Context = object>(
-  fnMap: NodeFunctions<S, Context & ExecutionContext>,
+export const defineNodeFunctions = <S extends NodeSchemas, Context extends object = object>(
+  fnMap: NodeFunctions<S, Context>,
 ) => fnMap;
 
-export const defineNodeHandlerRegistry = (registry: NodeHandlerRegistry) => registry;
+export const defineNodeHandlerRegistry = <Context extends object = object>(
+  registry: NodeHandlerRegistry<Context>,
+) => registry;

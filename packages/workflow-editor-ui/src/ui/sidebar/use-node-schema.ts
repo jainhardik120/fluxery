@@ -4,7 +4,6 @@ import type {
   NodeRuntime,
   ResolvedNodeSchema,
   Edge,
-  ExecutionContext,
   Node,
 } from '@hardik-jain/workflow-editor-core';
 import type { z } from 'zod';
@@ -28,19 +27,19 @@ const isConfigured = (propName: string, configuration: unknown): boolean => {
   return Object.keys(configuration).includes(propName);
 };
 
-type ResolveNodeSchemaArgs = {
+type ResolveNodeSchemaArgs<Context> = {
   selectedNode: string | null;
-  nodeRuntime: NodeRuntime<ExecutionContext>;
+  nodeRuntime: NodeRuntime<Context>;
   nodes: Node[];
   edges: Edge[];
 };
 
-export const resolveNodeSchemaState = ({
+export const resolveNodeSchemaState = <Context>({
   selectedNode,
   nodeRuntime,
   nodes,
   edges,
-}: ResolveNodeSchemaArgs) => {
+}: ResolveNodeSchemaArgs<Context>) => {
   const nodeData =
     selectedNode === null ? null : (nodes.find((node) => node.id === selectedNode) ?? null);
 
@@ -99,14 +98,14 @@ export const resolveNodeSchemaState = ({
   };
 };
 
-export const useNodeSchemaData = ({
+export const useNodeSchemaData = <Context>({
   id,
   nodeRuntime,
   nodes,
   edges,
 }: {
   id: string | null;
-  nodeRuntime: NodeRuntime<ExecutionContext>;
+  nodeRuntime: NodeRuntime<Context>;
   nodes: Node[];
   edges: Edge[];
 }) => {

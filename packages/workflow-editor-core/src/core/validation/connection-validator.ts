@@ -1,6 +1,6 @@
 import { type Connection } from '@xyflow/react';
 
-import { TriggerHandle, type Edge, type ExecutionContext, type Node } from '../../types';
+import { TriggerHandle, type Edge, type Node } from '../../types';
 import { getSchemaProperty, type NodeRuntime } from '../runtime';
 import { hasObjectConfiguration } from '../runtime/handler-utils';
 import { isJsonSchemaSubset } from '../schema/schema-validator';
@@ -13,11 +13,11 @@ const filterEdges = (edges: Edge[], nodeId: string, type: 'source' | 'target') =
   return edges.filter((edge) => edge.target === nodeId);
 };
 
-export const validateConnection = (
+export const validateConnection = <Context>(
   edge: Connection | Edge,
   nodes: Node[],
   edges: Edge[],
-  nodeRuntime: NodeRuntime<ExecutionContext>,
+  nodeRuntime: NodeRuntime<Context>,
 ) => {
   if (
     edge.targetHandle === undefined ||

@@ -21,7 +21,6 @@ import {
   type NodeConfigurationField,
   type NodeRunDetails,
   type NodeRunStatus,
-  type ExecutionContext,
   TriggerHandle,
   ConditionalEdgeType,
   validateConnection,
@@ -57,10 +56,10 @@ type FlowProps = {
   isValidConnection: (edge: Connection | Edge) => boolean;
 };
 
-type ContextProps = {
+type ContextProps<Context> = {
   theme: 'light' | 'dark' | 'system';
   nodeSchemas: NodeSchemas;
-  nodeHandlers?: NodeHandlerRegistry;
+  nodeHandlers?: NodeHandlerRegistry<Context>;
   specialFields?: WorkflowEditorSpecialFields;
 };
 
@@ -111,7 +110,7 @@ const areNodeStatusesEqual = (
   return aEntries.every(([nodeId, status]) => b[nodeId] === status);
 };
 
-type FlowEditorContextType = {
+type FlowEditorContextType<Context> = {
   setType: (t: string | null) => void;
   setEdges: React.Dispatch<React.SetStateAction<Edge[]>>;
   addNode: (params: {
@@ -131,25 +130,25 @@ type FlowEditorContextType = {
   setUseDummyWorkflow: React.Dispatch<React.SetStateAction<boolean>>;
   onLayout: () => Promise<void>;
   flow: FlowProps;
-  nodeRuntime: NodeRuntime<ExecutionContext>;
-} & ContextProps;
+  nodeRuntime: NodeRuntime<Context>;
+} & ContextProps<Context>;
 
-const FlowEditorContext = createContext<FlowEditorContextType | null>(null);
+const FlowEditorContext = createContext<FlowEditorContextType<object> | null>(null);
 
-type FlowContextProviderProps = {
+type FlowContextProviderProps<Context> = {
   children: React.ReactNode;
   initialData?: WorkflowData;
   onDataChange?: (d: WorkflowData) => void;
   layoutEngine?: LayoutEngine;
-} & ContextProps;
+} & ContextProps<Context>;
 
-const FlowContextProviderChild = ({
+const FlowContextProviderChild = <Context extends object>({
   children,
   initialData,
   onDataChange,
   layoutEngine = defaultLayoutEngine,
   ...rest
-}: FlowContextProviderProps) => {
+}: FlowContextProviderProps<Context>) => {
   const [type, setType] = useState<string | null>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -361,8 +360,8 @@ const FlowContextProviderChild = ({
 };
 
 const queryClient = new QueryClient();
-export const FlowContextProvider = (
-  props: FlowContextProviderProps & {
+export const FlowContextProvider = <Context extends object>(
+  props: FlowContextProviderProps<Context> & {
     queryClient?: QueryClient;
   },
 ) => {
@@ -375,8 +374,8 @@ export const FlowContextProvider = (
   );
 };
 
-export const useFlow = () => {
-  const context = useContext(FlowEditorContext);
+export const useFlow = <Context,>() => {
+  const context = useContext(FlowEditorContext) as FlowEditorContextType<Context> | null;
   if (context === null) {
     throw new Error('useFlow must be used within a FlowContextProvider');
   }

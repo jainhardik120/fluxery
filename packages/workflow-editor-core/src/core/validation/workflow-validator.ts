@@ -135,12 +135,12 @@ const validateNodeInputs = (
     missingInputs,
   };
 };
-export const validateWorkflow = (
+export const validateWorkflow = <Context>(
   nodes: Node[],
   edges: Edge[],
   nodeSchemas: NodeSchemas,
   asyncNodeTypes?: Set<string>,
-  nodeHandlers?: NodeHandlerRegistry,
+  nodeHandlers?: NodeHandlerRegistry<Context>,
 ):
   | { valid: false; errors: string[] }
   | {

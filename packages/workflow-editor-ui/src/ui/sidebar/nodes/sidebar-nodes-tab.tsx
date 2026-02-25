@@ -28,20 +28,12 @@ import { nodes } from '../../nodes/node-renderer';
 
 const DEBOUNCE_DELAY = 300;
 
-type AiGeneratorButtonProps = {
-  apiRoute: string;
-  addNode: ReturnType<typeof useFlow>['addNode'];
-  onConnect: ReturnType<typeof useFlow>['flow']['onConnect'];
-  nodeHandlers?: ReturnType<typeof useFlow>['nodeHandlers'];
-  nodeSchemas: ReturnType<typeof useFlow>['nodeSchemas'];
-};
-
 const SidebarNodesTabView = ({
-  aiNodeGenerator,
+  Footer,
   categorizedNodes,
   onTypeSelect,
 }: {
-  aiNodeGenerator?: React.ReactNode;
+  Footer?: React.ReactNode;
   categorizedNodes: CategorizedSidebarNodes;
   onTypeSelect: (type: string) => void;
 }) => {
@@ -128,39 +120,22 @@ const SidebarNodesTabView = ({
             ))}
           </Accordion>
         </ScrollArea>
-        {aiNodeGenerator}
+        {Footer}
       </div>
     </TooltipProvider>
   );
 };
 
-export const SidebarNodesTab = ({
-  aiRoute,
-  AiGeneratorButton,
-}: {
-  aiRoute?: string;
-  AiGeneratorButton?: React.ComponentType<AiGeneratorButtonProps>;
-}) => {
-  const { addNode, flow, nodeSchemas, nodeHandlers, setType } = useFlow();
+export const SidebarNodesTab = ({ Footer }: { Footer: React.ReactNode }) => {
+  const { nodeSchemas, nodeHandlers, setType } = useFlow();
 
   const categorizedNodes = useMemo(() => {
     return categorizeSidebarNodes(nodes(nodeSchemas, nodeHandlers));
   }, [nodeHandlers, nodeSchemas]);
 
-  const aiNodeGenerator =
-    AiGeneratorButton !== undefined && aiRoute !== undefined ? (
-      <AiGeneratorButton
-        addNode={addNode}
-        apiRoute={aiRoute}
-        nodeHandlers={nodeHandlers}
-        nodeSchemas={nodeSchemas}
-        onConnect={flow.onConnect}
-      />
-    ) : undefined;
-
   return (
     <SidebarNodesTabView
-      aiNodeGenerator={aiNodeGenerator}
+      Footer={Footer}
       categorizedNodes={categorizedNodes}
       onTypeSelect={setType}
     />

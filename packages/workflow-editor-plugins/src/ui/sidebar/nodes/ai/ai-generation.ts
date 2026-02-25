@@ -10,7 +10,10 @@ import { GenerateWorkflowSchema } from './schema';
 
 const INVALID_AI_ROUTE = 'Invalid AI route parameter';
 
-const generateNodesContext = (nodeSchemas: NodeSchemas, nodeHandlers?: NodeHandlerRegistry) => {
+const generateNodesContext = <Context>(
+  nodeSchemas: NodeSchemas,
+  nodeHandlers?: NodeHandlerRegistry<Context>,
+) => {
   const nodeTypes = Array.from(
     new Set([...Object.keys(nodeSchemas), ...Object.keys(nodeHandlers ?? {})]),
   );
@@ -127,7 +130,7 @@ If existing nodes are provided, you can connect to them by using their string id
 8. Ensure all handle names exactly match the property names defined in the node schemas.
 `;
 
-export const workflowAIRoutes = ({
+export const workflowAIRoutes = <Context>({
   fastModel = 'xai/grok-4.1-fast-reasoning',
   nodeSchemas,
   nodeHandlers,
@@ -135,7 +138,7 @@ export const workflowAIRoutes = ({
   fastModel?: string;
   intelligentModel?: string;
   nodeSchemas: NodeSchemas;
-  nodeHandlers?: NodeHandlerRegistry;
+  nodeHandlers?: NodeHandlerRegistry<Context>;
 }) => {
   const nodesContext = generateNodesContext(nodeSchemas, nodeHandlers);
   return {

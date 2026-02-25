@@ -202,7 +202,10 @@ export const DateTimeNodeSchemas = defineNodeSchemaRegistry({
   }),
 });
 
-export const DateTimeNodeFunctions = defineNodeFunctions<typeof DateTimeNodeSchemas>({
+export const DateTimeNodeFunctions = defineNodeFunctions<
+  typeof DateTimeNodeSchemas,
+  { invokeTimestamp: Date }
+>({
   getCurrentTime: () => ({ timestamp: Date.now() }),
   getInvokeTime: (_input, context) => ({ timestamp: context.invokeTimestamp.getTime() }),
   addMilliseconds: (input) => ({ result: input.timestamp + input.milliseconds }),

@@ -20,11 +20,17 @@ const makeNodeComponent = (type: string, nodeSchema?: NodeSchema) => {
   return nodeComponent;
 };
 
-const getKnownNodeTypes = (nodeSchemas: NodeSchemas, nodeHandlers?: NodeHandlerRegistry) => {
+const getKnownNodeTypes = <Context,>(
+  nodeSchemas: NodeSchemas,
+  nodeHandlers?: NodeHandlerRegistry<Context>,
+) => {
   return Array.from([...Object.keys(nodeSchemas), ...Object.keys(nodeHandlers ?? {})]);
 };
 
-export const nodeTypes = (nodeSchemas: NodeSchemas, nodeHandlers?: NodeHandlerRegistry) =>
+export const nodeTypes = <Context,>(
+  nodeSchemas: NodeSchemas,
+  nodeHandlers?: NodeHandlerRegistry<Context>,
+) =>
   Object.fromEntries(
     getKnownNodeTypes(nodeSchemas, nodeHandlers).map((type) => {
       if (
@@ -39,7 +45,10 @@ export const nodeTypes = (nodeSchemas: NodeSchemas, nodeHandlers?: NodeHandlerRe
   ) as unknown as Record<string, React.FC>;
 
 /* This is only used for rendering preview nodes in the sidebar for picking up new nodes */
-export const nodes = (nodeSchemas: NodeSchemas, nodeHandlers?: NodeHandlerRegistry) => {
+export const nodes = <Context,>(
+  nodeSchemas: NodeSchemas,
+  nodeHandlers?: NodeHandlerRegistry<Context>,
+) => {
   const typeList = getKnownNodeTypes(nodeSchemas, nodeHandlers);
   const previewNodes = typeList.map((type, index) => ({
     id: `__preview__${index}__${type}`,

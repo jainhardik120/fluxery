@@ -14,7 +14,7 @@ import type {
   ResolvedNodeSchema,
   ResolvedNodeSchemaSource,
 } from './types';
-import type { ExecutionContext, NodeSchema } from '../../types';
+import type { NodeSchema } from '../../types';
 
 const getStaticSchemaSource = (
   nodeSchema: NodeSchema | undefined,
@@ -32,7 +32,7 @@ const getStaticSchemaSource = (
   };
 };
 
-export const createNodeRuntime = <Context extends ExecutionContext = ExecutionContext>({
+export const createNodeRuntime = <Context>({
   nodes,
   edges,
   nodeSchemas,

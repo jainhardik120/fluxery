@@ -1,19 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { WorkflowId } from '@hardik-jain/workflow-editor-core';
-
 import { HttpNodeFunctions } from '../nodes/http';
 
 const TEST_URL = 'https://jsonplaceholder.typicode.com/posts/1';
 const HTTP_OK = 200;
 const HTTP_CREATED = 201;
-
-const mockContext = {
-  workflowId: 'test-workflow' as WorkflowId,
-  runId: 'test-run',
-  eventId: 'test-event',
-  invokeTimestamp: new Date(),
-};
 
 const mockEvents = {};
 
@@ -32,7 +23,7 @@ describe('HttpNodeFunctions', () => {
           url: TEST_URL,
           method: 'GET',
         },
-        mockContext,
+        {},
         mockEvents,
         mockLogger,
       );
@@ -54,7 +45,7 @@ describe('HttpNodeFunctions', () => {
             userId: 1,
           },
         },
-        mockContext,
+        {},
         mockEvents,
         mockLogger,
       );
@@ -72,7 +63,7 @@ describe('HttpNodeFunctions', () => {
             userId: '1',
           },
         },
-        mockContext,
+        {},
         mockEvents,
         mockLogger,
       );
@@ -90,7 +81,7 @@ describe('HttpNodeFunctions', () => {
             'X-Custom-Header': 'test-value',
           },
         },
-        mockContext,
+        {},
         mockEvents,
         mockLogger,
       );
@@ -111,7 +102,7 @@ describe('HttpNodeFunctions', () => {
             userId: 1,
           },
         },
-        mockContext,
+        {},
         mockEvents,
         mockLogger,
       );
@@ -129,7 +120,7 @@ describe('HttpNodeFunctions', () => {
             title: 'Patched Title',
           },
         },
-        mockContext,
+        {},
         mockEvents,
         mockLogger,
       );

@@ -31,7 +31,9 @@ export const workflowAutomation = inngest.createFunction(
   },
 );
 
-export const triggerWorkflow = async (data: InferContext<typeof nodeFns, typeof nodeSchemas>) => {
+export const triggerWorkflow = async (
+  data: InferContext<typeof nodeFns, typeof nodeHandlers, typeof nodeSchemas>,
+) => {
   const eventData = await inngest.send({
     name: eventName,
     data: data,

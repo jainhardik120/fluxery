@@ -18,7 +18,7 @@ const EMPTY_SCHEMA: z.core.JSONSchema.JSONSchema = {
   additionalProperties: false,
 };
 
-export class RunCodeNodeHandler extends WorkflowNodeHandler {
+export class RunCodeNodeHandler<Context> extends WorkflowNodeHandler<Context> {
   private readonly codeField: string;
   private readonly inputSchemaField: string;
   private readonly outputSchemaField: string;
@@ -76,7 +76,7 @@ export class RunCodeNodeHandler extends WorkflowNodeHandler {
     ];
   }
 
-  override async execute(args: NodeExecutionArgs): Promise<Record<string, unknown>> {
+  override async execute(args: NodeExecutionArgs<Context>): Promise<Record<string, unknown>> {
     const configuration = getNodeConfiguration(args.node);
     const code = configuration[this.codeField];
     if (typeof code !== 'string' || code.trim().length === 0) {

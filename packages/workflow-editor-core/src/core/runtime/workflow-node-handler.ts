@@ -12,10 +12,10 @@ import type {
   NodeSchemaResolutionContext,
   RuntimeNodeFunction,
 } from './types';
-import type { ExecutionContext, NodeConfigurationField, NodeSchema } from '../../types';
+import type { NodeConfigurationField, NodeSchema } from '../../types';
 import type { z } from 'zod';
 
-export abstract class WorkflowNodeHandler<Context extends ExecutionContext = ExecutionContext> {
+export abstract class WorkflowNodeHandler<Context> {
   abstract getInputSchema(context: NodeSchemaResolutionContext): NodeSchemaLike | undefined;
   abstract getOutputSchema(context: NodeSchemaResolutionContext): NodeSchemaLike | undefined;
 
@@ -50,9 +50,7 @@ export abstract class WorkflowNodeHandler<Context extends ExecutionContext = Exe
   }
 }
 
-export class BasicInputOutputNodeHandler<
-  Context extends ExecutionContext = ExecutionContext,
-> extends WorkflowNodeHandler<Context> {
+export class BasicInputOutputNodeHandler<Context> extends WorkflowNodeHandler<Context> {
   private readonly nodeSchema: NodeSchema;
   private readonly nodeFunction?: RuntimeNodeFunction<Context>;
 

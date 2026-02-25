@@ -10,38 +10,22 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@hardik-jain/ui/components/popover';
-import {
-  createNodeRuntime,
-  type Node,
-  type NodeHandlerRegistry,
-  type NodeSchemas,
-} from '@hardik-jain/workflow-editor-core';
+import { createNodeRuntime, type Node } from '@hardik-jain/workflow-editor-core';
+import { useFlow } from '@hardik-jain/workflow-editor-ui/internal/flow-context';
 import { Sparkles } from 'lucide-react';
 import { z } from 'zod';
 
 import { GenerateWorkflowSchema, type GenerateWorkflow } from './schema';
 
-import type { useFlow } from '@hardik-jain/workflow-editor-ui/internal/flow-context';
-
 const DEFAULT_NODE_WIDTH = 300;
 
-const GenerateWithAIButton = ({
-  apiRoute,
-  addNode,
-  onConnect,
-  nodeHandlers,
-  nodeSchemas,
-}: {
-  apiRoute: string;
-  addNode: (params: {
-    type: string;
-    position: { x: number; y: number };
-    data: { configuration?: Record<string, unknown> | undefined | null };
-  }) => string;
-  onConnect: ReturnType<typeof useFlow>['flow']['onConnect'];
-  nodeHandlers?: NodeHandlerRegistry;
-  nodeSchemas: NodeSchemas;
-}) => {
+const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
+  const {
+    addNode,
+    flow: { onConnect },
+    nodeSchemas,
+    nodeHandlers,
+  } = useFlow();
   const { submit, object } = useObject({
     api: `${apiRoute}/generate-workflow`,
     schema: GenerateWorkflowSchema,

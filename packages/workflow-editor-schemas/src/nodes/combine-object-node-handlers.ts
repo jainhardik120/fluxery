@@ -12,7 +12,7 @@ import {
 
 import type { z } from 'zod';
 
-export class CombineObjectNodeHandler extends WorkflowNodeHandler {
+export class CombineObjectNodeHandler<Context> extends WorkflowNodeHandler<Context> {
   private readonly outputHandle: string;
   private readonly inputSchemaField: string;
 
@@ -101,7 +101,7 @@ export class CombineObjectNodeHandler extends WorkflowNodeHandler {
     ];
   }
 
-  override async execute(args: NodeExecutionArgs): Promise<Record<string, unknown>> {
+  override async execute(args: NodeExecutionArgs<Context>): Promise<Record<string, unknown>> {
     return {
       [this.outputHandle]: { ...args.input },
     };

@@ -4,7 +4,6 @@ import {
   validateWorkflow,
   type DependencyInfo,
   type Edge,
-  type ExecutionContext,
   type ExecutionResult,
   type Node,
   type NodeFunctions,
@@ -44,6 +43,12 @@ type GetWorkflowData = (id: WorkflowId) => Promise<{ workflowChart: WorkflowData
 const encodeEventName = (eventName: string) => {
   return Buffer.from(eventName, 'utf-8').toString('base64');
 };
+type ExecutionContext = {
+  workflowId: WorkflowId;
+  runId: string;
+  eventId: string;
+  invokeTimestamp: Date;
+};
 
 const generateEventName = (context: ExecutionContext, ...parts: string[]) => {
   const base = `${context.eventId}-${context.workflowId}-${parts.join('-')}`;
@@ -64,10 +69,10 @@ const fetchWorkflow = async (workflowId: WorkflowId, getWorkflowData: GetWorkflo
   }
 };
 
-const runWorkflowValidation = (
+const runWorkflowValidation = <Context>(
   workflowChart: WorkflowData,
   nodeSchemas: NodeSchemas,
-  nodeHandlers?: NodeHandlerRegistry,
+  nodeHandlers?: NodeHandlerRegistry<Context>,
 ): WorkflowValidationResult => {
   const validationResult = validateWorkflow(
     workflowChart.nodes,
@@ -226,7 +231,7 @@ const executeNode = async <Context extends ExecutionContext>(
   };
 };
 
-export const automation = async <S extends NodeSchemas, ExContext>(
+export const automation = async <S extends NodeSchemas, FContext, HContext>(
   {
     event,
     step,
@@ -242,10 +247,10 @@ export const automation = async <S extends NodeSchemas, ExContext>(
     }
   >,
   nodeSchemas: S,
-  nodeFunctions: NodeFunctions<S, ExContext & ExecutionContext>,
+  nodeFunctions: NodeFunctions<S, FContext & ExecutionContext>,
   getWorkflowData: GetWorkflowData,
   options?: {
-    nodeHandlers?: NodeHandlerRegistry<ExContext & ExecutionContext>;
+    nodeHandlers?: NodeHandlerRegistry<HContext & ExecutionContext>;
   },
 ) => {
   const eventId = event.id;
@@ -253,10 +258,11 @@ export const automation = async <S extends NodeSchemas, ExContext>(
     throw new NonRetriableError('Event ID is undefined');
   }
   const executionTimestamp = event.ts !== undefined ? new Date(event.ts) : new Date();
-  const contextData: ExecutionContext & ExContext = {
+  const contextData = {
     ...(event.data as {
       workflowId: WorkflowId;
-    } & ExContext),
+    } & HContext &
+      FContext),
     runId,
     eventId,
     invokeTimestamp: executionTimestamp,
@@ -265,12 +271,12 @@ export const automation = async <S extends NodeSchemas, ExContext>(
   const workflowChart = await step.run('get-workflow', () =>
     fetchWorkflow(workflowId, getWorkflowData),
   );
-  const nodeRuntime = createNodeRuntime<ExContext & ExecutionContext>({
+  const nodeRuntime = createNodeRuntime<HContext & FContext & ExecutionContext>({
     nodes: workflowChart.nodes as Node[],
     edges: workflowChart.edges as Edge[],
     nodeSchemas,
     nodeFunctions: nodeFunctions as unknown as RuntimeNodeFunctionRegistry<
-      ExContext & ExecutionContext
+      HContext & FContext & ExecutionContext
     >,
     nodeHandlers: options?.nodeHandlers,
   });
@@ -495,7 +501,7 @@ export const automation = async <S extends NodeSchemas, ExContext>(
   };
 };
 
-export type InferContext<T, S extends NodeSchemas> =
-  T extends NodeFunctions<S, infer C>
-    ? Omit<C, keyof ExecutionContext> & { workflowId: string }
-    : never;
+export type InferContext<T, H, S extends NodeSchemas> = (T extends NodeFunctions<S, infer C>
+  ? Omit<C, keyof ExecutionContext> & { workflowId: string }
+  : never) &
+  (H extends NodeHandlerRegistry<infer HC> ? Omit<HC, keyof ExecutionContext> : never);
