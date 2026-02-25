@@ -12,7 +12,10 @@ import type {
   TRPC_ERROR_CODE_NUMBER,
 } from '@trpc/server/unstable-core-do-not-import';
 
-type Context = object;
+type Context = {
+  headers: Headers;
+  setHeader: (key: string, value: string) => Promise<void>;
+};
 type Meta = object;
 
 type ErrorShape = {
@@ -145,7 +148,7 @@ export type PluginDefinition = TRPCPlugin | HTTPPlugin;
 export const createAPI = (opts: {
   endpoint: string;
   plugins?: PluginDefinition[];
-  createContext: (opts: { req: Request }) => Context | Promise<Context>;
+  createContext: (opts: { req: Request; resHeaders: Headers }) => Context | Promise<Context>;
   hooks?: TRPCCallHooks<Context>;
 }): { handler: HttpHandler } => {
   const httpPlugins =
@@ -180,14 +183,14 @@ export const createAPI = (opts: {
   const withHooks = (
     procedure: ProcedureBuilderRoot,
     hooks: TRPCCallHooks<Context> | undefined,
-  ): ProcedureBuilderRoot => {
+  ) => {
     if (hooks === undefined) {
       return procedure;
     }
     return procedure.use(
       t.middleware(async ({ ctx, path, type, input, next }) => {
         const payload = {
-          ctx: ctx as Context,
+          ctx,
           path,
           type,
           input,
@@ -211,7 +214,7 @@ export const createAPI = (opts: {
           throw error;
         }
       }),
-    ) as ProcedureBuilderRoot;
+    );
   };
 
   const router = t.router(
@@ -246,8 +249,11 @@ export const createAPI = (opts: {
       router: router,
       req,
       endpoint: opts.endpoint,
-      createContext: () => opts.createContext({ req }),
+      createContext: (contextOpts) =>
+        opts.createContext({ req, resHeaders: contextOpts.resHeaders }),
     });
   };
   return { handler };
 };
+
+export type Hooks = TRPCCallHooks<Context>;

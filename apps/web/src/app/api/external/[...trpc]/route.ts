@@ -9,7 +9,7 @@ const handler = (req: Request) =>
     endpoint: '/api/external',
     router: appRouter,
     createContext: (opts) =>
-      createTRPCContextNext(opts, (key, value) => setCookieHeader(key, value, opts)),
+      createTRPCContextNext(opts, (key, value) => setCookieHeader(key, value, opts.resHeaders)),
     req,
   });
 

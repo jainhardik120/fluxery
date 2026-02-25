@@ -5,32 +5,50 @@ import { TRPCError } from '@trpc/server';
 
 import { auth } from '@/lib/auth';
 import { env } from '@/lib/env';
+import { withRequestContext } from '@/lib/request-context';
+import { setCookieHeader } from '@/lib/set-cookie-header';
 import { inngest, workflowAutomation } from '@/workflow/execution/client';
 
-type PluginContext = {
-  headers: Headers;
-};
+const SET_COOKIE_HEADER = 'set-cookie';
 
-const assertAuthenticated = async (headers: Headers) => {
-  const session = await auth.api.getSession({ headers });
+const assertAuthenticated = async (
+  headers: Headers,
+  setHeader: (key: string, value: string) => Promise<void>,
+) => {
+  const { response: session, headers: returnedHeaders } = await auth.api.getSession({
+    headers: headers,
+    returnHeaders: true,
+  });
+  if (returnedHeaders.get(SET_COOKIE_HEADER) !== null) {
+    const setCookieValue = returnedHeaders.get(SET_COOKIE_HEADER);
+    if (setCookieValue !== null) {
+      await setHeader(SET_COOKIE_HEADER, setCookieValue);
+    }
+  }
   if (session === null) {
-    throw new TRPCError({
-      code: 'UNAUTHORIZED',
-    });
+    throw new TRPCError({ code: 'UNAUTHORIZED' });
   }
 };
 
-const { handler } = createAPI({
+const { handler: rawHandler } = createAPI({
   endpoint: '/api/plugins',
-  plugins: [runsPlugin(env.INNGEST_BASE_URL), inngestPlugin(inngest, [workflowAutomation])],
-  createContext: ({ req }) => ({ headers: req.headers }),
-  hooks: {
-    preCall: async ({ ctx, path }) => {
-      if (path.startsWith('runs.')) {
-        await assertAuthenticated((ctx as PluginContext).headers);
-      }
-    },
-  },
+  plugins: [
+    runsPlugin(
+      { inngestBaseUrl: env.INNGEST_BASE_URL },
+      {
+        preCall: async ({ ctx }) => {
+          await assertAuthenticated(ctx.headers, ctx.setHeader);
+        },
+      },
+    ),
+    inngestPlugin(inngest, [workflowAutomation]),
+  ],
+  createContext: ({ req, resHeaders }) => ({
+    headers: req.headers,
+    setHeader: (key, value) => setCookieHeader(key, value, resHeaders),
+  }),
 });
+
+const handler = withRequestContext(rawHandler);
 
 export { handler as GET, handler as POST, handler as PUT, handler as DELETE };

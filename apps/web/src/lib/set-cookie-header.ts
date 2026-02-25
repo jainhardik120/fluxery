@@ -2,13 +2,7 @@ import { cookies } from 'next/headers';
 
 import setCookieParser from 'set-cookie-parser';
 
-import type { FetchCreateContextFnOptions } from '@trpc/server/adapters/fetch';
-
-export const setCookieHeader = async (
-  key: string,
-  value: string,
-  opts: FetchCreateContextFnOptions,
-) => {
+export const setCookieHeader = async (key: string, value: string, resHeaders: Headers) => {
   if (key.toLowerCase() === 'set-cookie') {
     const cookieStrings = setCookieParser.splitCookiesString(value);
     const cookieObjects = cookieStrings.map((c) => setCookieParser.parseString(c));
@@ -25,6 +19,6 @@ export const setCookieHeader = async (
       });
     }
   } else {
-    opts.resHeaders.set(key, value);
+    resHeaders.set(key, value);
   }
 };

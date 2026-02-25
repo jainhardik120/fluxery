@@ -207,7 +207,7 @@ const WorkflowClientComponent = ({
             <SidebarNodesTab Footer={<GenerateWithAIButton apiRoute="/api/ai" />} />
             <SidebarInfoTab />
             <SidebarRunsTab
-              runPollingEnabled={false}
+              runPollingEnabled
               selectedRunId={runId}
               setRunId={onRunSelect}
               workflowId={workflowId}

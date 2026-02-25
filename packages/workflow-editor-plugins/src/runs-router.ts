@@ -1,4 +1,4 @@
-import { defineTRPCPlugin, type WorkflowId } from '@hardik-jain/workflow-editor-core';
+import { defineTRPCPlugin, type Hooks, type WorkflowId } from '@hardik-jain/workflow-editor-core';
 import {
   getNodeOutputFromRunData,
   getRunData,
@@ -15,9 +15,10 @@ const getInngestGraphQLClient = (inngestBaseUrl: string) => {
   return inngestGraphQLClientSingleton;
 };
 
-export const runsPlugin = (inngestBaseUrl: string) =>
+export const runsPlugin = ({ inngestBaseUrl }: { inngestBaseUrl: string }, hooks?: Hooks) =>
   defineTRPCPlugin({
     name: 'runs',
+    hooks: hooks,
     handlers: ({ router, procedure }) => {
       return router({
         getRuns: procedure

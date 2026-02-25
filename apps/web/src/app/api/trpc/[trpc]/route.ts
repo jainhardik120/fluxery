@@ -9,7 +9,7 @@ import { createTRPCContext } from '@/server/trpc';
 const createContext = (req: Request, opts: FetchCreateContextFnOptions) => {
   return createTRPCContext({
     headers: req.headers,
-    setHeader: (key, value) => setCookieHeader(key, value, opts),
+    setHeader: (key, value) => setCookieHeader(key, value, opts.resHeaders),
   });
 };
 
