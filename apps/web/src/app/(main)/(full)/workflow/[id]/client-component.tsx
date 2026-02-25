@@ -208,15 +208,14 @@ const WorkflowClientComponent = ({
         queryClient={queryClient}
         specialFields={specialFields}
         theme={theme}
-        workflowId={workflowId}
         onDataChange={onDataChange}
       >
         <FlowEditorContainer>
           <FlowEditorCore>
             <FlowEditorTopLeftPanel>
               <AutoLayoutButton />
-              <ExportImageButton />
-              <ExportJsonButton />
+              <ExportImageButton workflowId={workflowId} />
+              <ExportJsonButton workflowId={workflowId} />
             </FlowEditorTopLeftPanel>
             <FlowEditorTopRightPanel>
               {runId !== undefined && (
@@ -243,6 +242,7 @@ const WorkflowClientComponent = ({
               runPollingEnabled={false}
               selectedRunId={runId}
               setRunId={onRunSelect}
+              workflowId={workflowId}
             />
           </FlowEditorSidebar>
         </FlowEditorContainer>

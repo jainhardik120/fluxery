@@ -27,6 +27,7 @@ import type {
 } from '@hardik-jain/workflow-editor-core';
 
 export type SidebarRunsTabProps = {
+  workflowId: string;
   selectedRunId?: string;
   runPollingEnabled?: boolean;
   setRunId: (runId: string | undefined) => void;
@@ -253,8 +254,12 @@ const RunsList = ({
   );
 };
 
-export const SidebarRunsTab = ({ setRunId, getRuns, runPollingEnabled }: SidebarRunsTabProps) => {
-  const { workflowId } = useFlow();
+export const SidebarRunsTab = ({
+  setRunId,
+  getRuns,
+  runPollingEnabled,
+  workflowId,
+}: SidebarRunsTabProps) => {
   const workflowRuns = useWorkflowRuns({
     workflowId,
     getRuns,
@@ -311,8 +316,7 @@ const RunsTrigger = ({ isRunning }: { isRunning: boolean }) => {
   );
 };
 
-const RunsTriggerContainer = ({ getRuns, runPollingEnabled }: SidebarRunsTabProps) => {
-  const { workflowId } = useFlow();
+const RunsTriggerContainer = ({ getRuns, runPollingEnabled, workflowId }: SidebarRunsTabProps) => {
   const workflowRuns = useWorkflowRuns({
     workflowId,
     getRuns,

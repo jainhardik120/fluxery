@@ -6,9 +6,10 @@ import { FileJson } from 'lucide-react';
 
 import { serializeWorkflowData } from './workflow-data-utils';
 
-export const ExportJsonButton = (props: ComponentPropsWithoutRef<typeof Button>) => {
+export const ExportJsonButton = (
+  props: ComponentPropsWithoutRef<typeof Button> & { workflowId: string },
+) => {
   const {
-    workflowId,
     flow: { nodes, edges },
   } = useFlow();
 
@@ -17,11 +18,11 @@ export const ExportJsonButton = (props: ComponentPropsWithoutRef<typeof Button>)
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.download = `workflow-${workflowId}.json`;
+    link.download = `workflow-${props.workflowId}.json`;
     link.href = url;
     link.click();
     URL.revokeObjectURL(url);
-  }, [nodes, edges, workflowId]);
+  }, [nodes, edges, props.workflowId]);
 
   return (
     <Button

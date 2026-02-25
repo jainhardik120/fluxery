@@ -20,6 +20,7 @@ describe('SidebarRunsTab', () => {
     getRunDetails: vi.fn(),
     getNodeRunDetails: vi.fn(),
     getTraceResult: vi.fn(),
+    workflowId: 'workflow-1',
   };
 
   beforeEach(() => {
