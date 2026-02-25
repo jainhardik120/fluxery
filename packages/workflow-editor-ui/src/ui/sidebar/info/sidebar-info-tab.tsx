@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useMemo } from 'react';
 
+import { ScrollArea } from '@hardik-jain/ui/components/scroll-area';
+
 import { ConfigurationSection } from './configuration-section';
 
 import { useFlow } from '../../flow-context';
@@ -43,16 +45,18 @@ export const SidebarInfoTab = () => {
   }
 
   return (
-    <div className="space-y-3">
-      <ConfigurationSection
-        allInputs={nodeSchemaState.allInputs}
-        configurationFields={configurationFields}
-        nodeData={selectedNodeData}
-        nodeEdges={nodeSchemaState.nodeEdges}
-        specialFields={specialFields}
-        onDeleteEdge={deleteEdge}
-        onNodesChange={onNodesChange}
-      />
+    <div className="flex h-full w-full flex-col gap-4 px-4 pt-4">
+      <ScrollArea className="h-full min-h-0">
+        <ConfigurationSection
+          allInputs={nodeSchemaState.allInputs}
+          configurationFields={configurationFields}
+          nodeData={selectedNodeData}
+          nodeEdges={nodeSchemaState.nodeEdges}
+          specialFields={specialFields}
+          onDeleteEdge={deleteEdge}
+          onNodesChange={onNodesChange}
+        />
+      </ScrollArea>
     </div>
   );
 };
@@ -74,5 +78,5 @@ const useInfoAutoSwitch = () => {
 
 SidebarInfoTab.__sidebarTabId = 'info';
 SidebarInfoTab.__renderTrigger = () => 'Info';
-SidebarInfoTab.__contentClassName = 'space-y-4 p-4';
+SidebarInfoTab.__contentClassName = 'min-h-0 h-full';
 SidebarInfoTab.__useAutoSwitch = useInfoAutoSwitch;
