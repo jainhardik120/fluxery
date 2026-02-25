@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useMemo } from 'react';
 
 import { ConfigurationSection } from './configuration-section';
-import { HandlerConfigurationSection } from './handler-configuration-section';
 
 import { useFlow } from '../../flow-context';
 import { useSidebar } from '../sidebar-context';
@@ -35,10 +34,6 @@ export const SidebarInfoTab = () => {
     return nodeSchemaState.resolvedNodeSchema?.configurationFields ?? [];
   }, [nodeSchemaState.resolvedNodeSchema?.configurationFields]);
 
-  const handlerConfigurationKey = `${selectedNodeData?.id}:${configurationFields
-    .map((field) => `${field.key}:${field.editor ?? ''}:${field.specialField ?? ''}`)
-    .join('|')}`;
-
   if (selectedNodeData === undefined) {
     return (
       <div className="text-muted-foreground flex h-32 items-center justify-center text-sm">
@@ -49,16 +44,9 @@ export const SidebarInfoTab = () => {
 
   return (
     <div className="space-y-3">
-      {configurationFields.length > 0 ? (
-        <HandlerConfigurationSection
-          key={handlerConfigurationKey}
-          fields={configurationFields}
-          nodeData={selectedNodeData}
-          onNodesChange={onNodesChange}
-        />
-      ) : null}
       <ConfigurationSection
         allInputs={nodeSchemaState.allInputs}
+        configurationFields={configurationFields}
         nodeData={selectedNodeData}
         nodeEdges={nodeSchemaState.nodeEdges}
         specialFields={specialFields}

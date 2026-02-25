@@ -60,7 +60,7 @@ const CronBuilderSpecialField = ({ value, onChange }: WorkflowEditorSpecialField
   );
 };
 
-export const defaultFlowSpecialFields: WorkflowEditorSpecialFields = {
+export const defaultFlowSpecialFields = {
   codeEditor: {
     type: 'editor',
     component: CodeEditorSpecialField,
@@ -75,4 +75,4 @@ export const defaultFlowSpecialFields: WorkflowEditorSpecialFields = {
     dialogTitle: 'Cron Builder',
     dialogDescription: 'Configure the cron schedule.',
   },
-};
+} satisfies WorkflowEditorSpecialFields;

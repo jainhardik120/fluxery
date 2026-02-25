@@ -8,7 +8,7 @@ export const specialFields = {
     type: 'options',
     options: { key1: 'value1', key2: 'value2' },
   },
-} as const satisfies WorkflowEditorSpecialFields;
+} satisfies WorkflowEditorSpecialFields;
 
 type SpecialField = keyof typeof specialFields;
 

@@ -3,24 +3,74 @@
 import { useMemo } from 'react';
 
 import { Button } from '@hardik-jain/ui/components/button';
+import { Input } from '@hardik-jain/ui/components/input';
+import { Label } from '@hardik-jain/ui/components/label';
 import {
   getNodeConfiguration,
+  toObjectSchema,
   TriggerHandle,
   type Edge,
   type Node,
+  type NodeConfigurationField,
+  type NodeSchemaLike,
 } from '@hardik-jain/workflow-editor-core';
 import { createDisplayName } from '@hardik-jain/workflow-editor-core/utils';
 import { X } from 'lucide-react';
 
-import { ArrayField, getDefaultValue, RegularField, type FieldValue } from './form-fields';
+import {
+  ArrayField,
+  getDefaultValue,
+  RegularField,
+  SpecialFieldInput,
+  type FieldValue,
+} from './form-fields';
 
-import type { WorkflowEditorSpecialFields } from '../../flow-context';
 import type { z } from 'zod';
+
+import {
+  useFlow,
+  type WorkflowEditorSpecialFieldRendererProps,
+  type WorkflowEditorSpecialFields,
+} from '../../flow-context';
+import { JsonSchemaBuilder } from '../../json-schema-builder';
+
+const INTERNAL_JSON_SCHEMA_SPECIAL_FIELD = '__workflow_editor_internal_json_schema_builder__';
+
+const InternalJsonSchemaBuilderField = ({
+  value,
+  onChange,
+}: WorkflowEditorSpecialFieldRendererProps) => {
+  const schemaValue = toObjectSchema(value as NodeSchemaLike | undefined);
+  return (
+    <JsonSchemaBuilder
+      maxHeight="360px"
+      value={schemaValue}
+      onValueChange={(nextSchema) => {
+        onChange(nextSchema);
+      }}
+    />
+  );
+};
+
+const createHandlerFieldDefaultValue = (field: NodeConfigurationField): unknown => {
+  if (field.defaultValue !== undefined) {
+    return field.defaultValue;
+  }
+  if (field.editor === 'jsonSchemaBuilder') {
+    return {
+      type: 'object',
+      properties: {},
+      additionalProperties: false,
+    } satisfies z.core.JSONSchema.JSONSchema;
+  }
+  return '';
+};
 
 export const ConfigurationSection = ({
   nodeData,
   allInputs,
   nodeEdges,
+  configurationFields,
   onDeleteEdge,
   onNodesChange,
   specialFields,
@@ -28,10 +78,24 @@ export const ConfigurationSection = ({
   nodeData: Node;
   allInputs: [string, z.core.JSONSchema._JSONSchema][];
   nodeEdges: Edge[];
+  configurationFields: NodeConfigurationField[];
   onDeleteEdge: (edgeId: string) => void;
   onNodesChange: (changes: { type: 'replace'; id: string; item: Node }[]) => void;
   specialFields?: WorkflowEditorSpecialFields;
 }) => {
+  const { theme } = useFlow();
+  const mergedSpecialFields = useMemo<WorkflowEditorSpecialFields>(() => {
+    return {
+      ...(specialFields ?? {}),
+      [INTERNAL_JSON_SCHEMA_SPECIAL_FIELD]: {
+        type: 'editor',
+        component: InternalJsonSchemaBuilderField,
+        display: 'dialog',
+        dialogTitle: 'Schema Builder',
+        dialogDescription: 'Define the JSON schema for this field.',
+      },
+    };
+  }, [specialFields]);
   const nodeConfiguration = useMemo<Record<string, FieldValue>>(
     () => getNodeConfiguration(nodeData) as Record<string, FieldValue>,
     [nodeData],
@@ -95,7 +159,7 @@ export const ConfigurationSection = ({
     updateConfiguration((prev) => {
       const currentArray = Array.isArray(prev[fieldName]) ? prev[fieldName] : [];
       const newArray = [...currentArray];
-      newArray[index] = value;
+      newArray[index] = value as FieldValue;
       return { ...prev, [fieldName]: newArray };
     });
   };
@@ -151,7 +215,7 @@ export const ConfigurationSection = ({
           description={description}
           propName={propName}
           schema={itemsSchema}
-          specialFields={specialFields}
+          specialFields={mergedSpecialFields}
           value={arrayValue}
           onFieldRemove={() => {
             removeField(propName);
@@ -174,7 +238,7 @@ export const ConfigurationSection = ({
         key={propName}
         propName={propName}
         schema={schema}
-        specialFields={specialFields}
+        specialFields={mergedSpecialFields}
         value={value}
         onChange={(newValue) => {
           updateFieldValue(propName, newValue as FieldValue);
@@ -183,6 +247,62 @@ export const ConfigurationSection = ({
           removeField(propName);
         }}
       />
+    );
+  };
+
+  const renderHandlerField = (field: NodeConfigurationField) => {
+    const value = nodeConfiguration[field.key] ?? createHandlerFieldDefaultValue(field);
+    const specialFieldKey =
+      field.specialField ??
+      (field.editor === 'jsonSchemaBuilder' ? INTERNAL_JSON_SCHEMA_SPECIAL_FIELD : undefined);
+    if (specialFieldKey !== undefined && specialFieldKey !== '') {
+      const specialFieldConfig = mergedSpecialFields[specialFieldKey];
+      return (
+        <div key={`handler-${field.key}`} className="space-y-2 border p-3">
+          <Label className="text-xs font-semibold">{field.label}</Label>
+          {field.description === undefined ? null : (
+            <p className="text-muted-foreground text-xs">{field.description}</p>
+          )}
+          {specialFieldConfig === undefined ? (
+            <p className="text-muted-foreground text-xs">
+              Special field `{specialFieldKey}` is not configured.
+            </p>
+          ) : (
+            <SpecialFieldInput
+              context={{
+                field,
+                configuration: nodeConfiguration,
+                node: nodeData,
+                theme,
+              }}
+              label={field.label}
+              specialField={specialFieldKey}
+              specialFields={mergedSpecialFields}
+              value={value}
+              onChange={(nextValue) => {
+                updateFieldValue(field.key, nextValue as FieldValue);
+              }}
+            />
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <div key={`handler-${field.key}`} className="space-y-2 border p-3">
+        <Label className="text-xs font-semibold">{field.label}</Label>
+        {field.description === undefined ? null : (
+          <p className="text-muted-foreground text-xs">{field.description}</p>
+        )}
+        <Input
+          placeholder={field.placeholder ?? `Enter ${field.label}`}
+          type="text"
+          value={typeof value === 'string' ? value : ''}
+          onChange={(event) => {
+            updateFieldValue(field.key, event.target.value);
+          }}
+        />
+      </div>
     );
   };
 
@@ -253,6 +373,7 @@ export const ConfigurationSection = ({
     );
   };
 
+  const renderedHandlerFields = configurationFields.map(renderHandlerField);
   const renderedInputs = allInputs.map(([propName, propSchema]) => {
     if (typeof propSchema !== 'object' || Array.isArray(propSchema)) {
       return null;
@@ -267,19 +388,20 @@ export const ConfigurationSection = ({
     return renderUnconfiguredInput(propName, propSchema);
   });
 
-  const hasRenderableInputs = renderedInputs.some((input) => input !== null);
+  const renderedItems = [...renderedHandlerFields, ...renderedInputs];
+  const hasRenderableItems = renderedItems.some((item) => item !== null);
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Inputs</h3>
+        <h3 className="text-sm font-semibold">Configuration</h3>
       </div>
-      {allInputs.length === 0 || !hasRenderableInputs ? (
+      {!hasRenderableItems ? (
         <div className="border border-dashed p-4 text-center">
-          <p className="text-muted-foreground text-sm">No inputs available for this node.</p>
+          <p className="text-muted-foreground text-sm">No configuration available for this node.</p>
         </div>
       ) : (
-        <div className="space-y-2">{renderedInputs}</div>
+        <div className="space-y-2">{renderedItems}</div>
       )}
     </div>
   );
