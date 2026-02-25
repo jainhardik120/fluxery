@@ -75,7 +75,7 @@
     }
   },
   "devDependencies": {
-    "@ai-sdk/react": "^3.0.99",
+    "@ai-sdk/react": "^3.0.101",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^25.3.0",
