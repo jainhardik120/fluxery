@@ -184,7 +184,7 @@ const SelectField = ({
       </SelectTrigger>
       <SelectContent>
         {Object.entries(options).map(([key, label]) => (
-          <SelectItem key={key} value={key}>
+          <SelectItem key={key} value={label}>
             {label}
           </SelectItem>
         ))}

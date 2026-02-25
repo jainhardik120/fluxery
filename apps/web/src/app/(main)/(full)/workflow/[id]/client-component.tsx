@@ -29,6 +29,7 @@ import { useDebouncedCallback } from 'use-debounce';
 import { HeaderPortal } from '@/components/header-portal';
 import { useThemeFromCookie } from '@/components/theme-setter';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
+import { getBaseUrl } from '@/lib/getBaseUrl';
 import { api, useTRPCMutation, useTRPCQuery } from '@/server/react';
 import type { RouterOutput } from '@/server/routers';
 import { nodeHandlers } from '@/workflow/nodes/node-handlers';
@@ -205,6 +206,10 @@ const WorkflowClientComponent = ({
         initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
         nodeHandlers={memoizedNodeHandlers}
         nodeSchemas={memoizedNodeSchemas}
+        pluginContext={{
+          baseUrl: getBaseUrl(),
+          endpoint: '/api/plugins',
+        }}
         queryClient={queryClient}
         specialFields={specialFields}
         theme={theme}

@@ -24,8 +24,21 @@ import {
   TriggerHandle,
   ConditionalEdgeType,
   validateConnection,
+  type InferTRPCPluginName,
+  type InferTRPCPluginRouter,
+  type TRPCPlugin,
 } from '@hardik-jain/workflow-editor-core';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  defaultShouldDehydrateQuery,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
+import { createTRPCClient } from '@trpc/client';
+import {
+  createTRPCContext,
+  type DefaultFeatureFlags,
+  type TRPCOptionsProxy,
+} from '@trpc/tanstack-react-query';
 import {
   useNodesState,
   useEdgesState,
@@ -37,8 +50,10 @@ import {
   ReactFlowProvider,
 } from '@xyflow/react';
 import equal from 'fast-deep-equal';
+import { SuperJSON } from 'superjson';
 
 import { getLayoutEngine, type LayoutEngine } from './layout';
+import { links } from './plugin-consumer';
 import { serializeWorkflowData } from './workflow-data-utils';
 
 import type { JSONSchema } from 'zod/v4/core';
@@ -61,6 +76,12 @@ type ContextProps<Context> = {
   nodeSchemas: NodeSchemas;
   nodeHandlers?: NodeHandlerRegistry<Context>;
   specialFields?: WorkflowEditorSpecialFields;
+  pluginContext: WorkflowEditorPluginContext;
+};
+
+export type WorkflowEditorPluginContext = {
+  endpoint: string;
+  baseUrl: string;
 };
 
 export type WorkflowEditorSpecialFieldContext = {
@@ -135,6 +156,8 @@ type FlowEditorContextType<Context> = {
 
 const FlowEditorContext = createContext<FlowEditorContextType<object> | null>(null);
 
+const { useTRPC, TRPCProvider } = createTRPCContext();
+
 type FlowContextProviderProps<Context> = {
   children: React.ReactNode;
   initialData?: WorkflowData;
@@ -147,8 +170,9 @@ const FlowContextProviderChild = <Context extends object>({
   initialData,
   onDataChange,
   layoutEngine = defaultLayoutEngine,
+  queryClient,
   ...rest
-}: FlowContextProviderProps<Context>) => {
+}: FlowContextProviderProps<Context> & { queryClient: QueryClient }) => {
   const [type, setType] = useState<string | null>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -332,6 +356,12 @@ const FlowContextProviderChild = <Context extends object>({
     };
   }
 
+  const [trpcClient] = useState(() =>
+    createTRPCClient({
+      links: links(rest.pluginContext.baseUrl, rest.pluginContext.endpoint),
+    }),
+  );
+
   return (
     <FlowEditorContext.Provider
       value={{
@@ -354,30 +384,71 @@ const FlowContextProviderChild = <Context extends object>({
         flow,
       }}
     >
-      {children}
+      <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
+        {children}
+      </TRPCProvider>
     </FlowEditorContext.Provider>
   );
 };
 
-const queryClient = new QueryClient();
+const ONE_MINUTE_IN_MS = 60_000;
+
+export const createQueryClient = (): QueryClient =>
+  new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: ONE_MINUTE_IN_MS,
+      },
+      dehydrate: {
+        serializeData: SuperJSON.serialize,
+        shouldDehydrateQuery: (query): boolean =>
+          defaultShouldDehydrateQuery(query) || query.state.status === 'pending',
+      },
+      hydrate: {
+        deserializeData: SuperJSON.deserialize,
+      },
+    },
+  });
+
+let clientQueryClientSingleton: QueryClient | undefined;
+
+const getQueryClient = (): QueryClient => {
+  if (typeof window === 'undefined') {
+    return createQueryClient();
+  }
+  clientQueryClientSingleton ??= createQueryClient();
+  return clientQueryClientSingleton;
+};
+
 export const FlowContextProvider = <Context extends object>(
   props: FlowContextProviderProps<Context> & {
     queryClient?: QueryClient;
   },
 ) => {
+  const queryClient = props.queryClient ?? getQueryClient();
   return (
     <ReactFlowProvider>
-      <QueryClientProvider client={props.queryClient ?? queryClient}>
-        <FlowContextProviderChild {...props} />
+      <QueryClientProvider client={queryClient}>
+        <FlowContextProviderChild {...props} queryClient={queryClient} />
       </QueryClientProvider>
     </ReactFlowProvider>
   );
 };
 
 export const useFlow = <Context,>() => {
-  const context = useContext(FlowEditorContext) as FlowEditorContextType<Context> | null;
+  const context = useOptionalFlow<Context>();
   if (context === null) {
     throw new Error('useFlow must be used within a FlowContextProvider');
   }
   return context;
+};
+
+export const useOptionalFlow = <Context,>() => {
+  return useContext(FlowEditorContext) as FlowEditorContextType<Context> | null;
+};
+
+export const useTRPCPluginAPIs = <Plugin extends TRPCPlugin>(name: InferTRPCPluginName<Plugin>) => {
+  const trpc = useTRPC();
+  const client = trpc[name] as TRPCOptionsProxy<InferTRPCPluginRouter<Plugin>, DefaultFeatureFlags>;
+  return { client };
 };

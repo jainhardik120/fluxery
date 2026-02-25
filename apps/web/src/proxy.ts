@@ -11,6 +11,7 @@ const publicPaths: Array<RegExp> = [
   /^\/_next(\/|$)/,
   /^\/api\/auth(\/|$)/,
   /^\/api\/inngest(\/|$)/,
+  /^\/api\/plugins(\/|$)/,
   /^\/api\/workflow(\/|$)/,
   /^\/.well-known(\/|$)/,
   /^\/public\//,
