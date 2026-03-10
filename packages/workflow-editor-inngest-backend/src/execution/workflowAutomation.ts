@@ -14,6 +14,7 @@ import {
   type RuntimeNodeFunctionRegistry,
   type WorkflowData,
   type WorkflowId,
+  type JsonSerializable,
 } from '@hardik-jain/workflow-editor-core';
 import {
   buildNodeEventId,
@@ -64,7 +65,11 @@ const fetchWorkflow = async (workflowId: WorkflowId, getWorkflowData: GetWorkflo
   }
 };
 
-const runWorkflowValidation = <S extends NodeSchemas, FContext, HContext>(
+const runWorkflowValidation = <
+  S extends NodeSchemas,
+  FContext extends JsonSerializable,
+  HContext extends JsonSerializable,
+>(
   workflowChart: WorkflowData,
   nodeSchemas: S,
   nodeFunctions: NodeFunctions<S, FContext & ExecutionContext>,
@@ -251,7 +256,11 @@ const executeNode = async <Context extends ExecutionContext>(
   };
 };
 
-export const automation = async <S extends NodeSchemas, FContext, HContext>(
+export const automation = async <
+  S extends NodeSchemas,
+  FContext extends JsonSerializable,
+  HContext extends JsonSerializable,
+>(
   {
     event,
     step,

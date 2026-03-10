@@ -2,7 +2,6 @@ import { eq } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { flows } from '@/db/schema';
-import { createCaller } from '@/server/routers';
 import { triggerWorkflow } from '@/workflow/execution/client';
 
 import type { WorkflowId } from '@hardik-jain/workflow-editor-core';
@@ -21,17 +20,7 @@ export const runWorkflowFromTrigger = async (
     throw new Error(WORKFLOW_NOT_FOUND);
   }
 
-  const trpcCallerHeaders = new Headers();
-  trpcCallerHeaders.set('x-workflow-id', workflowId);
-
-  const trpcCaller = createCaller({
-    db: db,
-    headers: trpcCallerHeaders,
-    setHeader: async () => {},
-  });
-
   return triggerWorkflow({
-    caller: trpcCaller,
     trigger,
     userId: workflow.userId,
     workflowId,

@@ -93,9 +93,9 @@ export const WorkflowTriggerNodeSchemas = defineNodeSchemaRegistry({
   }),
 });
 
-export interface WorkflowTriggerNodeContext {
+export type WorkflowTriggerNodeContext = {
   trigger: WorkflowTriggerContext;
-}
+};
 
 const toTriggerData = (
   data: Record<string, unknown> | null,

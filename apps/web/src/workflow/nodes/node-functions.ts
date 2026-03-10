@@ -10,8 +10,6 @@ import {
   HttpNodeFunctions,
 } from '@hardik-jain/workflow-editor-schemas';
 
-import type { createCaller } from '@/server/routers';
-
 import { NodeType } from './node-types';
 
 import type { nodeSchemas } from './node-schemas';
@@ -21,7 +19,6 @@ export const nodeFns = defineNodeFunctions<
   typeof nodeSchemas,
   {
     userId: string;
-    caller: ReturnType<typeof createCaller>;
     trigger: WorkflowTriggerContext;
     invokeTimestamp: Date;
   }
@@ -35,7 +32,6 @@ export const nodeFns = defineNodeFunctions<
   ...HttpNodeFunctions,
   ...createWorkflowTriggerNodeFunctions<{
     userId: string;
-    caller: ReturnType<typeof createCaller>;
     trigger: WorkflowTriggerContext;
   }>(),
   [NodeType.SumArrayElements]: (input) => {

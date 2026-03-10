@@ -161,7 +161,6 @@ export const createManualWorkflowTriggerRouteHandler = (
         input.data.id,
         toWorkflowTriggerContext(input.data.id, input.data.trigger),
       );
-
       return Response.json({
         eventId,
         success: true,

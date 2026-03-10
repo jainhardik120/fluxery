@@ -33,7 +33,13 @@ import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query';
-import { createTRPCClient } from '@trpc/client';
+import {
+  httpBatchLink,
+  httpSubscriptionLink,
+  loggerLink,
+  splitLink,
+  createTRPCClient,
+} from '@trpc/client';
 import {
   createTRPCContext,
   type DefaultFeatureFlags,
@@ -53,7 +59,6 @@ import equal from 'fast-deep-equal';
 import { SuperJSON } from 'superjson';
 
 import { getLayoutEngine, type LayoutEngine } from './layout';
-import { links } from './plugin-consumer';
 import { serializeWorkflowData } from './workflow-data-utils';
 
 import type { JSONSchema } from 'zod/v4/core';
@@ -452,3 +457,27 @@ export const useTRPCPluginAPIs = <Plugin extends TRPCPlugin>(name: InferTRPCPlug
   const client = trpc[name] as TRPCOptionsProxy<InferTRPCPluginRouter<Plugin>, DefaultFeatureFlags>;
   return { client };
 };
+
+const links = (baseUrl: string, endpoint: string) => [
+  loggerLink({
+    enabled: (op) =>
+      process.env.NODE_ENV === 'development' ||
+      (op.direction === 'down' && op.result instanceof Error),
+  }),
+  splitLink({
+    condition: (op) => op.type === 'subscription',
+    true: httpSubscriptionLink({
+      transformer: SuperJSON,
+      url: endpoint,
+    }),
+    false: httpBatchLink({
+      transformer: SuperJSON,
+      url: `${baseUrl}${endpoint}`,
+      headers: () => {
+        const headers = new Headers();
+        headers.set('x-trpc-source', 'nextjs-react');
+        return headers;
+      },
+    }),
+  }),
+];

@@ -9,6 +9,7 @@ import {
   type NodeSchemas,
   type NodeFunctions,
   TriggerHandle,
+  type JsonSerializable,
 } from '../../types';
 
 export const buildNodeEventId = (nodeId: string, eventName: string): `${string}###${string}` => {
@@ -186,10 +187,13 @@ export const defineNodeSchemaRegistry = <S extends NodeSchemas>(schemas: S) => {
   return schemas;
 };
 
-export const defineNodeFunctions = <S extends NodeSchemas, Context extends object = object>(
+export const defineNodeFunctions = <
+  S extends NodeSchemas,
+  Context extends JsonSerializable = JsonSerializable,
+>(
   fnMap: NodeFunctions<S, Context>,
 ) => fnMap;
 
-export const defineNodeHandlerRegistry = <Context extends object = object>(
+export const defineNodeHandlerRegistry = <Context extends JsonSerializable = JsonSerializable>(
   registry: NodeHandlerRegistry<Context>,
 ) => registry;

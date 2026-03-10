@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { TriggerId, WorkflowId } from '@hardik-jain/workflow-editor-core';
+import type { JsonSerializable, TriggerId, WorkflowId } from '@hardik-jain/workflow-editor-core';
 
 export const workflowTriggerTypeSchema = z.enum(['cron', 'manual', 'http', 'event']);
 
@@ -24,7 +24,11 @@ export const workflowTriggerContextSchema = z.object({
   type: workflowTriggerTypeSchema,
 });
 
-export type WorkflowTriggerContext = z.infer<typeof workflowTriggerContextSchema>;
+type SerializableObjectRecord = Record<string, unknown> & JsonSerializable;
+
+export type WorkflowTriggerContext = Omit<z.infer<typeof workflowTriggerContextSchema>, 'data'> & {
+  data: SerializableObjectRecord | null;
+};
 
 export type WorkflowTriggerRecord = {
   cronExpression: string | null;
@@ -76,7 +80,7 @@ export const toWorkflowTriggerContext = (
   }
 
   return {
-    data: triggerInput.data ?? null,
+    data: (triggerInput.data ?? null) as SerializableObjectRecord | null,
     eventName: triggerInput.eventName ?? null,
     id: triggerInput.id ?? `${triggerInput.type}:${workflowId}`,
     name: triggerInput.name ?? `${triggerInput.type} trigger`,
