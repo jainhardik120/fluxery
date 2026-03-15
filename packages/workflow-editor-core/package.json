@@ -42,7 +42,7 @@
     }
   },
   "dependencies": {
-    "@trpc/server": "^11.12.0",
+    "@trpc/server": "^11.13.4",
     "superjson": "^2.2.6"
   },
   "peerDependencies": {
@@ -51,14 +51,14 @@
     "zod": ">=4.0.0"
   },
   "devDependencies": {
-    "@types/node": "^25.4.0",
+    "@types/node": "^25.5.0",
     "@types/react": "^19.2.14",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
-    "@vitest/coverage-v8": "^4.0.18",
+    "@vitest/coverage-v8": "^4.1.0",
     "eslint": "^10.0.3",
     "tsup": "^8.5.1",
     "typescript": "^5",
-    "vitest": "^4.0.18"
+    "vitest": "^4.1.0"
   }
 }
