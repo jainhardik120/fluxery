@@ -19,7 +19,6 @@
     "@aws-sdk/client-ses": "^3.1005.0",
     "@aws-sdk/s3-request-presigner": "^3.1005.0",
     "@better-auth/passkey": "^1.5.4",
-    "@hardik-jain/email-editor": "workspace:*",
     "@hardik-jain/ui": "workspace:*",
     "@hardik-jain/workflow-editor-core": "workspace:*",
     "@hardik-jain/workflow-editor-inngest-backend": "workspace:*",
