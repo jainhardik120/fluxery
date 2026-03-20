@@ -64,6 +64,77 @@ export class TypeScriptExecutor {
     });
     return result.code;
   }
+
+  private buildExecutableCode(code: string): string {
+    const transpiledCode = this.transpileTypeScript(code);
+    const expressionSource = JSON.stringify(`"use strict"; return (${transpiledCode});`);
+
+    return `
+      (function() {
+        'use strict';
+
+        let __expressionResult;
+        let __expressionFailed = false;
+
+        try {
+          __expressionResult = Function(${expressionSource})();
+        } catch (_error) {
+          __expressionFailed = true;
+        }
+
+        if (!__expressionFailed) {
+          if (typeof __expressionResult === 'function') {
+            return __expressionResult(input);
+          }
+
+          if (__expressionResult !== undefined) {
+            return __expressionResult;
+          }
+        }
+
+        return (function(input) {
+          'use strict';
+
+          const module = { exports: {} };
+
+          ${transpiledCode}
+
+          if (typeof module.exports === 'function') {
+            return module.exports(input);
+          }
+
+          if (
+            module.exports !== null &&
+            typeof module.exports === 'object' &&
+            'default' in module.exports
+          ) {
+            const defaultExport = module.exports.default;
+            if (typeof defaultExport === 'function') {
+              return defaultExport(input);
+            }
+            return defaultExport;
+          }
+
+          if (typeof run === 'function') {
+            return run(input);
+          }
+
+          if (typeof main === 'function') {
+            return main(input);
+          }
+
+          if (module.exports !== null && module.exports !== undefined) {
+            if (typeof module.exports !== 'object' || Object.keys(module.exports).length > 0) {
+              return module.exports;
+            }
+          }
+
+          return undefined;
+        })(input);
+      })()
+    `;
+  }
+
   async execute<TInput = unknown, TOutput = unknown>(
     code: string,
     input: TInput,
@@ -117,22 +188,7 @@ export class TypeScriptExecutor {
         vm.setProp(vm.global, 'input', inputHandle);
         inputHandle.dispose();
 
-        const transpiledCode = this.transpileTypeScript(code);
-
-        // Wrap user code in an IIFE
-        const wrappedCode = `
-          (function() {
-            'use strict';
-            
-            // User function
-            const userFunction = ${transpiledCode};
-            
-            // Execute with input
-            const result = userFunction(input);
-            
-            return result;
-          })()
-        `;
+        const wrappedCode = this.buildExecutableCode(code);
         // Execute the code
         const resultHandle = vm.unwrapResult(vm.evalCode(wrappedCode));
         executionResult = vm.dump(resultHandle);

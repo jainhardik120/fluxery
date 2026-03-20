@@ -35,7 +35,7 @@ import type { RouterOutput } from '@/server/routers';
 import { nodeHandlers } from '@/workflow/nodes/node-handlers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 import { specialFields } from '@/workflow/nodes/special-fields';
-import '@hardik-jain/workflow-editor-ui/styles.css';
+import '@hardik-jain/workflow-editor-plugins/styles.css';
 
 type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
 const WorkflowClientComponent = ({

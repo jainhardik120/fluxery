@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@hardik-jain/ui/components/button';
 import { toObjectSchema, type NodeSchemaLike } from '@hardik-jain/workflow-editor-core';
 
 import { CronBuilder } from './cron-builder';
@@ -18,6 +19,8 @@ const CodeEditorSpecialField = ({
   context,
 }: WorkflowEditorSpecialFieldRendererProps) => {
   const fieldConfig = context?.field?.specialFieldConfig;
+  const resetValue =
+    typeof context?.field?.defaultValue === 'string' ? context.field.defaultValue : '';
   const configuration = context?.configuration ?? {};
   const inputSchemaField =
     typeof fieldConfig?.inputSchemaField === 'string' ? fieldConfig.inputSchemaField : undefined;
@@ -36,16 +39,31 @@ const CodeEditorSpecialField = ({
   );
 
   return (
-    <WorkflowCodeEditor
-      height={DIALOG_CODE_EDITOR_HEIGHT}
-      inputSchema={inputSchema}
-      outputSchema={outputSchema}
-      theme={context?.theme === 'dark' ? 'vs-dark' : 'light'}
-      value={typeof value === 'string' ? value : ''}
-      onChange={(nextCode) => {
-        onChange(nextCode);
-      }}
-    />
+    <div className="space-y-3">
+      <div className="flex justify-end">
+        <Button
+          disabled={(typeof value === 'string' ? value : '') === resetValue}
+          size="sm"
+          type="button"
+          variant="outline"
+          onClick={() => {
+            onChange(resetValue);
+          }}
+        >
+          Reset
+        </Button>
+      </div>
+      <WorkflowCodeEditor
+        height={DIALOG_CODE_EDITOR_HEIGHT}
+        inputSchema={inputSchema}
+        outputSchema={outputSchema}
+        theme={context?.theme === 'dark' ? 'vs-dark' : 'light'}
+        value={typeof value === 'string' ? value : ''}
+        onChange={(nextCode) => {
+          onChange(nextCode);
+        }}
+      />
+    </div>
   );
 };
 

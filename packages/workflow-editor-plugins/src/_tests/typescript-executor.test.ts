@@ -32,6 +32,60 @@ describe('TypeScriptExecutor', () => {
     );
 
     it(
+      'should execute legacy body-style code',
+      async () => {
+        const executor = new TypeScriptExecutor();
+
+        const code = 'return { result: input.value * 2 };';
+        const input = { value: TEST_VALUE };
+        const inputSchema = z.object({ value: z.number() });
+        const outputSchema = z.object({ result: z.number() });
+
+        const result = await executor.executeWithZod(code, input, inputSchema, outputSchema);
+
+        expect(result.success).toBe(true);
+        expect(result.data).toEqual({ result: 10 });
+      },
+      EXECUTION_TIMEOUT,
+    );
+
+    it(
+      'should execute declaration-style code',
+      async () => {
+        const executor = new TypeScriptExecutor();
+
+        const code = 'const run = (input) => ({ result: input.value * 3 });';
+        const input = { value: TEST_VALUE };
+        const inputSchema = z.object({ value: z.number() });
+        const outputSchema = z.object({ result: z.number() });
+
+        const result = await executor.executeWithZod(code, input, inputSchema, outputSchema);
+
+        expect(result.success).toBe(true);
+        expect(result.data).toEqual({ result: 15 });
+      },
+      EXECUTION_TIMEOUT,
+    );
+
+    it(
+      'should execute direct object expressions',
+      async () => {
+        const executor = new TypeScriptExecutor();
+
+        const code = '({ result: input.value * 4 })';
+        const input = { value: TEST_VALUE };
+        const inputSchema = z.object({ value: z.number() });
+        const outputSchema = z.object({ result: z.number() });
+
+        const result = await executor.executeWithZod(code, input, inputSchema, outputSchema);
+
+        expect(result.success).toBe(true);
+        expect(result.data).toEqual({ result: 20 });
+      },
+      EXECUTION_TIMEOUT,
+    );
+
+    it(
       'should execute a function with string manipulation',
       async () => {
         const executor = new TypeScriptExecutor();

@@ -65,9 +65,12 @@ export class RunCodeNodeHandler<Context> extends WorkflowNodeHandler<Context> {
       {
         key: this.codeField,
         label: 'Code',
-        description: 'Write JavaScript/TypeScript that returns an object matching output schema.',
+        description:
+          'Write JavaScript/TypeScript. You can return an object directly or provide a function that receives input.',
         specialField: 'codeEditor',
-        defaultValue: 'return {};',
+        defaultValue: `(input: __InputType): __OutputType => {
+  return {};
+}`,
         specialFieldConfig: {
           inputSchemaField: this.inputSchemaField,
           outputSchemaField: this.outputSchemaField,
@@ -93,18 +96,8 @@ export class RunCodeNodeHandler<Context> extends WorkflowNodeHandler<Context> {
     );
     const inputs = inputSchema.properties;
     const input = Object.fromEntries(Object.entries(args.input).filter(([key]) => key in inputs));
-    const completeCode = `
-    (input) => {
-      ${code}
-    }`;
 
-    const result = await executor.execute(
-      completeCode,
-      input,
-      inputSchema,
-      outputSchema,
-      args.logger,
-    );
+    const result = await executor.execute(code, input, inputSchema, outputSchema, args.logger);
     if (!result.success) {
       throw new Error(result.error ?? 'Run code execution failed');
     }
