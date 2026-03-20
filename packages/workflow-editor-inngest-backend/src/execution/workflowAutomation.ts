@@ -35,6 +35,33 @@ type WorkflowValidationFailure = {
 
 type WorkflowValidationResult = WorkflowValidationSuccess | WorkflowValidationFailure;
 type GetWorkflowData = (id: WorkflowId) => Promise<{ workflowChart: WorkflowData | null }>;
+type WorkflowAutomationEventData<
+  FContext extends JsonSerializable,
+  HContext extends JsonSerializable,
+> = {
+  workflowId: WorkflowId;
+} & FContext &
+  HContext;
+type WorkflowAutomationContext<TClient extends Inngest.Any = Inngest.Any> = Context<
+  TClient,
+  {
+    logger: WorkflowLogger;
+  }
+>;
+const isWorkflowAutomationEventData = <
+  FContext extends JsonSerializable,
+  HContext extends JsonSerializable,
+>(
+  value: EventPayload['data'],
+): value is WorkflowAutomationEventData<FContext, HContext> => {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'workflowId' in value &&
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    typeof value.workflowId === 'string'
+  );
+};
 
 const encodeEventName = (eventName: string) => {
   return Buffer.from(eventName, 'utf-8').toString('base64');
@@ -261,20 +288,7 @@ export const automation = async <
   FContext extends JsonSerializable,
   HContext extends JsonSerializable,
 >(
-  {
-    event,
-    step,
-    runId,
-    logger,
-  }: Context<
-    Inngest<{
-      id: string;
-    }>,
-    string,
-    {
-      logger: WorkflowLogger;
-    }
-  >,
+  { event, step, runId, logger }: WorkflowAutomationContext,
   nodeSchemas: S,
   nodeFunctions: NodeFunctions<S, FContext & ExecutionContext>,
   getWorkflowData: GetWorkflowData,
@@ -286,12 +300,12 @@ export const automation = async <
   if (eventId === undefined) {
     throw new NonRetriableError('Event ID is undefined');
   }
+  if (!isWorkflowAutomationEventData<FContext, HContext>(event.data)) {
+    throw new NonRetriableError('Event data is missing workflowId');
+  }
   const executionTimestamp = event.ts !== undefined ? new Date(event.ts) : new Date();
   const contextData = {
-    ...(event.data as {
-      workflowId: WorkflowId;
-    } & HContext &
-      FContext),
+    ...event.data,
     runId,
     eventId,
     invokeTimestamp: executionTimestamp,
@@ -445,7 +459,7 @@ export const automation = async <
   };
 
   await Promise.all(
-    workflowChart.nodes.map(async (node) => {
+    nodes.map(async (node) => {
       const nodeId = node.id;
       const dependencies = dependencyMap[nodeId] ?? [];
       const dependencyMode = getDependencyModeForNode(node);

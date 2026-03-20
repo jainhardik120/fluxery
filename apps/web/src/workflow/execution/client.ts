@@ -1,5 +1,5 @@
 import { automation, type InferContext } from '@hardik-jain/workflow-editor-inngest-backend';
-import { Inngest } from 'inngest';
+import { Inngest, type InngestFunction } from 'inngest';
 
 import { db } from '@/db';
 import { env } from '@/lib/env';
@@ -21,9 +21,8 @@ export const inngest = new Inngest({
   logger: logger,
 });
 
-export const workflowAutomation = inngest.createFunction(
-  { id: functionId, retries: 2 },
-  { event: eventName },
+export const workflowAutomation: InngestFunction.Like = inngest.createFunction(
+  { id: functionId, retries: 2, triggers: { event: eventName } },
   async (context) => {
     return automation(context, nodeSchemas, nodeFns, (id) => getWorkflowData(id, db), {
       nodeHandlers,
