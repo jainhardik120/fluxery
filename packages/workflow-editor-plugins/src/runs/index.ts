@@ -1,5 +1,16 @@
 export { runsPlugin } from './runs-router';
 export type { RunsPlugin } from './runs-router';
+export {
+  getEventV2Payload,
+  getFunctionRunFromEvent,
+  getNodeOutputFromRunData,
+  getNodeRunStatus,
+  getRunData,
+  getRuns,
+  getTraceResult,
+} from './inngest-graphql/helpers';
+export { FunctionRunStatus, RunTraceSpanStatus } from './inngest-graphql/graphql';
+export type { GetRunQuery, GetRunsQuery } from './inngest-graphql/graphql';
 export { SidebarRunsTab } from './sidebar-runs-tab';
 export type { SidebarRunsTabProps } from './sidebar-runs-tab';
 export {

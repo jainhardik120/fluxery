@@ -1,4 +1,4 @@
-import { FunctionRunStatus } from '@hardik-jain/workflow-editor-inngest-backend';
+import { FunctionRunStatus } from './inngest-graphql/graphql';
 
 import type { WorkflowData, WorkflowRunData } from '@hardik-jain/workflow-editor-core';
 

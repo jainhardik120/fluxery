@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { FunctionRunStatus } from '@hardik-jain/workflow-editor-inngest-backend';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { FunctionRunStatus } from '../../../runs/inngest-graphql/graphql';
 import { SidebarRunsTab } from '../../../runs/sidebar-runs-tab';
 
 const mockUseFlow = vi.fn();

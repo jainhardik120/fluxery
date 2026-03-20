@@ -514,18 +514,9 @@ importers:
 
   packages/workflow-editor-inngest-backend:
     dependencies:
-      '@graphql-typed-document-node/core':
-        specifier: ^3.2.0
-        version: 3.2.0(graphql@16.13.1)
       '@hardik-jain/workflow-editor-core':
         specifier: workspace:*
         version: link:../workflow-editor-core
-      graphql:
-        specifier: ^16.13.1
-        version: 16.13.1
-      graphql-request:
-        specifier: ^7.4.0
-        version: 7.4.0(graphql@16.13.1)
       inngest:
         specifier: ^4.0.2
         version: 4.0.2(@opentelemetry/core@2.5.1(@opentelemetry/api@1.9.0))(h3@1.15.1)(hono@4.11.4)(next@16.2.0(@opentelemetry/api@1.9.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(typescript@5.9.3)(zod@4.3.6)
@@ -560,15 +551,15 @@ importers:
 
   packages/workflow-editor-plugins:
     dependencies:
+      '@graphql-typed-document-node/core':
+        specifier: ^3.2.0
+        version: 3.2.0(graphql@16.13.1)
       '@hardik-jain/ui':
         specifier: workspace:*
         version: link:../ui
       '@hardik-jain/workflow-editor-core':
         specifier: workspace:*
         version: link:../workflow-editor-core
-      '@hardik-jain/workflow-editor-inngest-backend':
-        specifier: workspace:*
-        version: link:../workflow-editor-inngest-backend
       '@hardik-jain/workflow-editor-ui':
         specifier: workspace:*
         version: link:../workflow-editor-ui
@@ -590,6 +581,9 @@ importers:
       date-fns:
         specifier: ^4.1.0
         version: 4.1.0
+      graphql:
+        specifier: ^16.13.1
+        version: 16.13.1
       graphql-request:
         specifier: ^7.4.0
         version: 7.4.0(graphql@16.13.1)

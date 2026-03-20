@@ -1,12 +1,13 @@
 import { defineTRPCPlugin, type Hooks, type WorkflowId } from '@hardik-jain/workflow-editor-core';
+import { GraphQLClient } from 'graphql-request';
+import { z } from 'zod';
+
 import {
   getNodeOutputFromRunData,
   getRunData,
   getRuns,
   getTraceResult,
-} from '@hardik-jain/workflow-editor-inngest-backend';
-import { GraphQLClient } from 'graphql-request';
-import { z } from 'zod';
+} from './inngest-graphql/helpers';
 
 let inngestGraphQLClientSingleton: GraphQLClient | undefined;
 

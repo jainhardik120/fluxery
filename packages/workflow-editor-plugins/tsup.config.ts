@@ -28,7 +28,6 @@ const shared = {
     'sucrase',
     '@hardik-jain/workflow-editor-core',
     '@hardik-jain/workflow-editor-ui',
-    '@hardik-jain/workflow-editor-inngest-backend',
   ],
 };
 

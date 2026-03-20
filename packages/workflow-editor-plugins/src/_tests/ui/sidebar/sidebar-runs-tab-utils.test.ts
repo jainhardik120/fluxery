@@ -1,6 +1,6 @@
-import { FunctionRunStatus } from '@hardik-jain/workflow-editor-inngest-backend';
 import { describe, expect, it } from 'vitest';
 
+import { FunctionRunStatus } from '../../../runs/inngest-graphql/graphql';
 import {
   getRunStatusVariant,
   getWorkflowDataOutputId,

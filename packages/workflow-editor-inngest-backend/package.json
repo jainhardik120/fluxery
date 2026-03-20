@@ -32,10 +32,7 @@
     }
   },
   "dependencies": {
-    "@hardik-jain/workflow-editor-core": "workspace:*",
-    "@graphql-typed-document-node/core": "^3.2.0",
-    "graphql": "^16.13.1",
-    "graphql-request": "^7.4.0"
+    "@hardik-jain/workflow-editor-core": "workspace:*"
   },
   "peerDependencies": {
     "inngest": "^4.0.2",

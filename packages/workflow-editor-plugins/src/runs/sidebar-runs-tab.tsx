@@ -2,13 +2,14 @@ import { useCallback, useEffect, useEffectEvent, useMemo } from 'react';
 
 import { Badge } from '@hardik-jain/ui/components/badge';
 import { ScrollArea } from '@hardik-jain/ui/components/scroll-area';
-import { FunctionRunStatus, getNodeRunStatus } from '@hardik-jain/workflow-editor-inngest-backend';
 import { useTRPCPluginAPIs } from '@hardik-jain/workflow-editor-ui';
 import { useFlow } from '@hardik-jain/workflow-editor-ui/internal/flow-context';
 import { useSidebar } from '@hardik-jain/workflow-editor-ui/internal/sidebar/sidebar-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 
+import { FunctionRunStatus } from './inngest-graphql/graphql';
+import { getNodeRunStatus } from './inngest-graphql/helpers';
 import {
   getRunStatusVariant,
   getWorkflowDataOutputId,
