@@ -25,12 +25,12 @@
     "@workspace/typescript-config": "workspace:*",
     "husky": "^9.1.7",
     "jscpd": "^4.0.8",
-    "knip": "^5.86.0",
+    "knip": "^6.0.1",
     "lint-staged": "^16.4.0",
-    "npm-check-updates": "^19.6.3",
+    "npm-check-updates": "^19.6.5",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
-    "turbo": "^2.8.17",
+    "turbo": "^2.8.20",
     "typescript": "5.9.3"
   },
   "pnpm": {

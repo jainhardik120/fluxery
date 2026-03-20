@@ -4,8 +4,7 @@ import setCookieParser from 'set-cookie-parser';
 
 export const setCookieHeader = async (key: string, value: string, resHeaders: Headers) => {
   if (key.toLowerCase() === 'set-cookie') {
-    const cookieStrings = setCookieParser.splitCookiesString(value);
-    const cookieObjects = cookieStrings.map((c) => setCookieParser.parseString(c));
+    const cookieObjects = setCookieParser.parseSetCookie(value, { split: true });
     const cookieStore = await cookies();
     for (const c of cookieObjects) {
       cookieStore.set({
