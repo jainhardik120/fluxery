@@ -1,0 +1,44 @@
+---
+title: workflow-editor-inngest-backend
+description: Inngest-specific adapters for serving workflow routes and executing workflows.
+---
+
+# `@hardik-jain/workflow-editor-inngest-backend`
+
+`workflow-editor-inngest-backend` bridges the package ecosystem into an Inngest-driven backend. It exposes both a route adapter for `serve()` integration and an automation helper for executing validated workflows.
+
+## Install
+
+```bash
+pnpm add @hardik-jain/workflow-editor-inngest-backend
+```
+
+## Public exports
+
+- `inngestPlugin`
+- `automation`
+- `InferContext`
+
+## What the exports do
+
+| Export          | Responsibility                                                                                 |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| `inngestPlugin` | Wraps `inngest/next` route handlers in a workflow-editor HTTP plugin                           |
+| `automation`    | Coordinates validation, dependency tracking, event handling, and node execution for a workflow |
+| `InferContext`  | Helps infer the runtime context shape for automation integrations                              |
+
+## Integration sketch
+
+```ts
+import { automation, inngestPlugin } from '@hardik-jain/workflow-editor-inngest-backend';
+
+const workflowRoutePlugin = inngestPlugin(inngest, functions);
+
+const runner = automation({
+  getWorkflowData,
+  nodeFunctions,
+  nodeSchemas,
+});
+```
+
+This page should eventually grow into a backend guide that documents expected callbacks, retry semantics, and how event names are derived for async node execution.

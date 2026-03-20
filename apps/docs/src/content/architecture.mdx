@@ -1,0 +1,32 @@
+---
+title: Architecture
+description: How the workflow editor packages compose across the monorepo.
+---
+
+# Architecture
+
+The package set is layered rather than flat. Consumers usually start with the runtime contract in `core`, add the React editor from `ui`, register concrete node schemas from `schemas`, and then opt into feature modules from `plugins` or runtime adapters such as the Inngest backend package.
+
+## Layers
+
+| Layer           | Package                                        | Responsibility                                                                            |
+| --------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Runtime         | `@hardik-jain/workflow-editor-core`            | Types, plugin contracts, runtime helpers, schema utilities, and validation                |
+| UI              | `@hardik-jain/workflow-editor-ui`              | Flow editor rendering, providers, panels, sidebar building blocks                         |
+| Schema packs    | `@hardik-jain/workflow-editor-schemas`         | Reusable node schema sets and node functions                                              |
+| Feature modules | `@hardik-jain/workflow-editor-plugins`         | Optional subpath exports for AI, triggers, runs, backup, cron, layout, and code execution |
+| Backend adapter | `@hardik-jain/workflow-editor-inngest-backend` | Inngest route adapter and automation execution helpers                                    |
+
+## Typical composition
+
+1. Build or load workflow data and validate it through `core`.
+2. Mount the editor UI with `FlowContextProvider` and editor primitives from `workflow-editor-ui`.
+3. Register concrete node schemas and functions from `workflow-editor-schemas`.
+4. Add optional plugin modules for specific product features.
+5. Execute or trigger workflows through the backend adapter when the product needs server-side orchestration.
+
+## Where the docs should grow
+
+- Add API reference sections for exported helpers in `core/utils` and `core/node-runtime`.
+- Add package-level recipes showing how `apps/web` wires the editor and trigger routes together.
+- Document plugin interoperability, especially which modules are purely UI and which expect backend callbacks.

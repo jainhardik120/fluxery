@@ -1,0 +1,43 @@
+---
+title: workflow-editor-core
+description: Runtime primitives and validation helpers for the workflow editor.
+---
+
+# `@hardik-jain/workflow-editor-core`
+
+`workflow-editor-core` is the base layer for the package ecosystem. It defines shared workflow types, plugin contracts, schema conversion helpers, runtime utilities, and the validation functions used by the higher-level UI and backend packages.
+
+## Install
+
+```bash
+pnpm add @hardik-jain/workflow-editor-core
+```
+
+## Public entrypoints
+
+| Export                                           | Purpose                                                         |
+| ------------------------------------------------ | --------------------------------------------------------------- |
+| `@hardik-jain/workflow-editor-core`              | Shared types, plugin contracts, runtime exports, schema helpers |
+| `@hardik-jain/workflow-editor-core/utils`        | Workflow helper utilities                                       |
+| `@hardik-jain/workflow-editor-core/node-runtime` | Runtime construction helpers                                    |
+
+## Notable exports
+
+- `validateWorkflow` checks nodes, edges, async dependencies, and handler compatibility.
+- `validateConnection` validates edge creation between node handles.
+- `json-schema-to-type-string` and related schema helpers bridge schema definitions into UI and runtime use.
+
+## Integration sketch
+
+```ts
+import { validateWorkflow, type WorkflowData } from '@hardik-jain/workflow-editor-core';
+
+const workflow: WorkflowData = {
+  edges: [],
+  nodes: [],
+};
+
+const result = validateWorkflow(workflow.nodes, workflow.edges, nodeSchemas, asyncNodeTypes);
+```
+
+Use this package as the source of truth for shared workflow concepts. The React editor and backend executors should build on top of it rather than redefining types locally.

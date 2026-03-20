@@ -1,0 +1,43 @@
+---
+title: workflow-editor-plugins
+description: Optional workflow editor features published as focused subpath modules.
+---
+
+# `@hardik-jain/workflow-editor-plugins`
+
+`workflow-editor-plugins` is organized around subpath exports instead of one root entrypoint. That makes it a bundle of opt-in feature modules rather than a monolithic plugin package.
+
+## Install
+
+```bash
+pnpm add @hardik-jain/workflow-editor-plugins
+```
+
+## Public subpaths
+
+| Subpath           | What it contains                                        |
+| ----------------- | ------------------------------------------------------- |
+| `/ai`             | Workflow generation helpers and AI-oriented UI          |
+| `/backup-restore` | Export and import helpers for workflow data             |
+| `/code-runner`    | Code execution handlers and editor UI                   |
+| `/cron-builder`   | Cron UI and special field helpers                       |
+| `/layout`         | Auto-layout actions                                     |
+| `/runs`           | Run history helpers, queries, and sidebar UI            |
+| `/triggers`       | Trigger extraction, synchronization, and route handlers |
+
+## Import pattern
+
+```ts
+import { AutoLayoutButton } from '@hardik-jain/workflow-editor-plugins/layout';
+import { runsPlugin } from '@hardik-jain/workflow-editor-plugins/runs';
+import {
+  createHttpWorkflowTriggerRouteHandler,
+  syncWorkflowTriggersWithCallbacks,
+} from '@hardik-jain/workflow-editor-plugins/triggers';
+```
+
+## Documentation direction
+
+- Keep one page per subpath once examples are added.
+- Be explicit about which modules are UI-only and which expect backend callbacks or external services.
+- Add peer dependency and styling notes when documenting modules that pull in optional packages such as AI SDK integrations.

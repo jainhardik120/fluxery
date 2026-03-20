@@ -1,0 +1,44 @@
+:root {
+  --docs-ink: #1d291d;
+  --docs-paper: #f7f2e7;
+  --docs-paper-strong: #fffaf1;
+  --docs-accent: #1d7a62;
+}
+
+html {
+  background:
+    radial-gradient(circle at top left, rgb(240 202 148 / 0.28), transparent 32%),
+    radial-gradient(circle at top right, rgb(29 122 98 / 0.2), transparent 26%),
+    linear-gradient(180deg, var(--docs-paper-strong) 0%, var(--docs-paper) 100%);
+}
+
+body {
+  color: var(--docs-ink);
+  font-family: var(--font-sans), sans-serif;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4,
+.nextra-sidebar-container,
+.nextra-toc {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono), monospace;
+}
+
+a {
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+::selection {
+  background: rgb(29 122 98 / 0.18);
+}

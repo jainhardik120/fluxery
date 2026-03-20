@@ -1,0 +1,53 @@
+---
+title: Getting Started
+description: How to run and extend the package documentation app locally.
+---
+
+import { Callout, Steps } from 'nextra/components';
+
+# Getting Started
+
+The docs app lives at `apps/docs` and uses the App Router plus Nextra's `content/` convention. It is intended to be the home for package overviews, integration recipes, and eventually API-level reference pages.
+
+## Run the docs app
+
+<Steps>
+### Install workspace dependencies
+
+```bash
+pnpm install
+```
+
+### Start the docs app
+
+```bash
+pnpm --filter docs dev
+```
+
+### Build the docs app
+
+```bash
+pnpm --filter docs build
+```
+
+</Steps>
+
+## Content structure
+
+- `apps/docs/src/app` contains the Nextra App Router shell and catch-all MDX route.
+- `apps/docs/src/content` contains the actual documentation pages and sidebar metadata.
+- `apps/docs/src/mdx-components.tsx` is the merge point for docs-theme components and custom MDX overrides.
+
+## Working with package docs
+
+Each package page in `/packages` is seeded from the current `package.json` exports and high-level source layout. The safest way to expand these docs is:
+
+1. Confirm the package's public exports.
+2. Add a short overview, install snippet, and one real integration example.
+3. Link related packages so consumers understand the expected layering.
+
+<Callout type="warning">
+  `@hardik-jain/workflow-editor-ui`, `@hardik-jain/workflow-editor-core`, and
+  `@hardik-jain/workflow-editor-schemas` all rely on peer dependencies such as React, React Flow,
+  and Zod. Keep install docs explicit when you add consumer-facing examples.
+</Callout>

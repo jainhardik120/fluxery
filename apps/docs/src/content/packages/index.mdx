@@ -1,0 +1,30 @@
+---
+title: Package Reference
+description: Starter reference pages for the workflow editor packages.
+asIndexPage: true
+sidebarTitle: Overview
+---
+
+import { Cards } from 'nextra/components';
+
+# Package Reference
+
+These pages are intentionally light but structured. They provide a stable home for install instructions, export maps, dependency notes, and worked examples for each package.
+
+<Cards num={2}>
+  <Cards.Card arrow href="/packages/workflow-editor-core" title="Core">
+    Runtime contracts, validation, schema utilities, and plugin definitions.
+  </Cards.Card>
+  <Cards.Card arrow href="/packages/workflow-editor-ui" title="UI">
+    Editor shell, panels, providers, and React Flow integration.
+  </Cards.Card>
+  <Cards.Card arrow href="/packages/workflow-editor-schemas" title="Schemas">
+    Default node schemas, handlers, and function groups.
+  </Cards.Card>
+  <Cards.Card arrow href="/packages/workflow-editor-plugins" title="Plugins">
+    Optional feature modules published through subpath exports.
+  </Cards.Card>
+  <Cards.Card arrow href="/packages/workflow-editor-inngest-backend" title="Inngest Backend">
+    Route integration and workflow automation execution.
+  </Cards.Card>
+</Cards>

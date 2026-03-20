@@ -1,0 +1,69 @@
+---
+title: workflow-editor-ui
+description: React UI primitives for rendering and wiring the workflow editor.
+---
+
+# `@hardik-jain/workflow-editor-ui`
+
+`workflow-editor-ui` provides the editor shell used to render workflows in React. It wraps React Flow, exposes provider hooks, and exports layout primitives such as editor panels and sidebar components.
+
+## Install
+
+```bash
+pnpm add @hardik-jain/workflow-editor-ui
+```
+
+## Peer dependencies
+
+- `react`
+- `react-dom`
+- `@xyflow/react`
+- `@tanstack/react-query`
+- `@trpc/client`
+- `@trpc/tanstack-react-query`
+- `superjson`
+- `zod`
+
+## Public entrypoints
+
+| Export                                        | Purpose                                          |
+| --------------------------------------------- | ------------------------------------------------ |
+| `@hardik-jain/workflow-editor-ui`             | Main React exports including provider utilities  |
+| `@hardik-jain/workflow-editor-ui/flow-editor` | Flow editor-focused exports                      |
+| `@hardik-jain/workflow-editor-ui/styles.css`  | Package styles                                   |
+| `@hardik-jain/workflow-editor-ui/internal/*`  | Internal wiring hooks and lower-level components |
+
+## Notable exports
+
+- `FlowContextProvider`
+- `useTRPCPluginAPIs`
+- `FlowEditorContainer`
+- `FlowEditorCore`
+- `FlowEditorTopLeftPanel`
+- `FlowEditorTopRightPanel`
+
+## Integration sketch
+
+```tsx
+import {
+  FlowContextProvider,
+  FlowEditorContainer,
+  FlowEditorCore,
+  FlowEditorTopRightPanel,
+} from '@hardik-jain/workflow-editor-ui';
+import '@hardik-jain/workflow-editor-ui/styles.css';
+
+export function EditorScreen() {
+  return (
+    <FlowContextProvider {...flowContext}>
+      <FlowEditorContainer>
+        <FlowEditorCore>
+          <FlowEditorTopRightPanel>{/* actions */}</FlowEditorTopRightPanel>
+        </FlowEditorCore>
+      </FlowEditorContainer>
+    </FlowContextProvider>
+  );
+}
+```
+
+This package expects the runtime and schema layers to already be defined. Keep the docs here focused on UI composition and provider setup rather than runtime semantics.

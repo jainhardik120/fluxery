@@ -9,6 +9,7 @@ This monorepo uses [pnpm](https://pnpm.io) as a package manager and [Turborepo](
 ### Apps and Packages
 
 - `apps/web`: Next.js application for Flow Editor
+- `apps/docs`: Nextra-based package documentation app
 - `apps/scheduler`: Background scheduler service for cron-based flow triggers
 
 ### Getting Started
