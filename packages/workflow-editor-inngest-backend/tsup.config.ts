@@ -11,5 +11,5 @@ export default defineConfig({
   splitting: true,
   treeshake: true,
   clean: true,
-  external: ['inngest', 'zod', '@hardik-jain/workflow-editor-core', 'graphql', 'graphql-request'],
+  external: ['inngest', 'zod', '@fluxery/core', 'graphql', 'graphql-request'],
 });

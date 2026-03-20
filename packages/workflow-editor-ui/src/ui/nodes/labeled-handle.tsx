@@ -6,8 +6,8 @@ import {
   useState,
 } from 'react';
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@hardik-jain/ui/components/tooltip';
-import { cn } from '@hardik-jain/ui/lib/utils';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@fluxery/design-system/components/tooltip';
+import { cn } from '@fluxery/design-system/lib/utils';
 import { type OnConnect, type HandleProps } from '@xyflow/react';
 
 import { BaseHandle } from './base-handle';

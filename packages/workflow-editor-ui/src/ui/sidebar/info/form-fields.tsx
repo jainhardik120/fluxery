@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from 'react';
 
-import { Button } from '@hardik-jain/ui/components/button';
-import { Checkbox } from '@hardik-jain/ui/components/checkbox';
+import { createDisplayName } from '@fluxery/core/utils';
+import { Button } from '@fluxery/design-system/components/button';
+import { Checkbox } from '@fluxery/design-system/components/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -11,18 +12,17 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@hardik-jain/ui/components/dialog';
-import { Input } from '@hardik-jain/ui/components/input';
-import { Label } from '@hardik-jain/ui/components/label';
+} from '@fluxery/design-system/components/dialog';
+import { Input } from '@fluxery/design-system/components/input';
+import { Label } from '@fluxery/design-system/components/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@hardik-jain/ui/components/select';
-import { Textarea } from '@hardik-jain/ui/components/textarea';
-import { createDisplayName } from '@hardik-jain/workflow-editor-core/utils';
+} from '@fluxery/design-system/components/select';
+import { Textarea } from '@fluxery/design-system/components/textarea';
 import { Plus, Trash2, X } from 'lucide-react';
 
 import type {

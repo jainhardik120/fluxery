@@ -12,11 +12,11 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@hardik-jain/ui/components",
-    "utils": "@hardik-jain/ui/lib/utils",
-    "hooks": "@hardik-jain/ui/hooks",
-    "lib": "@hardik-jain/ui/lib",
-    "ui": "@hardik-jain/ui/components"
+    "components": "@fluxery/design-system/components",
+    "utils": "@fluxery/design-system/lib/utils",
+    "hooks": "@fluxery/design-system/hooks",
+    "lib": "@fluxery/design-system/lib",
+    "ui": "@fluxery/design-system/components"
   },
   "menuColor": "default",
   "menuAccent": "subtle",

@@ -1,12 +1,12 @@
 'use client';
 
-import { Button } from '@hardik-jain/ui/components/button';
+import { Button } from '@fluxery/design-system/components/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@hardik-jain/ui/components/dropdown-menu';
+} from '@fluxery/design-system/components/dropdown-menu';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 

@@ -10,7 +10,7 @@ import {
   type WorkflowTriggerContext,
 } from './types';
 
-import type { WorkflowId } from '@hardik-jain/workflow-editor-core';
+import type { WorkflowId } from '@fluxery/core';
 
 const SHA256_DIGEST = 'sha256';
 const WORKFLOW_NOT_FOUND = 'Workflow not found';

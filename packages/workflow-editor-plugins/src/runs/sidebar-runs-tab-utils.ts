@@ -1,6 +1,6 @@
 import { FunctionRunStatus } from './inngest-graphql/graphql';
 
-import type { WorkflowData, WorkflowRunData } from '@hardik-jain/workflow-editor-core';
+import type { WorkflowData, WorkflowRunData } from '@fluxery/core';
 
 export const RUNS_DATE_FORMAT = 'MMM d, h:mm:ss a';
 export const RUNS_POLL_INTERVAL = 2000;

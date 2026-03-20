@@ -1,9 +1,4 @@
-import {
-  createNodeRuntime,
-  type Edge,
-  type Node,
-  type NodeSchemas,
-} from '@hardik-jain/workflow-editor-core';
+import { createNodeRuntime, type Edge, type Node, type NodeSchemas } from '@fluxery/core';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 

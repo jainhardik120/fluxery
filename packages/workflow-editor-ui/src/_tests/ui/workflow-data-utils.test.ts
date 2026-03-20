@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Edge, Node } from '@hardik-jain/workflow-editor-core';
+import type { Edge, Node } from '@fluxery/core';
 
 import { serializeWorkflowData } from '../../ui/workflow-data-utils';
 

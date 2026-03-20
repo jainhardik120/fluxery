@@ -1,8 +1,12 @@
 import { useMemo, useState } from 'react';
 
-import { Tooltip, TooltipProvider, TooltipTrigger } from '@hardik-jain/ui/components/tooltip';
-import { cn } from '@hardik-jain/ui/lib/utils';
-import { NodeRunStatus } from '@hardik-jain/workflow-editor-core';
+import { NodeRunStatus } from '@fluxery/core';
+import {
+  Tooltip,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@fluxery/design-system/components/tooltip';
+import { cn } from '@fluxery/design-system/lib/utils';
 import { Position, useNodeId } from '@xyflow/react';
 
 import { BaseHandle } from './base-handle';

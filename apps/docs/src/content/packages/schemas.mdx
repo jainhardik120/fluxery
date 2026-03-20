@@ -1,16 +1,16 @@
 ---
-title: workflow-editor-schemas
+title: schemas
 description: Built-in node schemas, handlers, and function packs for common workflow nodes.
 ---
 
-# `@hardik-jain/workflow-editor-schemas`
+# `@fluxery/schemas`
 
-`workflow-editor-schemas` packages together ready-made node schema groups and their corresponding node functions. It is the quickest way to stand up a functional editor without defining every node type from scratch.
+`@fluxery/schemas` packages together ready-made node schema groups and their corresponding node functions. It is the quickest way to stand up a functional editor without defining every node type from scratch.
 
 ## Install
 
 ```bash
-pnpm add @hardik-jain/workflow-editor-schemas
+pnpm add @fluxery/schemas @fluxery/ui @fluxery/design-system
 ```
 
 ## Exported schema groups
@@ -34,7 +34,7 @@ import {
   ArithmeticNodeSchemas,
   ConditionalNodeFunctions,
   ConditionalNodeSchemas,
-} from '@hardik-jain/workflow-editor-schemas';
+} from '@fluxery/schemas';
 
 const nodeSchemas = {
   ...ArithmeticNodeSchemas,

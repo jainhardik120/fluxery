@@ -14,11 +14,11 @@ export default defineConfig({
   external: [
     'react',
     'react-dom',
-    '@hardik-jain/ui',
+    '@fluxery/design-system',
     '@xyflow/react',
     'lucide-react',
     'zod',
-    '@hardik-jain/workflow-editor-core',
-    '@hardik-jain/workflow-editor-ui',
+    '@fluxery/core',
+    '@fluxery/ui',
   ],
 });

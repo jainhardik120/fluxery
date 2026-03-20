@@ -1,6 +1,6 @@
 {
-  "name": "@hardik-jain/workflow-editor-schemas",
-  "version": "0.0.1",
+  "name": "@fluxery/schemas",
+  "version": "0.0.1-beta.0",
   "type": "module",
   "files": [
     "dist",
@@ -21,6 +21,7 @@
     ".": "./src/index.ts"
   },
   "publishConfig": {
+    "access": "public",
     "main": "./dist/index.js",
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",
@@ -32,11 +33,11 @@
     }
   },
   "dependencies": {
-    "@hardik-jain/workflow-editor-core": "workspace:*",
-    "@hardik-jain/workflow-editor-ui": "workspace:*"
+    "@fluxery/core": "workspace:*",
+    "@fluxery/ui": "workspace:*"
   },
   "peerDependencies": {
-    "@hardik-jain/ui": "workspace:*",
+    "@fluxery/design-system": "workspace:*",
     "@xyflow/react": "^12.0.0",
     "lucide-react": "^0.400.0",
     "react": "^18.0.0 || ^19.0.0",

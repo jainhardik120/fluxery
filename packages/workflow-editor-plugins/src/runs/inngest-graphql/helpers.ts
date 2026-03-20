@@ -3,7 +3,7 @@ import {
   NodeRunStatus,
   type WorkflowId,
   type WorkflowRunData,
-} from '@hardik-jain/workflow-editor-core';
+} from '@fluxery/core';
 import { z } from 'zod';
 
 import {

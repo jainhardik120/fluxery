@@ -1,8 +1,8 @@
-import { defineNodeFunctions } from '@hardik-jain/workflow-editor-core/utils';
+import { defineNodeFunctions } from '@fluxery/core/utils';
 import {
   createWorkflowTriggerNodeFunctions,
   type WorkflowTriggerContext,
-} from '@hardik-jain/workflow-editor-plugins/triggers';
+} from '@fluxery/plugins/triggers';
 import {
   ArithmeticNodeFunctions,
   ConditionalNodeFunctions,
@@ -11,7 +11,7 @@ import {
   LogicNodeFunctions,
   DateTimeNodeFunctions,
   HttpNodeFunctions,
-} from '@hardik-jain/workflow-editor-schemas';
+} from '@fluxery/schemas';
 
 import { NodeType } from './node-types';
 

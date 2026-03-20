@@ -3,7 +3,7 @@ import {
   WorkflowNodeHandler,
   createNodeRuntime,
   type Node,
-} from '@hardik-jain/workflow-editor-core';
+} from '@fluxery/core';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import type { Node } from '@hardik-jain/workflow-editor-core';
+import type { Node } from '@fluxery/core';
 
 import { RunCodeNodeHandler } from '../code-runner/run-code-node-handler';
 

@@ -1,5 +1,5 @@
-import { TooltipContent } from '@hardik-jain/ui/components/tooltip';
-import { NodeRunStatus, type NodeRunDetails } from '@hardik-jain/workflow-editor-core';
+import { NodeRunStatus, type NodeRunDetails } from '@fluxery/core';
+import { TooltipContent } from '@fluxery/design-system/components/tooltip';
 import { useQuery } from '@tanstack/react-query';
 import { useNodeId } from '@xyflow/react';
 

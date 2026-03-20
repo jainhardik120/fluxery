@@ -1,4 +1,4 @@
-import { defineTRPCPlugin, type Hooks, type WorkflowId } from '@hardik-jain/workflow-editor-core';
+import { defineTRPCPlugin, type Hooks, type WorkflowId } from '@fluxery/core';
 import { GraphQLClient } from 'graphql-request';
 import { z } from 'zod';
 

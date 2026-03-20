@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@hardik-jain/ui/components/button';
+import { Button } from '@fluxery/design-system/components/button';
 
 import MutationModal from '@/components/mutation-modal';
 import { useTRPCMutation } from '@/server/react';

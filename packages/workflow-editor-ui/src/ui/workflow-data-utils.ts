@@ -1,4 +1,4 @@
-import type { Edge, Node, WorkflowData } from '@hardik-jain/workflow-editor-core';
+import type { Edge, Node, WorkflowData } from '@fluxery/core';
 
 export const serializeWorkflowData = (nodes: Node[], edges: Edge[]): WorkflowData => {
   return {

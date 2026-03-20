@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 
+import { getSchemaProperty } from '@fluxery/core';
+import { createDisplayName, isEventHandle } from '@fluxery/core/utils';
 import {
   Select,
   SelectContent,
@@ -7,9 +9,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@hardik-jain/ui/components/select';
-import { getSchemaProperty } from '@hardik-jain/workflow-editor-core';
-import { createDisplayName, isEventHandle } from '@hardik-jain/workflow-editor-core/utils';
+} from '@fluxery/design-system/components/select';
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyflow/react';
 
 import { useFlow } from '../flow-context';

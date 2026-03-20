@@ -1,6 +1,6 @@
 {
-  "name": "@hardik-jain/workflow-editor-plugins",
-  "version": "0.0.1",
+  "name": "@fluxery/plugins",
+  "version": "0.0.1-beta.0",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -32,6 +32,7 @@
     "./triggers": "./src/triggers/index.ts"
   },
   "publishConfig": {
+    "access": "public",
     "main": "./dist/index.js",
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",
@@ -70,8 +71,8 @@
   "dependencies": {
     "@graphql-typed-document-node/core": "^3.2.0",
     "@monaco-editor/react": "^4.7.0",
-    "@hardik-jain/workflow-editor-core": "workspace:*",
-    "@hardik-jain/workflow-editor-ui": "workspace:*",
+    "@fluxery/core": "workspace:*",
+    "@fluxery/ui": "workspace:*",
     "cronstrue": "^3.14.0",
     "date-fns": "^4.1.0",
     "graphql": "^16.13.1",
@@ -85,7 +86,7 @@
   },
   "peerDependencies": {
     "@ai-sdk/react": "^3.0.0",
-    "@hardik-jain/ui": "workspace:*",
+    "@fluxery/design-system": "workspace:*",
     "@tanstack/react-query": "^5.91.3",
     "@xyflow/react": "^12.0.0",
     "ai": "^6.0.0",

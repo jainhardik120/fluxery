@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@hardik-jain/ui/components/dialog';
+} from '@fluxery/design-system/components/dialog';
 import {
   Drawer,
   DrawerContent,
@@ -15,9 +15,9 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from '@hardik-jain/ui/components/drawer';
-import { useIsMobile } from '@hardik-jain/ui/hooks/use-mobile';
-import { cn } from '@hardik-jain/ui/lib/utils';
+} from '@fluxery/design-system/components/drawer';
+import { useIsMobile } from '@fluxery/design-system/hooks/use-mobile';
+import { cn } from '@fluxery/design-system/lib/utils';
 
 const Modal = ({
   open,

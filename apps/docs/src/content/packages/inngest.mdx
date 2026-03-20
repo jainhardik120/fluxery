@@ -1,16 +1,16 @@
 ---
-title: workflow-editor-inngest-backend
+title: inngest
 description: Inngest-specific adapters for serving workflow routes and executing workflows.
 ---
 
-# `@hardik-jain/workflow-editor-inngest-backend`
+# `@fluxery/inngest`
 
-`workflow-editor-inngest-backend` bridges the package ecosystem into an Inngest-driven backend. It exposes both a route adapter for `serve()` integration and an automation helper for executing validated workflows.
+`@fluxery/inngest` bridges the package ecosystem into an Inngest-driven backend. It exposes both a route adapter for `serve()` integration and an automation helper for executing validated workflows.
 
 ## Install
 
 ```bash
-pnpm add @hardik-jain/workflow-editor-inngest-backend
+pnpm add @fluxery/inngest @fluxery/core
 ```
 
 ## Public exports
@@ -30,7 +30,7 @@ pnpm add @hardik-jain/workflow-editor-inngest-backend
 ## Integration sketch
 
 ```ts
-import { automation, inngestPlugin } from '@hardik-jain/workflow-editor-inngest-backend';
+import { automation, inngestPlugin } from '@fluxery/inngest';
 
 const workflowRoutePlugin = inngestPlugin(inngest, functions);
 

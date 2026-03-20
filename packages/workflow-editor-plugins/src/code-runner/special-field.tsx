@@ -1,12 +1,12 @@
 'use client';
 
-import { Button } from '@hardik-jain/ui/components/button';
-import { toObjectSchema, type NodeSchemaLike } from '@hardik-jain/workflow-editor-core';
+import { toObjectSchema, type NodeSchemaLike } from '@fluxery/core';
+import { Button } from '@fluxery/design-system/components/button';
 
 import type {
   WorkflowEditorSpecialFieldRendererProps,
   WorkflowEditorSpecialFields,
-} from '@hardik-jain/workflow-editor-ui/internal/flow-context';
+} from '@fluxery/ui/internal/flow-context';
 
 import { WorkflowCodeEditor } from '../code-runner/workflow-code-editor';
 

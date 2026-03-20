@@ -1,4 +1,4 @@
-import { getFunctionRunFromEvent } from '@hardik-jain/workflow-editor-plugins/runs';
+import { getFunctionRunFromEvent } from '@fluxery/plugins/runs';
 import { z } from 'zod';
 
 import { inngestGraphQLClient } from '@/lib/graphql-client';

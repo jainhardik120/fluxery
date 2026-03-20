@@ -8,7 +8,7 @@ import {
   type WorkflowTriggerType,
 } from './types';
 
-import type { TriggerId, WorkflowId } from '@hardik-jain/workflow-editor-core';
+import type { TriggerId, WorkflowId } from '@fluxery/core';
 
 interface WorkflowChartInput {
   edges: unknown[];

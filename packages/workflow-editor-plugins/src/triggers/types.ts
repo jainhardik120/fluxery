@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { JsonSerializable, TriggerId, WorkflowId } from '@hardik-jain/workflow-editor-core';
+import type { JsonSerializable, TriggerId, WorkflowId } from '@fluxery/core';
 
 export const workflowTriggerTypeSchema = z.enum(['cron', 'manual', 'http', 'event']);
 

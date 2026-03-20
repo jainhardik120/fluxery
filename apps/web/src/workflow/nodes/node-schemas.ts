@@ -1,8 +1,5 @@
-import {
-  defineNodeSchema,
-  defineNodeSchemaRegistry,
-} from '@hardik-jain/workflow-editor-core/utils';
-import { WorkflowTriggerNodeSchemas } from '@hardik-jain/workflow-editor-plugins/triggers';
+import { defineNodeSchema, defineNodeSchemaRegistry } from '@fluxery/core/utils';
+import { WorkflowTriggerNodeSchemas } from '@fluxery/plugins/triggers';
 import {
   ArithmeticNodeSchemas,
   ConditionalNodeSchemas,
@@ -11,7 +8,7 @@ import {
   LogicNodeSchemas,
   DateTimeNodeSchemas,
   HttpNodeSchemas,
-} from '@hardik-jain/workflow-editor-schemas';
+} from '@fluxery/schemas';
 import { z } from 'zod';
 
 import { NodeCategory, NodeType } from './node-types';

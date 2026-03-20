@@ -1,7 +1,7 @@
-import { createAPI } from '@hardik-jain/workflow-editor-core';
-import { inngestPlugin } from '@hardik-jain/workflow-editor-inngest-backend';
-import { aiPlugin } from '@hardik-jain/workflow-editor-plugins/ai';
-import { runsPlugin } from '@hardik-jain/workflow-editor-plugins/runs';
+import { createAPI } from '@fluxery/core';
+import { inngestPlugin } from '@fluxery/inngest';
+import { aiPlugin } from '@fluxery/plugins/ai';
+import { runsPlugin } from '@fluxery/plugins/runs';
 import { TRPCError } from '@trpc/server';
 
 import { auth } from '@/lib/auth';

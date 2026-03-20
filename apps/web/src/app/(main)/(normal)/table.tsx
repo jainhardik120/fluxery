@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 
-import { DataTable } from '@hardik-jain/ui/components/data-table/data-table';
-import { DataTableToolbar } from '@hardik-jain/ui/components/data-table/data-table-toolbar';
-import { useDataTable } from '@hardik-jain/ui/hooks/use-data-table';
+import { DataTable } from '@fluxery/design-system/components/data-table/data-table';
+import { DataTableToolbar } from '@fluxery/design-system/components/data-table/data-table-toolbar';
+import { useDataTable } from '@fluxery/design-system/hooks/use-data-table';
 
 import { useTRPCQuery } from '@/server/react';
 

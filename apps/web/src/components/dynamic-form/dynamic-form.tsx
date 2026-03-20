@@ -2,7 +2,7 @@
 
 import { type ReactNode, type Ref, useEffect, useId, useImperativeHandle, useRef } from 'react';
 
-import { Button } from '@hardik-jain/ui/components/button';
+import { Button } from '@fluxery/design-system/components/button';
 import {
   Form,
   FormControl,
@@ -11,8 +11,8 @@ import {
   FormLabel,
   FormMessage,
   FormField as FormFieldPrimitive,
-} from '@hardik-jain/ui/components/form';
-import { cn } from '@hardik-jain/ui/lib/utils';
+} from '@fluxery/design-system/components/form';
+import { cn } from '@fluxery/design-system/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, type UseFormReturn, type FieldValues, type DefaultValues } from 'react-hook-form';
 

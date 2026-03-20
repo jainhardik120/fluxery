@@ -1,16 +1,16 @@
 ---
-title: workflow-editor-plugins
-description: Optional workflow editor features published as focused subpath modules.
+title: plugins
+description: Optional Fluxery features published as focused subpath modules.
 ---
 
-# `@hardik-jain/workflow-editor-plugins`
+# `@fluxery/plugins`
 
-`workflow-editor-plugins` is organized around subpath exports instead of one root entrypoint. That makes it a bundle of opt-in feature modules rather than a monolithic plugin package.
+`@fluxery/plugins` is organized around subpath exports instead of one root entrypoint. That makes it a bundle of opt-in feature modules rather than a monolithic plugin package.
 
 ## Install
 
 ```bash
-pnpm add @hardik-jain/workflow-editor-plugins
+pnpm add @fluxery/plugins @fluxery/ui @fluxery/design-system
 ```
 
 ## Public subpaths
@@ -28,12 +28,12 @@ pnpm add @hardik-jain/workflow-editor-plugins
 ## Import pattern
 
 ```ts
-import { AutoLayoutButton } from '@hardik-jain/workflow-editor-plugins/layout';
-import { runsPlugin } from '@hardik-jain/workflow-editor-plugins/runs';
+import { AutoLayoutButton } from '@fluxery/plugins/layout';
+import { runsPlugin } from '@fluxery/plugins/runs';
 import {
   createHttpWorkflowTriggerRouteHandler,
   syncWorkflowTriggersWithCallbacks,
-} from '@hardik-jain/workflow-editor-plugins/triggers';
+} from '@fluxery/plugins/triggers';
 ```
 
 ## Documentation direction

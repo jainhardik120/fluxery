@@ -4,7 +4,7 @@ import {
   toObjectSchema,
   type NodeExecutionArgs,
   type NodeSchemaResolutionContext,
-} from '@hardik-jain/workflow-editor-core';
+} from '@fluxery/core';
 
 import type { z } from 'zod';
 

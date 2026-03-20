@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 
-import { cn } from '@hardik-jain/ui/lib/utils';
-import { jsonSchemaToTypeString } from '@hardik-jain/workflow-editor-core';
+import { jsonSchemaToTypeString } from '@fluxery/core';
+import { cn } from '@fluxery/design-system/lib/utils';
 import { Editor } from '@monaco-editor/react';
 
 import type { editor as monacoEditor } from 'monaco-editor';

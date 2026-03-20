@@ -147,22 +147,22 @@ importers:
       '@better-auth/passkey':
         specifier: ^1.5.5
         version: 1.5.5(@better-auth/core@1.5.5(@better-auth/utils@0.3.1)(@better-fetch/fetch@1.1.21)(better-call@1.3.2(zod@4.3.6))(jose@6.1.3)(kysely@0.28.11)(nanostores@1.1.1))(@better-auth/utils@0.3.1)(@better-fetch/fetch@1.1.21)(better-auth@1.5.5(debdff4059291372e39e381cd77986d7))(better-call@1.3.2(zod@4.3.6))(nanostores@1.1.1)
-      '@hardik-jain/ui':
+      '@fluxery/design-system':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@hardik-jain/workflow-editor-core':
+      '@fluxery/core':
         specifier: workspace:*
         version: link:../../packages/workflow-editor-core
-      '@hardik-jain/workflow-editor-inngest-backend':
+      '@fluxery/inngest':
         specifier: workspace:*
         version: link:../../packages/workflow-editor-inngest-backend
-      '@hardik-jain/workflow-editor-plugins':
+      '@fluxery/plugins':
         specifier: workspace:*
         version: link:../../packages/workflow-editor-plugins
-      '@hardik-jain/workflow-editor-schemas':
+      '@fluxery/schemas':
         specifier: workspace:*
         version: link:../../packages/workflow-editor-schemas
-      '@hardik-jain/workflow-editor-ui':
+      '@fluxery/ui':
         specifier: workspace:*
         version: link:../../packages/workflow-editor-ui
       '@hookform/resolvers':
@@ -554,7 +554,7 @@ importers:
 
   packages/workflow-editor-inngest-backend:
     dependencies:
-      '@hardik-jain/workflow-editor-core':
+      '@fluxery/core':
         specifier: workspace:*
         version: link:../workflow-editor-core
       inngest:
@@ -594,13 +594,13 @@ importers:
       '@graphql-typed-document-node/core':
         specifier: ^3.2.0
         version: 3.2.0(graphql@16.13.1)
-      '@hardik-jain/ui':
+      '@fluxery/design-system':
         specifier: workspace:*
         version: link:../ui
-      '@hardik-jain/workflow-editor-core':
+      '@fluxery/core':
         specifier: workspace:*
         version: link:../workflow-editor-core
-      '@hardik-jain/workflow-editor-ui':
+      '@fluxery/ui':
         specifier: workspace:*
         version: link:../workflow-editor-ui
       '@monaco-editor/react':
@@ -712,13 +712,13 @@ importers:
 
   packages/workflow-editor-schemas:
     dependencies:
-      '@hardik-jain/ui':
+      '@fluxery/design-system':
         specifier: workspace:*
         version: link:../ui
-      '@hardik-jain/workflow-editor-core':
+      '@fluxery/core':
         specifier: workspace:*
         version: link:../workflow-editor-core
-      '@hardik-jain/workflow-editor-ui':
+      '@fluxery/ui':
         specifier: workspace:*
         version: link:../workflow-editor-ui
       '@xyflow/react':
@@ -773,10 +773,10 @@ importers:
       '@dagrejs/dagre':
         specifier: ^2.0.4
         version: 2.0.4
-      '@hardik-jain/ui':
+      '@fluxery/design-system':
         specifier: workspace:*
         version: link:../ui
-      '@hardik-jain/workflow-editor-core':
+      '@fluxery/core':
         specifier: workspace:*
         version: link:../workflow-editor-core
       '@tanstack/react-query':

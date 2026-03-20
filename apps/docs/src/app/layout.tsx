@@ -26,23 +26,21 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   description:
-    'Package documentation for the Flow Editor monorepo, covering the core runtime, UI, schemas, plugins, and Inngest backend integration.',
+    'Package documentation for Fluxery, covering the core runtime, UI, schemas, plugins, and Inngest integration.',
   metadataBase: new URL('https://flow-editor-docs.local'),
   title: {
-    default: 'Workflow Editor Docs',
-    template: '%s | Workflow Editor Docs',
+    default: 'Fluxery Docs',
+    template: '%s | Fluxery Docs',
   },
 };
 
 const banner = (
-  <Banner storageKey="workflow-editor-docs">
-    Internal docs scaffold for the workflow editor packages.
-  </Banner>
+  <Banner storageKey="fluxery-docs">Internal docs scaffold for the Fluxery packages.</Banner>
 );
 
-const navbar = <Navbar logo={<strong>Workflow Editor</strong>} />;
+const navbar = <Navbar logo={<strong>Fluxery</strong>} />;
 
-const footer = <Footer>MIT {new Date().getFullYear()} © Flow Editor.</Footer>;
+const footer = <Footer>MIT {new Date().getFullYear()} © Fluxery.</Footer>;
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

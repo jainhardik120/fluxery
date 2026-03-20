@@ -1,17 +1,17 @@
 import { useEffect, useRef } from 'react';
 
 import { experimental_useObject as useObject } from '@ai-sdk/react';
-import { Button } from '@hardik-jain/ui/components/button';
-import { Input } from '@hardik-jain/ui/components/input';
+import { createNodeRuntime, type Node } from '@fluxery/core';
+import { Button } from '@fluxery/design-system/components/button';
+import { Input } from '@fluxery/design-system/components/input';
 import {
   Popover,
   PopoverContent,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from '@hardik-jain/ui/components/popover';
-import { createNodeRuntime, type Node } from '@hardik-jain/workflow-editor-core';
-import { useFlow } from '@hardik-jain/workflow-editor-ui/internal/flow-context';
+} from '@fluxery/design-system/components/popover';
+import { useFlow } from '@fluxery/ui/internal/flow-context';
 import { Sparkles } from 'lucide-react';
 import { z } from 'zod';
 

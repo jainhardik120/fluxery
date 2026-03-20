@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { createDisplayName } from '@fluxery/core/utils';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from '@hardik-jain/ui/components/accordion';
+} from '@fluxery/design-system/components/accordion';
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from '@hardik-jain/ui/components/input-group';
-import { ScrollArea } from '@hardik-jain/ui/components/scroll-area';
-import { TooltipProvider } from '@hardik-jain/ui/components/tooltip';
-import { createDisplayName } from '@hardik-jain/workflow-editor-core/utils';
+} from '@fluxery/design-system/components/input-group';
+import { ScrollArea } from '@fluxery/design-system/components/scroll-area';
+import { TooltipProvider } from '@fluxery/design-system/components/tooltip';
 import { Search } from 'lucide-react';
 
 import { DraggableNode } from './draggable-node';

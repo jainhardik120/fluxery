@@ -1,2 +1,2 @@
-@import '@hardik-jain/ui/globals.css';
+@import '@fluxery/design-system/globals.css';
 @source '../**/*.{ts,tsx}';

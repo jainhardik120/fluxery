@@ -4,8 +4,8 @@ import { db } from '@/db';
 import { flows } from '@/db/schema';
 import { triggerWorkflow } from '@/workflow/execution/client';
 
-import type { WorkflowId } from '@hardik-jain/workflow-editor-core';
-import type { WorkflowTriggerContext } from '@hardik-jain/workflow-editor-plugins/triggers';
+import type { WorkflowId } from '@fluxery/core';
+import type { WorkflowTriggerContext } from '@fluxery/plugins/triggers';
 
 const WORKFLOW_NOT_FOUND = 'Workflow not found';
 

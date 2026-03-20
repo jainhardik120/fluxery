@@ -8,7 +8,7 @@ import {
   type NodeConfigurationField,
   type NodeSchemaResolutionContext,
   type ResolvedObjectSchema,
-} from '@hardik-jain/workflow-editor-core';
+} from '@fluxery/core';
 
 import type { z } from 'zod';
 

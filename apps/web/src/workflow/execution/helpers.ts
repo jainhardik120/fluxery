@@ -4,7 +4,7 @@ import type { Database } from '@/db';
 import { config } from '@/lib/aws-config';
 import { env } from '@/lib/env';
 
-import type { WorkflowData, WorkflowId } from '@hardik-jain/workflow-editor-core';
+import type { WorkflowData, WorkflowId } from '@fluxery/core';
 
 const WORKFLOW_NOT_FOUND = 'Workflow not found';
 

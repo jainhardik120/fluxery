@@ -1,10 +1,10 @@
-import { defineNodeHandlerRegistry } from '@hardik-jain/workflow-editor-core/utils';
-import { RunCodeNodeHandler } from '@hardik-jain/workflow-editor-plugins/code-runner';
+import { defineNodeHandlerRegistry } from '@fluxery/core/utils';
+import { RunCodeNodeHandler } from '@fluxery/plugins/code-runner';
 import {
   CombineObjectNodeHandler,
   MergeAnyNodeHandler,
   SpreadObjectNodeHandler,
-} from '@hardik-jain/workflow-editor-schemas';
+} from '@fluxery/schemas';
 
 import { NodeType } from './node-types';
 

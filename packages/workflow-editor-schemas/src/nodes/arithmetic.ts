@@ -2,7 +2,7 @@ import {
   defineNodeFunctions,
   defineNodeSchema,
   defineNodeSchemaRegistry,
-} from '@hardik-jain/workflow-editor-core/utils';
+} from '@fluxery/core/utils';
 import { z } from 'zod';
 
 const defineBasicDualOperatorOperationNodeSchema = (description: string) =>

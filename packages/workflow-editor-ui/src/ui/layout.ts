@@ -5,7 +5,7 @@ import {
   type Edge,
   TriggerHandle,
   buildNodeEventId,
-} from '@hardik-jain/workflow-editor-core';
+} from '@fluxery/core';
 import { Position } from '@xyflow/react';
 
 import type { ELK as ElkInstance } from 'elkjs/lib/elk-api';

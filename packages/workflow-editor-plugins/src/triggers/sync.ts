@@ -1,4 +1,4 @@
-import type { TriggerId, WorkflowId } from '@hardik-jain/workflow-editor-core';
+import type { TriggerId, WorkflowId } from '@fluxery/core';
 
 export interface WorkflowTriggerSyncCallbacks<TriggerInsert extends { id: TriggerId }> {
   clearWorkflowTriggers: (workflowId: WorkflowId) => Promise<void>;

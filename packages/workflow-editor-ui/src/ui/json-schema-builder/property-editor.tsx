@@ -2,16 +2,16 @@
 
 import { useState } from 'react';
 
-import { Button } from '@hardik-jain/ui/components/button';
-import { Checkbox } from '@hardik-jain/ui/components/checkbox';
-import { Input } from '@hardik-jain/ui/components/input';
-import { Label } from '@hardik-jain/ui/components/label';
-import { cn } from '@hardik-jain/ui/lib/utils';
 import {
   createDefaultProperty,
   type PropertyDescriptor,
   type SchemaDefinition,
-} from '@hardik-jain/workflow-editor-core';
+} from '@fluxery/core';
+import { Button } from '@fluxery/design-system/components/button';
+import { Checkbox } from '@fluxery/design-system/components/checkbox';
+import { Input } from '@fluxery/design-system/components/input';
+import { Label } from '@fluxery/design-system/components/label';
+import { cn } from '@fluxery/design-system/lib/utils';
 import { ChevronDown, ChevronRight, Plus, Trash2 } from 'lucide-react';
 
 import {

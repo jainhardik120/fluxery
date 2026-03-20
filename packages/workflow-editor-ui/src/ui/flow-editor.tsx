@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { ConditionalEdgeType } from '@hardik-jain/workflow-editor-core';
+import { ConditionalEdgeType } from '@fluxery/core';
 import { ReactFlow, Controls, Background, Panel } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 

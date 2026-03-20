@@ -5,7 +5,7 @@ import {
   type RefAttributes,
 } from 'react';
 
-import { cn } from '@hardik-jain/ui/lib/utils';
+import { cn } from '@fluxery/design-system/lib/utils';
 import { Handle, type HandleProps, type OnConnect } from '@xyflow/react';
 
 type BaseHandleProps = HandleProps;

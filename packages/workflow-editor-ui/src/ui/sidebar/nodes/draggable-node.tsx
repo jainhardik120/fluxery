@@ -1,6 +1,6 @@
 import type { DragEvent } from 'react';
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@hardik-jain/ui/components/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@fluxery/design-system/components/tooltip';
 
 export const DraggableNode = ({
   type,

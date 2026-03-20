@@ -5,7 +5,7 @@ import {
   jsonSchemaToTypeString,
   type NodeHandlerRegistry,
   type NodeSchemas,
-} from '@hardik-jain/workflow-editor-core';
+} from '@fluxery/core';
 import { Output, streamText } from 'ai';
 
 import { GenerateWorkflowSchema } from './schema';

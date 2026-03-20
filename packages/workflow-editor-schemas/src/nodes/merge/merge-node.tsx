@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useMemo } from 'react';
 
-import { Button } from '@hardik-jain/ui/components/button';
-import { cn } from '@hardik-jain/ui/lib/utils';
-import { getNodeConfiguration, jsonSchemaToTypeString } from '@hardik-jain/workflow-editor-core';
-import { createDisplayName } from '@hardik-jain/workflow-editor-core/utils';
-import { useFlow } from '@hardik-jain/workflow-editor-ui/internal/flow-context';
-import { LabeledHandle } from '@hardik-jain/workflow-editor-ui/internal/nodes/labeled-handle';
-import { SchemaNodeShell } from '@hardik-jain/workflow-editor-ui/internal/nodes/schema-node-shell';
-import { useNodeSchemaData } from '@hardik-jain/workflow-editor-ui/internal/sidebar/use-node-schema';
+import { getNodeConfiguration, jsonSchemaToTypeString } from '@fluxery/core';
+import { createDisplayName } from '@fluxery/core/utils';
+import { Button } from '@fluxery/design-system/components/button';
+import { cn } from '@fluxery/design-system/lib/utils';
+import { useFlow } from '@fluxery/ui/internal/flow-context';
+import { LabeledHandle } from '@fluxery/ui/internal/nodes/labeled-handle';
+import { SchemaNodeShell } from '@fluxery/ui/internal/nodes/schema-node-shell';
+import { useNodeSchemaData } from '@fluxery/ui/internal/sidebar/use-node-schema';
 import { Position, useNodeId, useReactFlow, useUpdateNodeInternals } from '@xyflow/react';
 import { Plus, X } from 'lucide-react';
 

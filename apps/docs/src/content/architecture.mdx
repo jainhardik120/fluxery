@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: How the workflow editor packages compose across the monorepo.
+description: How the Fluxery packages compose across the monorepo.
 ---
 
 # Architecture
@@ -9,19 +9,19 @@ The package set is layered rather than flat. Consumers usually start with the ru
 
 ## Layers
 
-| Layer           | Package                                        | Responsibility                                                                            |
-| --------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Runtime         | `@hardik-jain/workflow-editor-core`            | Types, plugin contracts, runtime helpers, schema utilities, and validation                |
-| UI              | `@hardik-jain/workflow-editor-ui`              | Flow editor rendering, providers, panels, sidebar building blocks                         |
-| Schema packs    | `@hardik-jain/workflow-editor-schemas`         | Reusable node schema sets and node functions                                              |
-| Feature modules | `@hardik-jain/workflow-editor-plugins`         | Optional subpath exports for AI, triggers, runs, backup, cron, layout, and code execution |
-| Backend adapter | `@hardik-jain/workflow-editor-inngest-backend` | Inngest route adapter and automation execution helpers                                    |
+| Layer           | Package            | Responsibility                                                                            |
+| --------------- | ------------------ | ----------------------------------------------------------------------------------------- |
+| Runtime         | `@fluxery/core`    | Types, plugin contracts, runtime helpers, schema utilities, and validation                |
+| UI              | `@fluxery/ui`      | Flow editor rendering, providers, panels, sidebar building blocks                         |
+| Schema packs    | `@fluxery/schemas` | Reusable node schema sets and node functions                                              |
+| Feature modules | `@fluxery/plugins` | Optional subpath exports for AI, triggers, runs, backup, cron, layout, and code execution |
+| Backend adapter | `@fluxery/inngest` | Inngest route adapter and automation execution helpers                                    |
 
 ## Typical composition
 
 1. Build or load workflow data and validate it through `core`.
-2. Mount the editor UI with `FlowContextProvider` and editor primitives from `workflow-editor-ui`.
-3. Register concrete node schemas and functions from `workflow-editor-schemas`.
+2. Mount the editor UI with `FlowContextProvider` and editor primitives from `@fluxery/ui`.
+3. Register concrete node schemas and functions from `@fluxery/schemas`.
 4. Add optional plugin modules for specific product features.
 5. Execute or trigger workflows through the backend adapter when the product needs server-side orchestration.
 

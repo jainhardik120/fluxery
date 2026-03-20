@@ -1,6 +1,6 @@
 import { forwardRef, type HTMLAttributes } from 'react';
 
-import { cn } from '@hardik-jain/ui/lib/utils';
+import { cn } from '@fluxery/design-system/lib/utils';
 
 export const BaseNode = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (

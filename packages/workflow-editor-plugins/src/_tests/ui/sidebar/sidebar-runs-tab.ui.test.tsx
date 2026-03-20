@@ -8,10 +8,10 @@ import { SidebarRunsTab } from '../../../runs/sidebar-runs-tab';
 
 const mockUseFlow = vi.fn();
 const getRunsMock = vi.fn();
-vi.mock('@hardik-jain/workflow-editor-ui/internal/flow-context', () => ({
+vi.mock('@fluxery/ui/internal/flow-context', () => ({
   useFlow: () => mockUseFlow() as unknown,
 }));
-vi.mock('@hardik-jain/workflow-editor-ui', () => ({
+vi.mock('@fluxery/ui', () => ({
   useTRPCPluginAPIs: () => ({
     client: {
       getRuns: {

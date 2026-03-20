@@ -5,8 +5,8 @@ import {
   type NodeHandlerRegistry,
   type NodeSchema,
   type NodeSchemas,
-} from '@hardik-jain/workflow-editor-core';
-import { createDisplayName } from '@hardik-jain/workflow-editor-core/utils';
+} from '@fluxery/core';
+import { createDisplayName } from '@fluxery/core/utils';
 
 import InputOutputNode from './input-output-node';
 

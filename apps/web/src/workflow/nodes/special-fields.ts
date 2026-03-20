@@ -1,7 +1,7 @@
-import { codeEditorSpecialField } from '@hardik-jain/workflow-editor-plugins/code-runner';
-import { cronBuilderSpecialField } from '@hardik-jain/workflow-editor-plugins/cron-builder';
+import { codeEditorSpecialField } from '@fluxery/plugins/code-runner';
+import { cronBuilderSpecialField } from '@fluxery/plugins/cron-builder';
 
-import type { WorkflowEditorSpecialFields } from '@hardik-jain/workflow-editor-ui/internal/flow-context';
+import type { WorkflowEditorSpecialFields } from '@fluxery/ui/internal/flow-context';
 
 export const specialFields = {
   ...cronBuilderSpecialField,

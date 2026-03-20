@@ -1,4 +1,4 @@
-import { createManualWorkflowTriggerRouteHandler } from '@hardik-jain/workflow-editor-plugins/triggers';
+import { createManualWorkflowTriggerRouteHandler } from '@fluxery/plugins/triggers';
 
 import { runWorkflowFromTrigger } from '@/workflow/triggers/run-workflow';
 

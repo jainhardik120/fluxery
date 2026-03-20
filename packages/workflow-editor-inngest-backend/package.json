@@ -1,6 +1,6 @@
 {
-  "name": "@hardik-jain/workflow-editor-inngest-backend",
-  "version": "0.0.1",
+  "name": "@fluxery/inngest",
+  "version": "0.0.1-beta.0",
   "type": "module",
   "files": [
     "dist",
@@ -21,6 +21,7 @@
     ".": "./src/index.ts"
   },
   "publishConfig": {
+    "access": "public",
     "main": "./dist/index.js",
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",
@@ -32,7 +33,7 @@
     }
   },
   "dependencies": {
-    "@hardik-jain/workflow-editor-core": "workspace:*"
+    "@fluxery/core": "workspace:*"
   },
   "peerDependencies": {
     "inngest": "^3.52.6",

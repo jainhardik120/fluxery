@@ -1,4 +1,4 @@
-import { defineHTTPPlugin } from '@hardik-jain/workflow-editor-core';
+import { defineHTTPPlugin } from '@fluxery/core';
 import { serve } from 'inngest/next';
 
 import type { Inngest, InngestFunction } from 'inngest';

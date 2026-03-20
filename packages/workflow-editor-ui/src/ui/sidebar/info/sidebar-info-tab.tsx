@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useMemo } from 'react';
 
-import { ScrollArea } from '@hardik-jain/ui/components/scroll-area';
+import { ScrollArea } from '@fluxery/design-system/components/scroll-area';
 
 import { ConfigurationSection } from './configuration-section';
 

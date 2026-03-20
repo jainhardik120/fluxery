@@ -1,13 +1,13 @@
 import {
   syncWorkflowTriggersWithCallbacks,
   type WorkflowTriggerRecord,
-} from '@hardik-jain/workflow-editor-plugins/triggers';
+} from '@fluxery/plugins/triggers';
 import { and, eq, notInArray } from 'drizzle-orm';
 
 import type { Database } from '@/db';
 import { flowTriggers } from '@/db/schema';
 
-import type { WorkflowId } from '@hardik-jain/workflow-editor-core';
+import type { WorkflowId } from '@fluxery/core';
 
 export const syncFlowTriggersForWorkflow = async (
   db: Database,

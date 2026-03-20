@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import type { NodeSchemas } from '@hardik-jain/workflow-editor-core';
+import type { NodeSchemas } from '@fluxery/core';
 
 import { nodes } from '../ui/nodes/node-renderer';
 

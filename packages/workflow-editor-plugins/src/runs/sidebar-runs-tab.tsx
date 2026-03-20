@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useEffectEvent, useMemo } from 'react';
 
-import { Badge } from '@hardik-jain/ui/components/badge';
-import { ScrollArea } from '@hardik-jain/ui/components/scroll-area';
-import { useTRPCPluginAPIs } from '@hardik-jain/workflow-editor-ui';
-import { useFlow } from '@hardik-jain/workflow-editor-ui/internal/flow-context';
-import { useSidebar } from '@hardik-jain/workflow-editor-ui/internal/sidebar/sidebar-context';
+import { Badge } from '@fluxery/design-system/components/badge';
+import { ScrollArea } from '@fluxery/design-system/components/scroll-area';
+import { useTRPCPluginAPIs } from '@fluxery/ui';
+import { useFlow } from '@fluxery/ui/internal/flow-context';
+import { useSidebar } from '@fluxery/ui/internal/sidebar/sidebar-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 
@@ -22,7 +22,7 @@ import {
 } from './sidebar-runs-tab-utils';
 
 import type { RunsPlugin } from './runs-router';
-import type { WorkflowData, WorkflowRun } from '@hardik-jain/workflow-editor-core';
+import type { WorkflowData, WorkflowRun } from '@fluxery/core';
 
 export type SidebarRunsTabProps = {
   workflowId: string;

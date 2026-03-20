@@ -10,7 +10,7 @@ const shared = {
   external: [
     'react',
     'react-dom',
-    '@hardik-jain/ui',
+    '@fluxery/design-system',
     '@tanstack/react-query',
     '@xyflow/react',
     'lucide-react',
@@ -26,8 +26,8 @@ const shared = {
     'png-chunks-extract',
     'quickjs-emscripten',
     'sucrase',
-    '@hardik-jain/workflow-editor-core',
-    '@hardik-jain/workflow-editor-ui',
+    '@fluxery/core',
+    '@fluxery/ui',
   ],
 };
 

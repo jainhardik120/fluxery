@@ -27,7 +27,7 @@ import {
   type InferTRPCPluginName,
   type InferTRPCPluginRouter,
   type TRPCPlugin,
-} from '@hardik-jain/workflow-editor-core';
+} from '@fluxery/core';
 import {
   defaultShouldDehydrateQuery,
   QueryClient,

@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 
-import { Input } from '@hardik-jain/ui/components/input';
-import { ToggleGroup, ToggleGroupItem } from '@hardik-jain/ui/components/toggle-group';
+import { Input } from '@fluxery/design-system/components/input';
+import { ToggleGroup, ToggleGroupItem } from '@fluxery/design-system/components/toggle-group';
 import cronstrue from 'cronstrue';
 
 interface CronBuilderProps {

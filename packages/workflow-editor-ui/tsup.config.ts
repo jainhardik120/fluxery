@@ -7,7 +7,7 @@ const shared = {
   external: [
     'react',
     'react-dom',
-    '@hardik-jain/ui',
+    '@fluxery/design-system',
     '@xyflow/react',
     '@tanstack/react-query',
     '@trpc/client',
@@ -18,7 +18,7 @@ const shared = {
     'lucide-react',
     'superjson',
     'zod',
-    '@hardik-jain/workflow-editor-core',
+    '@fluxery/core',
   ],
   outDir: 'dist' as const,
   splitting: true,

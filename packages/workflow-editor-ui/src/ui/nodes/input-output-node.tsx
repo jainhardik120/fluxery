@@ -6,8 +6,8 @@ import {
   type NodeEvent,
   type NodeSchema,
   type ResolvedNodeEventSchema,
-} from '@hardik-jain/workflow-editor-core';
-import { buildNodeEventId, createDisplayName } from '@hardik-jain/workflow-editor-core/utils';
+} from '@fluxery/core';
+import { buildNodeEventId, createDisplayName } from '@fluxery/core/utils';
 import { Position, useNodeId, useUpdateNodeInternals } from '@xyflow/react';
 import { z } from 'zod';
 

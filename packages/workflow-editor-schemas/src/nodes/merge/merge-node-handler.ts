@@ -7,7 +7,7 @@ import {
   type NodeExecutionArgs,
   type NodeSchemaResolutionContext,
   type ResolvedObjectSchema,
-} from '@hardik-jain/workflow-editor-core';
+} from '@fluxery/core';
 
 import MergeNode from './merge-node';
 import {

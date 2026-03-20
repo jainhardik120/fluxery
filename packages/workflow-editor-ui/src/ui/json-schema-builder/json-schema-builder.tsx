@@ -2,13 +2,13 @@
 
 import { useCallback, useMemo } from 'react';
 
-import { ScrollArea } from '@hardik-jain/ui/components/scroll-area';
-import { cn } from '@hardik-jain/ui/lib/utils';
 import {
   definitionToJsonSchema,
   jsonSchemaToDefinition,
   type PropertyDescriptor,
-} from '@hardik-jain/workflow-editor-core';
+} from '@fluxery/core';
+import { ScrollArea } from '@fluxery/design-system/components/scroll-area';
+import { cn } from '@fluxery/design-system/lib/utils';
 
 import { PropertyListEditor } from './property-editor';
 

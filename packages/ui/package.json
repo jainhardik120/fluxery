@@ -1,6 +1,6 @@
 {
-  "name": "@hardik-jain/ui",
-  "version": "0.0.1",
+  "name": "@fluxery/design-system",
+  "version": "0.0.1-beta.0",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -82,6 +82,7 @@
     "./hooks/*": "./src/hooks/*.ts"
   },
   "publishConfig": {
+    "access": "public",
     "exports": {
       "./globals.css": "./src/styles/globals.css",
       "./postcss.config": "./postcss.config.mjs",

@@ -1,9 +1,4 @@
-import {
-  TriggerHandle,
-  validateWorkflow,
-  type Edge,
-  type Node,
-} from '@hardik-jain/workflow-editor-core';
+import { TriggerHandle, validateWorkflow, type Edge, type Node } from '@fluxery/core';
 import { describe, expect, it } from 'vitest';
 
 import httpTestWorkflow from './test-workflows/http-test-workflow.json';

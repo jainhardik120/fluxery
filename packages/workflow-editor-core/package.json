@@ -1,6 +1,6 @@
 {
-  "name": "@hardik-jain/workflow-editor-core",
-  "version": "0.0.1",
+  "name": "@fluxery/core",
+  "version": "0.0.1-beta.0",
   "type": "module",
   "files": [
     "dist",
@@ -23,6 +23,7 @@
     "./node-runtime": "./src/core/node-runtime.ts"
   },
   "publishConfig": {
+    "access": "public",
     "main": "./dist/index.js",
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",

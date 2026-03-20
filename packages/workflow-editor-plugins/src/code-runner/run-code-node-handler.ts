@@ -6,7 +6,7 @@ import {
   type NodeConfigurationField,
   type NodeExecutionArgs,
   type NodeSchemaResolutionContext,
-} from '@hardik-jain/workflow-editor-core';
+} from '@fluxery/core';
 
 import { TypeScriptExecutor } from './typescript-executor';
 

@@ -2,21 +2,21 @@
 
 import { useCallback } from 'react';
 
-import { Button } from '@hardik-jain/ui/components/button';
-import { Input } from '@hardik-jain/ui/components/input';
+import {
+  createDefaultDefinition,
+  SCHEMA_TYPE_OPTIONS,
+  type SchemaDefinition,
+  type SchemaType,
+} from '@fluxery/core';
+import { Button } from '@fluxery/design-system/components/button';
+import { Input } from '@fluxery/design-system/components/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@hardik-jain/ui/components/select';
-import {
-  createDefaultDefinition,
-  SCHEMA_TYPE_OPTIONS,
-  type SchemaDefinition,
-  type SchemaType,
-} from '@hardik-jain/workflow-editor-core';
+} from '@fluxery/design-system/components/select';
 import { Plus, Trash2 } from 'lucide-react';
 
 const SchemaTypeSelector = ({

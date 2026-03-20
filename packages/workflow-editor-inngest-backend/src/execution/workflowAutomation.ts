@@ -15,12 +15,8 @@ import {
   type WorkflowData,
   type WorkflowId,
   type JsonSerializable,
-} from '@hardik-jain/workflow-editor-core';
-import {
-  buildNodeEventId,
-  buildNodeInput,
-  isEventHandle,
-} from '@hardik-jain/workflow-editor-core/utils';
+} from '@fluxery/core';
+import { buildNodeEventId, buildNodeInput, isEventHandle } from '@fluxery/core/utils';
 import { type Context, type EventPayload, type Inngest, NonRetriableError } from 'inngest';
 
 type WorkflowValidationSuccess = {

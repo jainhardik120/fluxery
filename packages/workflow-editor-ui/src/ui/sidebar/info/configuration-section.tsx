@@ -2,9 +2,6 @@
 
 import { useMemo } from 'react';
 
-import { Button } from '@hardik-jain/ui/components/button';
-import { Input } from '@hardik-jain/ui/components/input';
-import { Label } from '@hardik-jain/ui/components/label';
 import {
   getNodeConfiguration,
   toObjectSchema,
@@ -13,8 +10,11 @@ import {
   type Node,
   type NodeConfigurationField,
   type NodeSchemaLike,
-} from '@hardik-jain/workflow-editor-core';
-import { createDisplayName } from '@hardik-jain/workflow-editor-core/utils';
+} from '@fluxery/core';
+import { createDisplayName } from '@fluxery/core/utils';
+import { Button } from '@fluxery/design-system/components/button';
+import { Input } from '@fluxery/design-system/components/input';
+import { Label } from '@fluxery/design-system/components/label';
 import { X } from 'lucide-react';
 
 import {

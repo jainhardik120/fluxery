@@ -5,7 +5,7 @@ import { CronBuilder } from './cron-builder';
 import type {
   WorkflowEditorSpecialFieldRendererProps,
   WorkflowEditorSpecialFields,
-} from '@hardik-jain/workflow-editor-ui/internal/flow-context';
+} from '@fluxery/ui/internal/flow-context';
 
 const CronBuilderSpecialField = ({ value, onChange }: WorkflowEditorSpecialFieldRendererProps) => {
   return (

@@ -3,16 +3,13 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 
-import { Button } from '@hardik-jain/ui/components/button';
-import { validateWorkflow, type WorkflowData } from '@hardik-jain/workflow-editor-core';
-import { GenerateWithAIButton } from '@hardik-jain/workflow-editor-plugins/ai';
-import {
-  ExportImageButton,
-  ExportJsonButton,
-} from '@hardik-jain/workflow-editor-plugins/backup-restore';
-import { AutoLayoutButton } from '@hardik-jain/workflow-editor-plugins/layout';
-import { SidebarRunsTab } from '@hardik-jain/workflow-editor-plugins/runs';
-import { FlowContextProvider } from '@hardik-jain/workflow-editor-ui';
+import { validateWorkflow, type WorkflowData } from '@fluxery/core';
+import { Button } from '@fluxery/design-system/components/button';
+import { GenerateWithAIButton } from '@fluxery/plugins/ai';
+import { ExportImageButton, ExportJsonButton } from '@fluxery/plugins/backup-restore';
+import { AutoLayoutButton } from '@fluxery/plugins/layout';
+import { SidebarRunsTab } from '@fluxery/plugins/runs';
+import { FlowContextProvider } from '@fluxery/ui';
 import {
   FlowEditorContainer,
   FlowEditorCore,
@@ -21,7 +18,7 @@ import {
   FlowEditorSidebar,
   SidebarInfoTab,
   SidebarNodesTab,
-} from '@hardik-jain/workflow-editor-ui/flow-editor';
+} from '@fluxery/ui/flow-editor';
 import { useQueryClient } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
 import { toast } from 'sonner';
@@ -37,7 +34,7 @@ import { nodeHandlers } from '@/workflow/nodes/node-handlers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 import { specialFields } from '@/workflow/nodes/special-fields';
 
-import '@hardik-jain/workflow-editor-plugins/styles.css';
+import '@fluxery/plugins/styles.css';
 
 type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
 const WorkflowClientComponent = ({

@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { z } from 'zod';
 
-import type { NodeSchema } from '@hardik-jain/workflow-editor-core';
+import type { NodeSchema } from '@fluxery/core';
 import type * as XYFlowReact from '@xyflow/react';
 
 // Mock dependencies that rely on React context / xyflow internals

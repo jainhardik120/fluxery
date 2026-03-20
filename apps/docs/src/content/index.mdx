@@ -1,13 +1,13 @@
 ---
-title: Workflow Editor Docs
-description: Package-level documentation for the workflow editor monorepo.
+title: Fluxery Docs
+description: Package-level documentation for the Fluxery monorepo.
 ---
 
 import { Callout, Cards } from 'nextra/components';
 
-# Workflow Editor Docs
+# Fluxery Docs
 
-Reference docs for the publishable workflow editor packages in this monorepo. The app is scaffolded with Nextra so package overviews, integration notes, and API details can live beside the source tree and evolve with the workspace.
+Reference docs for the publishable Fluxery packages in this monorepo. The app is scaffolded with Nextra so package overviews, integration notes, and API details can live beside the source tree and evolve with the workspace.
 
 <Callout type="info">
   This starter site focuses on the package layer: runtime primitives, React UI, schemas, plugin
@@ -17,31 +17,19 @@ Reference docs for the publishable workflow editor packages in this monorepo. Th
 ## Package map
 
 <Cards num={2}>
-  <Cards.Card arrow href="/packages/workflow-editor-core" title="@hardik-jain/workflow-editor-core">
+  <Cards.Card arrow href="/packages/core" title="@fluxery/core">
     Core types, runtime helpers, validation, and plugin contracts.
   </Cards.Card>
-  <Cards.Card arrow href="/packages/workflow-editor-ui" title="@hardik-jain/workflow-editor-ui">
+  <Cards.Card arrow href="/packages/ui" title="@fluxery/ui">
     React Flow based editor primitives and provider wiring.
   </Cards.Card>
-  <Cards.Card
-    arrow
-    href="/packages/workflow-editor-schemas"
-    title="@hardik-jain/workflow-editor-schemas"
-  >
+  <Cards.Card arrow href="/packages/schemas" title="@fluxery/schemas">
     Ready-made node schemas, handlers, and function collections.
   </Cards.Card>
-  <Cards.Card
-    arrow
-    href="/packages/workflow-editor-plugins"
-    title="@hardik-jain/workflow-editor-plugins"
-  >
+  <Cards.Card arrow href="/packages/plugins" title="@fluxery/plugins">
     Optional feature modules for triggers, runs, layout, cron, AI, and backup flows.
   </Cards.Card>
-  <Cards.Card
-    arrow
-    href="/packages/workflow-editor-inngest-backend"
-    title="@hardik-jain/workflow-editor-inngest-backend"
-  >
+  <Cards.Card arrow href="/packages/inngest" title="@fluxery/inngest">
     Inngest execution and HTTP adapter helpers for workflow automation.
   </Cards.Card>
 </Cards>

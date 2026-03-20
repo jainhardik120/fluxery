@@ -47,7 +47,8 @@ Each package page in `/packages` is seeded from the current `package.json` expor
 3. Link related packages so consumers understand the expected layering.
 
 <Callout type="warning">
-  `@hardik-jain/workflow-editor-ui`, `@hardik-jain/workflow-editor-core`, and
-  `@hardik-jain/workflow-editor-schemas` all rely on peer dependencies such as React, React Flow,
-  and Zod. Keep install docs explicit when you add consumer-facing examples.
+  `@fluxery/ui`, `@fluxery/core`, and `@fluxery/schemas` all rely on peer dependencies such as
+  React, React Flow, and Zod. `@fluxery/ui`, `@fluxery/schemas`, and `@fluxery/plugins` also expect
+  `@fluxery/design-system` in consuming apps. Keep install docs explicit when you add
+  consumer-facing examples.
 </Callout>

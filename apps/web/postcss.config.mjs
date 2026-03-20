@@ -1,1 +1,1 @@
-export { default } from '@hardik-jain/ui/postcss.config';
+export { default } from '@fluxery/design-system/postcss.config';

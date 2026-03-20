@@ -5,10 +5,10 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { Button } from '@hardik-jain/ui/components/button';
-import { Field, FieldDescription, FieldSeparator } from '@hardik-jain/ui/components/field';
-import { FormLabel } from '@hardik-jain/ui/components/form';
-import { Input } from '@hardik-jain/ui/components/input';
+import { Button } from '@fluxery/design-system/components/button';
+import { Field, FieldDescription, FieldSeparator } from '@fluxery/design-system/components/field';
+import { FormLabel } from '@fluxery/design-system/components/form';
+import { Input } from '@fluxery/design-system/components/input';
 import { GitHubLogoIcon } from '@radix-ui/react-icons';
 import { Fingerprint } from 'lucide-react';
 import { useQueryStates, parseAsString } from 'nuqs';

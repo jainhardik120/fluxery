@@ -1,11 +1,6 @@
 import { useMemo } from 'react';
 
-import type {
-  NodeRuntime,
-  ResolvedNodeSchema,
-  Edge,
-  Node,
-} from '@hardik-jain/workflow-editor-core';
+import type { NodeRuntime, ResolvedNodeSchema, Edge, Node } from '@fluxery/core';
 import type { z } from 'zod';
 
 type InputEntry = [string, z.core.JSONSchema._JSONSchema];
