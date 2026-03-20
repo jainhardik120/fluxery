@@ -92,6 +92,13 @@ export type HTTPPlugin<Endpoint extends string = string> = {
   __brand: 'HTTPPlugin';
 };
 
+export type HTTPPluginRequestContext = {
+  endpoint: string;
+  fullPath: string;
+  pathname: string;
+  getRemainingPath: () => string;
+};
+
 export type InferTRPCPluginRouter<Plugin extends TRPCPlugin> = ReturnType<Plugin['handler']>;
 export type InferTRPCPluginName<Plugin extends TRPCPlugin> = Plugin['name'];
 
@@ -108,8 +115,13 @@ export const defineTRPCPlugin = <const Name extends string, Router extends Built
   };
 };
 
-type HttpHandler = (req: Request) => Promise<Response>;
+type HttpHandler = (req: Request, context: HTTPPluginRequestContext) => Promise<Response>;
+type APIHandler = (req: Request) => Promise<Response>;
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
+type HTTPPluginRoute = {
+  fullPath: string;
+  plugin: HTTPPlugin;
+};
 
 const normalizePath = (path: string) => {
   const withLeadingSlash = path.startsWith('/') ? path : `/${path}`;
@@ -132,6 +144,26 @@ const joinPaths = (base: string, suffix: string) => {
   return `${normalizedBase}${normalizedSuffix}`;
 };
 
+const matchesHttpPluginPath = (pluginPath: string, pathname: string) => {
+  if (pluginPath === pathname) {
+    return true;
+  }
+  if (pluginPath === '/') {
+    return pathname.startsWith('/');
+  }
+  return pathname.startsWith(`${pluginPath}/`);
+};
+
+const getRemainingHttpPluginPath = (pluginPath: string, pathname: string) => {
+  if (pluginPath === pathname) {
+    return '';
+  }
+  if (pluginPath === '/') {
+    return pathname.slice(1);
+  }
+  return pathname.slice(pluginPath.length + 1);
+};
+
 export const defineHTTPPlugin = <const Endpoint extends string>(opts: {
   endpoint: Endpoint;
   handler: HttpHandler | Partial<Record<HttpMethod, HttpHandler>>;
@@ -150,7 +182,7 @@ export const createAPI = (opts: {
   plugins?: PluginDefinition[];
   createContext: (opts: { req: Request; resHeaders: Headers }) => Context | Promise<Context>;
   hooks?: TRPCCallHooks<Context>;
-}): { handler: HttpHandler } => {
+}): { handler: APIHandler } => {
   const httpPlugins =
     (opts.plugins?.filter((plugin) => plugin.__brand === 'HTTPPlugin') as
       | HTTPPlugin[]
@@ -159,15 +191,16 @@ export const createAPI = (opts: {
     (opts.plugins?.filter((plugin) => plugin.__brand === 'TRPCPlugin') as
       | TRPCPlugin[]
       | undefined) ?? [];
-  const httpPluginRouteMap = new Map<string, HTTPPlugin>();
+  const httpPluginRoutes: HTTPPluginRoute[] = [];
 
   for (const plugin of httpPlugins) {
     const fullPath = joinPaths(opts.endpoint, plugin.endpoint);
-    if (!httpPluginRouteMap.has(fullPath)) {
+    if (!httpPluginRoutes.some((route) => route.fullPath === fullPath)) {
       // Preserve existing first-match behavior for duplicate plugin endpoints.
-      httpPluginRouteMap.set(fullPath, plugin);
+      httpPluginRoutes.push({ fullPath, plugin });
     }
   }
+  httpPluginRoutes.sort((routeA, routeB) => routeB.fullPath.length - routeA.fullPath.length);
 
   const t = initTRPC.context<Context>().create({
     transformer: superjson,
@@ -231,19 +264,29 @@ export const createAPI = (opts: {
     ),
   );
 
-  const handler = (req: Request) => {
+  const handler: APIHandler = (req) => {
     const pathname = normalizePath(new URL(req.url).pathname);
-    const matcher = httpPluginRouteMap.get(pathname);
-    if (matcher !== undefined) {
-      if (typeof matcher.handler === 'function') {
-        return matcher.handler(req);
+    const matchedRoute = httpPluginRoutes.find((route) =>
+      matchesHttpPluginPath(route.fullPath, pathname),
+    );
+    if (matchedRoute !== undefined) {
+      const requestContext: HTTPPluginRequestContext = {
+        endpoint: matchedRoute.plugin.endpoint,
+        fullPath: matchedRoute.fullPath,
+        pathname,
+        getRemainingPath: () => getRemainingHttpPluginPath(matchedRoute.fullPath, pathname),
+      };
+      if (typeof matchedRoute.plugin.handler === 'function') {
+        return matchedRoute.plugin.handler(req, requestContext);
       }
       const method = req.method.toUpperCase() as HttpMethod;
-      const methodHandler = matcher.handler[method];
+      const methodHandler = matchedRoute.plugin.handler[method];
       if (methodHandler === undefined) {
-        throw new Error(`Method ${method} not implemented for endpoint ${matcher.endpoint}`);
+        throw new Error(
+          `Method ${method} not implemented for endpoint ${matchedRoute.plugin.endpoint}`,
+        );
       }
-      return methodHandler(req);
+      return methodHandler(req, requestContext);
     }
     return fetchRequestHandler({
       router: router,

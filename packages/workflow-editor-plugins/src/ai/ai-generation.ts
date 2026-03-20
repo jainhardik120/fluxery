@@ -1,5 +1,7 @@
+/* eslint-disable sonarjs/no-small-switch */
 import {
   createNodeRuntime,
+  defineHTTPPlugin,
   jsonSchemaToTypeString,
   type NodeHandlerRegistry,
   type NodeSchemas,
@@ -130,7 +132,7 @@ If existing nodes are provided, you can connect to them by using their string id
 8. Ensure all handle names exactly match the property names defined in the node schemas.
 `;
 
-export const workflowAIRoutes = <Context>({
+export const aiPlugin = <Context>({
   fastModel = 'xai/grok-4.1-fast-reasoning',
   nodeSchemas,
   nodeHandlers,
@@ -139,25 +141,20 @@ export const workflowAIRoutes = <Context>({
   intelligentModel?: string;
   nodeSchemas: NodeSchemas;
   nodeHandlers?: NodeHandlerRegistry<Context>;
-}) => {
-  const nodesContext = generateNodesContext(nodeSchemas, nodeHandlers);
-  return {
-    POST: async (request: Request, { params }: { params: Promise<{ ai: string[] }> }) => {
-      const { ai } = await params;
-      if (ai.length !== 1) {
-        return Response.json({ message: INVALID_AI_ROUTE }, { status: 400 });
-      }
-      const path = ai[0];
+}) =>
+  defineHTTPPlugin({
+    endpoint: '/ai',
+    handler: async (request, { getRemainingPath }) => {
+      const nodesContext = generateNodesContext(nodeSchemas, nodeHandlers);
+      const path = getRemainingPath();
       switch (path) {
         case 'generate-workflow':
           return generateWorkflow(request, fastModel, nodesContext);
-        case undefined:
         default:
           return Response.json({ message: INVALID_AI_ROUTE }, { status: 400 });
       }
     },
-  };
-};
+  });
 
 type ExistingNode = {
   id: string;

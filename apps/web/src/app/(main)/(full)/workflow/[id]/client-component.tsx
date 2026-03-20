@@ -207,7 +207,7 @@ const WorkflowClientComponent = ({
             </FlowEditorTopRightPanel>
           </FlowEditorCore>
           <FlowEditorSidebar>
-            <SidebarNodesTab Footer={<GenerateWithAIButton apiRoute="/api/ai" />} />
+            <SidebarNodesTab Footer={<GenerateWithAIButton apiRoute="/api/plugins/ai" />} />
             <SidebarInfoTab />
             <SidebarRunsTab
               runPollingEnabled
