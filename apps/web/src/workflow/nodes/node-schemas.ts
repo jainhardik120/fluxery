@@ -2,7 +2,7 @@ import {
   defineNodeSchema,
   defineNodeSchemaRegistry,
 } from '@hardik-jain/workflow-editor-core/utils';
-import { WorkflowTriggerNodeSchemas } from '@hardik-jain/workflow-editor-plugins';
+import { WorkflowTriggerNodeSchemas } from '@hardik-jain/workflow-editor-plugins/triggers';
 import {
   ArithmeticNodeSchemas,
   ConditionalNodeSchemas,

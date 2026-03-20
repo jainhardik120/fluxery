@@ -3,13 +3,12 @@
 import { Button } from '@hardik-jain/ui/components/button';
 import { toObjectSchema, type NodeSchemaLike } from '@hardik-jain/workflow-editor-core';
 
-import { CronBuilder } from './cron-builder';
-import { WorkflowCodeEditor } from './workflow-code-editor';
-
 import type {
   WorkflowEditorSpecialFieldRendererProps,
   WorkflowEditorSpecialFields,
 } from '@hardik-jain/workflow-editor-ui/internal/flow-context';
+
+import { WorkflowCodeEditor } from '../code-runner/workflow-code-editor';
 
 const DIALOG_CODE_EDITOR_HEIGHT = 380;
 
@@ -67,30 +66,12 @@ const CodeEditorSpecialField = ({
   );
 };
 
-const CronBuilderSpecialField = ({ value, onChange }: WorkflowEditorSpecialFieldRendererProps) => {
-  return (
-    <CronBuilder
-      defaultValue={typeof value === 'string' ? value : ''}
-      onChange={(nextCron) => {
-        onChange(nextCron);
-      }}
-    />
-  );
-};
-
-export const defaultFlowSpecialFields = {
+export const codeEditorSpecialField = {
   codeEditor: {
     type: 'editor',
     component: CodeEditorSpecialField,
     display: 'dialog',
     dialogTitle: 'Code Editor',
     dialogDescription: 'Write JavaScript/TypeScript for this node.',
-  },
-  cronBuilder: {
-    type: 'editor',
-    component: CronBuilderSpecialField,
-    display: 'dialog',
-    dialogTitle: 'Cron Builder',
-    dialogDescription: 'Configure the cron schedule.',
   },
 } satisfies WorkflowEditorSpecialFields;

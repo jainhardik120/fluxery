@@ -1,6 +1,6 @@
 'use client';
 
-import { WorkflowImportViewer } from '@hardik-jain/workflow-editor-plugins/ui';
+import { WorkflowImportViewer } from '@hardik-jain/workflow-editor-plugins/backup-restore';
 
 const Page = () => {
   return (

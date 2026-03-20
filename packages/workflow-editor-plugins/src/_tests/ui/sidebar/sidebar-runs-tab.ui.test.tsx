@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SidebarRunsTab } from '../../../ui/sidebar/runs/sidebar-runs-tab';
+import { SidebarRunsTab } from '../../../runs/sidebar-runs-tab';
 
 const mockUseFlow = vi.fn();
 const getRunsMock = vi.fn();

@@ -36,20 +36,15 @@ export default defineConfig([
   {
     ...shared,
     entry: {
-      index: 'src/index.ts',
+      'ai/index': 'src/ai/index.ts',
+      'backup-restore/index': 'src/backup-restore/index.ts',
+      'code-runner/index': 'src/code-runner/index.ts',
+      'cron-builder/index': 'src/cron-builder/index.ts',
+      'layout/index': 'src/layout/index.ts',
+      'runs/index': 'src/runs/index.ts',
       'triggers/index': 'src/triggers/index.ts',
     },
     clean: true,
-  },
-  {
-    ...shared,
-    entry: {
-      'ui/index': 'src/ui/index.ts',
-    },
-    clean: false,
-    banner: {
-      js: "'use client';",
-    },
     esbuildOptions(options) {
       options.jsx = 'automatic';
     },

@@ -1,5 +1,8 @@
 import { defineNodeFunctions } from '@hardik-jain/workflow-editor-core/utils';
-import { createWorkflowTriggerNodeFunctions } from '@hardik-jain/workflow-editor-plugins';
+import {
+  createWorkflowTriggerNodeFunctions,
+  type WorkflowTriggerContext,
+} from '@hardik-jain/workflow-editor-plugins/triggers';
 import {
   ArithmeticNodeFunctions,
   ConditionalNodeFunctions,
@@ -13,7 +16,6 @@ import {
 import { NodeType } from './node-types';
 
 import type { nodeSchemas } from './node-schemas';
-import type { WorkflowTriggerContext } from '@hardik-jain/workflow-editor-plugins/triggers';
 
 export const nodeFns = defineNodeFunctions<
   typeof nodeSchemas,
@@ -30,10 +32,7 @@ export const nodeFns = defineNodeFunctions<
   ...LogicNodeFunctions,
   ...DateTimeNodeFunctions,
   ...HttpNodeFunctions,
-  ...createWorkflowTriggerNodeFunctions<{
-    userId: string;
-    trigger: WorkflowTriggerContext;
-  }>(),
+  ...createWorkflowTriggerNodeFunctions(),
   [NodeType.SumArrayElements]: (input) => {
     const sum = Object.values(input.elements).reduce((acc, v) => acc + v, 0);
     return { sum };

@@ -8,9 +8,9 @@ import {
   type NodeSchemaResolutionContext,
 } from '@hardik-jain/workflow-editor-core';
 
-import type { z } from 'zod';
+import { TypeScriptExecutor } from './typescript-executor';
 
-import { TypeScriptExecutor } from '../execution/typescript-executor';
+import type { z } from 'zod';
 
 const EMPTY_SCHEMA: z.core.JSONSchema.JSONSchema = {
   type: 'object',

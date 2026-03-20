@@ -1,4 +1,4 @@
-import { workflowAIRoutes } from '@hardik-jain/workflow-editor-plugins';
+import { workflowAIRoutes } from '@hardik-jain/workflow-editor-plugins/ai';
 
 import { nodeHandlers } from '@/workflow/nodes/node-handlers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';

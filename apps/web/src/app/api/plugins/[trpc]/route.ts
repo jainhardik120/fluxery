@@ -1,6 +1,6 @@
 import { createAPI } from '@hardik-jain/workflow-editor-core';
 import { inngestPlugin } from '@hardik-jain/workflow-editor-inngest-backend';
-import { runsPlugin } from '@hardik-jain/workflow-editor-plugins';
+import { runsPlugin } from '@hardik-jain/workflow-editor-plugins/runs';
 import { TRPCError } from '@trpc/server';
 
 import { auth } from '@/lib/auth';

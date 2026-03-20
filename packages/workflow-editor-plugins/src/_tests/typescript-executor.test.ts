@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { TypeScriptExecutor } from '../execution/typescript-executor';
+import { TypeScriptExecutor } from '../code-runner/typescript-executor';
 
 const EXECUTION_TIMEOUT = 10000;
 const SHORT_TIMEOUT = 100;

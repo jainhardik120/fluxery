@@ -10,7 +10,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsup && pnpm run build:css && node ../../scripts/ensure-use-client.mjs dist/ui/index.js",
+    "build": "tsup && pnpm run build:css",
     "build:css": "pnpm exec tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
     "dev": "tsup --watch & pnpm exec tailwindcss -i ./src/styles.css -o ./dist/styles.css --watch",
     "lint": "eslint --max-warnings=0 .",
@@ -22,28 +22,48 @@
   "module": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts",
+    "./ai": "./src/ai/index.ts",
+    "./backup-restore": "./src/backup-restore/index.ts",
+    "./code-runner": "./src/code-runner/index.ts",
+    "./cron-builder": "./src/cron-builder/index.ts",
+    "./layout": "./src/layout/index.ts",
+    "./runs": "./src/runs/index.ts",
     "./styles.css": "./src/styles.css",
-    "./triggers": "./src/triggers/index.ts",
-    "./ui": "./src/ui/index.ts"
+    "./triggers": "./src/triggers/index.ts"
   },
   "publishConfig": {
     "main": "./dist/index.js",
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "exports": {
-      ".": {
-        "import": "./dist/index.js",
-        "types": "./dist/index.d.ts"
+      "./ai": {
+        "import": "./dist/ai/index.js",
+        "types": "./dist/ai/index.d.ts"
+      },
+      "./backup-restore": {
+        "import": "./dist/backup-restore/index.js",
+        "types": "./dist/backup-restore/index.d.ts"
+      },
+      "./code-runner": {
+        "import": "./dist/code-runner/index.js",
+        "types": "./dist/code-runner/index.d.ts"
+      },
+      "./cron-builder": {
+        "import": "./dist/cron-builder/index.js",
+        "types": "./dist/cron-builder/index.d.ts"
+      },
+      "./layout": {
+        "import": "./dist/layout/index.js",
+        "types": "./dist/layout/index.d.ts"
+      },
+      "./runs": {
+        "import": "./dist/runs/index.js",
+        "types": "./dist/runs/index.d.ts"
       },
       "./styles.css": "./dist/styles.css",
       "./triggers": {
         "import": "./dist/triggers/index.js",
         "types": "./dist/triggers/index.d.ts"
-      },
-      "./ui": {
-        "import": "./dist/ui/index.js",
-        "types": "./dist/ui/index.d.ts"
       }
     }
   },

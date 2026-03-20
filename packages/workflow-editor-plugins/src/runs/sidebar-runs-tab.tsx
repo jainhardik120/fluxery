@@ -20,7 +20,7 @@ import {
   RUNS_POLL_INTERVAL_LONG,
 } from './sidebar-runs-tab-utils';
 
-import type { RunsPlugin } from '../../../runs-router';
+import type { RunsPlugin } from './runs-router';
 import type { WorkflowData, WorkflowRun } from '@hardik-jain/workflow-editor-core';
 
 export type SidebarRunsTabProps = {

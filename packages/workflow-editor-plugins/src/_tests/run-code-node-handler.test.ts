@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import type { Node } from '@hardik-jain/workflow-editor-core';
 
-import { RunCodeNodeHandler } from '../nodes/run-code-node-handler';
+import { RunCodeNodeHandler } from '../code-runner/run-code-node-handler';
 
 const createNode = (configuration: Record<string, unknown>): Node => ({
   id: 'run-code-node',

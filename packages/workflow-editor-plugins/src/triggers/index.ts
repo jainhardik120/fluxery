@@ -29,3 +29,9 @@ export type {
   WorkflowTriggerRecord,
   WorkflowTriggerType,
 } from './types';
+export {
+  createWorkflowTriggerNodeFunctions,
+  WorkflowTriggerNodeSchemas,
+  WorkflowTriggerNodeTypes,
+} from './triggers';
+export type { WorkflowTriggerNodeContext, WorkflowTriggerNodeType } from './triggers';

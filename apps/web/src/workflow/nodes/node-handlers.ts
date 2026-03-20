@@ -1,5 +1,5 @@
 import { defineNodeHandlerRegistry } from '@hardik-jain/workflow-editor-core/utils';
-import { RunCodeNodeHandler } from '@hardik-jain/workflow-editor-plugins';
+import { RunCodeNodeHandler } from '@hardik-jain/workflow-editor-plugins/code-runner';
 import {
   CombineObjectNodeHandler,
   MergeAnyNodeHandler,

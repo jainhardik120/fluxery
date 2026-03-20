@@ -6,7 +6,7 @@ import {
   getWorkflowDataOutputId,
   hasRunningOrQueuedRuns,
   parseWorkflowData,
-} from '../../../ui/sidebar/runs/sidebar-runs-tab-utils';
+} from '../../../runs/sidebar-runs-tab-utils';
 
 describe('sidebar-runs-tab-utils', () => {
   it('maps run statuses to badge variants', () => {
