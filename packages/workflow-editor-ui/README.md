@@ -20,6 +20,7 @@ Install the required peers in your app as well: `react`, `react-dom`, `@xyflow/r
 ## Example
 
 ```tsx
+import '@fluxery/design-system/globals.css';
 import {
   FlowContextProvider,
   FlowEditorContainer,
@@ -40,3 +41,5 @@ export function EditorScreen() {
   );
 }
 ```
+
+If your app uses Tailwind v4, import the Fluxery CSS files from the root layout or entrypoint instead of re-importing them through your own Tailwind stylesheet. That keeps the package utilities from being pruned during the consumer build.
