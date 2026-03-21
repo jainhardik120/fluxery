@@ -104,7 +104,7 @@
     }
   },
   "devDependencies": {
-    "@ai-sdk/react": "^3.0.118",
+    "@ai-sdk/react": "^3.0.136",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@tailwindcss/cli": "^4.2.2",

@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "^25",
-    "@types/pg": "^8.18.0",
+    "@types/pg": "^8.20.0",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "eslint": "^10.1.0",

@@ -186,8 +186,8 @@ const WorkflowClientComponent = ({
           <FlowEditorCore>
             <FlowEditorTopLeftPanel>
               <AutoLayoutButton />
-              <ExportImageButton workflowId={workflowId} />
-              <ExportJsonButton workflowId={workflowId} />
+              <ExportImageButton fileName={`workflow-${workflowId}`} />
+              <ExportJsonButton fileName={`workflow-${workflowId}`} />
             </FlowEditorTopLeftPanel>
             <FlowEditorTopRightPanel>
               {runId !== undefined && (
