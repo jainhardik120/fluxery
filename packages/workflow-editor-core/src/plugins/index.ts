@@ -115,7 +115,7 @@ export const defineTRPCPlugin = <const Name extends string, Router extends Built
   };
 };
 
-type HttpHandler = (req: Request, context: HTTPPluginRequestContext) => Promise<Response>;
+export type HttpHandler = (req: Request, context: HTTPPluginRequestContext) => Promise<Response>;
 type APIHandler = (req: Request) => Promise<Response>;
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 type HTTPPluginRoute = {

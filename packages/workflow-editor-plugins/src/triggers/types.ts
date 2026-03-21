@@ -18,16 +18,20 @@ export type WorkflowTriggerInvocationInput = z.infer<typeof workflowTriggerInvoc
 
 export const workflowTriggerContextSchema = z.object({
   data: z.record(z.string(), z.unknown()).nullable(),
-  eventName: z.string().nullable(),
+  eventName: z.string().nullable().optional(),
   id: z.string(),
-  name: z.string(),
+  name: z.string().optional(),
   type: workflowTriggerTypeSchema,
 });
 
-type SerializableObjectRecord = Record<string, unknown> & JsonSerializable;
+export type SerializableObjectRecord = Record<string, unknown> & JsonSerializable;
 
 export type WorkflowTriggerContext = Omit<z.infer<typeof workflowTriggerContextSchema>, 'data'> & {
   data: SerializableObjectRecord | null;
+};
+
+export type WorkflowTriggerNodeContext = {
+  trigger: WorkflowTriggerContext;
 };
 
 export type WorkflowTriggerRecord = {

@@ -17,9 +17,8 @@ const CodeEditorSpecialField = ({
   onChange,
   context,
 }: WorkflowEditorSpecialFieldRendererProps) => {
-  const fieldConfig = context?.field?.specialFieldConfig;
-  const resetValue =
-    typeof context?.field?.defaultValue === 'string' ? context.field.defaultValue : '';
+  const fieldConfig = context?.field?.fieldConfig;
+  const resetValue = typeof fieldConfig?.defaultValue === 'string' ? fieldConfig.defaultValue : '';
   const configuration = context?.configuration ?? {};
   const inputSchemaField =
     typeof fieldConfig?.inputSchemaField === 'string' ? fieldConfig.inputSchemaField : undefined;

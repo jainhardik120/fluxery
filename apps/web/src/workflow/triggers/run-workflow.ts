@@ -22,7 +22,6 @@ export const runWorkflowFromTrigger = async (
 
   return triggerWorkflow({
     trigger,
-    userId: workflow.userId,
     workflowId,
   });
 };

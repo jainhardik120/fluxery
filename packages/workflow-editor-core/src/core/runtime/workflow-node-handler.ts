@@ -92,6 +92,7 @@ export class BasicInputOutputNodeHandler<Context> extends WorkflowNodeHandler<Co
       args.context,
       args.events,
       args.logger,
+      args.node,
     );
     return parseSchemaOrThrow(this.nodeSchema.output, output, 'Invalid output') as NodeOutput;
   }

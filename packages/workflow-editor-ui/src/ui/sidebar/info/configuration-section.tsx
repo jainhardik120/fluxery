@@ -4,16 +4,13 @@ import { useMemo } from 'react';
 
 import {
   getNodeConfiguration,
-  toObjectSchema,
   TriggerHandle,
   type Edge,
   type Node,
   type NodeConfigurationField,
-  type NodeSchemaLike,
 } from '@fluxery/core';
 import { createDisplayName } from '@fluxery/core/utils';
 import { Button } from '@fluxery/design-system/components/button';
-import { Input } from '@fluxery/design-system/components/input';
 import { Label } from '@fluxery/design-system/components/label';
 import { X } from 'lucide-react';
 
@@ -27,44 +24,7 @@ import {
 
 import type { z } from 'zod';
 
-import {
-  useFlow,
-  type WorkflowEditorSpecialFieldRendererProps,
-  type WorkflowEditorSpecialFields,
-} from '../../flow-context';
-import { JsonSchemaBuilder } from '../../json-schema-builder';
-
-const INTERNAL_JSON_SCHEMA_SPECIAL_FIELD = '__workflow_editor_internal_json_schema_builder__';
-
-const InternalJsonSchemaBuilderField = ({
-  value,
-  onChange,
-}: WorkflowEditorSpecialFieldRendererProps) => {
-  const schemaValue = toObjectSchema(value as NodeSchemaLike | undefined);
-  return (
-    <JsonSchemaBuilder
-      maxHeight="360px"
-      value={schemaValue}
-      onValueChange={(nextSchema) => {
-        onChange(nextSchema);
-      }}
-    />
-  );
-};
-
-const createHandlerFieldDefaultValue = (field: NodeConfigurationField): unknown => {
-  if (field.defaultValue !== undefined) {
-    return field.defaultValue;
-  }
-  if (field.editor === 'jsonSchemaBuilder') {
-    return {
-      type: 'object',
-      properties: {},
-      additionalProperties: false,
-    } satisfies z.core.JSONSchema.JSONSchema;
-  }
-  return '';
-};
+import { useFlow, type WorkflowEditorSpecialFields } from '../../flow-context';
 
 export const ConfigurationSection = ({
   nodeData,
@@ -84,18 +44,6 @@ export const ConfigurationSection = ({
   specialFields?: WorkflowEditorSpecialFields;
 }) => {
   const { theme } = useFlow();
-  const mergedSpecialFields = useMemo<WorkflowEditorSpecialFields>(() => {
-    return {
-      ...(specialFields ?? {}),
-      [INTERNAL_JSON_SCHEMA_SPECIAL_FIELD]: {
-        type: 'editor',
-        component: InternalJsonSchemaBuilderField,
-        display: 'dialog',
-        dialogTitle: 'Schema Builder',
-        dialogDescription: 'Define the JSON schema for this field.',
-      },
-    };
-  }, [specialFields]);
   const nodeConfiguration = useMemo<Record<string, FieldValue>>(
     () => getNodeConfiguration(nodeData) as Record<string, FieldValue>,
     [nodeData],
@@ -215,7 +163,7 @@ export const ConfigurationSection = ({
           description={description}
           propName={propName}
           schema={itemsSchema}
-          specialFields={mergedSpecialFields}
+          specialFields={specialFields}
           value={arrayValue}
           onFieldRemove={() => {
             removeField(propName);
@@ -238,7 +186,7 @@ export const ConfigurationSection = ({
         key={propName}
         propName={propName}
         schema={schema}
-        specialFields={mergedSpecialFields}
+        specialFields={specialFields}
         value={value}
         onChange={(newValue) => {
           updateFieldValue(propName, newValue as FieldValue);
@@ -251,57 +199,38 @@ export const ConfigurationSection = ({
   };
 
   const renderHandlerField = (field: NodeConfigurationField) => {
-    const value = nodeConfiguration[field.key] ?? createHandlerFieldDefaultValue(field);
-    const specialFieldKey =
-      field.specialField ??
-      (field.editor === 'jsonSchemaBuilder' ? INTERNAL_JSON_SCHEMA_SPECIAL_FIELD : undefined);
-    if (specialFieldKey !== undefined && specialFieldKey !== '') {
-      const specialFieldConfig = mergedSpecialFields[specialFieldKey];
-      return (
-        <div key={`handler-${field.key}`} className="space-y-2 border p-3">
-          <Label className="text-xs font-semibold">{field.label}</Label>
-          {field.description === undefined ? null : (
-            <p className="text-muted-foreground text-xs">{field.description}</p>
-          )}
-          {specialFieldConfig === undefined ? (
-            <p className="text-muted-foreground text-xs">
-              Special field `{specialFieldKey}` is not configured.
-            </p>
-          ) : (
-            <SpecialFieldInput
-              context={{
-                field,
-                configuration: nodeConfiguration,
-                node: nodeData,
-                theme,
-              }}
-              label={field.label}
-              specialField={specialFieldKey}
-              specialFields={mergedSpecialFields}
-              value={value}
-              onChange={(nextValue) => {
-                updateFieldValue(field.key, nextValue as FieldValue);
-              }}
-            />
-          )}
-        </div>
-      );
-    }
-
+    const value = nodeConfiguration[field.key];
+    const specialFieldKey = field.field;
+    const specialFieldConfig = specialFields?.[specialFieldKey ?? ''];
     return (
       <div key={`handler-${field.key}`} className="space-y-2 border p-3">
         <Label className="text-xs font-semibold">{field.label}</Label>
         {field.description === undefined ? null : (
           <p className="text-muted-foreground text-xs">{field.description}</p>
         )}
-        <Input
-          placeholder={field.placeholder ?? `Enter ${field.label}`}
-          type="text"
-          value={typeof value === 'string' ? value : ''}
-          onChange={(event) => {
-            updateFieldValue(field.key, event.target.value);
-          }}
-        />
+        {specialFieldKey === undefined ||
+        specialFieldKey === '' ||
+        specialFieldConfig === undefined ? (
+          <p className="text-muted-foreground text-xs">
+            Special field `{specialFieldKey}` is not configured.
+          </p>
+        ) : (
+          <SpecialFieldInput
+            context={{
+              field,
+              configuration: nodeConfiguration,
+              node: nodeData,
+              theme,
+            }}
+            label={field.label}
+            specialField={specialFieldKey}
+            specialFields={specialFields}
+            value={value}
+            onChange={(nextValue) => {
+              updateFieldValue(field.key, nextValue as FieldValue);
+            }}
+          />
+        )}
       </div>
     );
   };

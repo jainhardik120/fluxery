@@ -91,12 +91,7 @@ export class CombineObjectNodeHandler<Context> extends WorkflowNodeHandler<Conte
         label: 'Input Schema',
         description:
           'Optional base schema. Runtime inputs connected via edges are merged into this schema.',
-        editor: 'jsonSchemaBuilder',
-        defaultValue: {
-          type: 'object',
-          properties: {},
-          additionalProperties: false,
-        },
+        field: 'jsonSchemaBuilder',
       },
     ];
   }

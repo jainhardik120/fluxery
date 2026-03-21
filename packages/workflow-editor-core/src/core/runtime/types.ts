@@ -13,6 +13,7 @@ export type RuntimeNodeFunction<Context> = (
   context: Context,
   events: Record<string, string>,
   logger: WorkflowLogger,
+  node: Node,
 ) => MaybePromise<NodeOutput>;
 
 export type NodeSchemaLike = z.ZodTypeAny | JSONSchemaLike;

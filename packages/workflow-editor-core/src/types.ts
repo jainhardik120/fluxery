@@ -75,11 +75,8 @@ export type NodeConfigurationField = {
   key: string;
   label: string;
   description?: string;
-  placeholder?: string;
-  defaultValue?: unknown;
-  editor?: 'jsonSchemaBuilder';
-  specialField?: string;
-  specialFieldConfig?: Record<string, unknown>;
+  field?: string;
+  fieldConfig?: Record<string, unknown>;
 };
 
 export type NodeSchema<I extends z.ZodObject = z.ZodObject, O extends z.ZodObject = z.ZodObject> = {
@@ -124,6 +121,7 @@ export type NodeFunction<
   context: Context,
   events: NodeEventEmitters<S[K]['events']>,
   logger: WorkflowLogger,
+  node: Node,
 ) => z.output<S[K]['output']> | Promise<z.output<S[K]['output']>>;
 
 export type NodeDefinition<

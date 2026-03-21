@@ -14,7 +14,7 @@ const mockLogger = {
   error: () => {},
   debug: () => {},
 };
-
+const defaultNode = { id: 'node1', type: 'httpRequest', position: { x: 0, y: 0 }, data: {} };
 describe('HttpNodeFunctions', () => {
   describe('httpRequest', () => {
     it('should make a successful GET request', async () => {
@@ -26,6 +26,7 @@ describe('HttpNodeFunctions', () => {
         {},
         mockEvents,
         mockLogger,
+        defaultNode,
       );
 
       expect(result.status).toBe(HTTP_OK);
@@ -48,6 +49,7 @@ describe('HttpNodeFunctions', () => {
         {},
         mockEvents,
         mockLogger,
+        defaultNode,
       );
 
       expect(result.status).toBe(HTTP_CREATED);
@@ -66,6 +68,7 @@ describe('HttpNodeFunctions', () => {
         {},
         mockEvents,
         mockLogger,
+        defaultNode,
       );
 
       expect(result.status).toBe(HTTP_OK);
@@ -84,6 +87,7 @@ describe('HttpNodeFunctions', () => {
         {},
         mockEvents,
         mockLogger,
+        defaultNode,
       );
 
       expect(result.status).toBe(HTTP_OK);
@@ -105,6 +109,7 @@ describe('HttpNodeFunctions', () => {
         {},
         mockEvents,
         mockLogger,
+        defaultNode,
       );
 
       expect(putResult.status).toBe(HTTP_OK);
@@ -123,6 +128,7 @@ describe('HttpNodeFunctions', () => {
         {},
         mockEvents,
         mockLogger,
+        defaultNode,
       );
 
       expect(result.status).toBe(HTTP_OK);

@@ -20,7 +20,6 @@ import type { nodeSchemas } from './node-schemas';
 export const nodeFns = defineNodeFunctions<
   typeof nodeSchemas,
   {
-    userId: string;
     trigger: WorkflowTriggerContext;
     invokeTimestamp: Date;
   }

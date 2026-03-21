@@ -1,14 +1,18 @@
-import { createAPI } from '@fluxery/core';
+import { createAPI, type WorkflowId } from '@fluxery/core';
 import { inngestPlugin } from '@fluxery/inngest';
 import { aiPlugin } from '@fluxery/plugins/ai';
 import { runsPlugin } from '@fluxery/plugins/runs';
+import { cronTriggerPlugin, manualTriggerPlugin } from '@fluxery/plugins/triggers';
 import { TRPCError } from '@trpc/server';
+import { eq } from 'drizzle-orm';
 
+import { db } from '@/db';
+import { flows } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { withRequestContext } from '@/lib/request-context';
 import { setCookieHeader } from '@/lib/set-cookie-header';
-import { inngest, workflowAutomation } from '@/workflow/execution/client';
+import { inngest, triggerWorkflow, workflowAutomation } from '@/workflow/execution/client';
 import { nodeHandlers } from '@/workflow/nodes/node-handlers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 
@@ -33,6 +37,8 @@ const assertAuthenticated = async (
   }
 };
 
+const WORKFLOW_NOT_FOUND = 'Workflow not found';
+
 const { handler: rawHandler } = createAPI({
   endpoint: '/api/plugins',
   plugins: [
@@ -48,6 +54,33 @@ const { handler: rawHandler } = createAPI({
     aiPlugin({
       nodeHandlers: nodeHandlers,
       nodeSchemas: nodeSchemas,
+    }),
+    manualTriggerPlugin({
+      triggerCallback: triggerWorkflow,
+      preCheck: async ({ workflowId }) => {
+        const foundWorkflow = await db
+          .select()
+          .from(flows)
+          .where(eq(flows.id, workflowId))
+          .limit(1);
+
+        const workflow = foundWorkflow[0];
+        if (workflow === undefined) {
+          throw new Error(WORKFLOW_NOT_FOUND);
+        }
+        return {};
+      },
+    }),
+    cronTriggerPlugin({
+      triggerCallback: triggerWorkflow,
+      preCheck: async ({ cronTriggerId: _cronTriggerId }) => {
+        // fetch from db based on triggerId, and return actual nodeId and workflowId, also check if workflow exists
+        // for now just return dummy data
+        return {
+          nodeId: 'dummy-node-id',
+          workflowId: 'dummy-workflow-id' as WorkflowId,
+        };
+      },
     }),
   ],
   createContext: ({ req, resHeaders }) => ({

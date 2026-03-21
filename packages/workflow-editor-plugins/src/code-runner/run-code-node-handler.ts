@@ -6,17 +6,12 @@ import {
   type NodeConfigurationField,
   type NodeExecutionArgs,
   type NodeSchemaResolutionContext,
+  EMPTY_OBJECT_SCHEMA,
 } from '@fluxery/core';
 
 import { TypeScriptExecutor } from './typescript-executor';
 
 import type { z } from 'zod';
-
-const EMPTY_SCHEMA: z.core.JSONSchema.JSONSchema = {
-  type: 'object',
-  properties: {},
-  additionalProperties: false,
-};
 
 export class RunCodeNodeHandler<Context> extends WorkflowNodeHandler<Context> {
   private readonly codeField: string;
@@ -39,11 +34,11 @@ export class RunCodeNodeHandler<Context> extends WorkflowNodeHandler<Context> {
   }
 
   override getInputSchema(context: NodeSchemaResolutionContext): z.core.JSONSchema._JSONSchema {
-    return getSchemaFromConfiguration(context.node, this.inputSchemaField) ?? EMPTY_SCHEMA;
+    return getSchemaFromConfiguration(context.node, this.inputSchemaField) ?? EMPTY_OBJECT_SCHEMA;
   }
 
   override getOutputSchema(context: NodeSchemaResolutionContext): z.core.JSONSchema._JSONSchema {
-    return getSchemaFromConfiguration(context.node, this.outputSchemaField) ?? EMPTY_SCHEMA;
+    return getSchemaFromConfiguration(context.node, this.outputSchemaField) ?? EMPTY_OBJECT_SCHEMA;
   }
 
   override getConfigurationFields(): NodeConfigurationField[] {
@@ -52,26 +47,24 @@ export class RunCodeNodeHandler<Context> extends WorkflowNodeHandler<Context> {
         key: this.inputSchemaField,
         label: 'Input Schema',
         description: 'Define the runtime input schema for this code node.',
-        editor: 'jsonSchemaBuilder',
-        defaultValue: EMPTY_SCHEMA,
+        field: 'jsonSchemaBuilder',
       },
       {
         key: this.outputSchemaField,
         label: 'Output Schema',
         description: 'Define the expected output schema for this code node.',
-        editor: 'jsonSchemaBuilder',
-        defaultValue: EMPTY_SCHEMA,
+        field: 'jsonSchemaBuilder',
       },
       {
         key: this.codeField,
         label: 'Code',
         description:
           'Write JavaScript/TypeScript. You can return an object directly or provide a function that receives input.',
-        specialField: 'codeEditor',
-        defaultValue: `(input: __InputType): __OutputType => {
+        field: 'codeEditor',
+        fieldConfig: {
+          defaultValue: `(input: __InputType): __OutputType => {
   return {};
 }`,
-        specialFieldConfig: {
           inputSchemaField: this.inputSchemaField,
           outputSchemaField: this.outputSchemaField,
         },

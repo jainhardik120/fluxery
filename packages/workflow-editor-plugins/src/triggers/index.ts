@@ -28,10 +28,23 @@ export type {
   WorkflowTriggerInvocationInput,
   WorkflowTriggerRecord,
   WorkflowTriggerType,
+  WorkflowTriggerNodeContext,
 } from './types';
 export {
   createWorkflowTriggerNodeFunctions,
   WorkflowTriggerNodeSchemas,
   WorkflowTriggerNodeTypes,
 } from './triggers';
-export type { WorkflowTriggerNodeContext, WorkflowTriggerNodeType } from './triggers';
+export { ManualTriggerNodeHandler } from './manual/manual-trigger-handler';
+export { CronTriggerNodeHandler } from './cron/cron-trigger-handler';
+export { EventTriggerNodeHandler } from './event/event-trigger-handler';
+export { eventTriggerSpecialField } from './event/event-trigger-selection-field';
+export { defineEventTriggerPlugin } from './event/events-registry';
+export { manualTriggerPlugin } from './manual/manual-trigger-api';
+export { cronTriggerPlugin } from './cron/cron-trigger-api';
+export type {
+  EventTriggerDefinition,
+  EventTriggerDefinitions,
+} from './event/event-trigger-handler';
+export type { EventTriggerTarget, EventTriggerWorkflowCallback } from './event/events-registry';
+export type { WorkflowTriggerNodeType } from './triggers';

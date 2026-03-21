@@ -107,12 +107,7 @@ export class MergeAnyNodeHandler<Context> extends WorkflowNodeHandler<Context> {
         label: 'Output Schema',
         description:
           'Defines the unified output shape. Each merge input must supply values for these fields.',
-        editor: 'jsonSchemaBuilder',
-        defaultValue: {
-          type: 'object',
-          properties: {},
-          additionalProperties: false,
-        },
+        field: 'jsonSchemaBuilder',
       },
     ];
   }
