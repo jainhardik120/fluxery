@@ -1,11 +1,13 @@
 ---
 title: schemas
-description: Built-in node schemas, handlers, and function packs for common workflow nodes.
+description: Built-in node schema registries, handlers, and function packs for common workflow nodes.
 ---
 
 # `@fluxery/schemas`
 
-`@fluxery/schemas` packages together ready-made node schema groups and their corresponding node functions. It is the quickest way to stand up a functional editor without defining every node type from scratch.
+`@fluxery/schemas` publishes ready-made node schema registries, handlers, and function packs for common workflow operations. It is the fastest way to stand up a visible, interactive Fluxery editor without designing every node type yourself.
+
+Use this package when you want a practical default node library for arithmetic, logic, strings, arrays, dates, HTTP calls, and merge-style object handling.
 
 ## Install
 
@@ -13,7 +15,15 @@ description: Built-in node schemas, handlers, and function packs for common work
 pnpm add @fluxery/schemas @fluxery/ui @fluxery/design-system
 ```
 
-## Exported schema groups
+Install the required peers in your app as well:
+
+- `react`
+- `react-dom`
+- `@xyflow/react`
+- `lucide-react`
+- `zod`
+
+## Public surface
 
 - `ArithmeticNodeSchemas` and `ArithmeticNodeFunctions`
 - `ConditionalNodeSchemas` and `ConditionalNodeFunctions`
@@ -26,25 +36,60 @@ pnpm add @fluxery/schemas @fluxery/ui @fluxery/design-system
 - `SpreadObjectNodeHandler`
 - `MergeAnyNodeHandler`
 
-## Usage sketch
+`@fluxery/schemas` only publishes a root entrypoint. Compose the exported registries into your own `defineNodeSchemaRegistry(...)` call from `@fluxery/core/utils`.
+
+## How it fits into Fluxery
+
+- `@fluxery/core` supplies the registry utilities these packs are built with.
+- `@fluxery/ui` renders the registered node types in the editor.
+- `@fluxery/design-system` supplies the shared component styling.
+- `@fluxery/inngest` or your own runtime code consumes the matching node functions when workflows execute.
+
+## Minimal example
 
 ```ts
+import { defineNodeSchemaRegistry } from '@fluxery/core/utils';
 import {
   ArithmeticNodeFunctions,
   ArithmeticNodeSchemas,
+  DateTimeNodeFunctions,
+  DateTimeNodeSchemas,
   ConditionalNodeFunctions,
   ConditionalNodeSchemas,
 } from '@fluxery/schemas';
 
-const nodeSchemas = {
+const nodeSchemas = defineNodeSchemaRegistry({
   ...ArithmeticNodeSchemas,
   ...ConditionalNodeSchemas,
-};
+  ...DateTimeNodeSchemas,
+});
 
 const nodeFunctions = {
   ...ArithmeticNodeFunctions,
   ...ConditionalNodeFunctions,
+  ...DateTimeNodeFunctions,
 };
 ```
 
-This package is a good candidate for deeper reference docs later, especially per-node examples and compatibility notes for handlers that require extra runtime context.
+## What you get out of the box
+
+- Arithmetic nodes such as add and multiply
+- Conditional and logic nodes
+- String and array manipulation nodes
+- Date and time helpers
+- HTTP-oriented nodes and functions
+- Merge and object composition handlers
+
+The demo app under `fluxery-demo` uses these registries to open with a visible starter graph immediately.
+
+## Common pitfalls
+
+- Registering the schema groups but forgetting to provide the matching node functions on the execution side.
+- Assuming the package renders UI by itself. It only supplies registries and handlers.
+- Forgetting that some advanced workflows still need your own domain-specific nodes in addition to the built-in packs.
+
+## Related pages
+
+- [`@fluxery/core`](/packages/core)
+- [`@fluxery/ui`](/packages/ui)
+- [Architecture](/architecture)

@@ -1,11 +1,13 @@
 ---
 title: ui
-description: React UI primitives for rendering and wiring Fluxery editors.
+description: React editor primitives, providers, panels, and sidebar components for Fluxery.
 ---
 
 # `@fluxery/ui`
 
-`@fluxery/ui` provides the editor shell used to render workflows in React. It wraps React Flow, exposes provider hooks, and exports layout primitives such as editor panels and sidebar components.
+`@fluxery/ui` is the React editor layer for Fluxery. It wraps React Flow, provides the workflow context provider, and exports the shell components used to render the canvas, panels, and sidebar tabs.
+
+Use this package when you are building an editor experience in React. It expects the runtime contract from `@fluxery/core`, styling from `@fluxery/design-system`, and usually concrete node registries from `@fluxery/schemas`.
 
 ## Install
 
@@ -13,7 +15,7 @@ description: React UI primitives for rendering and wiring Fluxery editors.
 pnpm add @fluxery/ui @fluxery/design-system
 ```
 
-## Peer dependencies
+Install the required peers in your app as well:
 
 - `react`
 - `react-dom`
@@ -23,48 +25,111 @@ pnpm add @fluxery/ui @fluxery/design-system
 - `@trpc/tanstack-react-query`
 - `superjson`
 - `zod`
-- `@fluxery/design-system`
+- `lucide-react`
 
 ## Public entrypoints
 
-| Export                    | Purpose                                          |
-| ------------------------- | ------------------------------------------------ |
-| `@fluxery/ui`             | Main React exports including provider utilities  |
-| `@fluxery/ui/flow-editor` | Flow editor-focused exports                      |
-| `@fluxery/ui/styles.css`  | Package styles                                   |
-| `@fluxery/ui/internal/*`  | Internal wiring hooks and lower-level components |
+| Export                    | Purpose                                                     |
+| ------------------------- | ----------------------------------------------------------- |
+| `@fluxery/ui`             | Main React exports including the context provider           |
+| `@fluxery/ui/flow-editor` | Editor shell components and sidebar building blocks         |
+| `@fluxery/ui/styles.css`  | Package stylesheet for editor-specific UI                   |
+| `@fluxery/ui/internal/*`  | Lower-level published entrypoints for advanced integrations |
 
-## Notable exports
+## CSS setup
+
+Import the Fluxery package styles once from the app entrypoint or root layout:
+
+```tsx
+import '@fluxery/design-system/globals.css';
+import '@fluxery/ui/styles.css';
+import './globals.css';
+```
+
+This is the safest pattern for Next.js consumer apps. It keeps the published Fluxery styles intact and avoids Tailwind pruning issues in the consumer build.
+
+## Main building blocks
 
 - `FlowContextProvider`
-- `useTRPCPluginAPIs`
 - `FlowEditorContainer`
 - `FlowEditorCore`
+- `FlowEditorSidebar`
+- `SidebarNodesTab`
+- `SidebarInfoTab`
 - `FlowEditorTopLeftPanel`
 - `FlowEditorTopRightPanel`
 
-## Integration sketch
+The root `@fluxery/ui` entrypoint is best for provider utilities. The `@fluxery/ui/flow-editor` subpath is useful when you want the editor shell components directly.
+
+## How it fits into Fluxery
+
+- `@fluxery/core` provides the workflow types, validation, and registries this package renders.
+- `@fluxery/design-system` provides the shared visual primitives and global CSS.
+- `@fluxery/schemas` usually supplies the node schema registry shown in the sidebar.
+- `@fluxery/plugins` extends this shell with opt-in tabs, buttons, and panels.
+
+## Minimal example
 
 ```tsx
+import '@fluxery/design-system/globals.css';
+import '@fluxery/ui/styles.css';
+import { defineNodeSchemaRegistry } from '@fluxery/core/utils';
+import { ArithmeticNodeSchemas } from '@fluxery/schemas';
 import {
   FlowContextProvider,
   FlowEditorContainer,
   FlowEditorCore,
-  FlowEditorTopRightPanel,
+  FlowEditorSidebar,
+  SidebarInfoTab,
+  SidebarNodesTab,
 } from '@fluxery/ui';
-import '@fluxery/ui/styles.css';
+
+const nodeSchemas = defineNodeSchemaRegistry({
+  ...ArithmeticNodeSchemas,
+});
 
 export function EditorScreen() {
   return (
-    <FlowContextProvider {...flowContext}>
+    <FlowContextProvider
+      initialData={{ nodes: [], edges: [] }}
+      nodeSchemas={nodeSchemas}
+      pluginContext={{ baseUrl: '', endpoint: '/api/plugins' }}
+      theme="light"
+    >
       <FlowEditorContainer>
-        <FlowEditorCore>
-          <FlowEditorTopRightPanel>{/* actions */}</FlowEditorTopRightPanel>
-        </FlowEditorCore>
+        <FlowEditorCore />
+        <FlowEditorSidebar>
+          <SidebarNodesTab Footer={null} />
+          <SidebarInfoTab />
+        </FlowEditorSidebar>
       </FlowEditorContainer>
     </FlowContextProvider>
   );
 }
 ```
 
-This package expects the runtime and schema layers to already be defined. Keep the docs here focused on UI composition and provider setup rather than runtime semantics.
+## Plugin-enabled example
+
+The full product app composes `@fluxery/ui` with plugin modules:
+
+```tsx
+import { AutoLayoutButton } from '@fluxery/plugins/layout';
+import { SidebarRunsTab } from '@fluxery/plugins/runs';
+import '@fluxery/plugins/styles.css';
+```
+
+The snippet above shows package composition only. The real app also wires backend routes and plugin context for those tabs.
+
+## Common pitfalls
+
+- Forgetting to import both `@fluxery/design-system/globals.css` and `@fluxery/ui/styles.css`.
+- Importing Fluxery CSS through a Tailwind `@import` instead of directly from the app entrypoint.
+- Mounting `FlowEditorCore` without a surrounding `FlowContextProvider`.
+- Expecting useful nodes in the sidebar without registering schemas.
+
+## Related pages
+
+- [`@fluxery/design-system`](/packages/design-system)
+- [`@fluxery/core`](/packages/core)
+- [`@fluxery/schemas`](/packages/schemas)
+- [`@fluxery/plugins`](/packages/plugins)

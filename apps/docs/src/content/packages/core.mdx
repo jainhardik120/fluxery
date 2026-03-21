@@ -1,11 +1,13 @@
 ---
 title: core
-description: Runtime primitives and validation helpers for Fluxery.
+description: Runtime contracts, validation helpers, schema registries, and HTTP plugin utilities for Fluxery.
 ---
 
 # `@fluxery/core`
 
-`@fluxery/core` is the base layer for the package ecosystem. It defines shared workflow types, plugin contracts, schema conversion helpers, runtime utilities, and the validation functions used by the higher-level UI and backend packages.
+`@fluxery/core` is the runtime contract for Fluxery. It defines the shared workflow types, validation helpers, schema registry utilities, runtime helpers, and HTTP plugin utilities that the higher-level UI and backend packages build on top of.
+
+If you need to validate workflow data, define custom node schemas, build plugin APIs, or share workflow types across server and client boundaries, start here.
 
 ## Install
 
@@ -13,31 +15,78 @@ description: Runtime primitives and validation helpers for Fluxery.
 pnpm add @fluxery/core
 ```
 
+Install the package peers required by the published contract:
+
+- `react`
+- `@xyflow/react`
+- `zod`
+
 ## Public entrypoints
 
 | Export                       | Purpose                                                         |
 | ---------------------------- | --------------------------------------------------------------- |
 | `@fluxery/core`              | Shared types, plugin contracts, runtime exports, schema helpers |
-| `@fluxery/core/utils`        | Workflow helper utilities                                       |
-| `@fluxery/core/node-runtime` | Runtime construction helpers                                    |
+| `@fluxery/core/utils`        | Schema registry helpers, node function helpers, and utilities   |
+| `@fluxery/core/node-runtime` | Runtime construction helpers for node execution                 |
 
-## Notable exports
+## What the package gives you
 
-- `validateWorkflow` checks nodes, edges, async dependencies, and handler compatibility.
-- `validateConnection` validates edge creation between node handles.
-- `json-schema-to-type-string` and related schema helpers bridge schema definitions into UI and runtime use.
+- `validateWorkflow` checks workflow graphs before execution or persistence.
+- `validateConnection` validates a proposed edge between node handles.
+- `defineNodeSchemaRegistry` and `defineNodeFunctions` let you assemble strongly typed node packs.
+- `createAPI` gives backend integrations a common HTTP plugin surface.
+- Schema helpers such as `json-schema-to-type-string` and validators let UI and runtime code derive types from schema definitions.
 
-## Integration sketch
+## How it fits into Fluxery
+
+- `@fluxery/ui` consumes the runtime contract exposed here.
+- `@fluxery/schemas` uses `defineNodeSchemaRegistry` and `defineNodeFunctions` to publish ready-made node packs.
+- `@fluxery/inngest` uses the runtime and validation layer for workflow execution.
+- `@fluxery/plugins/triggers` and `apps/web` use `createAPI` to expose plugin routes.
+
+## Minimal example
 
 ```ts
 import { validateWorkflow, type WorkflowData } from '@fluxery/core';
+import { defineNodeSchemaRegistry } from '@fluxery/core/utils';
+import { ArithmeticNodeSchemas } from '@fluxery/schemas';
+
+const nodeSchemas = defineNodeSchemaRegistry({
+  ...ArithmeticNodeSchemas,
+});
 
 const workflow: WorkflowData = {
   edges: [],
   nodes: [],
 };
 
-const result = validateWorkflow(workflow.nodes, workflow.edges, nodeSchemas, asyncNodeTypes);
+const result = validateWorkflow(workflow.nodes, workflow.edges, nodeSchemas, undefined);
 ```
 
-Use this package as the source of truth for shared workflow concepts. The React editor and backend executors should build on top of it rather than redefining types locally.
+## Backend plugin example
+
+`@fluxery/core` also provides the HTTP plugin API used by backend integrations:
+
+```ts
+import { createAPI } from '@fluxery/core';
+import { runsPlugin } from '@fluxery/plugins/runs';
+
+const { handler } = createAPI({
+  endpoint: '/api/plugins',
+  plugins: [runsPlugin({ inngestBaseUrl: 'https://example.inngest.com' })],
+  createContext: ({ req, resHeaders }) => ({ req, resHeaders }),
+});
+```
+
+## Common pitfalls
+
+- Treating `@fluxery/core` as a UI package. It provides the runtime contract, not rendered editor components.
+- Re-implementing node registry helpers locally instead of using `defineNodeSchemaRegistry` and `defineNodeFunctions`.
+- Skipping validation before saving or executing workflow data.
+
+## Related pages
+
+- [`@fluxery/ui`](/packages/ui)
+- [`@fluxery/schemas`](/packages/schemas)
+- [`@fluxery/inngest`](/packages/inngest)
+- [Architecture](/architecture)

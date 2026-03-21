@@ -1,41 +1,45 @@
 ---
 title: Fluxery Docs
-description: Package-level documentation for the Fluxery monorepo.
+description: Public package documentation for Fluxery.
 ---
 
 import { Callout, Cards } from 'nextra/components';
 
 # Fluxery Docs
 
-Reference docs for the publishable Fluxery packages in this monorepo. The app is scaffolded with Nextra so package overviews, integration notes, and API details can live beside the source tree and evolve with the workspace.
+Reference docs for the published Fluxery package set. These pages explain how the runtime, UI, schema packs, plugin modules, backend adapter, and shared design system fit together in a real consumer app.
 
 <Callout type="info">
-  This starter site focuses on the package layer: runtime primitives, React UI, schemas, plugin
-  modules, and the Inngest backend adapter.
+  Fluxery is published as a layered toolkit. Most adopters start with `@fluxery/core`, then add
+  `@fluxery/design-system`, `@fluxery/ui`, and `@fluxery/schemas`, and only opt into `plugins` or
+  `inngest` when the product needs them.
 </Callout>
 
 ## Package map
 
 <Cards num={2}>
+  <Cards.Card arrow href="/packages/design-system" title="@fluxery/design-system">
+    Shared components, utilities, and the required global CSS entrypoint for UI consumers.
+  </Cards.Card>
   <Cards.Card arrow href="/packages/core" title="@fluxery/core">
-    Core types, runtime helpers, validation, and plugin contracts.
+    Workflow types, validation, schema registries, and HTTP plugin helpers.
   </Cards.Card>
   <Cards.Card arrow href="/packages/ui" title="@fluxery/ui">
-    React Flow based editor primitives and provider wiring.
+    React editor primitives, providers, sidebars, and panel composition.
   </Cards.Card>
   <Cards.Card arrow href="/packages/schemas" title="@fluxery/schemas">
-    Ready-made node schemas, handlers, and function collections.
+    Ready-made node schema registries, handlers, and function collections.
   </Cards.Card>
   <Cards.Card arrow href="/packages/plugins" title="@fluxery/plugins">
-    Optional feature modules for triggers, runs, layout, cron, AI, and backup flows.
+    Optional subpath modules for runs, triggers, layout, cron, AI, backup, and code execution.
   </Cards.Card>
   <Cards.Card arrow href="/packages/inngest" title="@fluxery/inngest">
-    Inngest execution and HTTP adapter helpers for workflow automation.
+    Inngest-backed execution and route adapter helpers for workflow automation.
   </Cards.Card>
 </Cards>
 
 ## Suggested next docs
 
-1. Expand each package page with exported types and examples taken from the current public API.
-2. Add end-to-end guides that show how `core`, `ui`, `schemas`, and `plugins` compose inside `apps/web`.
-3. Document versioning and release expectations once packages are published externally.
+1. Start with [Package Reference](/packages) if you need install and integration details.
+2. Read [Architecture](/architecture) if you need the package layering and execution model.
+3. Read [Getting Started](/getting-started) if you want to run or extend the docs app itself.

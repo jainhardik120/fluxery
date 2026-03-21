@@ -1,17 +1,24 @@
 ---
 title: inngest
-description: Inngest-specific adapters for serving workflow routes and executing workflows.
+description: Inngest-backed execution and route adapters for Fluxery workflows.
 ---
 
 # `@fluxery/inngest`
 
-`@fluxery/inngest` bridges the package ecosystem into an Inngest-driven backend. It exposes both a route adapter for `serve()` integration and an automation helper for executing validated workflows.
+`@fluxery/inngest` is the backend adapter for teams that execute Fluxery workflows with Inngest. It provides a route plugin for exposing workflow automation over the Fluxery plugin API and an `automation(...)` helper that executes validated workflows inside an Inngest function.
+
+Use this package when your backend already uses Inngest or when you want workflow execution, retries, and event delivery to sit on top of Inngest primitives.
 
 ## Install
 
 ```bash
 pnpm add @fluxery/inngest @fluxery/core
 ```
+
+Install the required peers in your app as well:
+
+- `inngest`
+- `zod`
 
 ## Public exports
 
@@ -27,10 +34,20 @@ pnpm add @fluxery/inngest @fluxery/core
 | `automation`    | Coordinates validation, dependency tracking, event handling, and node execution for a workflow |
 | `InferContext`  | Helps infer the runtime context shape for automation integrations                              |
 
-## Integration sketch
+## How it fits into Fluxery
+
+- `@fluxery/core` provides the runtime contract and workflow validation.
+- `@fluxery/plugins/runs` often pairs with this package for run history UI.
+- `@fluxery/plugins/triggers` can supply trigger extraction and route helpers around the same workflow backend.
+- `@fluxery/ui` is not required on the server, but it is the package that typically authors the workflow being executed.
+
+## Minimal example
 
 ```ts
 import { automation, inngestPlugin } from '@fluxery/inngest';
+import { Inngest } from 'inngest';
+
+const inngest = new Inngest({ id: 'fluxery-app' });
 
 const workflowRoutePlugin = inngestPlugin(inngest, functions);
 
@@ -41,4 +58,32 @@ const runner = automation({
 });
 ```
 
-This page should eventually grow into a backend guide that documents expected callbacks, retry semantics, and how event names are derived for async node execution.
+## Real app pattern
+
+The production app creates an Inngest function that delegates execution to `automation(...)`:
+
+```ts
+import { automation } from '@fluxery/inngest';
+
+export const workflowAutomation = inngest.createFunction(
+  { id: 'trigger-workflow', retries: 2 },
+  { event: 'workflow-automation' },
+  async (context) => {
+    return automation(context, nodeSchemas, nodeFns, getWorkflowData, {
+      nodeHandlers,
+    });
+  },
+);
+```
+
+## Common pitfalls
+
+- Treating `@fluxery/inngest` as a general-purpose backend runtime. It is specifically for Inngest-backed execution.
+- Forgetting that your execution side still needs node functions, node schemas, and workflow lookup logic.
+- Assuming this package renders run history or trigger UI directly. Those surfaces live in `@fluxery/plugins`.
+
+## Related pages
+
+- [`@fluxery/core`](/packages/core)
+- [`@fluxery/plugins`](/packages/plugins)
+- [Architecture](/architecture)

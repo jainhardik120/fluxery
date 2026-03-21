@@ -1,11 +1,13 @@
 ---
 title: plugins
-description: Optional Fluxery features published as focused subpath modules.
+description: Optional Fluxery feature modules published as focused subpath exports.
 ---
 
 # `@fluxery/plugins`
 
-`@fluxery/plugins` is organized around subpath exports instead of one root entrypoint. That makes it a bundle of opt-in feature modules rather than a monolithic plugin package.
+`@fluxery/plugins` is an opt-in package set published through subpath exports only. It lets you add product features such as AI-assisted generation, backup and restore, run history, trigger routing, auto-layout, cron helpers, and code execution without forcing every integration to ship the same feature bundle.
+
+There is no root `@fluxery/plugins` entrypoint. Import only the subpaths you need.
 
 ## Install
 
@@ -13,19 +15,50 @@ description: Optional Fluxery features published as focused subpath modules.
 pnpm add @fluxery/plugins @fluxery/ui @fluxery/design-system
 ```
 
+Install the base peers required by the published contract:
+
+- `react`
+- `react-dom`
+- `@xyflow/react`
+- `@tanstack/react-query`
+- `lucide-react`
+- `zod`
+
+Optional peers for the AI module:
+
+- `ai`
+- `@ai-sdk/react`
+
 ## Public subpaths
 
-| Subpath           | What it contains                                        |
-| ----------------- | ------------------------------------------------------- |
-| `/ai`             | Workflow generation helpers and AI-oriented UI          |
-| `/backup-restore` | Export and import helpers for workflow data             |
-| `/code-runner`    | Code execution handlers and editor UI                   |
-| `/cron-builder`   | Cron UI and special field helpers                       |
-| `/layout`         | Auto-layout actions                                     |
-| `/runs`           | Run history helpers, queries, and sidebar UI            |
-| `/triggers`       | Trigger extraction, synchronization, and route handlers |
+| Subpath           | What it contains                                   | Typical role             |
+| ----------------- | -------------------------------------------------- | ------------------------ |
+| `/ai`             | `aiPlugin`, generation UI, and generation schema   | UI + server integration  |
+| `/backup-restore` | export and import helpers for workflow data        | mostly client-side       |
+| `/code-runner`    | TypeScript execution helpers and code editor UI    | runtime + UI             |
+| `/cron-builder`   | cron UI and special field helpers                  | UI helper                |
+| `/layout`         | auto-layout actions such as `AutoLayoutButton`     | UI helper                |
+| `/runs`           | run history plugin, helpers, and `SidebarRunsTab`  | UI + backend integration |
+| `/triggers`       | trigger extraction, synchronization, route helpers | backend integration      |
+| `/styles.css`     | shared plugin UI stylesheet                        | styling                  |
 
-## Import pattern
+## CSS setup
+
+If you render plugin-provided UI, import the shared stylesheet once:
+
+```tsx
+import '@fluxery/plugins/styles.css';
+```
+
+In Next.js consumer apps, prefer importing it from the app entrypoint or root layout alongside the other Fluxery styles.
+
+## How it fits into Fluxery
+
+- `@fluxery/ui` provides the editor shell these modules plug into.
+- `@fluxery/core` provides the HTTP plugin framework and workflow runtime contract.
+- `@fluxery/inngest` often pairs with `/runs` and `/triggers` when the backend uses Inngest.
+
+## Minimal example
 
 ```ts
 import { AutoLayoutButton } from '@fluxery/plugins/layout';
@@ -36,8 +69,38 @@ import {
 } from '@fluxery/plugins/triggers';
 ```
 
-## Documentation direction
+## Real composition pattern
 
-- Keep one page per subpath once examples are added.
-- Be explicit about which modules are UI-only and which expect backend callbacks or external services.
-- Add peer dependency and styling notes when documenting modules that pull in optional packages such as AI SDK integrations.
+The production app composes multiple plugin modules together:
+
+```ts
+import { createAPI } from '@fluxery/core';
+import { inngestPlugin } from '@fluxery/inngest';
+import { aiPlugin } from '@fluxery/plugins/ai';
+import { runsPlugin } from '@fluxery/plugins/runs';
+
+const { handler } = createAPI({
+  endpoint: '/api/plugins',
+  plugins: [
+    runsPlugin({ inngestBaseUrl: 'https://example.inngest.com' }),
+    inngestPlugin(inngest, [workflowAutomation]),
+    aiPlugin({ nodeHandlers, nodeSchemas }),
+  ],
+  createContext: ({ req, resHeaders }) => ({ req, resHeaders }),
+});
+```
+
+This snippet shows plugin composition only. The surrounding app still needs to define `inngest`, `workflowAutomation`, `nodeHandlers`, and `nodeSchemas`.
+
+## Common pitfalls
+
+- Trying to import `@fluxery/plugins` from the package root. Use subpaths only.
+- Using a UI module such as `/runs` without wiring the backend route or external service it expects.
+- Forgetting `@fluxery/plugins/styles.css` when rendering plugin UI.
+- Assuming every plugin is client-side only. Some modules are intentionally split across UI and server callbacks.
+
+## Related pages
+
+- [`@fluxery/ui`](/packages/ui)
+- [`@fluxery/core`](/packages/core)
+- [`@fluxery/inngest`](/packages/inngest)

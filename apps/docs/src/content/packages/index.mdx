@@ -1,30 +1,46 @@
 ---
 title: Package Reference
-description: Starter reference pages for the Fluxery packages.
+description: Reference pages for the published Fluxery packages.
 asIndexPage: true
 sidebarTitle: Overview
 ---
 
-import { Cards } from 'nextra/components';
+import { Callout, Cards } from 'nextra/components';
 
 # Package Reference
 
-These pages are intentionally light but structured. They provide a stable home for install instructions, export maps, dependency notes, and worked examples for each package.
+Fluxery is published as a layered package set rather than one monolithic SDK. Start with the package that matches your job: runtime contracts in `core`, editor rendering in `ui`, prebuilt nodes in `schemas`, optional feature modules in `plugins`, backend execution in `inngest`, and shared UI primitives in `design-system`.
+
+<Callout type="info">
+  The package pages focus on the public npm surface: install commands, peer dependencies, export
+  maps, package boundaries, and minimal integration examples.
+</Callout>
 
 <Cards num={2}>
+  <Cards.Card arrow href="/packages/design-system" title="Design System">
+    Shared components, hooks, utilities, and the required global CSS entrypoint.
+  </Cards.Card>
   <Cards.Card arrow href="/packages/core" title="Core">
-    Runtime contracts, validation, schema utilities, and plugin definitions.
+    Runtime contracts, validation, schema registries, and HTTP plugin helpers.
   </Cards.Card>
   <Cards.Card arrow href="/packages/ui" title="UI">
-    Editor shell, panels, providers, and React Flow integration.
+    Editor shell, providers, sidebars, and React Flow integration.
   </Cards.Card>
   <Cards.Card arrow href="/packages/schemas" title="Schemas">
-    Default node schemas, handlers, and function groups.
+    Built-in node schema registries, handlers, and function packs.
   </Cards.Card>
   <Cards.Card arrow href="/packages/plugins" title="Plugins">
-    Optional feature modules published through subpath exports.
+    Optional feature modules published through subpath exports only.
   </Cards.Card>
   <Cards.Card arrow href="/packages/inngest" title="Inngest">
-    Route integration and workflow automation execution.
+    Inngest-backed execution and route integration for backend automation.
   </Cards.Card>
 </Cards>
+
+## Recommended reading order
+
+1. Read [`@fluxery/core`](/packages/core) to understand the runtime contract.
+2. Add [`@fluxery/design-system`](/packages/design-system) and [`@fluxery/ui`](/packages/ui) when you need a React editor.
+3. Add [`@fluxery/schemas`](/packages/schemas) to avoid defining every node yourself.
+4. Add [`@fluxery/plugins`](/packages/plugins) for optional product features.
+5. Add [`@fluxery/inngest`](/packages/inngest) only when you need backend execution with Inngest.

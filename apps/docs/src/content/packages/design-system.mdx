@@ -1,0 +1,92 @@
+---
+title: design-system
+description: Shared components, hooks, utilities, and the global CSS layer used by Fluxery UI packages.
+---
+
+# `@fluxery/design-system`
+
+`@fluxery/design-system` is the shared UI foundation for Fluxery. It publishes component subpaths, reusable hooks and utilities, and the global stylesheet that supplies the design tokens and precompiled utilities used by `@fluxery/ui` and `@fluxery/schemas`.
+
+Use this package when you are rendering Fluxery UI in a React app or when you want to reuse the same component primitives in your own surrounding interface.
+
+## Install
+
+```bash
+pnpm add @fluxery/design-system
+```
+
+Install the required peers in your app as well:
+
+- `react`
+- `react-dom`
+- `lucide-react`
+
+Optional peers used by specific components:
+
+- `next-themes`
+- `react-hook-form`
+
+## Public surface
+
+`@fluxery/design-system` does not publish a root `@fluxery/design-system` entrypoint. Import from the published subpaths instead.
+
+| Export                                           | Purpose                                                         |
+| ------------------------------------------------ | --------------------------------------------------------------- |
+| `@fluxery/design-system/components/*`            | UI primitives such as buttons, cards, badges, dialogs, and tabs |
+| `@fluxery/design-system/components/data-table/*` | Data table helpers and typed configuration utilities            |
+| `@fluxery/design-system/hooks/*`                 | Shared hooks                                                    |
+| `@fluxery/design-system/lib/*`                   | Small reusable utilities                                        |
+| `@fluxery/design-system/globals.css`             | Global stylesheet with tokens and precompiled utilities         |
+| `@fluxery/design-system/postcss.config`          | Published PostCSS config entrypoint                             |
+
+## CSS entrypoint
+
+Import the package stylesheet once from your app entrypoint or root layout.
+
+```tsx
+import '@fluxery/design-system/globals.css';
+import './globals.css';
+```
+
+Do not re-import `@fluxery/design-system/globals.css` through a Tailwind `@import` inside your own stylesheet. Fluxery publishes precompiled CSS here, and reprocessing it through the consumer Tailwind pipeline can strip package utilities that the editor depends on.
+
+## How it fits into Fluxery
+
+- `@fluxery/ui` depends on this package for component styling and shared primitives.
+- `@fluxery/schemas` depends on the same CSS and component layer when rendering node UI.
+- Consumer apps can also import components directly for surrounding product UI, as shown in the demo app.
+
+## Minimal example
+
+```tsx
+import '@fluxery/design-system/globals.css';
+import { Badge } from '@fluxery/design-system/components/badge';
+import { Button } from '@fluxery/design-system/components/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@fluxery/design-system/components/card';
+
+export function PackageCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <Badge>Fluxery</Badge>
+        <CardTitle>Design system primitives</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Button>Open editor</Button>
+      </CardContent>
+    </Card>
+  );
+}
+```
+
+## Common pitfalls
+
+- Importing `@fluxery/design-system/globals.css` through a Tailwind stylesheet instead of directly from the app entrypoint.
+- Assuming the package has a root export. It is subpath-only.
+- Forgetting `lucide-react` when using components that render icons.
+
+## Related pages
+
+- [`@fluxery/ui`](/packages/ui)
+- [`@fluxery/schemas`](/packages/schemas)
+- [Architecture](/architecture)
