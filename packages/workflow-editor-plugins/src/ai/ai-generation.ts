@@ -1,4 +1,6 @@
 /* eslint-disable sonarjs/no-small-switch */
+import { devToolsMiddleware } from '@ai-sdk/devtools';
+import { type LanguageModelV3 } from '@ai-sdk/provider';
 import {
   createNodeRuntime,
   defineHTTPPlugin,
@@ -6,7 +8,7 @@ import {
   type NodeHandlerRegistry,
   type NodeSchemas,
 } from '@fluxery/core';
-import { Output, streamText } from 'ai';
+import { gateway, Output, streamText, wrapLanguageModel } from 'ai';
 
 import { GenerateWorkflowSchema } from './schema';
 
@@ -133,12 +135,11 @@ If existing nodes are provided, you can connect to them by using their string id
 `;
 
 export const aiPlugin = <Context>({
-  fastModel = 'xai/grok-4.1-fast-reasoning',
+  fastModel = gateway('xai/grok-4.1-fast-reasoning'),
   nodeSchemas,
   nodeHandlers,
 }: {
-  fastModel?: string;
-  intelligentModel?: string;
+  fastModel?: LanguageModelV3;
   nodeSchemas: NodeSchemas;
   nodeHandlers?: NodeHandlerRegistry<Context>;
 }) =>
@@ -166,7 +167,11 @@ type GenerateWorkflowBody = {
   existingNodes?: ExistingNode[];
 };
 
-const generateWorkflow = async (request: Request, fastModel: string, nodesContext: string) => {
+const generateWorkflow = async (
+  request: Request,
+  fastModel: LanguageModelV3,
+  nodesContext: string,
+) => {
   const body = (await request.json()) as GenerateWorkflowBody;
   const { description, existingNodes } = body;
 
@@ -179,9 +184,9 @@ const generateWorkflow = async (request: Request, fastModel: string, nodesContex
   }
 
   const userPrompt = `## User Request\n\n${description}${existingNodesContext}\n\n## Available Node Types\n\n${nodesContext}`;
-
+  const wrappedModel = wrapLanguageModel({ model: fastModel, middleware: devToolsMiddleware() });
   const generation = streamText({
-    model: fastModel,
+    model: process.env.NODE_ENV === 'development' ? wrappedModel : fastModel,
     output: Output.object({ schema: GenerateWorkflowSchema }),
     system: SYSTEM_PROMPT,
     prompt: userPrompt,

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { experimental_useObject as useObject } from '@ai-sdk/react';
 import { createNodeRuntime, type Node } from '@fluxery/core';
@@ -12,7 +12,7 @@ import {
   PopoverTrigger,
 } from '@fluxery/design-system/components/popover';
 import { useFlow } from '@fluxery/ui/internal/flow-context';
-import { Sparkles } from 'lucide-react';
+import { Loader, Sparkles } from 'lucide-react';
 import { z } from 'zod';
 
 import { GenerateWorkflowSchema, type GenerateWorkflow } from './schema';
@@ -26,7 +26,7 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
     nodeSchemas,
     nodeHandlers,
   } = useFlow();
-  const { submit, object } = useObject({
+  const { submit, object, isLoading } = useObject({
     api: `${apiRoute}/generate-workflow`,
     schema: GenerateWorkflowSchema,
   });
@@ -38,7 +38,7 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
     lastEdgeRef.current = null;
     addedNodeIds.current = null;
   };
-
+  const [description, setDescription] = useState('');
   useEffect(() => {
     const newNodesInObject = (() => {
       if (object?.nodes === undefined) {
@@ -184,15 +184,26 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              const values = new FormData(e.currentTarget);
-              const description = values.get('description');
               resetRefs();
               submit({ description });
             }}
           >
-            <Input name="description" placeholder="Describe the workflow you want to create..." />
-            <Button className="mt-2 w-full" variant="outline">
-              Generate
+            <Input
+              name="description"
+              placeholder="Describe the workflow you want to create..."
+              value={description}
+              onChange={(e) => {
+                setDescription(e.target.value);
+              }}
+            />
+            <Button
+              className="mt-2 flex w-full items-center justify-center gap-2"
+              disabled={isLoading}
+              type="submit"
+              variant="outline"
+            >
+              {isLoading ? <Loader className="size-3.5 animate-spin" /> : null}
+              {isLoading ? 'Generating...' : 'Generate'}
             </Button>
           </form>
         </div>
