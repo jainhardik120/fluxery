@@ -1,4 +1,5 @@
 import {
+  type TRPCClient,
   WorkflowNodeHandler,
   type JsonSerializable,
   type Node,
@@ -7,6 +8,7 @@ import {
   type NodeUpdatedCallbackArgs,
   type WorkflowData,
 } from '@fluxery/core';
+import { type QueryClient } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
@@ -46,24 +48,21 @@ class TestNodeHandler extends WorkflowNodeHandler<object> {
     return z.object({});
   }
 
-  override onNodeAdded<
-    ExtraContext extends JsonSerializable = JsonSerializable,
-    PluginContext = unknown,
-  >(args: NodeAddedCallbackArgs<ExtraContext, PluginContext>) {
+  override onNodeAdded<ExtraContext extends JsonSerializable = JsonSerializable>(
+    args: NodeAddedCallbackArgs<ExtraContext>,
+  ) {
     this.added(args);
   }
 
-  override onNodeRemoved<
-    ExtraContext extends JsonSerializable = JsonSerializable,
-    PluginContext = unknown,
-  >(args: NodeRemovedCallbackArgs<ExtraContext, PluginContext>) {
+  override onNodeRemoved<ExtraContext extends JsonSerializable = JsonSerializable>(
+    args: NodeRemovedCallbackArgs<ExtraContext>,
+  ) {
     this.removed(args);
   }
 
-  override onNodeUpdated<
-    ExtraContext extends JsonSerializable = JsonSerializable,
-    PluginContext = unknown,
-  >(args: NodeUpdatedCallbackArgs<ExtraContext, PluginContext>) {
+  override onNodeUpdated<ExtraContext extends JsonSerializable = JsonSerializable>(
+    args: NodeUpdatedCallbackArgs<ExtraContext>,
+  ) {
     this.updated(args);
   }
 }
@@ -154,6 +153,8 @@ describe('dispatchNodeMutationCallbacks', () => {
       },
       extras,
       pluginContext,
+      queryClient: {} as QueryClient,
+      trpc: {} as TRPCClient,
     });
 
     expect(removedHandler.removed).toHaveBeenCalledOnce();

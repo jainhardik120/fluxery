@@ -23,7 +23,7 @@ import { nodeHandlers } from '@/workflow/nodes/node-handlers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 
 const SET_COOKIE_HEADER = 'set-cookie';
-
+const TRIGGER_HTTP_TOKEN = 'trigger-http-token';
 const assertAuthenticated = async (
   headers: Headers,
   setHeader: (key: string, value: string) => Promise<void>,
@@ -110,7 +110,7 @@ const { handler: rawHandler } = createAPI({
             and(
               eq(flowExtraData.flowId, extras.workflowId),
               eq(flowExtraData.nodeId, nodeId),
-              eq(sql`${flowExtraData.data}->>'type'`, 'trigger-http-token'),
+              eq(sql`${flowExtraData.data}->>'type'`, TRIGGER_HTTP_TOKEN),
             ),
           );
         return tokens.map((token) => {
@@ -131,7 +131,7 @@ const { handler: rawHandler } = createAPI({
           flowId: extras.workflowId,
           nodeId,
           data: {
-            type: 'trigger-http-token',
+            type: TRIGGER_HTTP_TOKEN,
             token,
             createdAt: new Date(),
             lastUsedAt: null,
@@ -142,6 +142,54 @@ const { handler: rawHandler } = createAPI({
       deleteToken: async ({ id }) => {
         await db.delete(flowExtraData).where(eq(flowExtraData.id, id));
       },
+      deleteAllTokens: async ({ nodeId, extras }) => {
+        const rows = await db
+          .delete(flowExtraData)
+          .where(
+            and(
+              eq(flowExtraData.flowId, extras.workflowId),
+              eq(flowExtraData.nodeId, nodeId),
+              eq(sql`${flowExtraData.data}->>'type'`, TRIGGER_HTTP_TOKEN),
+            ),
+          )
+          .returning({ id: flowExtraData.id });
+        return rows.length;
+      },
+      preCheck: async ({ token }) => {
+        const foundTokens = await db
+          .select({
+            data: flowExtraData.data,
+            id: flowExtraData.id,
+            flowId: flowExtraData.flowId,
+            nodeId: flowExtraData.nodeId,
+          })
+          .from(flowExtraData)
+          .where(
+            and(
+              eq(sql`${flowExtraData.data}->>'type'`, TRIGGER_HTTP_TOKEN),
+              eq(sql`${flowExtraData.data}->>'token'`, token),
+            ),
+          );
+        const foundToken = foundTokens[0];
+        if (foundTokens.length === 0 || foundToken === undefined) {
+          throw new Error('Invalid token');
+        }
+        const updatedData = {
+          ...foundToken.data,
+          lastUsedAt: new Date(),
+        };
+        await db
+          .update(flowExtraData)
+          .set({
+            data: updatedData,
+          })
+          .where(eq(flowExtraData.id, foundToken.id));
+        return {
+          workflowId: foundToken.flowId,
+          nodeId: foundToken.nodeId,
+        };
+      },
+      triggerCallback: triggerWorkflow,
     }),
   ],
   createContext: ({ req, resHeaders }) => ({

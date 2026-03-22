@@ -1,12 +1,12 @@
-import {
-  type JsonSerializable,
-  type Node,
-  type NodeHandlerRegistry,
-  type WorkflowData,
-} from '@fluxery/core';
 import equal from 'fast-deep-equal';
 
-import type { WorkflowEditorPluginContext } from './flow-context';
+import type {
+  JsonSerializable,
+  Node,
+  NodeHandlerRegistry,
+  WorkflowData,
+  NodeMutationCallbackContext,
+} from '@fluxery/core';
 
 type NodeMutation =
   | {
@@ -66,33 +66,19 @@ export const dispatchNodeMutationCallbacks = async <
   Context,
   ExtraContext extends JsonSerializable = JsonSerializable,
 >({
-  currentWorkflowData,
-  previousWorkflowData,
   nodeHandlers,
-  extras,
-  pluginContext,
+  ...rest
 }: {
-  currentWorkflowData: WorkflowData;
-  previousWorkflowData: WorkflowData;
   nodeHandlers?: NodeHandlerRegistry<Context>;
-  extras: ExtraContext;
-  pluginContext: WorkflowEditorPluginContext;
-}): Promise<void> => {
+} & NodeMutationCallbackContext<ExtraContext>): Promise<void> => {
   if (nodeHandlers === undefined) {
     return;
   }
 
-  const mutations = getNodeMutations(previousWorkflowData, currentWorkflowData);
+  const mutations = getNodeMutations(rest.previousWorkflowData, rest.currentWorkflowData);
   if (mutations.length === 0) {
     return;
   }
-
-  const callbackContext = {
-    currentWorkflowData,
-    previousWorkflowData,
-    extras,
-    pluginContext,
-  };
 
   for (const mutation of mutations) {
     if (mutation.node.type === undefined) {
@@ -106,7 +92,7 @@ export const dispatchNodeMutationCallbacks = async <
 
     if (mutation.type === 'added') {
       await handler.onNodeAdded({
-        ...callbackContext,
+        ...rest,
         node: mutation.node,
       });
       continue;
@@ -114,14 +100,14 @@ export const dispatchNodeMutationCallbacks = async <
 
     if (mutation.type === 'removed') {
       await handler.onNodeRemoved({
-        ...callbackContext,
+        ...rest,
         node: mutation.node,
       });
       continue;
     }
 
     await handler.onNodeUpdated({
-      ...callbackContext,
+      ...rest,
       node: mutation.node,
       previousNode: mutation.previousNode,
     });

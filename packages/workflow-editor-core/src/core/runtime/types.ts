@@ -6,8 +6,12 @@ import type {
   NodeConfigurationField,
   NodeSchemas,
   WorkflowData,
+  WorkflowEditorPluginContext,
   WorkflowLogger,
 } from '../../types';
+import type { QueryClient } from '@tanstack/react-query';
+import type { AnyRouter } from '@trpc/server';
+import type { TRPCOptionsProxy } from '@trpc/tanstack-react-query';
 import type { z } from 'zod';
 
 export type JSONSchemaLike = z.core.JSONSchema._JSONSchema;
@@ -77,37 +81,38 @@ export type NodeExecutionArgs<Context> = {
   events: Record<string, string>;
 };
 
-export type NodeMutationCallbackContext<
-  ExtraContext extends JsonSerializable = JsonSerializable,
-  PluginContext = unknown,
-> = {
-  currentWorkflowData: WorkflowData;
-  previousWorkflowData: WorkflowData;
-  extras: ExtraContext;
-  pluginContext: PluginContext;
-};
+export type TRPCClient = TRPCOptionsProxy<
+  AnyRouter,
+  {
+    keyPrefix: false;
+  }
+>;
 
-export type NodeAddedCallbackArgs<
-  ExtraContext extends JsonSerializable = JsonSerializable,
-  PluginContext = unknown,
-> = NodeMutationCallbackContext<ExtraContext, PluginContext> & {
-  node: Node;
-};
+export type NodeMutationCallbackContext<ExtraContext extends JsonSerializable = JsonSerializable> =
+  {
+    currentWorkflowData: WorkflowData;
+    previousWorkflowData: WorkflowData;
+    extras: ExtraContext;
+    pluginContext: WorkflowEditorPluginContext;
+    queryClient: QueryClient;
+    trpc: TRPCClient;
+  };
 
-export type NodeRemovedCallbackArgs<
-  ExtraContext extends JsonSerializable = JsonSerializable,
-  PluginContext = unknown,
-> = NodeMutationCallbackContext<ExtraContext, PluginContext> & {
-  node: Node;
-};
+export type NodeAddedCallbackArgs<ExtraContext extends JsonSerializable = JsonSerializable> =
+  NodeMutationCallbackContext<ExtraContext> & {
+    node: Node;
+  };
 
-export type NodeUpdatedCallbackArgs<
-  ExtraContext extends JsonSerializable = JsonSerializable,
-  PluginContext = unknown,
-> = NodeMutationCallbackContext<ExtraContext, PluginContext> & {
-  node: Node;
-  previousNode: Node;
-};
+export type NodeRemovedCallbackArgs<ExtraContext extends JsonSerializable = JsonSerializable> =
+  NodeMutationCallbackContext<ExtraContext> & {
+    node: Node;
+  };
+
+export type NodeUpdatedCallbackArgs<ExtraContext extends JsonSerializable = JsonSerializable> =
+  NodeMutationCallbackContext<ExtraContext> & {
+    node: Node;
+    previousNode: Node;
+  };
 
 export type NodeHandlerRegistry<Context> = Partial<Record<string, WorkflowNodeHandler<Context>>>;
 

@@ -1,7 +1,7 @@
-import { defineTRPCPlugin, type Hooks } from '@fluxery/core';
+import { defineHTTPPlugin, defineTRPCPlugin, type Hooks } from '@fluxery/core';
 import { z } from 'zod';
 
-import { type SerializableObjectRecord } from '../types';
+import type { WorkflowTriggerNodeContext, SerializableObjectRecord } from '../types';
 
 const TOKEN_LENGTH_TO_DISPLAY = 4;
 
@@ -12,14 +12,19 @@ type TokenInfo = {
   token: string;
 };
 
-export const httpTriggerPlugin = <
-  ExtraContext extends SerializableObjectRecord = SerializableObjectRecord,
->(
-  callbacks: {
-    listTokens: (input: { extras: ExtraContext; nodeId: string }) => Promise<TokenInfo[]>;
-    createToken: (input: { extras: ExtraContext; nodeId: string }) => Promise<{ token: string }>;
-    deleteToken: (input: { id: string }) => Promise<void>;
-  },
+type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
+  listTokens: (input: { extras: ExtraContext; nodeId: string }) => Promise<TokenInfo[]>;
+  createToken: (input: { extras: ExtraContext; nodeId: string }) => Promise<{ token: string }>;
+  deleteAllTokens: (input: { extras: ExtraContext; nodeId: string }) => Promise<number>;
+  deleteToken: (input: { id: string }) => Promise<void>;
+  preCheck: (
+    input: z.infer<typeof httpTriggerInputSchema>,
+  ) => Promise<ExtraContext & { nodeId: string }> | (ExtraContext & { nodeId: string });
+  triggerCallback: (workflowContext: WorkflowTriggerNodeContext & ExtraContext) => Promise<string>;
+};
+
+const httpTriggerTRPCPlugin = <ExtraContext extends SerializableObjectRecord>(
+  callbacks: PluginCallbacks<ExtraContext>,
   hooks?: Hooks,
 ) =>
   defineTRPCPlugin({
@@ -51,7 +56,6 @@ export const httpTriggerPlugin = <
           )
           .mutation(({ input }) => {
             const extras = input.extras as ExtraContext;
-            // Here we will return the complete token, as it has to be displayed to the user once created, and the complete token will not be retrievable again after this for security reasons.
             return callbacks.createToken({ ...input, extras });
           }),
         deleteToken: procedure
@@ -63,8 +67,63 @@ export const httpTriggerPlugin = <
           .mutation(({ input }) => {
             return callbacks.deleteToken(input);
           }),
+        deleteAllTokens: procedure
+          .input(
+            z.object({
+              nodeId: z.string().brand('nodeId'),
+              extras: z.record(z.string(), z.unknown()).optional(),
+            }),
+          )
+          .mutation(async ({ input }) => {
+            const extras = input.extras as ExtraContext;
+            return callbacks.deleteAllTokens({ ...input, extras });
+          }),
       });
     },
   });
 
-export type HttpTriggerPlugin = ReturnType<typeof httpTriggerPlugin>;
+const httpTriggerInputSchema = z.object({
+  data: z.record(z.string(), z.unknown()).nullable().optional(),
+  token: z.string(),
+});
+
+const httpTriggerHTTPPlugin = <ExtraContext extends SerializableObjectRecord>(
+  callbacks: PluginCallbacks<ExtraContext>,
+) =>
+  defineHTTPPlugin({
+    endpoint: '/trigger/http',
+    handler: async (req) => {
+      if (req.method !== 'POST') {
+        return new Response('Method Not Allowed', { status: 405 });
+      }
+      const input = httpTriggerInputSchema.safeParse(await req.json());
+      if (!input.success) {
+        return new Response(`Invalid input: ${input.error.message}`, { status: 400 });
+      }
+      const { data } = input.data;
+      const extraContext = await callbacks.preCheck(input.data);
+      const workflowContext: WorkflowTriggerNodeContext = {
+        trigger: {
+          type: 'http',
+          id: `http:${extraContext.nodeId}`,
+          data: data as SerializableObjectRecord | null,
+        },
+      };
+      const eventId = await callbacks.triggerCallback({
+        ...extraContext,
+        ...workflowContext,
+      });
+      return Response.json({
+        eventId,
+      });
+    },
+  });
+
+export const httpTriggerPlugin = <
+  ExtraContext extends SerializableObjectRecord = SerializableObjectRecord,
+>(
+  callbacks: PluginCallbacks<ExtraContext>,
+  hooks?: Hooks,
+) => [httpTriggerTRPCPlugin(callbacks, hooks), httpTriggerHTTPPlugin(callbacks)];
+
+export type HttpTriggerPlugin = ReturnType<typeof httpTriggerTRPCPlugin>;

@@ -52,16 +52,16 @@ export abstract class WorkflowNodeHandler<Context> {
     throw new Error('Node execution is not implemented for this node type');
   }
 
-  onNodeAdded<ExtraContext extends JsonSerializable = JsonSerializable, PluginContext = unknown>(
-    _args: NodeAddedCallbackArgs<ExtraContext, PluginContext>,
+  onNodeAdded<ExtraContext extends JsonSerializable = JsonSerializable>(
+    _args: NodeAddedCallbackArgs<ExtraContext>,
   ): MaybePromise<void> {}
 
-  onNodeRemoved<ExtraContext extends JsonSerializable = JsonSerializable, PluginContext = unknown>(
-    _args: NodeRemovedCallbackArgs<ExtraContext, PluginContext>,
+  onNodeRemoved<ExtraContext extends JsonSerializable = JsonSerializable>(
+    _args: NodeRemovedCallbackArgs<ExtraContext>,
   ): MaybePromise<void> {}
 
-  onNodeUpdated<ExtraContext extends JsonSerializable = JsonSerializable, PluginContext = unknown>(
-    _args: NodeUpdatedCallbackArgs<ExtraContext, PluginContext>,
+  onNodeUpdated<ExtraContext extends JsonSerializable = JsonSerializable>(
+    _args: NodeUpdatedCallbackArgs<ExtraContext>,
   ): MaybePromise<void> {}
 }
 

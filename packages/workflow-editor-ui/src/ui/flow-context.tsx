@@ -28,6 +28,8 @@ import {
   type InferTRPCPluginRouter,
   type TRPCPlugin,
   type JsonSerializable,
+  type WorkflowEditorPluginContext,
+  type TRPCClient,
 } from '@fluxery/core';
 import {
   defaultShouldDehydrateQuery,
@@ -93,11 +95,6 @@ type ContextProps<Context, ExtraContext extends JsonSerializable = JsonSerializa
   specialFields?: WorkflowEditorSpecialFields;
   pluginContext: WorkflowEditorPluginContext;
   extras: ExtraContext;
-};
-
-export type WorkflowEditorPluginContext = {
-  endpoint: string;
-  baseUrl: string;
 };
 
 export type WorkflowEditorSpecialFieldContext = {
@@ -186,7 +183,6 @@ const FlowContextProviderChild = <Context extends object>({
   initialData,
   onDataChange,
   layoutEngine = defaultLayoutEngine,
-  queryClient,
   ...rest
 }: FlowContextProviderProps<Context> & { queryClient: QueryClient }) => {
   const [type, setType] = useState<string | null>(null);
@@ -244,7 +240,6 @@ const FlowContextProviderChild = <Context extends object>({
     }
     const currentData = serializeWorkflowData(nodes, edges);
     if (skipNextOnDataChangeRef.current) {
-      // Initial hydration and local insertions should not trigger external save callbacks.
       skipNextOnDataChangeRef.current = false;
       previousDataRef.current = currentData;
       return;
@@ -255,6 +250,8 @@ const FlowContextProviderChild = <Context extends object>({
     previousDataRef.current = currentData;
     onDataChange?.(currentData);
   }, [nodes, edges, dataLoaded, onDataChange]);
+
+  const trpc = useTRPC();
 
   useEffect(() => {
     if (!dataLoaded) {
@@ -279,12 +276,23 @@ const FlowContextProviderChild = <Context extends object>({
           nodeHandlers: rest.nodeHandlers,
           extras: rest.extras,
           pluginContext: rest.pluginContext,
+          queryClient: rest.queryClient,
+          trpc: trpc,
         }),
       )
       .catch((error: unknown) => {
         reportNodeMutationCallbackError(error);
       });
-  }, [dataLoaded, edges, nodes, rest.extras, rest.nodeHandlers, rest.pluginContext]);
+  }, [
+    dataLoaded,
+    edges,
+    nodes,
+    rest.extras,
+    rest.nodeHandlers,
+    rest.pluginContext,
+    trpc,
+    rest.queryClient,
+  ]);
 
   const nodeRuntime = useMemo(
     () =>
@@ -404,12 +412,6 @@ const FlowContextProviderChild = <Context extends object>({
     };
   }
 
-  const [trpcClient] = useState(() =>
-    createTRPCClient({
-      links: links(rest.pluginContext.baseUrl, rest.pluginContext.endpoint),
-    }),
-  );
-
   return (
     <FlowEditorContext.Provider
       value={{
@@ -432,9 +434,7 @@ const FlowContextProviderChild = <Context extends object>({
         flow,
       }}
     >
-      <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
-        {children}
-      </TRPCProvider>
+      {children}
     </FlowEditorContext.Provider>
   );
 };
@@ -474,30 +474,40 @@ export const FlowContextProvider = <Context extends object>(
   },
 ) => {
   const queryClient = props.queryClient ?? getQueryClient();
+  const [trpcClient] = useState(() =>
+    createTRPCClient({
+      links: links(props.pluginContext.baseUrl, props.pluginContext.endpoint),
+    }),
+  );
   return (
     <ReactFlowProvider>
       <QueryClientProvider client={queryClient}>
-        <FlowContextProviderChild {...props} queryClient={queryClient} />
+        <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
+          <FlowContextProviderChild {...props} queryClient={queryClient} />
+        </TRPCProvider>
       </QueryClientProvider>
     </ReactFlowProvider>
   );
 };
 
 export const useFlow = <Context,>() => {
-  const context = useOptionalFlow<Context>();
+  const context = useContext(FlowEditorContext) as FlowEditorContextType<Context> | null;
   if (context === null) {
     throw new Error('useFlow must be used within a FlowContextProvider');
   }
   return context;
 };
 
-export const useOptionalFlow = <Context,>() => {
-  return useContext(FlowEditorContext) as FlowEditorContextType<Context> | null;
+export const getTRPCPluginAPIs = <Plugin extends TRPCPlugin>(
+  trpc: TRPCClient,
+  name: InferTRPCPluginName<Plugin>,
+) => {
+  return trpc[name] as TRPCOptionsProxy<InferTRPCPluginRouter<Plugin>, DefaultFeatureFlags>;
 };
 
 export const useTRPCPluginAPIs = <Plugin extends TRPCPlugin>(name: InferTRPCPluginName<Plugin>) => {
   const trpc = useTRPC();
-  const client = trpc[name] as TRPCOptionsProxy<InferTRPCPluginRouter<Plugin>, DefaultFeatureFlags>;
+  const client = getTRPCPluginAPIs(trpc, name);
   return { client };
 };
 

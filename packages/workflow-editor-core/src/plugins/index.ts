@@ -179,16 +179,16 @@ export type PluginDefinition = TRPCPlugin | HTTPPlugin;
 
 export const createAPI = (opts: {
   endpoint: string;
-  plugins?: PluginDefinition[];
+  plugins?: (PluginDefinition[] | PluginDefinition)[];
   createContext: (opts: { req: Request; resHeaders: Headers }) => Context | Promise<Context>;
   hooks?: TRPCCallHooks<Context>;
 }): { handler: APIHandler } => {
   const httpPlugins =
-    (opts.plugins?.filter((plugin) => plugin.__brand === 'HTTPPlugin') as
+    (opts.plugins?.flat().filter((plugin) => plugin.__brand === 'HTTPPlugin') as
       | HTTPPlugin[]
       | undefined) ?? [];
   const trpcPlugins =
-    (opts.plugins?.filter((plugin) => plugin.__brand === 'TRPCPlugin') as
+    (opts.plugins?.flat().filter((plugin) => plugin.__brand === 'TRPCPlugin') as
       | TRPCPlugin[]
       | undefined) ?? [];
   const httpPluginRoutes: HTTPPluginRoute[] = [];

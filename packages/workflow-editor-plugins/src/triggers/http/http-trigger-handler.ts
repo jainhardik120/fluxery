@@ -6,12 +6,15 @@ import {
   type NodeConfigurationField,
   type NodeSchemaLike,
   type NodeSchemaResolutionContext,
+  type NodeRemovedCallbackArgs,
 } from '@fluxery/core';
+import { getTRPCPluginAPIs } from '@fluxery/ui';
 import { NonRetriableError } from 'inngest';
 
 import { HttpTriggerNode } from './http-trigger-node';
 
 import type { WorkflowTriggerNodeContext } from '../types';
+import type { HttpTriggerPlugin } from './http-trigger-plugin';
 import type { z } from 'zod';
 
 const TRIGGER_CATEGORY = 'trigger';
@@ -56,5 +59,16 @@ export class HttpTriggerNodeHandler<
 
   override getCategory() {
     return TRIGGER_CATEGORY;
+  }
+
+  override async onNodeRemoved(args: NodeRemovedCallbackArgs) {
+    const client = getTRPCPluginAPIs<HttpTriggerPlugin>(args.trpc, 'http-trigger');
+    await args.queryClient
+      .getMutationCache()
+      .build(args.queryClient, client.deleteAllTokens.mutationOptions())
+      .execute({
+        nodeId: args.node.id,
+        extras: args.extras,
+      });
   }
 }

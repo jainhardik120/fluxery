@@ -164,3 +164,8 @@ export type TriggerId = Brand<string, 'triggerId'>;
 
 export const TriggerHandle = 'trigger';
 export const ConditionalEdgeType = 'conditionalEdge';
+
+export type WorkflowEditorPluginContext = {
+  endpoint: string;
+  baseUrl: string;
+};
