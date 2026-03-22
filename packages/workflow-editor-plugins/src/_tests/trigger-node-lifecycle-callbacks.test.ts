@@ -1,3 +1,4 @@
+import { getTRPCPluginAPIs } from '@fluxery/ui';
 import { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
@@ -9,7 +10,6 @@ import type {
   WorkflowEditorPluginContext,
   WorkflowId,
 } from '@fluxery/core';
-import { getTRPCPluginAPIs } from '@fluxery/ui';
 
 import { CronTriggerNodeHandler } from '../triggers/cron/cron-trigger-handler';
 import { EventTriggerNodeHandler } from '../triggers/event/event-trigger-handler';
@@ -28,6 +28,12 @@ const PLUGIN_CONTEXT: WorkflowEditorPluginContext = {
   endpoint: '/api/plugins',
 };
 
+const WORKFLOW_ID = 'workflow-1' as WorkflowId;
+const CRON_NODE_ID = 'cron-node';
+const CRON_NODE_TYPE = 'trigger-cron';
+const EVENT_NODE_ID = 'event-node';
+const EVENT_NODE_TYPE = 'trigger-event';
+
 const createNode = (id: string, type: string, configuration?: Record<string, unknown>): Node => ({
   id,
   type,
@@ -35,9 +41,7 @@ const createNode = (id: string, type: string, configuration?: Record<string, unk
   data: configuration === undefined ? {} : { configuration },
 });
 
-const createMutationHandler = <TInput>(
-  mutationFn: (input: TInput) => Promise<unknown> | unknown,
-) => ({
+const createMutationHandler = <TInput>(mutationFn: (input: TInput) => Promise<unknown>) => ({
   mutationOptions: () => ({
     mutationFn,
   }),
@@ -47,7 +51,7 @@ const createCallbackContext = () => ({
   currentWorkflowData: WORKFLOW_DATA,
   previousWorkflowData: WORKFLOW_DATA,
   extras: {
-    workflowId: 'workflow-1' as WorkflowId,
+    workflowId: WORKFLOW_ID,
   },
   pluginContext: PLUGIN_CONTEXT,
   queryClient: new QueryClient(),
@@ -71,7 +75,7 @@ describe('trigger node lifecycle callbacks', () => {
 
     await handler.onNodeAdded({
       ...createCallbackContext(),
-      node: createNode('cron-node', 'trigger-cron', {
+      node: createNode(CRON_NODE_ID, CRON_NODE_TYPE, {
         cronExpression: '0 * * * *',
       }),
     });
@@ -80,10 +84,10 @@ describe('trigger node lifecycle callbacks', () => {
     expect(saveTrigger).toHaveBeenNthCalledWith(
       1,
       {
-        nodeId: 'cron-node',
+        nodeId: CRON_NODE_ID,
         cronExpression: '0 * * * *',
         extras: {
-          workflowId: 'workflow-1',
+          workflowId: WORKFLOW_ID,
         },
       },
       expect.anything(),
@@ -103,10 +107,10 @@ describe('trigger node lifecycle callbacks', () => {
 
     await handler.onNodeUpdated({
       ...createCallbackContext(),
-      node: createNode('cron-node', 'trigger-cron', {
+      node: createNode(CRON_NODE_ID, CRON_NODE_TYPE, {
         cronExpression: '   ',
       }),
-      previousNode: createNode('cron-node', 'trigger-cron', {
+      previousNode: createNode(CRON_NODE_ID, CRON_NODE_TYPE, {
         cronExpression: '0 * * * *',
       }),
     });
@@ -115,9 +119,9 @@ describe('trigger node lifecycle callbacks', () => {
     expect(deleteTrigger).toHaveBeenNthCalledWith(
       1,
       {
-        nodeId: 'cron-node',
+        nodeId: CRON_NODE_ID,
         extras: {
-          workflowId: 'workflow-1',
+          workflowId: WORKFLOW_ID,
         },
       },
       expect.anything(),
@@ -144,10 +148,10 @@ describe('trigger node lifecycle callbacks', () => {
 
     await handler.onNodeUpdated({
       ...createCallbackContext(),
-      node: createNode('event-node', 'trigger-event', {
+      node: createNode(EVENT_NODE_ID, EVENT_NODE_TYPE, {
         eventName: 'user.updated',
       }),
-      previousNode: createNode('event-node', 'trigger-event', {
+      previousNode: createNode(EVENT_NODE_ID, EVENT_NODE_TYPE, {
         eventName: 'user.created',
       }),
     });
@@ -156,10 +160,10 @@ describe('trigger node lifecycle callbacks', () => {
     expect(saveTrigger).toHaveBeenNthCalledWith(
       1,
       {
-        nodeId: 'event-node',
+        nodeId: EVENT_NODE_ID,
         eventName: 'user.updated',
         extras: {
-          workflowId: 'workflow-1',
+          workflowId: WORKFLOW_ID,
         },
       },
       expect.anything(),
@@ -183,7 +187,7 @@ describe('trigger node lifecycle callbacks', () => {
 
     await handler.onNodeRemoved({
       ...createCallbackContext(),
-      node: createNode('event-node', 'trigger-event', {
+      node: createNode(EVENT_NODE_ID, EVENT_NODE_TYPE, {
         eventName: 'user.created',
       }),
     });
@@ -192,9 +196,9 @@ describe('trigger node lifecycle callbacks', () => {
     expect(deleteTrigger).toHaveBeenNthCalledWith(
       1,
       {
-        nodeId: 'event-node',
+        nodeId: EVENT_NODE_ID,
         extras: {
-          workflowId: 'workflow-1',
+          workflowId: WORKFLOW_ID,
         },
       },
       expect.anything(),

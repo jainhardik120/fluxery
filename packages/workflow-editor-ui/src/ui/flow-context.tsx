@@ -444,7 +444,7 @@ const FlowContextProviderChild = <Context extends object>({
 
 const ONE_MINUTE_IN_MS = 60_000;
 
-export const createQueryClient = (): QueryClient =>
+const createQueryClient = (): QueryClient =>
   new QueryClient({
     defaultOptions: {
       queries: {

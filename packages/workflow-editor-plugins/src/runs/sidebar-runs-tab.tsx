@@ -24,7 +24,7 @@ import {
 import type { RunsPlugin } from './runs-router';
 import type { WorkflowData, WorkflowRun } from '@fluxery/core';
 
-export type SidebarRunsTabProps = {
+type SidebarRunsTabProps = {
   workflowId: string;
   selectedRunId?: string;
   runPollingEnabled?: boolean;

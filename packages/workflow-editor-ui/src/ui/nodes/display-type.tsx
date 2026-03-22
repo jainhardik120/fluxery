@@ -5,7 +5,7 @@ import { type z } from 'zod';
 
 type JSONSchema = z.core.JSONSchema.JSONSchema;
 
-export const DisplayType = ({ schema }: { schema: JSONSchema }) => {
+const DisplayType = ({ schema }: { schema: JSONSchema }) => {
   const typeStr = useMemo(() => jsonSchemaToTypeString(schema), [schema]);
   if (typeStr.split('\n').length > 1) {
     return (

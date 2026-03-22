@@ -1,5 +1,3 @@
-export const MERGE_NODE_TYPE = 'merge-any';
-
 export const MERGE_INPUTS_KEY = 'mergeInputs';
 export const MERGE_OUTPUT_SCHEMA_KEY = 'mergeOutputSchema';
 export const MERGE_HANDLE_SEPARATOR = '__';

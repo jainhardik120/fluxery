@@ -86,7 +86,7 @@ export type TRPCPlugin<Name extends string = string, Router extends BuiltRouter 
   __brand: 'TRPCPlugin';
 };
 
-export type HTTPPlugin<Endpoint extends string = string> = {
+type HTTPPlugin<Endpoint extends string = string> = {
   handler: HttpHandler | Partial<Record<HttpMethod, HttpHandler>>;
   endpoint: Endpoint;
   __brand: 'HTTPPlugin';
@@ -115,7 +115,7 @@ export const defineTRPCPlugin = <const Name extends string, Router extends Built
   };
 };
 
-export type HttpHandler = (req: Request, context: HTTPPluginRequestContext) => Promise<Response>;
+type HttpHandler = (req: Request, context: HTTPPluginRequestContext) => Promise<Response>;
 type APIHandler = (req: Request) => Promise<Response>;
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 type HTTPPluginRoute = {
@@ -175,7 +175,7 @@ export const defineHTTPPlugin = <const Endpoint extends string>(opts: {
   };
 };
 
-export type PluginDefinition = TRPCPlugin | HTTPPlugin;
+type PluginDefinition = TRPCPlugin | HTTPPlugin;
 
 export const createAPI = (opts: {
   endpoint: string;

@@ -4,12 +4,12 @@ import type { SerializableObjectRecord, WorkflowTriggerContext } from '../types'
 import type { MaybePromise, WorkflowId } from '@fluxery/core';
 import type { z } from 'zod';
 
-export type EventTriggerTarget = {
+type EventTriggerTarget = {
   workflowId: WorkflowId;
   nodeId: string;
 };
 
-export type EventTriggerWorkflowCallback = (input: {
+type EventTriggerWorkflowCallback = (input: {
   workflowId: WorkflowId;
   trigger: WorkflowTriggerContext;
 }) => Promise<string>;
@@ -85,4 +85,4 @@ export const defineEventTriggerPlugin = <
   };
 };
 
-export type { EventTriggerDefinition, EventTriggerDefinitions };
+export type { EventTriggerDefinitions };

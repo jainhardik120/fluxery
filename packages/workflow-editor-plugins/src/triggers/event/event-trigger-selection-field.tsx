@@ -9,7 +9,7 @@ import type {
   WorkflowEditorSpecialFields,
 } from '@fluxery/ui/internal/flow-context';
 
-export const EventTriggerSelectorField = ({
+const EventTriggerSelectorField = ({
   value,
   onChange,
   context,

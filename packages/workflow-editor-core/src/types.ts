@@ -90,14 +90,6 @@ export type NodeSchema<I extends z.ZodObject = z.ZodObject, O extends z.ZodObjec
 
 export type NodeSchemas = Record<string, NodeSchema>;
 
-export type SpecialFields = Record<
-  string,
-  {
-    type: 'options';
-    options: (() => { data: Record<string, string> | undefined }) | Record<string, string>;
-  }
->;
-
 export type NodeEventEmitters<E extends Record<string, NodeEvent> | undefined> =
   E extends Record<string, NodeEvent> ? { [EventName in keyof E]: string } : Record<string, never>;
 
@@ -124,23 +116,6 @@ export type NodeFunction<
   node: Node,
 ) => z.output<S[K]['output']> | Promise<z.output<S[K]['output']>>;
 
-export type NodeDefinition<
-  _S extends NodeSchemas,
-  I extends z.ZodType,
-  O extends z.ZodType,
-  Context extends JsonSerializable,
-  E extends Record<string, NodeEvent> | undefined,
-> = {
-  input: I;
-  output: O;
-  events: E;
-  fn: (
-    input: z.output<I>,
-    context: Context,
-    events: NodeEventEmitters<E>,
-    logger: WorkflowLogger,
-  ) => z.output<O> | Promise<z.output<O>>;
-};
 export type NodeFunctions<S extends NodeSchemas, Context extends JsonSerializable> = {
   [K in keyof S]: NodeFunction<S, K, Context>;
 };
@@ -160,7 +135,6 @@ export type NodeRunDetails = {
 type Brand<T, B extends string> = T & $brand<B>;
 
 export type WorkflowId = Brand<string, 'workflowId'>;
-export type TriggerId = Brand<string, 'triggerId'>;
 
 export const TriggerHandle = 'trigger';
 export const ConditionalEdgeType = 'conditionalEdge';

@@ -1,14 +1,4 @@
 {
-  // Exclude build outputs and heavy directories from file watching, search, and explorer
-  "files.exclude": {
-    "**/node_modules": true,
-    "**/dist": true,
-    "**/.next": true,
-    "**/.turbo": true,
-    "**/build": true,
-    "**/out": true,
-    "**/coverage": true
-  },
   "search.exclude": {
     "**/node_modules": true,
     "**/dist": true,
@@ -30,8 +20,7 @@
     "**/.git/objects/**": true,
     "**/.git/subtree-cache/**": true
   },
-  // Use workspace TypeScript for consistent resolution
-  "typescript.tsdk": "node_modules/typescript/lib",
-  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
   "js/ts.implicitProjectConfig.checkJs": false
 }

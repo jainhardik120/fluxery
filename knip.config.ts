@@ -4,6 +4,9 @@ const config: KnipConfig = {
   ignoreDependencies: ['eslint-*'],
   drizzle: false,
   workspaces: {
+    'apps/docs': {
+      ignoreFiles: ['src/content/**/_meta.tsx'],
+    },
     'apps/web': {
       entry: ['src/db/schema.ts', 'src/scripts/**/*.ts'],
       project: ['src/**/*.{ts,tsx}'],
@@ -11,7 +14,6 @@ const config: KnipConfig = {
       ignoreDependencies: ['@tailwindcss/postcss'],
     },
     'packages/ui': {
-      entry: ['src/components/**/*.tsx', 'src/lib/**/*.ts', 'src/hooks/**/*.ts'],
       project: ['src/**/*.{ts,tsx}'],
       ignoreDependencies: [
         'postcss-load-config',
@@ -22,20 +24,27 @@ const config: KnipConfig = {
     },
     'packages/workflow-editor-core': {
       project: ['src/**/*.{ts,tsx}'],
+      includeEntryExports: true,
     },
     'packages/workflow-editor-inngest-backend': {
       project: ['src/**/*.{ts,tsx}'],
-      ignore: ['src/inngest-graphql/graphql.ts', 'src/inngest-graphql/queries.graphql.ts'],
+      includeEntryExports: true,
     },
     'packages/workflow-editor-plugins': {
       project: ['src/**/*.{ts,tsx}'],
-      ignoreDependencies: ['@ai-sdk/react', 'ai'],
+      includeEntryExports: true,
+      ignore: [
+        'src/runs/inngest-graphql/graphql.ts',
+        'src/runs/inngest-graphql/queries.graphql.ts',
+      ],
     },
     'packages/workflow-editor-schemas': {
       project: ['src/**/*.{ts,tsx}'],
+      includeEntryExports: true,
     },
     'packages/workflow-editor-ui': {
       project: ['src/**/*.{ts,tsx}'],
+      includeEntryExports: true,
     },
     'packages/eslint-config': {
       entry: ['*.js'],

@@ -151,7 +151,7 @@ export const getTraceResult = async (client: GraphQLClient, traceId: string) => 
   return result.runTraceSpanOutputByID;
 };
 
-export const getEventV2Payload = async (client: GraphQLClient, eventId: string) => {
+const getEventV2Payload = async (client: GraphQLClient, eventId: string) => {
   const variables = {
     eventID: eventId,
   };
