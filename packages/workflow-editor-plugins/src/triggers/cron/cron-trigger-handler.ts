@@ -1,15 +1,30 @@
 import {
   EMPTY_OBJECT_SCHEMA,
+  getNodeConfiguration,
+  type NodeAddedCallbackArgs,
   type NodeExecutionArgs,
+  type NodeRemovedCallbackArgs,
   WorkflowNodeHandler,
   type NodeConfigurationField,
   type NodeSchemaLike,
+  type NodeUpdatedCallbackArgs,
 } from '@fluxery/core';
+import { getTRPCPluginAPIs } from '@fluxery/ui';
 import { NonRetriableError } from 'inngest';
 
 import type { WorkflowTriggerNodeContext } from '../types';
+import type { CronTriggerPlugin } from './cron-trigger-api';
 
 const TRIGGER_CATEGORY = 'trigger';
+
+const getConfiguredCronExpression = (
+  node: Parameters<typeof getNodeConfiguration>[0],
+): string | undefined => {
+  const { cronExpression } = getNodeConfiguration(node);
+  return typeof cronExpression === 'string' && cronExpression.trim().length > 0
+    ? cronExpression.trim()
+    : undefined;
+};
 
 export class CronTriggerNodeHandler<
   Context extends WorkflowTriggerNodeContext,
@@ -47,5 +62,55 @@ export class CronTriggerNodeHandler<
 
   override getCategory() {
     return TRIGGER_CATEGORY;
+  }
+
+  override async onNodeAdded(args: NodeAddedCallbackArgs) {
+    const cronExpression = getConfiguredCronExpression(args.node);
+    if (cronExpression === undefined) {
+      return;
+    }
+    await this.saveTrigger(args, cronExpression);
+  }
+
+  override async onNodeRemoved(args: NodeRemovedCallbackArgs) {
+    const client = getTRPCPluginAPIs<CronTriggerPlugin>(args.trpc, 'cron-trigger');
+    await args.queryClient
+      .getMutationCache()
+      .build(args.queryClient, client.deleteTrigger.mutationOptions())
+      .execute({
+        nodeId: args.node.id,
+        extras: args.extras,
+      });
+  }
+
+  override async onNodeUpdated(args: NodeUpdatedCallbackArgs) {
+    const cronExpression = getConfiguredCronExpression(args.node);
+    const previousCronExpression = getConfiguredCronExpression(args.previousNode);
+
+    if (cronExpression === previousCronExpression) {
+      return;
+    }
+
+    if (cronExpression === undefined) {
+      await this.onNodeRemoved(args);
+      return;
+    }
+
+    await this.saveTrigger(args, cronExpression);
+  }
+
+  private async saveTrigger(
+    args: NodeAddedCallbackArgs | NodeUpdatedCallbackArgs,
+    cronExpression: string,
+  ) {
+    const client = getTRPCPluginAPIs<CronTriggerPlugin>(args.trpc, 'cron-trigger');
+    await args.queryClient
+      .getMutationCache()
+      .build(args.queryClient, client.saveTrigger.mutationOptions())
+      .execute({
+        nodeId: args.node.id,
+        cronExpression,
+        extras: args.extras,
+      });
   }
 }

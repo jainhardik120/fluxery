@@ -1,18 +1,23 @@
 import {
   EMPTY_OBJECT_SCHEMA,
   getNodeConfiguration,
+  type NodeAddedCallbackArgs,
   type NodeConfigurationField,
   type NodeExecutionArgs,
+  type NodeRemovedCallbackArgs,
   type NodeSchemaLike,
   type NodeSchemaResolutionContext,
+  type NodeUpdatedCallbackArgs,
   WorkflowNodeHandler,
 } from '@fluxery/core';
+import { getTRPCPluginAPIs } from '@fluxery/ui';
 import { NonRetriableError } from 'inngest';
 import { z } from 'zod';
 
 import { type EventOption } from './types';
 
 import type { WorkflowTriggerNodeContext } from '../types';
+import type { EventTriggerPlugin } from './event-trigger-plugin';
 
 const TRIGGER_CATEGORY = 'trigger';
 
@@ -118,5 +123,65 @@ export class EventTriggerNodeHandler<
 
   override getCategory() {
     return TRIGGER_CATEGORY;
+  }
+
+  override async onNodeAdded(args: NodeAddedCallbackArgs) {
+    const eventName = this.getPersistedEventName(args.node);
+    if (eventName === undefined) {
+      return;
+    }
+    await this.saveTrigger(args, eventName);
+  }
+
+  override async onNodeRemoved(args: NodeRemovedCallbackArgs) {
+    const client = getTRPCPluginAPIs<EventTriggerPlugin>(args.trpc, 'event-trigger');
+    await args.queryClient
+      .getMutationCache()
+      .build(args.queryClient, client.deleteTrigger.mutationOptions())
+      .execute({
+        nodeId: args.node.id,
+        extras: args.extras,
+      });
+  }
+
+  override async onNodeUpdated(args: NodeUpdatedCallbackArgs) {
+    const eventName = this.getPersistedEventName(args.node);
+    const previousEventName = this.getPersistedEventName(args.previousNode);
+
+    if (eventName === previousEventName) {
+      return;
+    }
+
+    if (eventName === undefined) {
+      await this.onNodeRemoved(args);
+      return;
+    }
+
+    await this.saveTrigger(args, eventName);
+  }
+
+  private getPersistedEventName(
+    node: Parameters<typeof getNodeConfiguration>[0],
+  ): string | undefined {
+    const eventName = getConfiguredEventName(getNodeConfiguration(node));
+    if (eventName === undefined || !this.eventsByName.has(eventName)) {
+      return undefined;
+    }
+    return eventName;
+  }
+
+  private async saveTrigger(
+    args: NodeAddedCallbackArgs | NodeUpdatedCallbackArgs,
+    eventName: string,
+  ) {
+    const client = getTRPCPluginAPIs<EventTriggerPlugin>(args.trpc, 'event-trigger');
+    await args.queryClient
+      .getMutationCache()
+      .build(args.queryClient, client.saveTrigger.mutationOptions())
+      .execute({
+        nodeId: args.node.id,
+        eventName,
+        extras: args.extras,
+      });
   }
 }

@@ -20,6 +20,7 @@ export { HttpTriggerNodeHandler } from './http/http-trigger-handler';
 export { httpTriggerPlugin } from './http/http-trigger-plugin';
 export { eventTriggerSpecialField } from './event/event-trigger-selection-field';
 export { defineEventTriggerPlugin } from './event/events-registry';
+export { eventTriggerPlugin } from './event/event-trigger-plugin';
 export { manualTriggerPlugin } from './manual/manual-trigger-api';
 export { cronTriggerPlugin } from './cron/cron-trigger-api';
 export type {
