@@ -50,7 +50,7 @@ export const getNodeMutations = (
       });
       continue;
     }
-    if (!equal(previousNode, currentNode)) {
+    if (!equal(previousNode.data, currentNode.data)) {
       mutations.push({
         type: 'updated',
         node: currentNode,

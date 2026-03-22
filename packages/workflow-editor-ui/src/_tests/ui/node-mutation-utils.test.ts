@@ -67,10 +67,15 @@ class TestNodeHandler extends WorkflowNodeHandler<object> {
   }
 }
 
-const createNode = (id: string, type: string, configuration?: Record<string, unknown>): Node => ({
+const createNode = (
+  id: string,
+  type: string,
+  configuration?: Record<string, unknown>,
+  position = { x: 0, y: 0 },
+): Node => ({
   id,
   type,
-  position: { x: 0, y: 0 },
+  position,
   data: configuration === undefined ? {} : { configuration },
 });
 
@@ -115,6 +120,22 @@ describe('getNodeMutations', () => {
         node: currentWorkflowData.nodes[2],
       },
     ]);
+  });
+
+  it('ignores position-only changes', () => {
+    const previousWorkflowData = createWorkflowData([
+      createNode(UPDATED_NODE_ID, EVENT_TRIGGER, { eventName: USER_CREATED_EVENT }),
+    ]);
+    const currentWorkflowData = createWorkflowData([
+      createNode(
+        UPDATED_NODE_ID,
+        EVENT_TRIGGER,
+        { eventName: USER_CREATED_EVENT },
+        { x: 320, y: 80 },
+      ),
+    ]);
+
+    expect(getNodeMutations(previousWorkflowData, currentWorkflowData)).toEqual([]);
   });
 });
 
@@ -211,5 +232,39 @@ describe('dispatchNodeMutationCallbacks', () => {
         pluginContext,
       }),
     );
+  });
+
+  it('does not call update hooks for position-only changes', async () => {
+    const updatedHandler = new TestNodeHandler();
+    const previousWorkflowData = createWorkflowData([
+      createNode(UPDATED_NODE_ID, EVENT_TRIGGER, { eventName: USER_CREATED_EVENT }),
+    ]);
+    const currentWorkflowData = createWorkflowData([
+      createNode(
+        UPDATED_NODE_ID,
+        EVENT_TRIGGER,
+        { eventName: USER_CREATED_EVENT },
+        { x: 200, y: 120 },
+      ),
+    ]);
+
+    await dispatchNodeMutationCallbacks({
+      currentWorkflowData,
+      previousWorkflowData,
+      nodeHandlers: {
+        [EVENT_TRIGGER]: updatedHandler,
+      },
+      extras: {
+        workflowId: 'workflow-1',
+      },
+      pluginContext: {
+        baseUrl: 'https://example.com',
+        endpoint: '/api/plugins',
+      },
+      queryClient: {} as QueryClient,
+      trpc: {} as TRPCClient,
+    });
+
+    expect(updatedHandler.updated).not.toHaveBeenCalled();
   });
 });

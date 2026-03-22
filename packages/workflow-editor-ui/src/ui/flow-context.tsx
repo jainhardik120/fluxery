@@ -62,7 +62,7 @@ import equal from 'fast-deep-equal';
 import { SuperJSON } from 'superjson';
 
 import { getLayoutEngine, type LayoutEngine } from './layout';
-import { dispatchNodeMutationCallbacks } from './node-mutation-utils';
+import { dispatchNodeMutationCallbacks, getNodeMutations } from './node-mutation-utils';
 import { serializeWorkflowData } from './workflow-data-utils';
 
 import type { JSONSchema } from 'zod/v4/core';
@@ -264,6 +264,9 @@ const FlowContextProviderChild = <Context extends object>({
     }
     previousNodeMutationDataRef.current = currentData;
     if (previousData === null) {
+      return;
+    }
+    if (getNodeMutations(previousData, currentData).length === 0) {
       return;
     }
 
