@@ -60,11 +60,20 @@ import equal from 'fast-deep-equal';
 import { SuperJSON } from 'superjson';
 
 import { getLayoutEngine, type LayoutEngine } from './layout';
+import { dispatchNodeMutationCallbacks } from './node-mutation-utils';
 import { serializeWorkflowData } from './workflow-data-utils';
 
 import type { JSONSchema } from 'zod/v4/core';
 
 const defaultLayoutEngine = getLayoutEngine('dagre');
+
+const reportNodeMutationCallbackError = (error: unknown): void => {
+  (
+    globalThis as {
+      reportError?: (error: unknown) => void;
+    }
+  ).reportError?.(error);
+};
 
 type FlowProps = {
   nodes: Node[];
@@ -186,6 +195,8 @@ const FlowContextProviderChild = <Context extends object>({
   const { screenToFlowPosition } = useReactFlow();
   const skipNextOnDataChangeRef = useRef(true);
   const previousDataRef = useRef<WorkflowData | null>(null);
+  const previousNodeMutationDataRef = useRef<WorkflowData | null>(null);
+  const nodeMutationCallbackQueueRef = useRef<Promise<void>>(Promise.resolve());
   const [dataLoaded, setDataLoaded] = useState(false);
   const [nodeRunPresentation, setNodeRunPresentationState] = useState<NodeRunPresentation>({
     selectedRunId: undefined,
@@ -244,6 +255,36 @@ const FlowContextProviderChild = <Context extends object>({
     previousDataRef.current = currentData;
     onDataChange?.(currentData);
   }, [nodes, edges, dataLoaded, onDataChange]);
+
+  useEffect(() => {
+    if (!dataLoaded) {
+      return;
+    }
+    const currentData = serializeWorkflowData(nodes, edges);
+    const previousData = previousNodeMutationDataRef.current;
+    if (previousData !== null && equal(previousData, currentData)) {
+      return;
+    }
+    previousNodeMutationDataRef.current = currentData;
+    if (previousData === null) {
+      return;
+    }
+
+    nodeMutationCallbackQueueRef.current = nodeMutationCallbackQueueRef.current
+      .catch(() => undefined)
+      .then(() =>
+        dispatchNodeMutationCallbacks({
+          currentWorkflowData: currentData,
+          previousWorkflowData: previousData,
+          nodeHandlers: rest.nodeHandlers,
+          extras: rest.extras,
+          pluginContext: rest.pluginContext,
+        }),
+      )
+      .catch((error: unknown) => {
+        reportNodeMutationCallbackError(error);
+      });
+  }, [dataLoaded, edges, nodes, rest.extras, rest.nodeHandlers, rest.pluginContext]);
 
   const nodeRuntime = useMemo(
     () =>

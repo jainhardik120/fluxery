@@ -5,14 +5,17 @@ import { parseSchemaOrThrow, toEventSchemaLike } from './schema-utils';
 import type {
   DependencyMode,
   MaybePromise,
+  NodeAddedCallbackArgs,
   NodeEventSchemaLike,
   NodeExecutionArgs,
   NodeOutput,
+  NodeRemovedCallbackArgs,
   NodeSchemaLike,
   NodeSchemaResolutionContext,
+  NodeUpdatedCallbackArgs,
   RuntimeNodeFunction,
 } from './types';
-import type { NodeConfigurationField, NodeSchema } from '../../types';
+import type { JsonSerializable, NodeConfigurationField, NodeSchema } from '../../types';
 import type { z } from 'zod';
 
 export abstract class WorkflowNodeHandler<Context> {
@@ -48,6 +51,18 @@ export abstract class WorkflowNodeHandler<Context> {
   execute(_args: NodeExecutionArgs<Context>): MaybePromise<NodeOutput> {
     throw new Error('Node execution is not implemented for this node type');
   }
+
+  onNodeAdded<ExtraContext extends JsonSerializable = JsonSerializable, PluginContext = unknown>(
+    _args: NodeAddedCallbackArgs<ExtraContext, PluginContext>,
+  ): MaybePromise<void> {}
+
+  onNodeRemoved<ExtraContext extends JsonSerializable = JsonSerializable, PluginContext = unknown>(
+    _args: NodeRemovedCallbackArgs<ExtraContext, PluginContext>,
+  ): MaybePromise<void> {}
+
+  onNodeUpdated<ExtraContext extends JsonSerializable = JsonSerializable, PluginContext = unknown>(
+    _args: NodeUpdatedCallbackArgs<ExtraContext, PluginContext>,
+  ): MaybePromise<void> {}
 }
 
 export class BasicInputOutputNodeHandler<Context> extends WorkflowNodeHandler<Context> {

@@ -1,5 +1,13 @@
 import type { WorkflowNodeHandler } from './workflow-node-handler';
-import type { Edge, Node, NodeConfigurationField, NodeSchemas, WorkflowLogger } from '../../types';
+import type {
+  Edge,
+  JsonSerializable,
+  Node,
+  NodeConfigurationField,
+  NodeSchemas,
+  WorkflowData,
+  WorkflowLogger,
+} from '../../types';
 import type { z } from 'zod';
 
 export type JSONSchemaLike = z.core.JSONSchema._JSONSchema;
@@ -67,6 +75,38 @@ export type NodeExecutionArgs<Context> = {
   context: Context;
   logger: WorkflowLogger;
   events: Record<string, string>;
+};
+
+export type NodeMutationCallbackContext<
+  ExtraContext extends JsonSerializable = JsonSerializable,
+  PluginContext = unknown,
+> = {
+  currentWorkflowData: WorkflowData;
+  previousWorkflowData: WorkflowData;
+  extras: ExtraContext;
+  pluginContext: PluginContext;
+};
+
+export type NodeAddedCallbackArgs<
+  ExtraContext extends JsonSerializable = JsonSerializable,
+  PluginContext = unknown,
+> = NodeMutationCallbackContext<ExtraContext, PluginContext> & {
+  node: Node;
+};
+
+export type NodeRemovedCallbackArgs<
+  ExtraContext extends JsonSerializable = JsonSerializable,
+  PluginContext = unknown,
+> = NodeMutationCallbackContext<ExtraContext, PluginContext> & {
+  node: Node;
+};
+
+export type NodeUpdatedCallbackArgs<
+  ExtraContext extends JsonSerializable = JsonSerializable,
+  PluginContext = unknown,
+> = NodeMutationCallbackContext<ExtraContext, PluginContext> & {
+  node: Node;
+  previousNode: Node;
 };
 
 export type NodeHandlerRegistry<Context> = Partial<Record<string, WorkflowNodeHandler<Context>>>;
