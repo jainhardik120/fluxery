@@ -1,13 +1,19 @@
+import { randomBytes } from 'node:crypto';
+
 import { createAPI, type WorkflowId } from '@fluxery/core';
 import { inngestPlugin } from '@fluxery/inngest';
 import { aiPlugin } from '@fluxery/plugins/ai';
 import { runsPlugin } from '@fluxery/plugins/runs';
-import { cronTriggerPlugin, manualTriggerPlugin } from '@fluxery/plugins/triggers';
+import {
+  cronTriggerPlugin,
+  httpTriggerPlugin,
+  manualTriggerPlugin,
+} from '@fluxery/plugins/triggers';
 import { TRPCError } from '@trpc/server';
-import { eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { flows } from '@/db/schema';
+import { flowExtraData, flows } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { withRequestContext } from '@/lib/request-context';
@@ -38,7 +44,7 @@ const assertAuthenticated = async (
 };
 
 const WORKFLOW_NOT_FOUND = 'Workflow not found';
-
+const HTTP_TOKEN_LENGTH = 32;
 const { handler: rawHandler } = createAPI({
   endpoint: '/api/plugins',
   plugins: [
@@ -63,7 +69,6 @@ const { handler: rawHandler } = createAPI({
           .from(flows)
           .where(eq(flows.id, workflowId))
           .limit(1);
-
         const workflow = foundWorkflow[0];
         if (workflow === undefined) {
           throw new Error(WORKFLOW_NOT_FOUND);
@@ -73,13 +78,69 @@ const { handler: rawHandler } = createAPI({
     }),
     cronTriggerPlugin({
       triggerCallback: triggerWorkflow,
-      preCheck: async ({ cronTriggerId: _cronTriggerId }) => {
-        // fetch from db based on triggerId, and return actual nodeId and workflowId, also check if workflow exists
-        // for now just return dummy data
+      preCheck: async ({ cronTriggerId }) => {
+        const triggerRows = await db
+          .select({
+            flowId: flowExtraData.flowId,
+            nodeId: flowExtraData.nodeId,
+          })
+          .from(flowExtraData)
+          .where(
+            and(
+              eq(sql`${flowExtraData.data}->>'type'`, 'trigger-cron'),
+              eq(sql`${flowExtraData.data}->>'cron-trigger-id'`, cronTriggerId),
+            ),
+          );
+        const trigger = triggerRows[0];
+        if (triggerRows.length === 0 || trigger === undefined) {
+          throw new Error('Cron trigger not found');
+        }
         return {
-          nodeId: 'dummy-node-id',
-          workflowId: 'dummy-workflow-id' as WorkflowId,
+          nodeId: trigger.nodeId,
+          workflowId: trigger.flowId,
         };
+      },
+    }),
+    httpTriggerPlugin<{ workflowId: WorkflowId }>({
+      listTokens: async ({ nodeId, extras }) => {
+        const tokens = await db
+          .select({ data: flowExtraData.data, id: flowExtraData.id })
+          .from(flowExtraData)
+          .where(
+            and(
+              eq(flowExtraData.flowId, extras.workflowId),
+              eq(flowExtraData.nodeId, nodeId),
+              eq(sql`${flowExtraData.data}->>'type'`, 'trigger-http-token'),
+            ),
+          );
+        return tokens.map((token) => {
+          const data = token.data as {
+            token: string;
+            createdAt: Date;
+            lastUsedAt: Date | null;
+          };
+          return {
+            id: token.id,
+            ...data,
+          };
+        });
+      },
+      createToken: async ({ nodeId, extras }) => {
+        const token = randomBytes(HTTP_TOKEN_LENGTH).toString('hex');
+        await db.insert(flowExtraData).values({
+          flowId: extras.workflowId,
+          nodeId,
+          data: {
+            type: 'trigger-http-token',
+            token,
+            createdAt: new Date(),
+            lastUsedAt: null,
+          },
+        });
+        return { token };
+      },
+      deleteToken: async ({ id }) => {
+        await db.delete(flowExtraData).where(eq(flowExtraData.id, id));
       },
     }),
   ],

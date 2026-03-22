@@ -1,9 +1,9 @@
 import { defineRelations } from 'drizzle-orm';
 
 import { user } from './auth-schema';
-import { flows, flowTriggers } from './schema';
+import { flowExtraData, flows } from './schema';
 
-export const relations = defineRelations({ user, flows, flowTriggers }, (r) => ({
+export const relations = defineRelations({ user, flows, flowExtraData }, (r) => ({
   user: {
     flows: r.many.flows({
       from: r.user.id,

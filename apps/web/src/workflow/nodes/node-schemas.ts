@@ -1,5 +1,4 @@
 import { defineNodeSchema, defineNodeSchemaRegistry } from '@fluxery/core/utils';
-import { WorkflowTriggerNodeSchemas } from '@fluxery/plugins/triggers';
 import {
   ArithmeticNodeSchemas,
   ConditionalNodeSchemas,
@@ -21,7 +20,6 @@ export const nodeSchemas = defineNodeSchemaRegistry({
   ...LogicNodeSchemas,
   ...DateTimeNodeSchemas,
   ...HttpNodeSchemas,
-  ...WorkflowTriggerNodeSchemas,
   [NodeType.SumArrayElements]: defineNodeSchema({
     input: z.object({ elements: z.union([z.record(z.string(), z.number()), z.array(z.number())]) }),
     output: z.object({ sum: z.number() }),

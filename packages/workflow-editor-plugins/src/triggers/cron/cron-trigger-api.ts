@@ -1,24 +1,24 @@
-import { defineHTTPPlugin, type JsonSerializable, type WorkflowId } from '@fluxery/core';
+import { defineHTTPPlugin } from '@fluxery/core';
 import { z } from 'zod';
 
-import type { WorkflowTriggerNodeContext } from '../types';
+import type { SerializableObjectRecord, WorkflowTriggerNodeContext } from '../types';
 
 const cronTriggerInputSchema = z.object({
   cronTriggerId: z.string().min(1),
 });
 
-type WorkflowContext = WorkflowTriggerNodeContext & { workflowId: string };
+type WorkflowContext = WorkflowTriggerNodeContext;
 
-export const cronTriggerPlugin = <ExtraContext extends JsonSerializable = JsonSerializable>({
+export const cronTriggerPlugin = <
+  ExtraContext extends SerializableObjectRecord = SerializableObjectRecord,
+>({
   triggerCallback,
   preCheck,
 }: {
   triggerCallback: (workflowContext: WorkflowContext & ExtraContext) => Promise<string>;
   preCheck: (
     input: z.infer<typeof cronTriggerInputSchema>,
-  ) =>
-    | Promise<ExtraContext & { workflowId: WorkflowId; nodeId: string }>
-    | (ExtraContext & { workflowId: WorkflowId; nodeId: string });
+  ) => Promise<ExtraContext & { nodeId: string }> | (ExtraContext & { nodeId: string });
 }) =>
   defineHTTPPlugin({
     endpoint: '/trigger/cron',
@@ -32,7 +32,6 @@ export const cronTriggerPlugin = <ExtraContext extends JsonSerializable = JsonSe
       }
       const extraContext = await preCheck(input.data);
       const workflowContext: WorkflowContext = {
-        workflowId: extraContext.workflowId,
         trigger: {
           type: 'cron',
           id: `cron:${extraContext.nodeId}`,

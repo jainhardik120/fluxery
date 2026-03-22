@@ -1,16 +1,17 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import {
-  jsonSchemaToTypeString,
   toObjectSchema,
   type NodeEvent,
   type NodeSchema,
   type ResolvedNodeEventSchema,
 } from '@fluxery/core';
 import { buildNodeEventId, createDisplayName } from '@fluxery/core/utils';
-import { Position, useNodeId, useUpdateNodeInternals } from '@xyflow/react';
+import { Position, useNodeId } from '@xyflow/react';
 import { z } from 'zod';
 
+import { getOutputTooltipContent } from './display-type';
+import { InputHandlesRenderer, OutputHandlesRenderer } from './handles-renderer';
 import { LabeledHandle } from './labeled-handle';
 import { SchemaNodeShell } from './schema-node-shell';
 
@@ -18,88 +19,6 @@ import { useFlow } from '../flow-context';
 import { useNodeSchemaData } from '../sidebar/use-node-schema';
 
 type JSONSchema = z.core.JSONSchema.JSONSchema;
-
-const DisplayType = ({ schema }: { schema: JSONSchema }) => {
-  const typeStr = useMemo(() => jsonSchemaToTypeString(schema), [schema]);
-  if (typeStr.split('\n').length > 1) {
-    return (
-      <div>
-        <strong>Type:</strong>
-        <pre className="text-xs">
-          <code>{typeStr}</code>
-        </pre>
-      </div>
-    );
-  }
-  return (
-    <p>
-      <strong>Type:</strong> {typeStr}
-    </p>
-  );
-};
-
-const getInputTooltipContent = (
-  propSchema: JSONSchema | undefined,
-  configuredValue: unknown,
-  isConfigured: boolean,
-): React.ReactElement => {
-  if (isConfigured && configuredValue !== undefined) {
-    return (
-      <div className="space-y-1">
-        <DisplayType schema={propSchema ?? {}} />
-        <p>
-          <strong>Value:</strong> {JSON.stringify(configuredValue)}
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <DisplayType schema={propSchema ?? {}} />
-    </div>
-  );
-};
-
-const getOutputTooltipContent = (propSchema: JSONSchema | undefined): React.ReactElement => {
-  return (
-    <div>
-      <DisplayType schema={propSchema ?? {}} />
-    </div>
-  );
-};
-
-const InputOutputHandle = ({
-  propName,
-  type,
-  ...rest
-}: {
-  propName: string;
-  type: 'input' | 'output';
-  connectable?: boolean;
-  tooltipContent?: React.ReactNode;
-  tooltipEnabled?: boolean;
-}) => {
-  const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
-  const updateNodeInternals = useUpdateNodeInternals();
-  const id = useNodeId();
-  useEffect(() => {
-    if (id !== null) {
-      updateNodeInternals(id);
-    }
-  }, [rest.connectable, id, updateNodeInternals]);
-  return (
-    <LabeledHandle
-      key={propName}
-      id={propName}
-      labelClassName="text-xs"
-      position={type === 'input' ? Position.Left : Position.Right}
-      title={readableTitle}
-      type={type === 'input' ? 'target' : 'source'}
-      {...rest}
-    />
-  );
-};
 
 const EventOutputHandle = ({
   propName,
@@ -204,42 +123,17 @@ const InputOutputNode = ({ nodeSchema, title }: { nodeSchema?: NodeSchema; title
   return (
     <SchemaNodeShell className="w-56" title={title}>
       <div className="grid grid-cols-2 gap-2 py-2">
-        <div className="flex flex-col items-start justify-center gap-4">
-          {allInputs.map(([propName]) => {
-            const propSchema = inputJson.properties?.[propName] as JSONSchema | undefined;
-            const configuredEntry = inputsViaConfiguration.find(
-              ([configName]) => configName === propName,
-            );
-            const isConfigured = configuredEntry !== undefined;
-            const configuredValue = config[propName];
-
-            return (
-              <InputOutputHandle
-                key={propName}
-                connectable={!isConfigured}
-                propName={propName}
-                tooltipContent={getInputTooltipContent(propSchema, configuredValue, isConfigured)}
-                tooltipEnabled={selectedRunId === undefined}
-                type="input"
-              />
-            );
-          })}
-        </div>
-        <div className="flex flex-col items-end justify-center gap-4">
-          {Object.entries(outputJson.properties ?? {}).map(([propName]) => {
-            const propSchema = outputJson.properties?.[propName] as JSONSchema | undefined;
-
-            return (
-              <InputOutputHandle
-                key={propName}
-                propName={propName}
-                tooltipContent={getOutputTooltipContent(propSchema)}
-                tooltipEnabled={selectedRunId === undefined}
-                type="output"
-              />
-            );
-          })}
-        </div>
+        <InputHandlesRenderer
+          allInputs={allInputs}
+          config={config}
+          inputJson={inputJson}
+          inputsViaConfiguration={inputsViaConfiguration}
+          tooltipEnabled={selectedRunId === undefined}
+        />
+        <OutputHandlesRenderer
+          outputJson={outputJson}
+          tooltipEnabled={selectedRunId === undefined}
+        />
       </div>
       {eventEntries.length > 0
         ? eventEntries.map(([eventName, eventSchema]) => (

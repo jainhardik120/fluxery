@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import type { NodeRuntime, ResolvedNodeSchema, Edge, Node } from '@fluxery/core';
 import type { z } from 'zod';
 
-type InputEntry = [string, z.core.JSONSchema._JSONSchema];
+export type InputEntry = [string, z.core.JSONSchema._JSONSchema];
 
 const hasValidConfiguration = (
   configuration: unknown,

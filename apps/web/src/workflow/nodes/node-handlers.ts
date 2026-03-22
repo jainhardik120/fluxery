@@ -3,6 +3,7 @@ import { RunCodeNodeHandler } from '@fluxery/plugins/code-runner';
 import {
   CronTriggerNodeHandler,
   EventTriggerNodeHandler,
+  HttpTriggerNodeHandler,
   ManualTriggerNodeHandler,
 } from '@fluxery/plugins/triggers';
 import {
@@ -23,4 +24,5 @@ export const nodeHandlers = defineNodeHandlerRegistry({
   'trigger-manual': new ManualTriggerNodeHandler(),
   'trigger-cron': new CronTriggerNodeHandler(),
   'trigger-event': new EventTriggerNodeHandler(workflowEventDefinitions),
+  'trigger-http': new HttpTriggerNodeHandler(),
 });

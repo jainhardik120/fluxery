@@ -1,8 +1,5 @@
 import { defineNodeFunctions } from '@fluxery/core/utils';
-import {
-  createWorkflowTriggerNodeFunctions,
-  type WorkflowTriggerContext,
-} from '@fluxery/plugins/triggers';
+import { type WorkflowTriggerContext } from '@fluxery/plugins/triggers';
 import {
   ArithmeticNodeFunctions,
   ConditionalNodeFunctions,
@@ -31,7 +28,6 @@ export const nodeFns = defineNodeFunctions<
   ...LogicNodeFunctions,
   ...DateTimeNodeFunctions,
   ...HttpNodeFunctions,
-  ...createWorkflowTriggerNodeFunctions(),
   [NodeType.SumArrayElements]: (input) => {
     const sum = Object.values(input.elements).reduce((acc, v) => acc + v, 0);
     return { sum };

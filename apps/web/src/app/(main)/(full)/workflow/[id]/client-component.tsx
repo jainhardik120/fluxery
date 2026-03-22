@@ -44,7 +44,7 @@ const WorkflowClientComponent = ({
   workflowId: string;
   flowData: RouterOutput['flow']['getFlowData'];
 }) => {
-  const saveFlowMutation = useTRPCMutation((api) => api.flow.saveFlow.mutationOptions());
+  const getUploadUrlMutation = useTRPCMutation((api) => api.flow.getUploadUrl.mutationOptions());
   const [runId, setRunId] = useState<string | undefined>(undefined);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('Saved');
 
@@ -63,16 +63,24 @@ const WorkflowClientComponent = ({
           setSaveStatus({ error: validationResult.errors });
           return;
         }
-        await saveFlowMutation.mutateAsync({
-          workflowData: data,
-          workflowId,
+        const { uploadUrl } = await getUploadUrlMutation.mutateAsync({ workflowId });
+        const response = await fetch(uploadUrl, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
         });
+
+        if (!response.ok) {
+          throw new Error('Failed to upload workflow data');
+        }
         setSaveStatus('Saved');
       } catch (error) {
         setSaveStatus({ error: [(error as Error).message] });
       }
     },
-    [workflowId, saveFlowMutation],
+    [workflowId, getUploadUrlMutation],
   );
 
   const DEBOUNCE_DELAY = 2000;
@@ -170,6 +178,7 @@ const WorkflowClientComponent = ({
         </Button>
       </HeaderPortal>
       <FlowContextProvider
+        extras={{ workflowId: workflowId }}
         initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
         nodeHandlers={memoizedNodeHandlers}
         nodeSchemas={memoizedNodeSchemas}

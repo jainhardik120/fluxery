@@ -27,6 +27,7 @@ import {
   type InferTRPCPluginName,
   type InferTRPCPluginRouter,
   type TRPCPlugin,
+  type JsonSerializable,
 } from '@fluxery/core';
 import {
   defaultShouldDehydrateQuery,
@@ -76,12 +77,13 @@ type FlowProps = {
   isValidConnection: (edge: Connection | Edge) => boolean;
 };
 
-type ContextProps<Context> = {
+type ContextProps<Context, ExtraContext extends JsonSerializable = JsonSerializable> = {
   theme: 'light' | 'dark' | 'system';
   nodeSchemas: NodeSchemas;
   nodeHandlers?: NodeHandlerRegistry<Context>;
   specialFields?: WorkflowEditorSpecialFields;
   pluginContext: WorkflowEditorPluginContext;
+  extras: ExtraContext;
 };
 
 export type WorkflowEditorPluginContext = {

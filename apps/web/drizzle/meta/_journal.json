@@ -43,6 +43,13 @@
       "when": 1771422919154,
       "tag": "0005_create-trigger",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1774164239066,
+      "tag": "0006_green_oracle",
+      "breakpoints": true
     }
   ]
 }
