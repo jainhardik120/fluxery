@@ -13,6 +13,7 @@ import type {
 
 import { CronTriggerNodeHandler } from '../triggers/cron/cron-trigger-handler';
 import { EventTriggerNodeHandler } from '../triggers/event/event-trigger-handler';
+import { ManualTriggerNodeHandler } from '../triggers/manual/manual-trigger-handler';
 
 vi.mock('@fluxery/ui', () => ({
   getTRPCPluginAPIs: vi.fn(),
@@ -33,6 +34,9 @@ const CRON_NODE_ID = 'cron-node';
 const CRON_NODE_TYPE = 'trigger-cron';
 const EVENT_NODE_ID = 'event-node';
 const EVENT_NODE_TYPE = 'trigger-event';
+const MANUAL_NODE_ID = 'manual-node';
+const MANUAL_NODE_TYPE = 'trigger-manual';
+const MANUAL_TRIGGER_QUERY_KEY = 'manual-trigger';
 
 const createNode = (id: string, type: string, configuration?: Record<string, unknown>): Node => ({
   id,
@@ -204,5 +208,108 @@ describe('trigger node lifecycle callbacks', () => {
       expect.anything(),
     );
     expect(saveTrigger).not.toHaveBeenCalled();
+  });
+
+  it('saves manual triggers and invalidates the trigger list when payload schema changes', async () => {
+    const saveTrigger = vi.fn(async () => undefined);
+    const deleteTrigger = vi.fn(async () => undefined);
+    const queryClient = new QueryClient();
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
+    vi.mocked(getTRPCPluginAPIs).mockReturnValue({
+      listTriggers: {
+        queryOptions: ({ workflowId }: { workflowId: WorkflowId }) => ({
+          queryKey: [MANUAL_TRIGGER_QUERY_KEY, workflowId],
+        }),
+      },
+      saveTrigger: createMutationHandler(saveTrigger),
+      deleteTrigger: createMutationHandler(deleteTrigger),
+    } as never);
+
+    const handler = new ManualTriggerNodeHandler();
+
+    await handler.onNodeUpdated({
+      ...createCallbackContext(),
+      queryClient,
+      node: createNode(MANUAL_NODE_ID, MANUAL_NODE_TYPE, {
+        payloadSchema: {
+          type: 'object',
+          properties: {
+            name: {
+              type: 'string',
+            },
+          },
+        },
+      }),
+      previousNode: createNode(MANUAL_NODE_ID, MANUAL_NODE_TYPE, {}),
+    });
+
+    expect(saveTrigger).toHaveBeenCalledOnce();
+    expect(saveTrigger).toHaveBeenNthCalledWith(
+      1,
+      {
+        nodeId: MANUAL_NODE_ID,
+        payloadSchema: {
+          type: 'object',
+          properties: {
+            name: {
+              type: 'string',
+            },
+          },
+        },
+        extras: {
+          workflowId: WORKFLOW_ID,
+        },
+      },
+      expect.anything(),
+    );
+    expect(deleteTrigger).not.toHaveBeenCalled();
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: [MANUAL_TRIGGER_QUERY_KEY, WORKFLOW_ID],
+    });
+  });
+
+  it('deletes manual triggers and invalidates the trigger list when the node is removed', async () => {
+    const saveTrigger = vi.fn(async () => undefined);
+    const deleteTrigger = vi.fn(async () => undefined);
+    const queryClient = new QueryClient();
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
+    vi.mocked(getTRPCPluginAPIs).mockReturnValue({
+      listTriggers: {
+        queryOptions: ({ workflowId }: { workflowId: WorkflowId }) => ({
+          queryKey: [MANUAL_TRIGGER_QUERY_KEY, workflowId],
+        }),
+      },
+      saveTrigger: createMutationHandler(saveTrigger),
+      deleteTrigger: createMutationHandler(deleteTrigger),
+    } as never);
+
+    const handler = new ManualTriggerNodeHandler();
+
+    await handler.onNodeRemoved({
+      ...createCallbackContext(),
+      queryClient,
+      node: createNode(MANUAL_NODE_ID, MANUAL_NODE_TYPE, {
+        payloadSchema: {
+          type: 'object',
+          properties: {},
+        },
+      }),
+    });
+
+    expect(deleteTrigger).toHaveBeenCalledOnce();
+    expect(deleteTrigger).toHaveBeenNthCalledWith(
+      1,
+      {
+        nodeId: MANUAL_NODE_ID,
+        extras: {
+          workflowId: WORKFLOW_ID,
+        },
+      },
+      expect.anything(),
+    );
+    expect(saveTrigger).not.toHaveBeenCalled();
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: [MANUAL_TRIGGER_QUERY_KEY, WORKFLOW_ID],
+    });
   });
 });

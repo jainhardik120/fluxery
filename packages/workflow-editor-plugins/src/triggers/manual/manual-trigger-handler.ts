@@ -1,18 +1,26 @@
 import {
   EMPTY_OBJECT_SCHEMA,
   getSchemaFromConfiguration,
+  type NodeAddedCallbackArgs,
   type NodeExecutionArgs,
+  type NodeRemovedCallbackArgs,
+  type WorkflowId,
   WorkflowNodeHandler,
   type NodeConfigurationField,
   type NodeSchemaLike,
   type NodeSchemaResolutionContext,
+  type NodeUpdatedCallbackArgs,
 } from '@fluxery/core';
+import { getTRPCPluginAPIs } from '@fluxery/ui';
 import { NonRetriableError } from 'inngest';
 
 import type { WorkflowTriggerNodeContext } from '../types';
+import type { ManualTriggerPlugin } from './manual-trigger-api';
 import type { z } from 'zod';
 
 const TRIGGER_CATEGORY = 'trigger';
+const MANUAL_TRIGGER_PLUGIN_NAME = 'manual-trigger';
+const PAYLOAD_SCHEMA_KEY = 'payloadSchema';
 
 export class ManualTriggerNodeHandler<
   Context extends WorkflowTriggerNodeContext,
@@ -51,5 +59,57 @@ export class ManualTriggerNodeHandler<
 
   override getCategory() {
     return TRIGGER_CATEGORY;
+  }
+
+  override async onNodeAdded(args: NodeAddedCallbackArgs) {
+    await this.saveTrigger(args);
+    await this.invalidateTriggerList(args);
+  }
+
+  override async onNodeRemoved(args: NodeRemovedCallbackArgs) {
+    const client = getTRPCPluginAPIs<ManualTriggerPlugin>(args.trpc, MANUAL_TRIGGER_PLUGIN_NAME);
+    await args.queryClient
+      .getMutationCache()
+      .build(args.queryClient, client.deleteTrigger.mutationOptions())
+      .execute({
+        nodeId: args.node.id,
+        extras: args.extras,
+      });
+    await this.invalidateTriggerList(args);
+  }
+
+  override async onNodeUpdated(args: NodeUpdatedCallbackArgs) {
+    const payloadSchema = getSchemaFromConfiguration(args.node, PAYLOAD_SCHEMA_KEY) ?? null;
+    const previousPayloadSchema =
+      getSchemaFromConfiguration(args.previousNode, PAYLOAD_SCHEMA_KEY) ?? null;
+
+    if (JSON.stringify(payloadSchema) === JSON.stringify(previousPayloadSchema)) {
+      return;
+    }
+
+    await this.saveTrigger(args);
+    await this.invalidateTriggerList(args);
+  }
+
+  private async saveTrigger(args: NodeAddedCallbackArgs | NodeUpdatedCallbackArgs) {
+    const client = getTRPCPluginAPIs<ManualTriggerPlugin>(args.trpc, MANUAL_TRIGGER_PLUGIN_NAME);
+    await args.queryClient
+      .getMutationCache()
+      .build(args.queryClient, client.saveTrigger.mutationOptions())
+      .execute({
+        nodeId: args.node.id,
+        payloadSchema: getSchemaFromConfiguration(args.node, PAYLOAD_SCHEMA_KEY) ?? null,
+        extras: args.extras,
+      });
+  }
+
+  private async invalidateTriggerList(
+    args: NodeAddedCallbackArgs | NodeRemovedCallbackArgs | NodeUpdatedCallbackArgs,
+  ) {
+    const { workflowId } = args.extras as { workflowId: WorkflowId };
+    const client = getTRPCPluginAPIs<ManualTriggerPlugin>(args.trpc, MANUAL_TRIGGER_PLUGIN_NAME);
+    await args.queryClient.invalidateQueries({
+      queryKey: client.listTriggers.queryOptions({ workflowId }).queryKey,
+    });
   }
 }

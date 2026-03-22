@@ -481,3 +481,238 @@ export const RegularField = ({
     </div>
   );
 };
+
+const SchemaFormArrayField = ({
+  propName,
+  value,
+  schema,
+  description,
+  onItemChange,
+  onItemAdd,
+  onItemDelete,
+  specialFields,
+}: {
+  propName: string;
+  value: unknown[];
+  schema: z.core.JSONSchema.JSONSchema;
+  description?: string;
+  onItemChange: (index: number, value: unknown) => void;
+  onItemAdd: () => void;
+  onItemDelete: (index: number) => void;
+  specialFields?: WorkflowEditorSpecialFields;
+}) => {
+  const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
+  return (
+    <div className="space-y-2 border p-3">
+      <div className="flex items-center justify-between">
+        <Label>{readableTitle}</Label>
+        <Button size="sm" type="button" variant="outline" onClick={onItemAdd}>
+          <Plus className="mr-1 h-4 w-4" />
+          Add Item
+        </Button>
+      </div>
+      {description === undefined ? null : (
+        <p className="text-muted-foreground text-xs">{description}</p>
+      )}
+      <div className="space-y-2">
+        {value.length === 0 ? (
+          <p className="text-muted-foreground text-sm">
+            No items. Click &quot;Add Item&quot; to add.
+          </p>
+        ) : (
+          value.map((item, index) => (
+            // eslint-disable-next-line react/no-array-index-key
+            <div key={`${propName}-${index}`} className="flex items-start gap-2">
+              <div className="flex-1">
+                <InputField
+                  label={`Item ${index + 1}`}
+                  placeholder={`Item ${index + 1}`}
+                  schema={schema}
+                  specialFields={specialFields}
+                  value={item}
+                  onChange={(newValue) => {
+                    onItemChange(index, newValue);
+                  }}
+                />
+              </div>
+              <Button
+                size="sm"
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  onItemDelete(index);
+                }}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+};
+
+const SchemaFormRegularField = ({
+  propName,
+  value,
+  onChange,
+  schema,
+  specialFields,
+}: {
+  propName: string;
+  value: unknown;
+  onChange: (value: unknown) => void;
+  schema: z.core.JSONSchema.JSONSchema;
+  specialFields?: WorkflowEditorSpecialFields;
+}) => {
+  const { type, description } = schema;
+  const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
+  if (type === undefined) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-2 border p-3">
+      <Label htmlFor={propName}>{readableTitle}</Label>
+      <InputField
+        label={readableTitle}
+        placeholder={`Enter ${readableTitle}`}
+        schema={schema}
+        specialFields={specialFields}
+        value={value}
+        onChange={onChange}
+      />
+      {description === undefined ? null : (
+        <p className="text-muted-foreground text-xs">{description}</p>
+      )}
+    </div>
+  );
+};
+
+export const JsonSchemaObjectForm = ({
+  schema,
+  value,
+  onChange,
+  specialFields,
+}: {
+  schema: z.core.JSONSchema._JSONSchema | null | undefined;
+  value: Record<string, FieldValue>;
+  onChange: (value: Record<string, FieldValue>) => void;
+  specialFields?: WorkflowEditorSpecialFields;
+}) => {
+  if (
+    schema === null ||
+    schema === undefined ||
+    typeof schema !== 'object' ||
+    Array.isArray(schema)
+  ) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        This trigger does not define any payload fields.
+      </p>
+    );
+  }
+
+  if (schema.type !== 'object') {
+    return (
+      <p className="text-muted-foreground text-sm">
+        Payload schemas must be objects to render form fields.
+      </p>
+    );
+  }
+
+  const properties = schema.properties ?? {};
+  const entries = Object.entries(properties);
+  if (entries.length === 0) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        This trigger does not define any payload fields.
+      </p>
+    );
+  }
+
+  const updateFieldValue = (fieldName: string, nextValue: FieldValue) => {
+    onChange({ ...value, [fieldName]: nextValue });
+  };
+
+  const updateArrayItem = (fieldName: string, index: number, nextValue: unknown) => {
+    const currentArray = Array.isArray(value[fieldName]) ? (value[fieldName] as unknown[]) : [];
+    const nextArray = [...currentArray];
+    nextArray[index] = nextValue;
+    onChange({ ...value, [fieldName]: nextArray as FieldValue });
+  };
+
+  const addArrayItem = (fieldName: string, itemType: string) => {
+    const currentArray = Array.isArray(value[fieldName]) ? (value[fieldName] as unknown[]) : [];
+    onChange({
+      ...value,
+      [fieldName]: [...currentArray, getDefaultValue(itemType)] as FieldValue,
+    });
+  };
+
+  const deleteArrayItem = (fieldName: string, index: number) => {
+    const currentArray = Array.isArray(value[fieldName]) ? (value[fieldName] as unknown[]) : [];
+    onChange({
+      ...value,
+      [fieldName]: currentArray.filter((_, itemIndex) => itemIndex !== index) as FieldValue,
+    });
+  };
+
+  return (
+    <div className="space-y-3">
+      {entries.map(([propName, propSchema]) => {
+        if (typeof propSchema !== 'object' || Array.isArray(propSchema)) {
+          return null;
+        }
+
+        if (propSchema.type === 'array') {
+          const itemsSchema = propSchema.items;
+          if (
+            itemsSchema === undefined ||
+            typeof itemsSchema !== 'object' ||
+            Array.isArray(itemsSchema) ||
+            itemsSchema.type === undefined
+          ) {
+            return null;
+          }
+
+          const itemType = itemsSchema.type;
+
+          return (
+            <SchemaFormArrayField
+              key={propName}
+              description={propSchema.description}
+              propName={propName}
+              schema={itemsSchema}
+              specialFields={specialFields}
+              value={Array.isArray(value[propName]) ? (value[propName] as unknown[]) : []}
+              onItemAdd={() => {
+                addArrayItem(propName, itemType);
+              }}
+              onItemChange={(index, nextValue) => {
+                updateArrayItem(propName, index, nextValue);
+              }}
+              onItemDelete={(index) => {
+                deleteArrayItem(propName, index);
+              }}
+            />
+          );
+        }
+
+        return (
+          <SchemaFormRegularField
+            key={propName}
+            propName={propName}
+            schema={propSchema}
+            specialFields={specialFields}
+            value={value[propName]}
+            onChange={(nextValue) => {
+              updateFieldValue(propName, nextValue as FieldValue);
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+};

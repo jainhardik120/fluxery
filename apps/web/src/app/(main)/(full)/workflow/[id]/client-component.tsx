@@ -3,12 +3,13 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 
-import { validateWorkflow, type WorkflowData } from '@fluxery/core';
+import { validateWorkflow, type WorkflowData, type WorkflowId } from '@fluxery/core';
 import { Button } from '@fluxery/design-system/components/button';
 import { GenerateWithAIButton } from '@fluxery/plugins/ai';
 import { ExportImageButton, ExportJsonButton } from '@fluxery/plugins/backup-restore';
 import { AutoLayoutButton } from '@fluxery/plugins/layout';
 import { SidebarRunsTab } from '@fluxery/plugins/runs';
+import { WorkflowRunButton } from '@fluxery/plugins/triggers';
 import { FlowContextProvider } from '@fluxery/ui';
 import {
   FlowEditorContainer,
@@ -20,7 +21,6 @@ import {
   SidebarNodesTab,
 } from '@fluxery/ui/flow-editor';
 import { useQueryClient } from '@tanstack/react-query';
-import { Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -141,29 +141,14 @@ const WorkflowClientComponent = ({
     }
   }, [runIdData, lastEventId, runId]);
 
-  const onRunClick = async () => {
-    try {
-      const res = await fetch('/api/workflow', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ id: workflowId }),
-      });
-      const resJson = (await res.json()) as { eventId: string; error?: string };
-      if (!res.ok) {
-        const body = resJson as { error?: string };
-        throw new Error(body.error ?? 'Failed to run workflow');
-      }
-      setLastEventId(resJson.eventId);
-      toast.success('Workflow run successfully');
-    } catch (error) {
-      toast.error(`${(error as Error).message}`);
-    }
-  };
   const theme = useThemeFromCookie();
-  const memoizedNodeSchemas = useMemo(() => nodeSchemas, []);
-  const memoizedNodeHandlers = useMemo(() => nodeHandlers, []);
+  const pluginContext = useMemo(
+    () => ({
+      baseUrl: getBaseUrl(),
+      endpoint: '/api/plugins',
+    }),
+    [],
+  );
   const queryClient = useQueryClient();
   const onRunSelect = useCallback((value: string | undefined) => {
     setLastEventId(null);
@@ -172,20 +157,26 @@ const WorkflowClientComponent = ({
   return (
     <>
       <HeaderPortal>
-        <Button variant="default" onClick={onRunClick}>
-          <Play className="mr-2 size-4" />
-          Run
-        </Button>
+        <WorkflowRunButton
+          pluginContext={pluginContext}
+          variant="default"
+          workflowId={workflowId as WorkflowId}
+          onRunError={(error) => {
+            toast.error(error.message);
+          }}
+          onRunSuccess={(eventId) => {
+            setRunId(undefined);
+            setLastEventId(eventId);
+            toast.success('Workflow run successfully');
+          }}
+        />
       </HeaderPortal>
       <FlowContextProvider
         extras={{ workflowId: workflowId }}
         initialData={flowData.workflowChart ?? { nodes: [], edges: [] }}
-        nodeHandlers={memoizedNodeHandlers}
-        nodeSchemas={memoizedNodeSchemas}
-        pluginContext={{
-          baseUrl: getBaseUrl(),
-          endpoint: '/api/plugins',
-        }}
+        nodeHandlers={nodeHandlers}
+        nodeSchemas={nodeSchemas}
+        pluginContext={pluginContext}
         queryClient={queryClient}
         specialFields={specialFields}
         theme={theme}

@@ -8,5 +8,6 @@ export { eventTriggerSpecialField } from './event/event-trigger-selection-field'
 export { defineEventTriggerPlugin } from './event/events-registry';
 export { eventTriggerPlugin } from './event/event-trigger-plugin';
 export { manualTriggerPlugin } from './manual/manual-trigger-api';
+export { WorkflowRunButton } from './manual/workflow-run-button';
 export { cronTriggerPlugin } from './cron/cron-trigger-api';
 export type { EventTriggerDefinitions } from './event/event-trigger-handler';

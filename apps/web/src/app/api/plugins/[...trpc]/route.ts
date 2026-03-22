@@ -24,6 +24,7 @@ import { nodeHandlers } from '@/workflow/nodes/node-handlers';
 import { nodeSchemas } from '@/workflow/nodes/node-schemas';
 
 const SET_COOKIE_HEADER = 'set-cookie';
+const TRIGGER_MANUAL = 'trigger-manual';
 const TRIGGER_CRON = 'trigger-cron';
 const TRIGGER_EVENT = 'trigger-event';
 const TRIGGER_HTTP_TOKEN = 'trigger-http-token';
@@ -32,6 +33,10 @@ const CRON_TRIGGER_ID_FIELD = 'cron-trigger-id';
 type FlowExtraDataRow = {
   data: Record<string, unknown> | null;
   id: string;
+};
+
+type FlowExtraDataRowWithNodeId = FlowExtraDataRow & {
+  nodeId: string;
 };
 const assertAuthenticated = async (
   headers: Headers,
@@ -73,6 +78,25 @@ const getFlowExtraDataRows = async ({
         eq(flowExtraData.nodeId, nodeId),
         eq(sql`${flowExtraData.data}->>'type'`, type),
       ),
+    );
+};
+
+const getWorkflowExtraDataRowsByType = async ({
+  workflowId,
+  type,
+}: {
+  workflowId: WorkflowId;
+  type: string;
+}): Promise<FlowExtraDataRowWithNodeId[]> => {
+  return db
+    .select({
+      data: flowExtraData.data,
+      id: flowExtraData.id,
+      nodeId: flowExtraData.nodeId,
+    })
+    .from(flowExtraData)
+    .where(
+      and(eq(flowExtraData.flowId, workflowId), eq(sql`${flowExtraData.data}->>'type'`, type)),
     );
 };
 
@@ -125,9 +149,56 @@ const { handler: rawHandler } = createAPI({
       nodeHandlers: nodeHandlers,
       nodeSchemas: nodeSchemas,
     }),
-    manualTriggerPlugin({
+    manualTriggerPlugin<{ workflowId: WorkflowId }>({
+      listTriggers: async ({ workflowId }) => {
+        const triggerRows = await getWorkflowExtraDataRowsByType({
+          workflowId,
+          type: TRIGGER_MANUAL,
+        });
+        return triggerRows.map((row) => {
+          const data = row.data as {
+            payloadSchema?: Record<string, unknown> | boolean | null;
+          } | null;
+          return {
+            nodeId: row.nodeId,
+            payloadSchema:
+              (data?.payloadSchema as Record<string, unknown> | boolean | null) ?? null,
+          };
+        });
+      },
+      saveTrigger: async ({ nodeId, extras, payloadSchema }) => {
+        const existingRows = await getFlowExtraDataRows({
+          workflowId: extras.workflowId,
+          nodeId,
+          type: TRIGGER_MANUAL,
+        });
+        const existingRow = existingRows[0];
+        const data = {
+          type: TRIGGER_MANUAL,
+          payloadSchema,
+        };
+
+        if (existingRow === undefined) {
+          await db.insert(flowExtraData).values({
+            flowId: extras.workflowId,
+            nodeId,
+            data,
+          });
+        } else {
+          await db.update(flowExtraData).set({ data }).where(eq(flowExtraData.id, existingRow.id));
+        }
+
+        await deleteFlowExtraDataRows(existingRows.slice(1).map((row) => row.id));
+      },
+      deleteTrigger: async ({ nodeId, extras }) => {
+        await deleteNodeExtraData({
+          workflowId: extras.workflowId,
+          nodeId,
+          type: TRIGGER_MANUAL,
+        });
+      },
       triggerCallback: triggerWorkflow,
-      preCheck: async ({ workflowId }) => {
+      preCheck: async ({ workflowId, nodeId }) => {
         const foundWorkflow = await db
           .select()
           .from(flows)
@@ -137,6 +208,18 @@ const { handler: rawHandler } = createAPI({
         if (workflow === undefined) {
           throw new Error(WORKFLOW_NOT_FOUND);
         }
+
+        if (nodeId !== undefined) {
+          const foundTriggerRows = await getFlowExtraDataRows({
+            workflowId,
+            nodeId,
+            type: TRIGGER_MANUAL,
+          });
+          if (foundTriggerRows.length === 0) {
+            throw new Error('Manual trigger not found');
+          }
+        }
+
         return {};
       },
     }),

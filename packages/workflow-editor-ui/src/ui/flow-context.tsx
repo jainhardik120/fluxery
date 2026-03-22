@@ -178,6 +178,12 @@ type FlowContextProviderProps<Context> = {
   layoutEngine?: LayoutEngine;
 } & ContextProps<Context>;
 
+type PluginTRPCProviderProps = {
+  children: React.ReactNode;
+  pluginContext: WorkflowEditorPluginContext;
+  queryClient?: QueryClient;
+};
+
 const FlowContextProviderChild = <Context extends object>({
   children,
   initialData,
@@ -469,6 +475,25 @@ const getQueryClient = (): QueryClient => {
   }
   clientQueryClientSingleton ??= createQueryClient();
   return clientQueryClientSingleton;
+};
+
+export const PluginTRPCProvider = ({
+  children,
+  pluginContext,
+  queryClient: providedQueryClient,
+}: PluginTRPCProviderProps) => {
+  const queryClient = providedQueryClient ?? getQueryClient();
+  const [trpcClient] = useState(() =>
+    createTRPCClient({
+      links: links(pluginContext.baseUrl, pluginContext.endpoint),
+    }),
+  );
+
+  return (
+    <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
+      {children}
+    </TRPCProvider>
+  );
 };
 
 export const FlowContextProvider = <Context extends object>(
