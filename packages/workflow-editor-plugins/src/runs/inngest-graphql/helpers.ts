@@ -1,9 +1,4 @@
-import {
-  type NodeRunDetails,
-  NodeRunStatus,
-  type WorkflowId,
-  type WorkflowRunData,
-} from '@fluxery/core';
+import { type NodeRunDetails, NodeRunStatus, type WorkflowRunData } from '@fluxery/core';
 import { z } from 'zod';
 
 import {
@@ -31,14 +26,14 @@ import type { GraphQLClient } from 'graphql-request';
 const parseDateSafe = (dateString: unknown) =>
   z.coerce.date().nullable().catch(null).parse(dateString);
 
-export const getRuns = async (client: GraphQLClient, startTime: Date, workflowId: WorkflowId) => {
+export const getRuns = async (client: GraphQLClient, startTime: Date, celQuery: string) => {
   const variables: GetRunsQueryVariables = {
     appIDs: null,
     startTime: startTime.toISOString(),
     status: null,
     timeField: RunsV2OrderByField.QueuedAt,
     functionRunCursor: null,
-    celQuery: `event.data.workflowId == "${workflowId}"`,
+    celQuery,
     preview: false,
   };
 

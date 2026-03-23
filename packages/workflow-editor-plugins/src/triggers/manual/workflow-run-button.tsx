@@ -2,7 +2,11 @@
 
 import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 
-import { safeParseSchema, type WorkflowEditorPluginContext, type WorkflowId } from '@fluxery/core';
+import {
+  safeParseSchema,
+  type SerializableObjectRecord,
+  type WorkflowEditorPluginContext,
+} from '@fluxery/core';
 import { Button } from '@fluxery/design-system/components/button';
 import {
   Dialog,
@@ -29,8 +33,8 @@ type ManualTriggerDefinition = {
   payloadSchema: z.core.JSONSchema._JSONSchema | null;
 };
 
-type WorkflowRunButtonProps = {
-  workflowId: WorkflowId;
+type WorkflowRunButtonProps<TriggerContext extends SerializableObjectRecord> = {
+  triggerContext: TriggerContext;
   pluginContext: WorkflowEditorPluginContext;
   label?: string;
   onRunError?: (error: Error) => void;
@@ -38,6 +42,12 @@ type WorkflowRunButtonProps = {
 } & Omit<ComponentProps<typeof Button>, 'children' | 'onClick'>;
 
 const MANUAL_TRIGGER_URL_PATH = '/trigger/manual';
+const EMPTY_MANUAL_TRIGGERS: ManualTriggerDefinition[] = [];
+const EMPTY_PAYLOAD: Record<string, FieldValue> = {};
+
+const isEmptyPayload = (value: Record<string, FieldValue>): boolean => {
+  return Object.keys(value).length === 0;
+};
 
 const getTriggerLabel = (trigger: ManualTriggerDefinition, index: number): string => {
   const { payloadSchema } = trigger;
@@ -69,23 +79,24 @@ const getTriggerDescription = (trigger: ManualTriggerDefinition): string => {
   return `Node ID: ${trigger.nodeId}`;
 };
 
-const WorkflowRunButtonInner = ({
-  workflowId,
+const WorkflowRunButtonInner = <TriggerContext extends SerializableObjectRecord>({
+  triggerContext,
   pluginContext,
   label = 'Run',
   onRunError,
   onRunSuccess,
   disabled,
   ...buttonProps
-}: WorkflowRunButtonProps) => {
+}: WorkflowRunButtonProps<TriggerContext>) => {
   const { client: trpc } = useTRPCPluginAPIs<ManualTriggerPlugin>('manual-trigger');
   const [open, setOpen] = useState(false);
   const [selectedTriggerNodeId, setSelectedTriggerNodeId] = useState<string | null>(null);
   const [payload, setPayload] = useState<Record<string, FieldValue>>({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const listTriggersQueryOptions = trpc.listTriggers.queryOptions({ workflowId });
-  const { data: rawManualTriggers = [], isLoading } = useQuery(listTriggersQueryOptions);
+  const listTriggersQueryOptions = trpc.listTriggers.queryOptions({ context: triggerContext });
+  const { data: rawManualTriggers = EMPTY_MANUAL_TRIGGERS, isLoading } =
+    useQuery(listTriggersQueryOptions);
 
   const manualTriggers = useMemo(
     () =>
@@ -101,20 +112,33 @@ const WorkflowRunButtonInner = ({
 
   useEffect(() => {
     if (!open) {
-      setSelectedTriggerNodeId(null);
-      setPayload({});
-      setErrorMessage(null);
+      setSelectedTriggerNodeId((current) => {
+        return current === null ? current : null;
+      });
+      setPayload((current) => {
+        return isEmptyPayload(current) ? current : EMPTY_PAYLOAD;
+      });
+      setErrorMessage((current) => {
+        return current === null ? current : null;
+      });
       return;
     }
 
     if (manualTriggers.length === 1) {
-      setSelectedTriggerNodeId(manualTriggers[0]?.nodeId ?? null);
+      const nextTriggerNodeId = manualTriggers[0]?.nodeId ?? null;
+      setSelectedTriggerNodeId((current) => {
+        return current === nextTriggerNodeId ? current : nextTriggerNodeId;
+      });
     }
   }, [manualTriggers, open]);
 
   useEffect(() => {
-    setPayload({});
-    setErrorMessage(null);
+    setPayload((current) => {
+      return isEmptyPayload(current) ? current : EMPTY_PAYLOAD;
+    });
+    setErrorMessage((current) => {
+      return current === null ? current : null;
+    });
   }, [selectedTriggerNodeId]);
 
   const manualTriggerUrl = useMemo(() => {
@@ -135,7 +159,7 @@ const WorkflowRunButtonInner = ({
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          workflowId,
+          context: triggerContext,
           nodeId,
           data: runData,
         }),
@@ -297,7 +321,9 @@ const WorkflowRunButtonInner = ({
   );
 };
 
-export const WorkflowRunButton = (props: WorkflowRunButtonProps) => {
+export const WorkflowRunButton = <TriggerContext extends SerializableObjectRecord>(
+  props: WorkflowRunButtonProps<TriggerContext>,
+) => {
   const queryClient = useQueryClient();
 
   return (

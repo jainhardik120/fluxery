@@ -12,7 +12,6 @@ import {
 import { getTRPCPluginAPIs } from '@fluxery/ui';
 import { NonRetriableError } from 'inngest';
 
-import type { WorkflowTriggerNodeContext } from '../types';
 import type { CronTriggerPlugin } from './cron-trigger-api';
 
 const TRIGGER_CATEGORY = 'trigger';
@@ -27,7 +26,7 @@ const getConfiguredCronExpression = (
 };
 
 export class CronTriggerNodeHandler<
-  Context extends WorkflowTriggerNodeContext,
+  Context extends { trigger: { type: string; id: string } },
 > extends WorkflowNodeHandler<Context> {
   override getInputSchema(): NodeSchemaLike {
     return EMPTY_OBJECT_SCHEMA;

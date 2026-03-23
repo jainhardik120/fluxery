@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 
-import { createAPI, type WorkflowId } from '@fluxery/core';
+import { createAPI } from '@fluxery/core';
 import { inngestPlugin } from '@fluxery/inngest';
 import { aiPlugin } from '@fluxery/plugins/ai';
 import { runsPlugin } from '@fluxery/plugins/runs';
@@ -12,9 +12,10 @@ import {
 } from '@fluxery/plugins/triggers';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray, sql } from 'drizzle-orm';
+import { z } from 'zod';
 
 import { db } from '@/db';
-import { flowExtraData, flows } from '@/db/schema';
+import { flowExtraData, flows, type WorkflowId } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { withRequestContext } from '@/lib/request-context';
@@ -150,9 +151,12 @@ const { handler: rawHandler } = createAPI({
       nodeSchemas: nodeSchemas,
     }),
     manualTriggerPlugin<{ workflowId: WorkflowId }>({
-      listTriggers: async ({ workflowId }) => {
+      contextSchema: z.object({
+        workflowId: z.string().brand('workflowId'),
+      }),
+      listTriggers: async ({ context }) => {
         const triggerRows = await getWorkflowExtraDataRowsByType({
-          workflowId,
+          workflowId: context.workflowId,
           type: TRIGGER_MANUAL,
         });
         return triggerRows.map((row) => {
@@ -198,11 +202,11 @@ const { handler: rawHandler } = createAPI({
         });
       },
       triggerCallback: triggerWorkflow,
-      preCheck: async ({ workflowId, nodeId }) => {
+      preCheck: async ({ context, nodeId }) => {
         const foundWorkflow = await db
           .select()
           .from(flows)
-          .where(eq(flows.id, workflowId))
+          .where(eq(flows.id, context.workflowId))
           .limit(1);
         const workflow = foundWorkflow[0];
         if (workflow === undefined) {
@@ -211,7 +215,7 @@ const { handler: rawHandler } = createAPI({
 
         if (nodeId !== undefined) {
           const foundTriggerRows = await getFlowExtraDataRows({
-            workflowId,
+            workflowId: context.workflowId,
             nodeId,
             type: TRIGGER_MANUAL,
           });

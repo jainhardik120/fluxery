@@ -1,7 +1,10 @@
-import { defineHTTPPlugin, defineTRPCPlugin, type Hooks } from '@fluxery/core';
+import {
+  defineHTTPPlugin,
+  defineTRPCPlugin,
+  type SerializableObjectRecord,
+  type Hooks,
+} from '@fluxery/core';
 import { z } from 'zod';
-
-import type { WorkflowTriggerNodeContext, SerializableObjectRecord } from '../types';
 
 const TOKEN_LENGTH_TO_DISPLAY = 4;
 
@@ -20,7 +23,11 @@ type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
   preCheck: (
     input: z.infer<typeof httpTriggerInputSchema>,
   ) => Promise<ExtraContext & { nodeId: string }> | (ExtraContext & { nodeId: string });
-  triggerCallback: (workflowContext: WorkflowTriggerNodeContext & ExtraContext) => Promise<string>;
+  triggerCallback: (
+    workflowContext: {
+      trigger: { type: string; id: string; data?: SerializableObjectRecord | null };
+    } & ExtraContext,
+  ) => Promise<string>;
 };
 
 const httpTriggerTRPCPlugin = <ExtraContext extends SerializableObjectRecord>(
@@ -102,7 +109,7 @@ const httpTriggerHTTPPlugin = <ExtraContext extends SerializableObjectRecord>(
       }
       const { data } = input.data;
       const extraContext = await callbacks.preCheck(input.data);
-      const workflowContext: WorkflowTriggerNodeContext = {
+      const workflowContext = {
         trigger: {
           type: 'http',
           id: `http:${extraContext.nodeId}`,

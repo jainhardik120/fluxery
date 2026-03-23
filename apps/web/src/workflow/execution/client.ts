@@ -2,6 +2,7 @@ import { automation, type InferContext } from '@fluxery/inngest';
 import { Inngest } from 'inngest';
 
 import { db } from '@/db';
+import type { WorkflowId } from '@/db/schema';
 import { env } from '@/lib/env';
 import logger from '@/lib/logger';
 
@@ -25,9 +26,18 @@ export const workflowAutomation = inngest.createFunction(
   { id: functionId, retries: 2 },
   { event: eventName },
   async (context) => {
-    return automation(context, nodeSchemas, nodeFns, (id) => getWorkflowData(id, db), {
-      nodeHandlers,
-    });
+    return automation(
+      context,
+      nodeSchemas,
+      nodeFns,
+      (data) => {
+        return { workflowId: data.workflowId as WorkflowId };
+      },
+      ({ workflowId }) => getWorkflowData(workflowId, db),
+      {
+        nodeHandlers,
+      },
+    );
   },
 );
 

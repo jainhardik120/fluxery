@@ -8,6 +8,7 @@ import {
   type NodeSchemaLike,
   type NodeSchemaResolutionContext,
   type NodeUpdatedCallbackArgs,
+  type SerializableObjectRecord,
   WorkflowNodeHandler,
 } from '@fluxery/core';
 import { getTRPCPluginAPIs } from '@fluxery/ui';
@@ -16,7 +17,6 @@ import { z } from 'zod';
 
 import { type EventOption } from './types';
 
-import type { WorkflowTriggerNodeContext } from '../types';
 import type { EventTriggerPlugin } from './event-trigger-plugin';
 
 const TRIGGER_CATEGORY = 'trigger';
@@ -43,7 +43,14 @@ const matchesEventTriggerNode = (triggerId: string, nodeId: string): boolean => 
 };
 
 export class EventTriggerNodeHandler<
-  Context extends WorkflowTriggerNodeContext,
+  Context extends {
+    trigger: {
+      type: string;
+      id: string;
+      eventName: string;
+      data?: SerializableObjectRecord | null;
+    };
+  },
 > extends WorkflowNodeHandler<Context> {
   private readonly eventOptions: EventOption[];
   private readonly eventsByName: Map<string, ResolvedEventDefinition>;

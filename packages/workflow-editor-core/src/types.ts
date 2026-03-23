@@ -1,6 +1,6 @@
 import { type Node as XYNode, type Edge as XYEdge } from '@xyflow/react';
 
-import type { $brand, z } from 'zod';
+import type { z } from 'zod';
 
 export type Node = XYNode<{
   configuration?: Record<string, unknown> | undefined | null;
@@ -104,6 +104,8 @@ export type JsonSerializable = {
   [key: string]: string | number | boolean | Date | null | JsonSerializable[] | JsonSerializable;
 };
 
+export type SerializableObjectRecord = Record<string, unknown> & JsonSerializable;
+
 export type NodeFunction<
   S extends NodeSchemas,
   K extends keyof S,
@@ -131,10 +133,6 @@ export type NodeRunDetails = {
   failureErrorStack?: string | null;
   output?: unknown;
 };
-
-type Brand<T, B extends string> = T & $brand<B>;
-
-export type WorkflowId = Brand<string, 'workflowId'>;
 
 export const TriggerHandle = 'trigger';
 export const ConditionalEdgeType = 'conditionalEdge';

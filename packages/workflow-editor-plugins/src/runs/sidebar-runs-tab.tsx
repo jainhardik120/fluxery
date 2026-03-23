@@ -25,7 +25,7 @@ import type { RunsPlugin } from './runs-router';
 import type { WorkflowData, WorkflowRun } from '@fluxery/core';
 
 type SidebarRunsTabProps = {
-  workflowId: string;
+  celQuery: string;
   selectedRunId?: string;
   runPollingEnabled?: boolean;
   setRunId: (runId: string | undefined) => void;
@@ -43,18 +43,18 @@ type RunsDataConfig = {
 
 const useWorkflowRuns = ({
   trpc,
-  workflowId,
+  celQuery,
   runPollingEnabled,
 }: {
   trpc: ReturnType<typeof useTRPCPluginAPIs<RunsPlugin>>['client'];
-  workflowId: string;
+  celQuery: string;
   runPollingEnabled?: boolean;
 }) => {
   const { data: workflowRuns } = useQuery(
     trpc.getRuns.queryOptions(
       {
         startTime: new Date(0),
-        workflowId,
+        celQuery,
       },
       {
         refetchInterval: (data): number | false => {
@@ -245,15 +245,11 @@ const RunsList = ({
   );
 };
 
-export const SidebarRunsTab = ({
-  setRunId,
-  runPollingEnabled,
-  workflowId,
-}: SidebarRunsTabProps) => {
+export const SidebarRunsTab = ({ setRunId, runPollingEnabled, celQuery }: SidebarRunsTabProps) => {
   const { client: trpc } = useTRPCPluginAPIs<RunsPlugin>('runs');
   const workflowRuns = useWorkflowRuns({
     trpc,
-    workflowId,
+    celQuery,
     runPollingEnabled,
   });
 
@@ -306,11 +302,11 @@ const RunsTrigger = ({ isRunning }: { isRunning: boolean }) => {
   );
 };
 
-const RunsTriggerContainer = ({ runPollingEnabled, workflowId }: SidebarRunsTabProps) => {
+const RunsTriggerContainer = ({ runPollingEnabled, celQuery }: SidebarRunsTabProps) => {
   const { client: trpc } = useTRPCPluginAPIs<RunsPlugin>('runs');
   const workflowRuns = useWorkflowRuns({
     trpc,
-    workflowId,
+    celQuery,
     runPollingEnabled,
   });
   const isRunning = hasRunningOrQueuedRuns(workflowRuns);

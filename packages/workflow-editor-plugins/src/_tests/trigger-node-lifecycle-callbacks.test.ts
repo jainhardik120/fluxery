@@ -3,13 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import type {
-  Node,
-  TRPCClient,
-  WorkflowData,
-  WorkflowEditorPluginContext,
-  WorkflowId,
-} from '@fluxery/core';
+import type { Node, TRPCClient, WorkflowData, WorkflowEditorPluginContext } from '@fluxery/core';
 
 import { CronTriggerNodeHandler } from '../triggers/cron/cron-trigger-handler';
 import { EventTriggerNodeHandler } from '../triggers/event/event-trigger-handler';
@@ -29,7 +23,9 @@ const PLUGIN_CONTEXT: WorkflowEditorPluginContext = {
   endpoint: '/api/plugins',
 };
 
-const WORKFLOW_ID = 'workflow-1' as WorkflowId;
+const TRIGGER_CONTEXT = {
+  scopeId: 'scope-1',
+};
 const CRON_NODE_ID = 'cron-node';
 const CRON_NODE_TYPE = 'trigger-cron';
 const EVENT_NODE_ID = 'event-node';
@@ -55,7 +51,7 @@ const createCallbackContext = () => ({
   currentWorkflowData: WORKFLOW_DATA,
   previousWorkflowData: WORKFLOW_DATA,
   extras: {
-    workflowId: WORKFLOW_ID,
+    ...TRIGGER_CONTEXT,
   },
   pluginContext: PLUGIN_CONTEXT,
   queryClient: new QueryClient(),
@@ -91,7 +87,7 @@ describe('trigger node lifecycle callbacks', () => {
         nodeId: CRON_NODE_ID,
         cronExpression: '0 * * * *',
         extras: {
-          workflowId: WORKFLOW_ID,
+          ...TRIGGER_CONTEXT,
         },
       },
       expect.anything(),
@@ -125,7 +121,7 @@ describe('trigger node lifecycle callbacks', () => {
       {
         nodeId: CRON_NODE_ID,
         extras: {
-          workflowId: WORKFLOW_ID,
+          ...TRIGGER_CONTEXT,
         },
       },
       expect.anything(),
@@ -167,7 +163,7 @@ describe('trigger node lifecycle callbacks', () => {
         nodeId: EVENT_NODE_ID,
         eventName: 'user.updated',
         extras: {
-          workflowId: WORKFLOW_ID,
+          ...TRIGGER_CONTEXT,
         },
       },
       expect.anything(),
@@ -202,7 +198,7 @@ describe('trigger node lifecycle callbacks', () => {
       {
         nodeId: EVENT_NODE_ID,
         extras: {
-          workflowId: WORKFLOW_ID,
+          ...TRIGGER_CONTEXT,
         },
       },
       expect.anything(),
@@ -217,8 +213,8 @@ describe('trigger node lifecycle callbacks', () => {
     const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
     vi.mocked(getTRPCPluginAPIs).mockReturnValue({
       listTriggers: {
-        queryOptions: ({ workflowId }: { workflowId: WorkflowId }) => ({
-          queryKey: [MANUAL_TRIGGER_QUERY_KEY, workflowId],
+        queryOptions: ({ context }: { context: typeof TRIGGER_CONTEXT }) => ({
+          queryKey: [MANUAL_TRIGGER_QUERY_KEY, context],
         }),
       },
       saveTrigger: createMutationHandler(saveTrigger),
@@ -257,14 +253,14 @@ describe('trigger node lifecycle callbacks', () => {
           },
         },
         extras: {
-          workflowId: WORKFLOW_ID,
+          ...TRIGGER_CONTEXT,
         },
       },
       expect.anything(),
     );
     expect(deleteTrigger).not.toHaveBeenCalled();
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: [MANUAL_TRIGGER_QUERY_KEY, WORKFLOW_ID],
+      queryKey: [MANUAL_TRIGGER_QUERY_KEY, TRIGGER_CONTEXT],
     });
   });
 
@@ -275,8 +271,8 @@ describe('trigger node lifecycle callbacks', () => {
     const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
     vi.mocked(getTRPCPluginAPIs).mockReturnValue({
       listTriggers: {
-        queryOptions: ({ workflowId }: { workflowId: WorkflowId }) => ({
-          queryKey: [MANUAL_TRIGGER_QUERY_KEY, workflowId],
+        queryOptions: ({ context }: { context: typeof TRIGGER_CONTEXT }) => ({
+          queryKey: [MANUAL_TRIGGER_QUERY_KEY, context],
         }),
       },
       saveTrigger: createMutationHandler(saveTrigger),
@@ -302,14 +298,14 @@ describe('trigger node lifecycle callbacks', () => {
       {
         nodeId: MANUAL_NODE_ID,
         extras: {
-          workflowId: WORKFLOW_ID,
+          ...TRIGGER_CONTEXT,
         },
       },
       expect.anything(),
     );
     expect(saveTrigger).not.toHaveBeenCalled();
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: [MANUAL_TRIGGER_QUERY_KEY, WORKFLOW_ID],
+      queryKey: [MANUAL_TRIGGER_QUERY_KEY, TRIGGER_CONTEXT],
     });
   });
 });

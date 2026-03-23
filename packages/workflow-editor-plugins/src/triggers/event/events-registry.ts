@@ -1,29 +1,36 @@
 import { type EventTriggerDefinition, type EventTriggerDefinitions } from './event-trigger-handler';
 
-import type { SerializableObjectRecord, WorkflowTriggerContext } from '../types';
-import type { MaybePromise, WorkflowId } from '@fluxery/core';
+import type { MaybePromise, SerializableObjectRecord } from '@fluxery/core';
 import type { z } from 'zod';
 
-type EventTriggerTarget = {
-  workflowId: WorkflowId;
+type EventTriggerTarget<ExecutionContext extends SerializableObjectRecord> = {
+  dedupeKey: string;
   nodeId: string;
+  executionContext: ExecutionContext;
 };
 
-type EventTriggerWorkflowCallback = (input: {
-  workflowId: WorkflowId;
-  trigger: WorkflowTriggerContext;
-}) => Promise<string>;
+type EventTriggerWorkflowCallback<ExecutionContext extends SerializableObjectRecord> = (
+  input: ExecutionContext & {
+    trigger: {
+      type: string;
+      id: string;
+      eventName: string;
+      data?: SerializableObjectRecord | null;
+    };
+  },
+) => Promise<string>;
 
-const dedupeTargets = (targets: EventTriggerTarget[]): EventTriggerTarget[] => {
+const dedupeTargets = <ExecutionContext extends SerializableObjectRecord>(
+  targets: EventTriggerTarget<ExecutionContext>[],
+): EventTriggerTarget<ExecutionContext>[] => {
   const seen = new Set<string>();
-  const deduped: EventTriggerTarget[] = [];
+  const deduped: EventTriggerTarget<ExecutionContext>[] = [];
 
   for (const target of targets) {
-    const key = `${target.workflowId}:${target.nodeId}`;
-    if (seen.has(key)) {
+    if (seen.has(target.dedupeKey)) {
       continue;
     }
-    seen.add(key);
+    seen.add(target.dedupeKey);
     deduped.push(target);
   }
 
@@ -32,16 +39,17 @@ const dedupeTargets = (targets: EventTriggerTarget[]): EventTriggerTarget[] => {
 
 export const defineEventTriggerPlugin = <
   const TEvents extends Record<string, EventTriggerDefinition>,
+  ExecutionContext extends SerializableObjectRecord,
 >({
   events,
-  getWorkflowsFromEventName,
+  getTargetsFromEventName,
   triggerWorkflow,
 }: {
   events: TEvents;
-  getWorkflowsFromEventName: (
+  getTargetsFromEventName: (
     eventName: Extract<keyof TEvents, string>,
-  ) => MaybePromise<EventTriggerTarget[]>;
-  triggerWorkflow: EventTriggerWorkflowCallback;
+  ) => MaybePromise<EventTriggerTarget<ExecutionContext>[]>;
+  triggerWorkflow: EventTriggerWorkflowCallback<ExecutionContext>;
 }) => {
   const sendEvent = async <TEventName extends Extract<keyof TEvents, string>>(
     eventName: TEventName,
@@ -57,17 +65,16 @@ export const defineEventTriggerPlugin = <
       throw new Error(parsedData.error.message);
     }
 
-    const targets = dedupeTargets(await getWorkflowsFromEventName(eventName));
+    const targets = dedupeTargets(await getTargetsFromEventName(eventName));
     const eventIds: string[] = [];
 
     for (const target of targets) {
       const eventId = await triggerWorkflow({
-        workflowId: target.workflowId,
+        ...target.executionContext,
         trigger: {
           data: parsedData.data as SerializableObjectRecord,
           eventName,
           id: `event:${target.nodeId}`,
-          name: definition.label ?? eventName,
           type: 'event',
         },
       });

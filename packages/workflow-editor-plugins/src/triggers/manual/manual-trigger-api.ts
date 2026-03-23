@@ -1,15 +1,20 @@
-import { defineHTTPPlugin, defineTRPCPlugin, type Hooks, type WorkflowId } from '@fluxery/core';
+import {
+  defineHTTPPlugin,
+  defineTRPCPlugin,
+  type Hooks,
+  type SerializableObjectRecord,
+} from '@fluxery/core';
 import { z } from 'zod';
 
-import type { SerializableObjectRecord, WorkflowTriggerNodeContext } from '../types';
-
-const manualTriggerInputSchema = z.object({
+const manualTriggerPayloadSchema = z.object({
+  context: z.record(z.string(), z.unknown()),
   data: z.record(z.string(), z.unknown()).nullable().optional(),
   nodeId: z.string().optional(),
-  workflowId: z.string().brand('workflowId'),
 });
 
-type WorkflowContext = WorkflowTriggerNodeContext & { workflowId: string };
+type ManualTriggerContext<TContext extends SerializableObjectRecord> = TContext & {
+  trigger: { type: string; id: string; data?: SerializableObjectRecord | null };
+};
 
 type ManualTriggerDefinition = {
   nodeId: string;
@@ -17,24 +22,32 @@ type ManualTriggerDefinition = {
 };
 
 type PluginCallbacks<
-  MutationExtraContext extends SerializableObjectRecord,
+  Context extends SerializableObjectRecord,
   TriggerExtraContext extends SerializableObjectRecord,
 > = {
-  listTriggers: (input: { workflowId: WorkflowId }) => Promise<ManualTriggerDefinition[]>;
+  contextSchema: z.ZodType<Context>;
+  listTriggers: (input: { context: Context }) => Promise<ManualTriggerDefinition[]>;
   saveTrigger: (input: {
-    extras: MutationExtraContext;
+    extras: Context;
     nodeId: string;
     payloadSchema: z.core.JSONSchema._JSONSchema | null;
   }) => Promise<void>;
-  deleteTrigger: (input: { extras: MutationExtraContext; nodeId: string }) => Promise<void>;
-  triggerCallback: (workflowContext: WorkflowContext & TriggerExtraContext) => Promise<string>;
-  preCheck: (
-    input: z.infer<typeof manualTriggerInputSchema>,
-  ) => Promise<TriggerExtraContext> | TriggerExtraContext;
+  deleteTrigger: (input: { extras: Context; nodeId: string }) => Promise<void>;
+  triggerCallback: (
+    workflowContext: ManualTriggerContext<Context> & TriggerExtraContext,
+  ) => Promise<string>;
+  preCheck: (input: {
+    context: Context;
+    data?: SerializableObjectRecord | null;
+    nodeId?: string;
+  }) => Promise<TriggerExtraContext> | TriggerExtraContext;
 };
 
-const manualTriggerTRPCPlugin = <MutationExtraContext extends SerializableObjectRecord>(
-  callbacks: PluginCallbacks<MutationExtraContext, SerializableObjectRecord>,
+const manualTriggerTRPCPlugin = <
+  Context extends SerializableObjectRecord,
+  TriggerExtraContext extends SerializableObjectRecord,
+>(
+  callbacks: PluginCallbacks<Context, TriggerExtraContext>,
   hooks?: Hooks,
 ) =>
   defineTRPCPlugin({
@@ -45,7 +58,7 @@ const manualTriggerTRPCPlugin = <MutationExtraContext extends SerializableObject
         listTriggers: procedure
           .input(
             z.object({
-              workflowId: z.string().brand('workflowId'),
+              context: callbacks.contextSchema,
             }),
           )
           .query(({ input }) => {
@@ -56,14 +69,12 @@ const manualTriggerTRPCPlugin = <MutationExtraContext extends SerializableObject
             z.object({
               nodeId: z.string().brand('nodeId'),
               payloadSchema: z.unknown().nullable(),
-              extras: z.record(z.string(), z.unknown()).optional(),
+              extras: callbacks.contextSchema,
             }),
           )
           .mutation(({ input }) => {
-            const extras = input.extras as MutationExtraContext;
             return callbacks.saveTrigger({
               ...input,
-              extras,
               payloadSchema: input.payloadSchema as z.core.JSONSchema._JSONSchema | null,
             });
           }),
@@ -71,19 +82,21 @@ const manualTriggerTRPCPlugin = <MutationExtraContext extends SerializableObject
           .input(
             z.object({
               nodeId: z.string().brand('nodeId'),
-              extras: z.record(z.string(), z.unknown()).optional(),
+              extras: callbacks.contextSchema,
             }),
           )
           .mutation(({ input }) => {
-            const extras = input.extras as MutationExtraContext;
-            return callbacks.deleteTrigger({ ...input, extras });
+            return callbacks.deleteTrigger(input);
           }),
       });
     },
   });
 
-const manualTriggerHTTPPlugin = <TriggerExtraContext extends SerializableObjectRecord>(
-  callbacks: PluginCallbacks<SerializableObjectRecord, TriggerExtraContext>,
+const manualTriggerHTTPPlugin = <
+  Context extends SerializableObjectRecord,
+  TriggerExtraContext extends SerializableObjectRecord,
+>(
+  callbacks: PluginCallbacks<Context, TriggerExtraContext>,
 ) =>
   defineHTTPPlugin({
     endpoint: '/trigger/manual',
@@ -91,17 +104,26 @@ const manualTriggerHTTPPlugin = <TriggerExtraContext extends SerializableObjectR
       if (req.method !== 'POST') {
         return new Response('Method Not Allowed', { status: 405 });
       }
-      const input = manualTriggerInputSchema.safeParse(await req.json());
-      if (!input.success) {
-        return new Response(`Invalid input: ${input.error.message}`, { status: 400 });
+      const payload = manualTriggerPayloadSchema.safeParse(await req.json());
+      if (!payload.success) {
+        return new Response(`Invalid input: ${payload.error.message}`, { status: 400 });
       }
-      const extraContext = await callbacks.preCheck(input.data);
-      const workflowContext: WorkflowContext = {
-        workflowId: input.data.workflowId,
+      const parsedContext = callbacks.contextSchema.safeParse(payload.data.context);
+      if (!parsedContext.success) {
+        return new Response(`Invalid input: ${parsedContext.error.message}`, { status: 400 });
+      }
+      const input = {
+        context: parsedContext.data,
+        data: (payload.data.data as SerializableObjectRecord | null) ?? null,
+        nodeId: payload.data.nodeId,
+      };
+      const extraContext = await callbacks.preCheck(input);
+      const workflowContext: ManualTriggerContext<Context> = {
+        ...parsedContext.data,
         trigger: {
           type: 'manual',
-          id: `manual:${input.data.nodeId ?? input.data.workflowId}`,
-          data: (input.data.data as SerializableObjectRecord | null) ?? null,
+          id: `manual:${input.nodeId ?? 'default'}`,
+          data: input.data,
         },
       };
       const eventId = await callbacks.triggerCallback({
@@ -115,19 +137,11 @@ const manualTriggerHTTPPlugin = <TriggerExtraContext extends SerializableObjectR
   });
 
 export const manualTriggerPlugin = <
-  MutationExtraContext extends SerializableObjectRecord = SerializableObjectRecord,
+  Context extends SerializableObjectRecord = SerializableObjectRecord,
   TriggerExtraContext extends SerializableObjectRecord = SerializableObjectRecord,
 >(
-  callbacks: PluginCallbacks<MutationExtraContext, TriggerExtraContext>,
+  callbacks: PluginCallbacks<Context, TriggerExtraContext>,
   hooks?: Hooks,
-) => [
-  manualTriggerTRPCPlugin(
-    callbacks as PluginCallbacks<MutationExtraContext, SerializableObjectRecord>,
-    hooks,
-  ),
-  manualTriggerHTTPPlugin(
-    callbacks as PluginCallbacks<SerializableObjectRecord, TriggerExtraContext>,
-  ),
-];
+) => [manualTriggerTRPCPlugin(callbacks, hooks), manualTriggerHTTPPlugin(callbacks)];
 
 export type ManualTriggerPlugin = ReturnType<typeof manualTriggerTRPCPlugin>;

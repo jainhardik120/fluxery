@@ -4,17 +4,16 @@ import {
   type NodeAddedCallbackArgs,
   type NodeExecutionArgs,
   type NodeRemovedCallbackArgs,
-  type WorkflowId,
   WorkflowNodeHandler,
   type NodeConfigurationField,
   type NodeSchemaLike,
   type NodeSchemaResolutionContext,
   type NodeUpdatedCallbackArgs,
+  type SerializableObjectRecord,
 } from '@fluxery/core';
 import { getTRPCPluginAPIs } from '@fluxery/ui';
 import { NonRetriableError } from 'inngest';
 
-import type { WorkflowTriggerNodeContext } from '../types';
 import type { ManualTriggerPlugin } from './manual-trigger-api';
 import type { z } from 'zod';
 
@@ -23,7 +22,7 @@ const MANUAL_TRIGGER_PLUGIN_NAME = 'manual-trigger';
 const PAYLOAD_SCHEMA_KEY = 'payloadSchema';
 
 export class ManualTriggerNodeHandler<
-  Context extends WorkflowTriggerNodeContext,
+  Context extends { trigger: { type: string; id: string; data?: SerializableObjectRecord | null } },
 > extends WorkflowNodeHandler<Context> {
   override getInputSchema(): z.core.JSONSchema._JSONSchema {
     return EMPTY_OBJECT_SCHEMA;
@@ -106,10 +105,11 @@ export class ManualTriggerNodeHandler<
   private async invalidateTriggerList(
     args: NodeAddedCallbackArgs | NodeRemovedCallbackArgs | NodeUpdatedCallbackArgs,
   ) {
-    const { workflowId } = args.extras as { workflowId: WorkflowId };
     const client = getTRPCPluginAPIs<ManualTriggerPlugin>(args.trpc, MANUAL_TRIGGER_PLUGIN_NAME);
     await args.queryClient.invalidateQueries({
-      queryKey: client.listTriggers.queryOptions({ workflowId }).queryKey,
+      queryKey: client.listTriggers.queryOptions({
+        context: args.extras as SerializableObjectRecord,
+      }).queryKey,
     });
   }
 }

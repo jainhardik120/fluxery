@@ -14,9 +14,18 @@ import {
 
 import { NodeType } from './node-types';
 
+import type { SerializableObjectRecord } from '@fluxery/core';
+
 import { workflowEventDefinitions } from '../triggers/event-definitions';
 
-export const nodeHandlers = defineNodeHandlerRegistry({
+export const nodeHandlers = defineNodeHandlerRegistry<{
+  trigger: {
+    type: string;
+    id: string;
+    data?: SerializableObjectRecord | null;
+    eventName?: string;
+  };
+}>({
   [NodeType.RunCode]: new RunCodeNodeHandler(),
   [NodeType.SpreadObject]: new SpreadObjectNodeHandler(),
   [NodeType.CombineObject]: new CombineObjectNodeHandler(),

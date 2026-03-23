@@ -13,8 +13,8 @@ import {
   type NodeSchemas,
   type RuntimeNodeFunctionRegistry,
   type WorkflowData,
-  type WorkflowId,
   type JsonSerializable,
+  type SerializableObjectRecord,
 } from '@fluxery/core';
 import { buildNodeEventId, buildNodeInput, isEventHandle } from '@fluxery/core/utils';
 import { type Context, type EventPayload, type Inngest, NonRetriableError } from 'inngest';
@@ -30,33 +30,32 @@ type WorkflowValidationFailure = {
 };
 
 type WorkflowValidationResult = WorkflowValidationSuccess | WorkflowValidationFailure;
-type GetWorkflowData = (id: WorkflowId) => Promise<{ workflowChart: WorkflowData | null }>;
+type GetWorkflowData<Params> = (params: Params) => Promise<{ workflowChart: WorkflowData | null }>;
 
 const encodeEventName = (eventName: string) => {
   return Buffer.from(eventName, 'utf-8').toString('base64');
 };
 type ExecutionContext = {
-  workflowId: WorkflowId;
   runId: string;
   eventId: string;
   invokeTimestamp: Date;
 };
 
 const generateEventName = (context: ExecutionContext, ...parts: string[]) => {
-  const base = `${context.eventId}-${context.workflowId}-${parts.join('-')}`;
+  const base = `${context.eventId}-${parts.join('-')}`;
   return encodeEventName(base);
 };
 
-const fetchWorkflow = async (workflowId: WorkflowId, getWorkflowData: GetWorkflowData) => {
+const fetchWorkflow = async <Params>(params: Params, getWorkflowData: GetWorkflowData<Params>) => {
   try {
-    const { workflowChart } = await getWorkflowData(workflowId);
+    const { workflowChart } = await getWorkflowData(params);
     if (workflowChart === null) {
       throw new Error('Workflow data is null');
     }
     return workflowChart;
   } catch (error) {
     throw new NonRetriableError(
-      `Failed to fetch workflow data for workflow ID ${workflowId}: ${error instanceof Error ? error.message : String(error)}`,
+      `Failed to fetch workflow data for ${JSON.stringify(params)}: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
 };
@@ -151,7 +150,7 @@ const buildWaitStepId = (
   targetNodeId: string,
   suffix?: string,
 ) => {
-  const base = `wait-for-${context.eventId}-${context.workflowId}-${sourceNodeId}-dep-${targetNodeId}`;
+  const base = `wait-for-${context.eventId}-${sourceNodeId}-dep-${targetNodeId}`;
   if (suffix !== undefined && suffix !== '') {
     return `${base}-${suffix}`;
   }
@@ -254,8 +253,9 @@ const executeNode = async <Context extends ExecutionContext>(
 
 export const automation = async <
   S extends NodeSchemas,
-  FContext extends JsonSerializable,
-  HContext extends JsonSerializable,
+  FunctionContext extends SerializableObjectRecord,
+  HandlerContext extends SerializableObjectRecord,
+  Params,
 >(
   {
     event,
@@ -272,10 +272,11 @@ export const automation = async <
     }
   >,
   nodeSchemas: S,
-  nodeFunctions: NodeFunctions<S, FContext & ExecutionContext>,
-  getWorkflowData: GetWorkflowData,
+  nodeFunctions: NodeFunctions<S, FunctionContext & ExecutionContext>,
+  getParams: (eventData: SerializableObjectRecord) => Params,
+  getWorkflowData: GetWorkflowData<Params>,
   options?: {
-    nodeHandlers?: NodeHandlerRegistry<HContext & ExecutionContext>;
+    nodeHandlers?: NodeHandlerRegistry<HandlerContext & ExecutionContext>;
   },
 ) => {
   const eventId = event.id;
@@ -284,24 +285,21 @@ export const automation = async <
   }
   const executionTimestamp = event.ts !== undefined ? new Date(event.ts) : new Date();
   const contextData = {
-    ...(event.data as {
-      workflowId: WorkflowId;
-    } & HContext &
-      FContext),
+    ...(event.data as HandlerContext & FunctionContext & SerializableObjectRecord),
     runId,
     eventId,
     invokeTimestamp: executionTimestamp,
   };
-  const { workflowId } = contextData;
+  const params = getParams(event.data as SerializableObjectRecord);
   const workflowChart = await step.run('get-workflow', () =>
-    fetchWorkflow(workflowId, getWorkflowData),
+    fetchWorkflow(params, getWorkflowData),
   );
-  const nodeRuntime = createNodeRuntime<HContext & FContext & ExecutionContext>({
+  const nodeRuntime = createNodeRuntime<HandlerContext & FunctionContext & ExecutionContext>({
     nodes: workflowChart.nodes as Node[],
     edges: workflowChart.edges as Edge[],
     nodeSchemas,
     nodeFunctions: nodeFunctions as unknown as RuntimeNodeFunctionRegistry<
-      HContext & FContext & ExecutionContext
+      HandlerContext & FunctionContext & ExecutionContext
     >,
     nodeHandlers: options?.nodeHandlers,
   });
@@ -429,7 +427,7 @@ export const automation = async <
         checkDependencyFailure(dep, resultMap),
       );
       if (!hasDependencyFailure) {
-        await step.sendEvent(`emit-merge-${eventId}-${workflowId}-${node.id}`, {
+        await step.sendEvent(`emit-merge-${eventId}-${node.id}`, {
           name: mergeEventName,
           data: { sourceNodeId: next.sourceNodeId },
         });
@@ -452,7 +450,7 @@ export const automation = async <
           const winnerSourceId = await waitForAnyDependency(node, dependencies);
           if (winnerSourceId === null) {
             setFailureResult(resultMap, nodeId, DEPENDENCY_FAILURE_REASON);
-            await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
+            await step.sendEvent(`emit-failure-${eventId}-${nodeId}`, {
               name: generateEventName(contextData, nodeId),
               data: { reason: DEPENDENCY_FAILURE_REASON },
             });
@@ -498,7 +496,7 @@ export const automation = async <
           );
           if (hasDependencyFailure) {
             setFailureResult(resultMap, nodeId, DEPENDENCY_FAILURE_REASON);
-            await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
+            await step.sendEvent(`emit-failure-${eventId}-${nodeId}`, {
               name: generateEventName(contextData, nodeId),
               data: { reason: DEPENDENCY_FAILURE_REASON },
             });
@@ -512,13 +510,13 @@ export const automation = async <
           executeNode(node, executionDependencies, resultMap, contextData, nodeRuntime, logger),
         );
         resultMap.set(nodeId, result);
-        await step.sendEvent(`emit-completion-${eventId}-${workflowId}-${nodeId}`, {
+        await step.sendEvent(`emit-completion-${eventId}-${nodeId}`, {
           name: generateEventName(contextData, nodeId),
         });
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         setFailureResult(resultMap, nodeId, errorMessage);
-        await step.sendEvent(`emit-failure-${eventId}-${workflowId}-${nodeId}`, {
+        await step.sendEvent(`emit-failure-${eventId}-${nodeId}`, {
           name: generateEventName(contextData, nodeId),
           data: { reason: errorMessage },
         });
@@ -532,6 +530,6 @@ export const automation = async <
 };
 
 export type InferContext<T, H, S extends NodeSchemas> = (T extends NodeFunctions<S, infer C>
-  ? Omit<C, keyof ExecutionContext> & { workflowId: string }
+  ? Omit<C, keyof ExecutionContext>
   : never) &
   (H extends NodeHandlerRegistry<infer HC> ? Omit<HC, keyof ExecutionContext> : never);

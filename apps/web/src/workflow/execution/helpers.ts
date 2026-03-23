@@ -1,10 +1,11 @@
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
 import type { Database } from '@/db';
+import type { WorkflowId } from '@/db/schema';
 import { config } from '@/lib/aws-config';
 import { env } from '@/lib/env';
 
-import type { WorkflowData, WorkflowId } from '@fluxery/core';
+import type { WorkflowData } from '@fluxery/core';
 
 const WORKFLOW_NOT_FOUND = 'Workflow not found';
 

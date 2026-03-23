@@ -1,7 +1,5 @@
-import { defineTRPCPlugin, type Hooks } from '@fluxery/core';
+import { defineTRPCPlugin, type Hooks, type SerializableObjectRecord } from '@fluxery/core';
 import { z } from 'zod';
-
-import type { SerializableObjectRecord } from '../types';
 
 type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
   saveTrigger: (input: {

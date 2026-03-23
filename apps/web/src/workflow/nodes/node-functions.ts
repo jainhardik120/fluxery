@@ -1,5 +1,4 @@
 import { defineNodeFunctions } from '@fluxery/core/utils';
-import { type WorkflowTriggerContext } from '@fluxery/plugins/triggers';
 import {
   ArithmeticNodeFunctions,
   ConditionalNodeFunctions,
@@ -17,7 +16,6 @@ import type { nodeSchemas } from './node-schemas';
 export const nodeFns = defineNodeFunctions<
   typeof nodeSchemas,
   {
-    trigger: WorkflowTriggerContext;
     invokeTimestamp: Date;
   }
 >({

@@ -16,10 +16,10 @@ vi.mock('@fluxery/ui', () => ({
     client: {
       getRuns: {
         queryOptions: (
-          input: { startTime: Date; workflowId: string },
+          input: { startTime: Date; celQuery: string },
           opts?: Record<string, unknown>,
         ) => ({
-          queryKey: ['runs', input.workflowId],
+          queryKey: ['runs', input.celQuery],
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return
           queryFn: () => getRunsMock(input),
           ...opts,
@@ -52,13 +52,13 @@ describe('SidebarRunsTab', () => {
     selectedRunId: undefined,
     runPollingEnabled: false,
     setRunId: vi.fn(),
-    workflowId: 'workflow-1',
+    celQuery: 'workflow-1',
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockUseFlow.mockReturnValue({
-      workflowId: 'workflow-1',
+      celQuery: 'workflow-1',
     });
     getRunsMock.mockResolvedValue([]);
   });

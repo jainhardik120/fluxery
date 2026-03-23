@@ -14,10 +14,6 @@ import { z } from 'zod';
 
 import { dispatchNodeMutationCallbacks, getNodeMutations } from '../../ui/node-mutation-utils';
 
-type TestExtras = {
-  workflowId: string;
-};
-
 type TestPluginContext = {
   baseUrl: string;
   endpoint: string;
@@ -155,9 +151,7 @@ describe('dispatchNodeMutationCallbacks', () => {
       createNode(RETYPED_NODE_ID, HTTP_TRIGGER),
       createNode(ADDED_NODE_ID, MANUAL_TRIGGER, { payloadSchema: { type: 'object' } }),
     ]);
-    const extras: TestExtras = {
-      workflowId: 'workflow-1',
-    };
+    const extras = {};
     const pluginContext: TestPluginContext = {
       baseUrl: 'https://example.com',
       endpoint: '/api/plugins',
@@ -254,9 +248,7 @@ describe('dispatchNodeMutationCallbacks', () => {
       nodeHandlers: {
         [EVENT_TRIGGER]: updatedHandler,
       },
-      extras: {
-        workflowId: 'workflow-1',
-      },
+      extras: {},
       pluginContext: {
         baseUrl: 'https://example.com',
         endpoint: '/api/plugins',

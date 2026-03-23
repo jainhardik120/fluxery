@@ -9,7 +9,7 @@ import { workflowEventDefinitions } from './event-definitions';
 
 export const { sendEvent } = defineEventTriggerPlugin({
   events: workflowEventDefinitions,
-  getWorkflowsFromEventName: async (eventName) => {
+  getTargetsFromEventName: async (eventName) => {
     const triggerRows = await db
       .select({
         flowId: flowExtraData.flowId,
@@ -22,14 +22,13 @@ export const { sendEvent } = defineEventTriggerPlugin({
           eq(sql`${flowExtraData.data}->>'eventName'`, eventName),
         ),
       );
-    return triggerRows.flatMap((trigger) => {
-      return [
-        {
-          nodeId: trigger.nodeId,
-          workflowId: trigger.flowId,
-        },
-      ];
-    });
+    return triggerRows.map((trigger) => ({
+      dedupeKey: `${trigger.flowId}:${trigger.nodeId}`,
+      nodeId: trigger.nodeId,
+      executionContext: {
+        workflowId: trigger.flowId,
+      },
+    }));
   },
   triggerWorkflow,
 });

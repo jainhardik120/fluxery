@@ -2,8 +2,11 @@ import { jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 import { user } from './auth-schema';
 
-import type { WorkflowId } from '@fluxery/core';
+import type { $brand } from 'zod';
 
+type Brand<T, B extends string> = T & $brand<B>;
+
+export type WorkflowId = Brand<string, 'workflowId'>;
 export const flows = pgTable('flows', {
   id: uuid('id').defaultRandom().primaryKey().$type<WorkflowId>(),
   userId: text('user_id')

@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 
-import { validateWorkflow, type WorkflowData, type WorkflowId } from '@fluxery/core';
+import { validateWorkflow, type WorkflowData } from '@fluxery/core';
 import { Button } from '@fluxery/design-system/components/button';
 import { GenerateWithAIButton } from '@fluxery/plugins/ai';
 import { ExportImageButton, ExportJsonButton } from '@fluxery/plugins/backup-restore';
@@ -26,6 +26,7 @@ import { useDebouncedCallback } from 'use-debounce';
 
 import { HeaderPortal } from '@/components/header-portal';
 import { useThemeFromCookie } from '@/components/theme-setter';
+import type { WorkflowId } from '@/db/schema';
 import { useHeaderTextStore, type HeaderState } from '@/hooks/use-header-store';
 import { getBaseUrl } from '@/lib/getBaseUrl';
 import { useTRPCMutation, useTRPCQuery } from '@/server/react';
@@ -149,6 +150,12 @@ const WorkflowClientComponent = ({
     }),
     [],
   );
+  const triggerContext = useMemo(
+    () => ({
+      workflowId: workflowId as WorkflowId,
+    }),
+    [workflowId],
+  );
   const queryClient = useQueryClient();
   const onRunSelect = useCallback((value: string | undefined) => {
     setLastEventId(null);
@@ -159,8 +166,8 @@ const WorkflowClientComponent = ({
       <HeaderPortal>
         <WorkflowRunButton
           pluginContext={pluginContext}
+          triggerContext={triggerContext}
           variant="default"
-          workflowId={workflowId as WorkflowId}
           onRunError={(error) => {
             toast.error(error.message);
           }}
@@ -207,10 +214,10 @@ const WorkflowClientComponent = ({
             <SidebarNodesTab Footer={<GenerateWithAIButton apiRoute="/api/plugins/ai" />} />
             <SidebarInfoTab />
             <SidebarRunsTab
+              celQuery={`event.data.workflowId == "${workflowId}"`}
               runPollingEnabled
               selectedRunId={runId}
               setRunId={onRunSelect}
-              workflowId={workflowId}
             />
           </FlowEditorSidebar>
         </FlowEditorContainer>

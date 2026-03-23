@@ -1,13 +1,16 @@
-import { defineHTTPPlugin, defineTRPCPlugin, type Hooks } from '@fluxery/core';
+import {
+  defineHTTPPlugin,
+  defineTRPCPlugin,
+  type SerializableObjectRecord,
+  type Hooks,
+} from '@fluxery/core';
 import { z } from 'zod';
-
-import type { SerializableObjectRecord, WorkflowTriggerNodeContext } from '../types';
 
 const cronTriggerInputSchema = z.object({
   cronTriggerId: z.string().min(1),
 });
 
-type WorkflowContext = WorkflowTriggerNodeContext;
+type WorkflowContext = { trigger: { type: string; id: string } };
 
 type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
   saveTrigger: (input: {
@@ -76,7 +79,6 @@ const cronTriggerHTTPPlugin = <ExtraContext extends SerializableObjectRecord>(
         trigger: {
           type: 'cron',
           id: `cron:${extraContext.nodeId}`,
-          data: null,
         },
       };
       const eventId = await callbacks.triggerCallback({

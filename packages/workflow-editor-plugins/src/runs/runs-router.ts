@@ -1,4 +1,4 @@
-import { defineTRPCPlugin, type Hooks, type WorkflowId } from '@fluxery/core';
+import { defineTRPCPlugin, type Hooks } from '@fluxery/core';
 import { GraphQLClient } from 'graphql-request';
 import { z } from 'zod';
 
@@ -26,14 +26,14 @@ export const runsPlugin = ({ inngestBaseUrl }: { inngestBaseUrl: string }, hooks
           .input(
             z.object({
               startTime: z.date(),
-              workflowId: z.string(),
+              celQuery: z.string(),
             }),
           )
           .query(({ input }) => {
             return getRuns(
               getInngestGraphQLClient(inngestBaseUrl),
               input.startTime,
-              input.workflowId as WorkflowId,
+              input.celQuery,
             );
           }),
         getRunDetails: procedure
