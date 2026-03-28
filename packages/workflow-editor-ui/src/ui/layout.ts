@@ -3,6 +3,7 @@ import {
   type NodeRuntime,
   type Node,
   type Edge,
+  ExecutionSuccessHandle,
   TriggerHandle,
   buildNodeEventId,
 } from '@fluxery/core';
@@ -117,7 +118,10 @@ const createElkLayout = <Context>(options: ElkOptions<Context>): LayoutEngine =>
           return null;
         }
         const targetHandles: string[] = [TriggerHandle, ...Object.keys(schema.input.properties)];
-        const sourceHandles: string[] = [...Object.keys(schema.output.properties)];
+        const sourceHandles: string[] = [
+          ...Object.keys(schema.output.properties),
+          ExecutionSuccessHandle,
+        ];
 
         if (schema.events !== undefined) {
           for (const [eventName, eventSchema] of Object.entries(schema.events)) {

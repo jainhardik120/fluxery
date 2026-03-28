@@ -135,6 +135,7 @@ export type NodeRunDetails = {
 };
 
 export const TriggerHandle = 'trigger';
+export const ExecutionSuccessHandle = '__executionSuccess__';
 export const ConditionalEdgeType = 'conditionalEdge';
 
 export type WorkflowEditorPluginContext = {

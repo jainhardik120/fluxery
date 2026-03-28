@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { NodeRunStatus } from '@fluxery/core';
+import { ExecutionSuccessHandle, NodeRunStatus } from '@fluxery/core';
 import {
   Tooltip,
   TooltipProvider,
@@ -78,6 +78,13 @@ export const SchemaNodeShell = ({
                   type="target"
                 />
               ) : null}
+              <BaseHandle
+                className="rounded-none"
+                id={ExecutionSuccessHandle}
+                position={Position.Right}
+                title="True when the node succeeds. False when it fails."
+                type="source"
+              />
               <BaseNodeHeaderTitle className="text-center">{title}</BaseNodeHeaderTitle>
             </BaseNodeHeader>
             <BaseNodeContent className="w-full px-0 py-2">{children}</BaseNodeContent>

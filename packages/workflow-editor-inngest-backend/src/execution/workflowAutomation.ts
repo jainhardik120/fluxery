@@ -2,6 +2,7 @@ import {
   createNodeRuntime,
   safeParseSchema,
   validateWorkflow,
+  ExecutionSuccessHandle,
   type WorkflowLogger,
   type DependencyInfo,
   type Edge,
@@ -111,6 +112,19 @@ const checkDependencyFailure = (
   dep: DependencyInfo,
   resultMap: Map<string, ExecutionResult>,
 ): boolean => {
+  if (dep.sourceHandle === ExecutionSuccessHandle) {
+    const depStatus = resultMap.get(dep.sourceNodeId);
+    if (depStatus === undefined) {
+      return true;
+    }
+
+    if (dep.conditional !== undefined) {
+      return depStatus.success !== dep.conditional;
+    }
+
+    return depStatus.success === false;
+  }
+
   const isEvent = isEventHandle(dep.sourceHandle);
   let resultId = dep.sourceNodeId;
   let sourceKey = dep.sourceHandle;

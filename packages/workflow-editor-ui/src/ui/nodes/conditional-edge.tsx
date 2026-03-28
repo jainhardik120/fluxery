@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import { getSchemaProperty } from '@fluxery/core';
-import { createDisplayName, isEventHandle } from '@fluxery/core/utils';
+import { createDisplayName, isEventHandle, isExecutionSuccessHandle } from '@fluxery/core/utils';
 import {
   Select,
   SelectContent,
@@ -32,7 +32,13 @@ const ConditionalInput = ({
   const sourceNode = useMemo(() => nodes.find((node) => node.id === source), [nodes, source]);
   const edge = useMemo(() => edges.find((edge) => edge.id === id), [edges, id]);
   const edgeOptions = useMemo(() => {
-    if (sourceNode === undefined || sourceHandleId === undefined || sourceHandleId === null) {
+    if (sourceHandleId === undefined || sourceHandleId === null) {
+      return [];
+    }
+    if (isExecutionSuccessHandle(sourceHandleId)) {
+      return [true, false];
+    }
+    if (sourceNode === undefined) {
       return [];
     }
     const sourceNodeSchema = nodeRuntime.resolveNodeSchema(sourceNode);

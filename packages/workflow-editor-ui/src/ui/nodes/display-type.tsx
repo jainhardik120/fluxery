@@ -54,3 +54,12 @@ export const getOutputTooltipContent = (propSchema: JSONSchema | undefined): Rea
     </div>
   );
 };
+
+export const getExecutionSuccessTooltipContent = (): React.ReactElement => {
+  return (
+    <div className="space-y-1">
+      <DisplayType schema={{ type: 'boolean' }} />
+      <p>True when the node succeeds. False when it fails.</p>
+    </div>
+  );
+};

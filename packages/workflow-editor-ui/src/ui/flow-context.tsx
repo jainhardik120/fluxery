@@ -21,6 +21,7 @@ import {
   type NodeConfigurationField,
   type NodeRunDetails,
   type NodeRunStatus,
+  ExecutionSuccessHandle,
   TriggerHandle,
   ConditionalEdgeType,
   validateConnection,
@@ -318,7 +319,13 @@ const FlowContextProviderChild = <Context extends object>({
     (params: Connection) => {
       const edgeType = params.targetHandle === TriggerHandle ? ConditionalEdgeType : undefined;
       const newEdgeId = crypto.randomUUID();
-      setEdges((eds) => addEdge({ ...params, type: edgeType, animated: true, id: newEdgeId }, eds));
+      const edgeData =
+        params.targetHandle === TriggerHandle && params.sourceHandle === ExecutionSuccessHandle
+          ? { configuration: true }
+          : undefined;
+      setEdges((eds) =>
+        addEdge({ ...params, type: edgeType, animated: true, id: newEdgeId, data: edgeData }, eds),
+      );
       return newEdgeId;
     },
     [setEdges],

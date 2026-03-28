@@ -7,16 +7,18 @@ import { LabeledHandle } from './labeled-handle';
 
 export const InputOutputHandle = ({
   propName,
+  title,
   type,
   ...rest
 }: {
   propName: string;
+  title?: string;
   type: 'input' | 'output';
   connectable?: boolean;
   tooltipContent?: React.ReactNode;
   tooltipEnabled?: boolean;
 }) => {
-  const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
+  const readableTitle = useMemo(() => title ?? createDisplayName(propName), [propName, title]);
   const updateNodeInternals = useUpdateNodeInternals();
   const id = useNodeId();
   useEffect(() => {

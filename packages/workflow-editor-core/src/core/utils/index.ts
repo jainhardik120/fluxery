@@ -8,6 +8,7 @@ import {
   type NodeSchema,
   type NodeSchemas,
   type NodeFunctions,
+  ExecutionSuccessHandle,
   TriggerHandle,
   type JsonSerializable,
 } from '../../types';
@@ -15,6 +16,11 @@ import {
 export const buildNodeEventId = (nodeId: string, eventName: string): `${string}###${string}` => {
   return `${nodeId}###${eventName}`;
 };
+
+export const isExecutionSuccessHandle = (handleId: string | undefined): boolean => {
+  return handleId === ExecutionSuccessHandle;
+};
+
 export const buildNodeInput = (
   node: Node,
   dependencies: DependencyInfo[],

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
+import { ExecutionSuccessHandle, type NodeSchema } from '@fluxery/core';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { z } from 'zod';
 
-import type { NodeSchema } from '@fluxery/core';
 import type * as XYFlowReact from '@xyflow/react';
 
 // Mock dependencies that rely on React context / xyflow internals
@@ -165,6 +165,11 @@ describe('InputOutputNode', () => {
 
       expect(screen.getByText('Sink')).toBeInTheDocument();
       expect(screen.getByText('Value')).toBeInTheDocument();
+      expect(screen.queryByText('Success')).not.toBeInTheDocument();
+      expect(screen.getByTestId(`handle-${ExecutionSuccessHandle}`)).toHaveAttribute(
+        'data-position',
+        'right',
+      );
     });
   });
 
