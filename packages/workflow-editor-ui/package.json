@@ -69,14 +69,14 @@
     }
   },
   "dependencies": {
-    "@dagrejs/dagre": "^2.0.4",
+    "@dagrejs/dagre": "^3.0.0",
     "elkjs": "^0.11.1",
     "fast-deep-equal": "^3.1.3",
     "@fluxery/core": "workspace:*"
   },
   "peerDependencies": {
     "@fluxery/design-system": "workspace:*",
-    "@tanstack/react-query": "^5.94.5",
+    "@tanstack/react-query": "^5.95.2",
     "@trpc/client": "^11.10.0",
     "@trpc/tanstack-react-query": "^11.10.0",
     "@xyflow/react": "^12.0.0",
@@ -95,12 +95,12 @@
     "@types/react-dom": "^19.2.3",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
-    "@vitest/coverage-v8": "^4.1.0",
+    "@vitest/coverage-v8": "^4.1.2",
     "eslint": "^10.1.0",
     "jsdom": "^29.0.1",
     "tailwindcss": "^4.2.2",
     "tsup": "^8.5.1",
     "typescript": "^5",
-    "vitest": "^4.1.0"
+    "vitest": "^4.1.2"
   }
 }

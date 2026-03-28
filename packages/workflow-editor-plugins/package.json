@@ -71,7 +71,7 @@
     "@monaco-editor/react": "^4.7.0",
     "cronstrue": "^3.14.0",
     "date-fns": "^4.1.0",
-    "graphql": "^16.13.1",
+    "graphql": "^16.13.2",
     "graphql-request": "^7.4.0",
     "html-to-image": "1.11.11",
     "monaco-editor": "^0.55.1",
@@ -83,7 +83,7 @@
   "peerDependencies": {
     "@ai-sdk/react": "^3.0.0",
     "@fluxery/design-system": "workspace:*",
-    "@tanstack/react-query": "^5.94.5",
+    "@tanstack/react-query": "^5.95.2",
     "@xyflow/react": "^12.0.0",
     "ai": "^6.0.0",
     "inngest": "^3.52.6",
@@ -101,7 +101,7 @@
     }
   },
   "devDependencies": {
-    "@ai-sdk/react": "^3.0.136",
+    "@ai-sdk/react": "^3.0.143",
     "@tailwindcss/cli": "^4.2.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
@@ -109,14 +109,14 @@
     "@types/png-chunks-encode": "^1.0.2",
     "@types/png-chunks-extract": "^1.0.2",
     "@types/react": "^19.2.14",
-    "@vitest/coverage-v8": "^4.1.0",
+    "@vitest/coverage-v8": "^4.1.2",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
-    "ai": "^6.0.0",
+    "ai": "^6.0.141",
     "eslint": "^10.1.0",
     "jsdom": "^29.0.1",
     "tsup": "^8.5.1",
     "typescript": "^5",
-    "vitest": "^4.1.0"
+    "vitest": "^4.1.2"
   }
 }

@@ -1,4 +1,4 @@
-import dagre from '@dagrejs/dagre';
+import dagre, { type EdgeLabel, type GraphLabel, type NodeLabel } from '@dagrejs/dagre';
 import {
   type NodeRuntime,
   type Node,
@@ -37,7 +37,11 @@ const createDagreLayout = (options: DagreOptions = {}): LayoutEngine => {
       const rankdir = direction === 'RIGHT' ? 'LR' : 'TB';
       const isHorizontal = direction === 'RIGHT';
 
-      const dagreGraph = new dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
+      const dagreGraph = new dagre.graphlib.Graph<
+        GraphLabel,
+        NodeLabel,
+        EdgeLabel
+      >().setDefaultEdgeLabel(() => ({}));
       dagreGraph.setGraph({ rankdir, nodesep, ranksep });
 
       nodes.forEach((node) => {
