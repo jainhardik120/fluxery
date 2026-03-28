@@ -43,21 +43,15 @@ const schedulerWorker = new Worker<FlowJobData>(
   QUEUE_NAME,
   async (job) => {
     logger.info('Processing scheduled flow trigger job', {
+      cronTriggerId: job.data.cronTriggerId,
       flowId: job.data.flowId,
       jobId: job.id,
-      triggerId: job.data.triggerId,
-      triggerName: job.data.triggerName,
+      nodeId: job.data.nodeId,
     });
 
-    const response = await fetch(env.WORKFLOW_TRIGGER_URL, {
+    const response = await fetch(env.CRON_TRIGGER_URL, {
       body: JSON.stringify({
-        id: job.data.flowId,
-        trigger: {
-          data: job.data.triggerData,
-          id: job.data.triggerId,
-          name: job.data.triggerName,
-          type: job.data.triggerType,
-        },
+        cronTriggerId: job.data.cronTriggerId,
       }),
       headers: {
         'Content-Type': 'application/json',
@@ -77,11 +71,11 @@ const schedulerWorker = new Worker<FlowJobData>(
     const responsePayload: unknown = await response.json();
 
     logger.info('Scheduled flow trigger job completed', {
+      cronTriggerId: job.data.cronTriggerId,
       flowId: job.data.flowId,
       jobId: job.id,
+      nodeId: job.data.nodeId,
       response: responsePayload,
-      triggerId: job.data.triggerId,
-      triggerName: job.data.triggerName,
     });
 
     return responsePayload;
@@ -100,10 +94,11 @@ schedulerWorker.on('completed', (job) => {
 
 schedulerWorker.on('failed', (job, error) => {
   logger.error('Flow trigger job failed', {
+    cronTriggerId: job?.data.cronTriggerId,
     error: error.message,
     flowId: job?.data.flowId,
     jobId: job?.id,
-    triggerId: job?.data.triggerId,
+    nodeId: job?.data.nodeId,
   });
 });
 
@@ -121,36 +116,34 @@ schedulerQueueEvents.on('waiting', ({ jobId }) => {
 
 export const upsertScheduledCronTrigger = async (trigger: CronFlowTrigger): Promise<void> => {
   await schedulerQueue.upsertJobScheduler(
-    trigger.id,
+    trigger.cronTriggerId,
     {
       pattern: trigger.cronExpression,
     },
     {
       data: {
+        cronTriggerId: trigger.cronTriggerId,
         flowId: trigger.flowId,
-        triggerData: trigger.payload,
-        triggerId: trigger.id,
-        triggerName: trigger.name,
-        triggerType: 'cron',
+        nodeId: trigger.nodeId,
       },
-      name: trigger.name,
+      name: `cron:${trigger.nodeId}`,
     },
   );
 
   logger.info('Scheduled cron trigger upserted in Redis', {
+    cronTriggerId: trigger.cronTriggerId,
     cronExpression: trigger.cronExpression,
     flowId: trigger.flowId,
-    triggerId: trigger.id,
-    triggerName: trigger.name,
+    nodeId: trigger.nodeId,
   });
 };
 
-export const removeScheduledCronTrigger = async (triggerId: string): Promise<void> => {
-  const wasRemoved = await schedulerQueue.removeJobScheduler(triggerId);
+export const removeScheduledCronTrigger = async (cronTriggerId: string): Promise<void> => {
+  const wasRemoved = await schedulerQueue.removeJobScheduler(cronTriggerId);
 
   logger.info('Removed cron trigger scheduler from Redis', {
+    cronTriggerId,
     removed: wasRemoved,
-    triggerId,
   });
 };
 
@@ -158,9 +151,11 @@ export const listScheduledCronTriggerIds = async (): Promise<string[]> => {
   const schedulers = await schedulerQueue.getJobSchedulers(0, -1, true);
 
   return schedulers.flatMap((scheduler) => {
-    const schedulerId = scheduler.id;
+    const schedulerId = [Reflect.get(scheduler, 'id'), Reflect.get(scheduler, 'key')].find(
+      (value): value is string => typeof value === 'string' && value.length > 0,
+    );
 
-    if (schedulerId === undefined || schedulerId === null || schedulerId.length === 0) {
+    if (schedulerId === undefined) {
       logger.warn('Scheduler entry without id found; it cannot be reconciled automatically', {
         schedulerKey: scheduler.key,
       });

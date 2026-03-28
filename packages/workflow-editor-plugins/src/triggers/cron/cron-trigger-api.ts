@@ -10,9 +10,19 @@ const cronTriggerInputSchema = z.object({
   cronTriggerId: z.string().min(1),
 });
 
+const activeCronTriggerSchema = z.object({
+  cronExpression: z.string().min(1),
+  cronTriggerId: z.string().min(1),
+  flowId: z.string().min(1),
+  nodeId: z.string().min(1),
+});
+
+const activeCronTriggersSchema = z.array(activeCronTriggerSchema);
+
 type WorkflowContext = { trigger: { type: string; id: string } };
 
 type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
+  listActiveTriggers: () => Promise<z.infer<typeof activeCronTriggersSchema>>;
   saveTrigger: (input: {
     cronExpression: string;
     extras: ExtraContext;
@@ -34,6 +44,9 @@ const cronTriggerTRPCPlugin = <ExtraContext extends SerializableObjectRecord>(
     hooks,
     handlers: ({ router, procedure }) => {
       return router({
+        listActiveTriggers: procedure.output(activeCronTriggersSchema).query(() => {
+          return callbacks.listActiveTriggers();
+        }),
         saveTrigger: procedure
           .input(
             z.object({
@@ -66,28 +79,30 @@ const cronTriggerHTTPPlugin = <ExtraContext extends SerializableObjectRecord>(
 ) =>
   defineHTTPPlugin({
     endpoint: '/trigger/cron',
-    handler: async (req) => {
-      if (req.method !== 'POST') {
-        return new Response('Method Not Allowed', { status: 405 });
-      }
-      const input = cronTriggerInputSchema.safeParse(await req.json());
-      if (!input.success) {
-        return new Response(`Invalid input: ${input.error.message}`, { status: 400 });
-      }
-      const extraContext = await callbacks.preCheck(input.data);
-      const workflowContext: WorkflowContext = {
-        trigger: {
-          type: 'cron',
-          id: `cron:${extraContext.nodeId}`,
-        },
-      };
-      const eventId = await callbacks.triggerCallback({
-        ...extraContext,
-        ...workflowContext,
-      });
-      return Response.json({
-        eventId,
-      });
+    handler: {
+      GET: async () => {
+        return Response.json(await callbacks.listActiveTriggers());
+      },
+      POST: async (req) => {
+        const input = cronTriggerInputSchema.safeParse(await req.json());
+        if (!input.success) {
+          return new Response(`Invalid input: ${input.error.message}`, { status: 400 });
+        }
+        const extraContext = await callbacks.preCheck(input.data);
+        const workflowContext: WorkflowContext = {
+          trigger: {
+            type: 'cron',
+            id: `cron:${extraContext.nodeId}`,
+          },
+        };
+        const eventId = await callbacks.triggerCallback({
+          ...extraContext,
+          ...workflowContext,
+        });
+        return Response.json({
+          eventId,
+        });
+      },
     },
   });
 

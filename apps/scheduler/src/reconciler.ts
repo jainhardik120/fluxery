@@ -1,20 +1,20 @@
-import { listActiveCronTriggers } from './db/repository';
 import logger from './logger';
 import {
   listScheduledCronTriggerIds,
   removeScheduledCronTrigger,
   upsertScheduledCronTrigger,
 } from './queue';
+import { listActiveCronTriggersFromWebApp } from './source-client';
 
 export const reconcileCronTriggers = async (): Promise<void> => {
   logger.info('Starting cron trigger reconciliation');
 
   const [activeCronTriggers, scheduledTriggerIds] = await Promise.all([
-    listActiveCronTriggers(),
+    listActiveCronTriggersFromWebApp(),
     listScheduledCronTriggerIds(),
   ]);
 
-  const activeTriggerIds = new Set(activeCronTriggers.map((trigger) => trigger.id));
+  const activeTriggerIds = new Set(activeCronTriggers.map((trigger) => trigger.cronTriggerId));
 
   let staleSchedulerCount = 0;
 

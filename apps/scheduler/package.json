@@ -12,17 +12,18 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@t3-oss/env-core": "^0.13.10",
+    "@trpc/server": "^11.14.1",
     "bullmq": "^5.71.0",
     "dotenv": "^17.3.1",
-    "drizzle-orm": "^0.45.1",
-    "pg": "^8.20.0",
-    "pg-listen": "^1.7.0",
+    "express": "^5.2.1",
+    "trpc-to-openapi": "^3.2.0",
     "winston": "^3.19.0",
     "zod": "4.3.6"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/node": "^25",
-    "@types/pg": "^8.20.0",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "eslint": "^10.1.0",

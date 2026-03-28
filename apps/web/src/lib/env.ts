@@ -13,6 +13,7 @@ export const env = createEnv({
     AWS_BUCKET_NAME: z.string(),
     EMAIL_SENDER_ADDRESS: z.string(),
     INNGEST_BASE_URL: z.string(),
+    SCHEDULER_BASE_URL: z.url().default('http://localhost:3010'),
   },
   client: {
     NEXT_PUBLIC_BASE_URL: z.string().optional(),
@@ -32,6 +33,7 @@ export const env = createEnv({
     AWS_BUCKET_NAME: process.env['AWS_BUCKET_NAME'],
     EMAIL_SENDER_ADDRESS: process.env['EMAIL_SENDER_ADDRESS'],
     INNGEST_BASE_URL: process.env['INNGEST_BASE_URL'],
+    SCHEDULER_BASE_URL: process.env['SCHEDULER_BASE_URL'],
   },
   skipValidation:
     process.env['SKIP_ENV_VALIDATION'] !== undefined &&

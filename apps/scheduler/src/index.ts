@@ -1,6 +1,5 @@
-import { closeDatabase } from './db/client';
 import { env } from './env';
-import { startDatabaseListener } from './listener';
+import { closeHttpServer, startHttpServer } from './http-server';
 import logger from './logger';
 import { closeQueueResources } from './queue';
 import { reconcileCronTriggers } from './reconciler';
@@ -11,15 +10,22 @@ const EXIT_FAILURE = 1;
 const startService = async (): Promise<void> => {
   logger.info('Flow scheduler service starting', {
     environment: env.NODE_ENV,
-    flowTriggerChannel: env.FLOW_TRIGGER_CHANNEL,
     redisHost: env.REDIS_HOST,
     redisPort: env.REDIS_PORT,
-    workflowTriggerUrl: env.WORKFLOW_TRIGGER_URL,
+    schedulerHost: env.SCHEDULER_HOST,
+    schedulerPort: env.SCHEDULER_PORT,
+    webAppBaseUrl: env.WEB_APP_BASE_URL,
   });
 
-  await reconcileCronTriggers();
+  const server = await startHttpServer();
 
-  const subscriber = await startDatabaseListener();
+  try {
+    await reconcileCronTriggers();
+  } catch (error) {
+    logger.error('Initial cron trigger reconciliation failed; continuing startup', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
 
   const reconcileInterval = setInterval(() => {
     void reconcileCronTriggers().catch((error: unknown) => {
@@ -46,9 +52,8 @@ const startService = async (): Promise<void> => {
     });
 
     try {
-      await subscriber.close();
+      await closeHttpServer(server);
       await closeQueueResources();
-      await closeDatabase();
 
       logger.info('Flow scheduler service stopped cleanly');
       process.exit(exitCode);

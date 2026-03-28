@@ -1,28 +1,22 @@
-export type FlowTriggerType = 'cron' | 'manual' | 'http' | 'event';
-
 export interface CronFlowTrigger {
   cronExpression: string;
+  cronTriggerId: string;
   flowId: string;
-  id: string;
-  name: string;
-  payload: Record<string, unknown> | null;
+  nodeId: string;
 }
 
 export interface FlowTriggerNotification {
   cronExpression?: string | null;
-  enabled?: boolean;
+  cronTriggerId?: string;
   flowId?: string;
   id: string;
-  name?: string;
+  nodeId?: string;
   operation: 'INSERT' | 'UPDATE' | 'DELETE';
-  payload?: Record<string, unknown> | null;
-  type?: FlowTriggerType;
+  type?: string;
 }
 
 export interface FlowJobData {
+  cronTriggerId: string;
   flowId: string;
-  triggerData: Record<string, unknown> | null;
-  triggerId: string;
-  triggerName: string;
-  triggerType: 'cron';
+  nodeId: string;
 }
