@@ -1,5 +1,36 @@
-import { readdirSync } from 'fs';
-import { defineConfig } from 'tsup';
+import { readFileSync, readdirSync } from 'fs';
+import { defineConfig } from 'tsdown';
+
+type PackageJsonDependencies = {
+  dependencies?: Record<string, string>;
+  optionalDependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+};
+
+const packagePattern = (name: string) => `${name}{,/**}`;
+
+const createDependencyConfig = (neverBundle: readonly string[] = []) => {
+  const packageJson = JSON.parse(
+    readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+  ) as PackageJsonDependencies;
+  const declaredDependencies = new Set<string>([
+    ...Object.keys(packageJson.dependencies ?? {}),
+    ...Object.keys(packageJson.peerDependencies ?? {}),
+    ...Object.keys(packageJson.optionalDependencies ?? {}),
+  ]);
+
+  for (const dependency of neverBundle) {
+    declaredDependencies.delete(dependency);
+  }
+
+  return {
+    alwaysBundle: [...declaredDependencies].sort().map(packagePattern),
+    neverBundle: neverBundle.map(packagePattern),
+    onlyBundle: false as const,
+  };
+};
+
+const useClientBanner = "'use client';";
 
 const components = readdirSync(new URL('src/components', import.meta.url))
   .filter((f) => f.endsWith('.tsx'))
@@ -55,7 +86,7 @@ export default defineConfig({
   format: ['esm'],
   dts: false,
   sourcemap: true,
-  external: [
+  deps: createDependencyConfig([
     '@dnd-kit/core',
     '@dnd-kit/modifiers',
     '@dnd-kit/sortable',
@@ -84,15 +115,13 @@ export default defineConfig({
     'tailwind-merge',
     'vaul',
     'zod',
-  ],
+  ]),
+  outExtensions: () => ({ js: '.js' }),
   outDir: 'dist',
-  splitting: true,
   treeshake: true,
   clean: true,
-  banner: {
-    js: "'use client';",
-  },
-  esbuildOptions(options) {
-    options.jsx = 'automatic';
+  target: false as const,
+  outputOptions: {
+    banner: useClientBanner,
   },
 });

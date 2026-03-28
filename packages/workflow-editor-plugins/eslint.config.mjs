@@ -19,7 +19,7 @@ export default [
   {
     ignores: [
       'eslint.config.mjs',
-      'tsup.config.ts',
+      'tsdown.config.ts',
       'dist/**',
       'src/runs/inngest-graphql/graphql.ts',
     ],

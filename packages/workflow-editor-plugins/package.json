@@ -10,10 +10,10 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsup && pnpm run build:types && pnpm run build:css",
+    "build": "tsdown && pnpm run build:types && pnpm run build:css",
     "build:css": "pnpm exec tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
     "build:types": "tsc -p tsconfig.build.json",
-    "dev": "tsup --watch & pnpm exec tailwindcss -i ./src/styles.css -o ./dist/styles.css --watch",
+    "dev": "tsdown --watch & pnpm exec tailwindcss -i ./src/styles.css -o ./dist/styles.css --watch",
     "lint": "eslint --max-warnings=0 .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
@@ -116,7 +116,7 @@
     "ai": "^6.0.141",
     "eslint": "^10.1.0",
     "jsdom": "^29.0.1",
-    "tsup": "^8.5.1",
+    "tsdown": "^0.21.6",
     "typescript": "^6",
     "vitest": "^4.1.2"
   }

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsup",
+    "build": "tsdown",
     "dev": "tsx watch src/index.ts",
     "lint": "eslint --max-warnings=0 .",
     "start": "node dist/index.js",
@@ -27,7 +27,7 @@
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "eslint": "^10.1.0",
-    "tsup": "^8.5.1",
+    "tsdown": "^0.21.6",
     "tsx": "^4.21.0",
     "typescript": "^6"
   }

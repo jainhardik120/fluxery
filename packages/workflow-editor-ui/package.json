@@ -10,10 +10,10 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsup && pnpm run build:types && pnpm run build:css && node ../../scripts/ensure-use-client.mjs dist/index.js dist/flow-editor.js dist/ui/flow-context.js dist/ui/sidebar/sidebar-context.js dist/ui/sidebar/use-node-schema.js dist/ui/nodes/labeled-handle.js dist/ui/nodes/schema-node-shell.js",
+    "build": "tsdown && pnpm run build:types && pnpm run build:css && node ../../scripts/ensure-use-client.mjs dist/index.js dist/flow-editor.js dist/ui/flow-context.js dist/ui/sidebar/sidebar-context.js dist/ui/sidebar/use-node-schema.js dist/ui/nodes/labeled-handle.js dist/ui/nodes/schema-node-shell.js",
     "build:css": "tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
     "build:types": "tsc -p tsconfig.build.json",
-    "dev": "tsup --watch & tailwindcss -i ./src/styles.css -o ./dist/styles.css --watch",
+    "dev": "tsdown --watch & tailwindcss -i ./src/styles.css -o ./dist/styles.css --watch",
     "lint": "eslint --max-warnings=0 .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
@@ -105,7 +105,7 @@
     "eslint": "^10.1.0",
     "jsdom": "^29.0.1",
     "tailwindcss": "^4.2.2",
-    "tsup": "^8.5.1",
+    "tsdown": "^0.21.6",
     "typescript": "^6",
     "vitest": "^4.1.2"
   }

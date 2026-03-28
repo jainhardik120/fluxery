@@ -1,7 +1,7 @@
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 
-import { config } from '@workspace/eslint-config/react-internal';
+import { config } from '@workspace/eslint-config/base';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -17,6 +17,6 @@ export default [
     },
   },
   {
-    ignores: ['eslint.config.mjs', 'tsup.config.ts', 'dist/**'],
+    ignores: ['eslint.config.mjs', 'tsdown.config.ts', 'dist/**'],
   },
 ];

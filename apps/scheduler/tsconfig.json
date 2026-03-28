@@ -6,6 +6,6 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "eslint.config.mjs", "tsup.config.ts"],
+  "include": ["src/**/*.ts", "eslint.config.mjs", "tsdown.config.ts"],
   "exclude": ["node_modules", "dist"]
 }

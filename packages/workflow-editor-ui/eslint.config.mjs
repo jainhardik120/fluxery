@@ -17,6 +17,6 @@ export default [
     },
   },
   {
-    ignores: ['postcss.config.mjs', 'eslint.config.mjs', 'tsup.config.ts', 'dist/**'],
+    ignores: ['postcss.config.mjs', 'eslint.config.mjs', 'tsdown.config.ts', 'dist/**'],
   },
 ];
