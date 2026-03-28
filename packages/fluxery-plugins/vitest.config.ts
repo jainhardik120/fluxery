@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
-      '@fluxery/design-system': path.resolve(__dirname, '../ui/src'),
+      '@fluxery/design-system': path.resolve(__dirname, '../fluxery-design-system/src'),
     },
   },
   test: {
