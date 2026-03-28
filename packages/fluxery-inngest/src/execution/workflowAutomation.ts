@@ -14,7 +14,6 @@ import {
   type NodeSchemas,
   type RuntimeNodeFunctionRegistry,
   type WorkflowData,
-  type JsonSerializable,
   type SerializableObjectRecord,
 } from '@fluxery/core';
 import { buildNodeEventId, buildNodeInput, isEventHandle } from '@fluxery/core/utils';
@@ -63,8 +62,8 @@ const fetchWorkflow = async <Params>(params: Params, getWorkflowData: GetWorkflo
 
 const runWorkflowValidation = <
   S extends NodeSchemas,
-  FContext extends JsonSerializable,
-  HContext extends JsonSerializable,
+  FContext extends object,
+  HContext extends object,
 >(
   workflowChart: WorkflowData,
   nodeSchemas: S,

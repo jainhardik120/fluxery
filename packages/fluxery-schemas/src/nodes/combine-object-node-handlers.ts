@@ -12,7 +12,7 @@ import {
 
 import type { z } from 'zod';
 
-export class CombineObjectNodeHandler<Context> extends WorkflowNodeHandler<Context> {
+export class CombineObjectNodeHandler<Context extends object> extends WorkflowNodeHandler<Context> {
   private readonly outputHandle: string;
   private readonly inputSchemaField: string;
 

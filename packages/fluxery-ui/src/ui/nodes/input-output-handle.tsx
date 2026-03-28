@@ -5,6 +5,20 @@ import { Position, useNodeId, useUpdateNodeInternals } from '@xyflow/react';
 
 import { LabeledHandle } from './labeled-handle';
 
+/**
+ * Wrapper for creating a labeled input or output handle.
+ *
+ * Derives a human-readable label from `propName`, positions the handle based on
+ * `type` (left for input, right for output), and triggers a React Flow internal
+ * update when `connectable` changes.
+ *
+ * @param propName - The schema property name (also used as the handle ID).
+ * @param title - Optional override for the displayed label.
+ * @param type - Whether this is an `'input'` (target) or `'output'` (source) handle.
+ * @param connectable - Whether the handle accepts new connections.
+ * @param tooltipContent - Content shown in the handle tooltip on hover.
+ * @param tooltipEnabled - Whether the tooltip is active.
+ */
 export const InputOutputHandle = ({
   propName,
   title,

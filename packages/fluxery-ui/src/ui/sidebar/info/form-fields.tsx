@@ -35,6 +35,7 @@ import type { z } from 'zod';
 
 type JSONSchema = z.core.JSONSchema.JSONSchema;
 
+/** Alias for {@link FluxeryConfigValue}. Represents a value in a form field. */
 export type FieldValue = FluxeryConfigValue;
 
 const getStringValue = (value: FluxeryConfigValue | undefined): string => {
@@ -47,9 +48,21 @@ const getStringValue = (value: FluxeryConfigValue | undefined): string => {
   return '';
 };
 
+/**
+ * Type guard that checks if a value is a non-null, non-array object.
+ *
+ * @param value - The value to check.
+ * @returns `true` if the value is a plain object (i.e. a `FluxeryConfigRecord`).
+ */
 export const isFieldObject = (value: unknown): value is FluxeryConfigRecord =>
   value !== null && value !== undefined && typeof value === 'object' && !Array.isArray(value);
 
+/**
+ * Returns a sensible default value for a given JSON schema type.
+ *
+ * @param type - The JSON schema type string (e.g. `'string'`, `'number'`, `'boolean'`, `'array'`, `'object'`).
+ * @returns The default value: `''` for strings, `0` for numbers, `false` for booleans, `[]` for arrays, `{}` for objects.
+ */
 export const getDefaultValue = (type: string | undefined): FieldValue => {
   switch (type) {
     case undefined:
@@ -295,6 +308,17 @@ const SpecialEditorField = ({
   );
 };
 
+/**
+ * Renders a special field input based on the special field configuration.
+ *
+ * Supports two modes: `'options'` renders a select dropdown, and `'editor'`
+ * renders a custom editor component (inline or in a dialog).
+ *
+ * @param specialFields - Registry of special field configurations.
+ * @param specialField - The key identifying which special field config to use.
+ * @param context - Contextual data (node, schema, configuration) passed to the renderer.
+ * @param disabled - Whether the field is disabled. Defaults to `false`.
+ */
 export const SpecialFieldInput = ({
   specialFields,
   specialField,
@@ -424,6 +448,22 @@ const InputField = ({
   );
 };
 
+/**
+ * Renders an array field with add/remove item controls.
+ *
+ * Each array item is rendered using `InputField` derived from the item schema.
+ * Provides callbacks for item-level changes, additions, and deletions.
+ *
+ * @param propName - The property name used to derive the display title.
+ * @param value - The current array of values.
+ * @param schema - The JSON schema for individual array items.
+ * @param description - Optional description text displayed below the title.
+ * @param onItemChange - Callback when an item at a given index changes.
+ * @param onItemAdd - Callback to add a new item.
+ * @param onItemDelete - Callback to remove an item at a given index.
+ * @param onFieldRemove - Optional callback to remove the entire array field.
+ * @param disabled - Whether the field is disabled. Defaults to `false`.
+ */
 export const ArrayField = ({
   propName,
   value,
@@ -512,6 +552,21 @@ export const ArrayField = ({
   );
 };
 
+/**
+ * Renders a single form field with a label, input, and optional remove button.
+ *
+ * Automatically selects the appropriate input type based on the JSON schema
+ * (string, number, boolean, object, or special field).
+ *
+ * @param propName - The property name used to derive the display title.
+ * @param value - The current field value.
+ * @param onChange - Callback when the field value changes.
+ * @param onFieldRemove - Optional callback to remove this field from configuration.
+ * @param schema - The JSON schema describing the field's type and constraints.
+ * @param specialFields - Optional registry of special field configurations.
+ * @param context - Optional contextual data passed to special field renderers.
+ * @param disabled - Whether the field is disabled. Defaults to `false`.
+ */
 export const RegularField = ({
   propName,
   value,
@@ -557,6 +612,27 @@ export const RegularField = ({
   );
 };
 
+/**
+ * Renders a complete form for a JSON schema object.
+ *
+ * Iterates over the schema's properties and renders each as the appropriate
+ * field type (regular, array, or special). Handles add/remove/update for
+ * all field types including nested arrays.
+ *
+ * @param schema - The JSON schema object definition. Must have `type: 'object'`.
+ * @param value - The current configuration record.
+ * @param onChange - Callback when any field value changes, receiving the updated record.
+ * @param specialFields - Optional registry of special field configurations.
+ *
+ * @example
+ * ```tsx
+ * <JsonSchemaObjectForm
+ *   schema={nodeSchema.input}
+ *   value={configuration}
+ *   onChange={setConfiguration}
+ * />
+ * ```
+ */
 export const JsonSchemaObjectForm = ({
   schema,
   value,

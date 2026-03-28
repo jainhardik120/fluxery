@@ -1,7 +1,7 @@
 import {
-  defineHTTPPlugin,
-  defineTRPCPlugin,
-  type Hooks,
+  defineHttpPlugin,
+  defineTrpcPlugin,
+  type ApiHooks,
   type SerializableObjectRecord,
 } from '@fluxery/core';
 import { z } from 'zod';
@@ -48,12 +48,12 @@ const manualTriggerTRPCPlugin = <
   TriggerExtraContext extends SerializableObjectRecord,
 >(
   callbacks: PluginCallbacks<Context, TriggerExtraContext>,
-  hooks?: Hooks,
+  hooks?: ApiHooks,
 ) =>
-  defineTRPCPlugin({
+  defineTrpcPlugin({
     name: 'manual-trigger',
     hooks,
-    handlers: ({ router, procedure }) => {
+    createRouter: ({ router, procedure }) => {
       return router({
         listTriggers: procedure
           .input(
@@ -98,8 +98,8 @@ const manualTriggerHTTPPlugin = <
 >(
   callbacks: PluginCallbacks<Context, TriggerExtraContext>,
 ) =>
-  defineHTTPPlugin({
-    endpoint: '/trigger/manual',
+  defineHttpPlugin({
+    path: '/trigger/manual',
     handler: async (req) => {
       if (req.method !== 'POST') {
         return new Response('Method Not Allowed', { status: 405 });
@@ -141,7 +141,7 @@ export const manualTriggerPlugin = <
   TriggerExtraContext extends SerializableObjectRecord = SerializableObjectRecord,
 >(
   callbacks: PluginCallbacks<Context, TriggerExtraContext>,
-  hooks?: Hooks,
+  hooks?: ApiHooks,
 ) => [manualTriggerTRPCPlugin(callbacks, hooks), manualTriggerHTTPPlugin(callbacks)];
 
 export type ManualTriggerPlugin = ReturnType<typeof manualTriggerTRPCPlugin>;

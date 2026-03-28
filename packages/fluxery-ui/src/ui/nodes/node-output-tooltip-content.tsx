@@ -3,6 +3,12 @@ import { TooltipContent } from '@fluxery/design-system/components/tooltip';
 import { useQuery } from '@tanstack/react-query';
 import { useNodeId } from '@xyflow/react';
 
+/**
+ * Tooltip content that fetches and displays node run details (status, output, errors, timing).
+ *
+ * Used inside `SchemaNodeShell` to show run information when hovering a node
+ * while a workflow run is selected. Data is fetched on demand via React Query.
+ */
 const NodeOutputTooltipContent = ({
   tooltipDisplayed,
   selectedRunId,

@@ -15,10 +15,10 @@ import type {
   NodeUpdatedCallbackArgs,
   RuntimeNodeFunction,
 } from './types';
-import type { JsonSerializable, NodeConfigurationField, NodeSchema } from '../../types';
+import type { JsonObject, NodeConfigurationField, NodeSchema } from '../../types';
 import type { z } from 'zod';
 
-export abstract class WorkflowNodeHandler<Context> {
+export abstract class WorkflowNodeHandler<Context extends object> {
   abstract getInputSchema(context: NodeSchemaResolutionContext): NodeSchemaLike | undefined;
   abstract getOutputSchema(context: NodeSchemaResolutionContext): NodeSchemaLike | undefined;
 
@@ -52,20 +52,22 @@ export abstract class WorkflowNodeHandler<Context> {
     throw new Error('Node execution is not implemented for this node type');
   }
 
-  onNodeAdded<ExtraContext extends JsonSerializable = JsonSerializable>(
+  onNodeAdded<ExtraContext extends JsonObject = JsonObject>(
     _args: NodeAddedCallbackArgs<ExtraContext>,
   ): MaybePromise<void> {}
 
-  onNodeRemoved<ExtraContext extends JsonSerializable = JsonSerializable>(
+  onNodeRemoved<ExtraContext extends JsonObject = JsonObject>(
     _args: NodeRemovedCallbackArgs<ExtraContext>,
   ): MaybePromise<void> {}
 
-  onNodeUpdated<ExtraContext extends JsonSerializable = JsonSerializable>(
+  onNodeUpdated<ExtraContext extends JsonObject = JsonObject>(
     _args: NodeUpdatedCallbackArgs<ExtraContext>,
   ): MaybePromise<void> {}
 }
 
-export class BasicInputOutputNodeHandler<Context> extends WorkflowNodeHandler<Context> {
+export class BasicInputOutputNodeHandler<
+  Context extends object,
+> extends WorkflowNodeHandler<Context> {
   private readonly nodeSchema: NodeSchema;
   private readonly nodeFunction?: RuntimeNodeFunction<Context>;
 
@@ -103,12 +105,12 @@ export class BasicInputOutputNodeHandler<Context> extends WorkflowNodeHandler<Co
     }
     const parsedInput = parseSchemaOrThrow(this.nodeSchema.input, args.input, 'Invalid input');
     const output = await this.nodeFunction(
-      parsedInput as Record<string, unknown>,
+      parsedInput as NodeOutput,
       args.context,
       args.events,
       args.logger,
       args.node,
     );
-    return parseSchemaOrThrow(this.nodeSchema.output, output, 'Invalid output') as NodeOutput;
+    return parseSchemaOrThrow<NodeOutput>(this.nodeSchema.output, output, 'Invalid output');
   }
 }

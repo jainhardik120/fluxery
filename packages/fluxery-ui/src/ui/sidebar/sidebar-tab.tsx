@@ -1,31 +1,91 @@
 const SIDEBAR_TAB_DEFINITION = Symbol('fluxery.sidebar-tab-definition');
 
+/** Props for the declarative JSX-based sidebar tab. */
 type FluxerySidebarTabProps = {
+  /** Unique tab identifier. */
   id: string;
+  /** Content rendered as the tab trigger label. */
   label: React.ReactNode;
+  /** Sort order within the sidebar (lower values appear first). */
   order?: number;
+  /** CSS class applied to the tab content container. */
   contentClassName?: string;
+  /** Content rendered when this tab is active. */
   children: React.ReactNode;
 };
 
+/** Internal definition metadata attached to sidebar tab components via a symbol key. */
 type FluxerySidebarTabDefinition<Props> = {
+  /** Unique tab identifier. */
   id: string;
+  /** Sort order within the sidebar. */
   order: number;
+  /** CSS class applied to the tab content container. */
   contentClassName?: string;
+  /** Renders the tab trigger label from the component's props. */
   renderLabel: (props: Props) => React.ReactNode;
+  /** Optional hook for auto-selecting this tab based on external state changes. */
   useAutoSelect?: (props: Props) => void;
 };
 
+/**
+ * A sidebar tab component type with embedded tab definition metadata.
+ *
+ * Created via {@link createFluxerySidebarTab}. When rendered inside a `FluxerySidebar`,
+ * the tab definition (id, label, order) is extracted automatically.
+ *
+ * @typeParam Props - The props accepted by the tab's render function.
+ */
 export type FluxerySidebarTabComponent<Props> = React.ComponentType<Props> & {
   [SIDEBAR_TAB_DEFINITION]: FluxerySidebarTabDefinition<Props>;
 };
 
+/**
+ * Declarative JSX-based sidebar tab for simple use cases.
+ *
+ * Use this when you don't need a factory and want to define a tab inline.
+ *
+ * @example
+ * ```tsx
+ * <FluxerySidebar>
+ *   <FluxerySidebarTab id="custom" label="Custom" order={2}>
+ *     <MyCustomContent />
+ *   </FluxerySidebarTab>
+ * </FluxerySidebar>
+ * ```
+ */
 export const FluxerySidebarTab = (_props: FluxerySidebarTabProps) => null;
 
 FluxerySidebarTab.displayName = 'FluxerySidebarTab';
 
+/** React element type for a declarative `FluxerySidebarTab`. */
 export type FluxerySidebarTabElement = React.ReactElement<FluxerySidebarTabProps>;
 
+/**
+ * Factory function for creating reusable sidebar tab components.
+ *
+ * Returns a React component with embedded tab metadata (id, label, order).
+ * The component can be rendered directly inside `FluxerySidebar`.
+ *
+ * @typeParam Props - The props accepted by the tab's render function.
+ * @param options.id - Unique tab identifier.
+ * @param options.label - Tab label (string or render function receiving props).
+ * @param options.order - Sort order within the sidebar. Defaults to `0`.
+ * @param options.contentClassName - CSS class applied to the tab content container.
+ * @param options.render - Render function that returns the tab content.
+ * @param options.useAutoSelect - Optional hook that controls auto-selection behavior.
+ * @returns A `FluxerySidebarTabComponent` that can be placed inside `FluxerySidebar`.
+ *
+ * @example
+ * ```tsx
+ * const MyTab = createFluxerySidebarTab({
+ *   id: 'my-tab',
+ *   label: 'My Tab',
+ *   order: 1,
+ *   render: () => <div>Tab Content</div>,
+ * });
+ * ```
+ */
 export const createFluxerySidebarTab = <Props extends object>({
   id,
   label,

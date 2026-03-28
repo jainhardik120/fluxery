@@ -2,8 +2,14 @@ import { type Node as XYNode, type Edge as XYEdge } from '@xyflow/react';
 
 import type { z } from 'zod';
 
+export type JsonPrimitive = string | number | boolean | null;
+export type JsonValue = JsonPrimitive | JsonObject | JsonValue[];
+export type JsonObject = {
+  [key: string]: JsonValue | undefined;
+};
+
 export type Node = XYNode<{
-  configuration?: Record<string, unknown> | undefined | null;
+  configuration?: Record<string, unknown> | null;
 }>;
 export type Edge = XYEdge;
 export type WorkflowData = {
@@ -57,14 +63,15 @@ export type WorkflowRunData = {
   } | null;
 };
 
-export enum NodeRunStatus {
-  Waiting = 'Waiting',
-  Completed = 'Completed',
-  Failed = 'Failed',
-  Retrying = 'Retrying',
-  Failing = 'Failing',
-  Running = 'Running',
-}
+export const NodeRunStatus = {
+  Waiting: 'waiting',
+  Completed: 'completed',
+  Failed: 'failed',
+  Retrying: 'retrying',
+  Failing: 'failing',
+  Running: 'running',
+} as const;
+export type NodeRunStatus = (typeof NodeRunStatus)[keyof typeof NodeRunStatus];
 
 export type NodeEvent = {
   description: string;
@@ -100,17 +107,9 @@ export interface WorkflowLogger {
   debug?: (...args: unknown[]) => void;
 }
 
-export type JsonSerializable = {
-  [key: string]: string | number | boolean | Date | null | JsonSerializable[] | JsonSerializable;
-};
+export type SerializableObjectRecord = JsonObject;
 
-export type SerializableObjectRecord = Record<string, unknown> & JsonSerializable;
-
-export type NodeFunction<
-  S extends NodeSchemas,
-  K extends keyof S,
-  Context extends JsonSerializable,
-> = (
+export type NodeFunction<S extends NodeSchemas, K extends keyof S, Context extends object> = (
   input: z.output<S[K]['input']>,
   context: Context,
   events: NodeEventEmitters<S[K]['events']>,
@@ -118,7 +117,7 @@ export type NodeFunction<
   node: Node,
 ) => z.output<S[K]['output']> | Promise<z.output<S[K]['output']>>;
 
-export type NodeFunctions<S extends NodeSchemas, Context extends JsonSerializable> = {
+export type NodeFunctions<S extends NodeSchemas, Context extends object> = {
   [K in keyof S]: NodeFunction<S, K, Context>;
 };
 
@@ -138,7 +137,7 @@ export const TriggerHandle = 'trigger';
 export const ExecutionSuccessHandle = '__executionSuccess__';
 export const ConditionalEdgeType = 'conditionalEdge';
 
-export type FluxeryPluginContext = {
+export type PluginClientConfig = {
   endpoint: string;
   baseUrl: string;
 };

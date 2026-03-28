@@ -3,7 +3,7 @@ import { devToolsMiddleware } from '@ai-sdk/devtools';
 import { type LanguageModelV3 } from '@ai-sdk/provider';
 import {
   createNodeRuntime,
-  defineHTTPPlugin,
+  defineHttpPlugin,
   jsonSchemaToTypeString,
   type NodeHandlerRegistry,
   type NodeSchemas,
@@ -14,7 +14,7 @@ import { GenerateWorkflowSchema } from './schema';
 
 const INVALID_AI_ROUTE = 'Invalid AI route parameter';
 
-const generateNodesContext = <Context>(
+const generateNodesContext = <Context extends object>(
   nodeSchemas: NodeSchemas,
   nodeHandlers?: NodeHandlerRegistry<Context>,
 ) => {
@@ -134,7 +134,7 @@ If existing nodes are provided, you can connect to them by using their string id
 8. Ensure all handle names exactly match the property names defined in the node schemas.
 `;
 
-export const aiPlugin = <Context>({
+export const aiPlugin = <Context extends object>({
   fastModel = gateway('xai/grok-4.1-fast-reasoning'),
   nodeSchemas,
   nodeHandlers,
@@ -143,8 +143,8 @@ export const aiPlugin = <Context>({
   nodeSchemas: NodeSchemas;
   nodeHandlers?: NodeHandlerRegistry<Context>;
 }) =>
-  defineHTTPPlugin({
-    endpoint: '/ai',
+  defineHttpPlugin({
+    path: '/ai',
     handler: async (request, { getRemainingPath }) => {
       const nodesContext = generateNodesContext(nodeSchemas, nodeHandlers);
       const path = getRemainingPath();

@@ -3,7 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import type { Node, TRPCClient, WorkflowData, FluxeryPluginContext } from '@fluxery/core';
+import type { Node, PluginClientConfig, TRPCClient, WorkflowData } from '@fluxery/core';
 
 import { CronTriggerNodeHandler } from '../triggers/cron/cron-trigger-handler';
 import { EventTriggerNodeHandler } from '../triggers/event/event-trigger-handler';
@@ -18,7 +18,7 @@ const WORKFLOW_DATA: WorkflowData = {
   edges: [],
 };
 
-const PLUGIN_CONTEXT: FluxeryPluginContext = {
+const PLUGIN_CONTEXT: PluginClientConfig = {
   baseUrl: 'https://example.com',
   endpoint: '/api/plugins',
 };

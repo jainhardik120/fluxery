@@ -1,5 +1,15 @@
 import type { Edge, Node, WorkflowData } from '@fluxery/core';
 
+/**
+ * Serializes the current graph state into a `WorkflowData` object.
+ *
+ * Strips React Flow internal properties and retains only the essential fields
+ * (id, type, position, data, measured for nodes; source, target, handles, etc. for edges).
+ *
+ * @param nodes - The current array of workflow nodes.
+ * @param edges - The current array of workflow edges.
+ * @returns A serializable `WorkflowData` snapshot.
+ */
 export const serializeWorkflowData = (nodes: Node[], edges: Edge[]): WorkflowData => {
   return {
     nodes: nodes.map((node) => ({

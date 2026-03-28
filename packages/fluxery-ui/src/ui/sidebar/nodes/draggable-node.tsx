@@ -4,6 +4,16 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@fluxery/design-system/
 
 import { FLUXERY_NODE_TYPE_MIME } from '../../node-dnd';
 
+/**
+ * A draggable node card displayed in the sidebar.
+ *
+ * Sets the node type as MIME data on drag start so it can be dropped onto
+ * the React Flow canvas to create a new node.
+ *
+ * @param type - The registered node type key.
+ * @param displayName - Human-readable name shown on the card.
+ * @param description - Description shown in a tooltip on hover.
+ */
 export const DraggableNode = ({
   type,
   displayName,

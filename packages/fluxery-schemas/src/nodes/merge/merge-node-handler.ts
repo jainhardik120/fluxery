@@ -88,7 +88,7 @@ const selectMergeInputId = (
   return null;
 };
 
-export class MergeAnyNodeHandler<Context> extends WorkflowNodeHandler<Context> {
+export class MergeAnyNodeHandler<Context extends object> extends WorkflowNodeHandler<Context> {
   override getInputSchema(context: NodeSchemaResolutionContext): z.core.JSONSchema._JSONSchema {
     const outputSchema = getMergeOutputSchema(context);
     const configuration = getNodeConfiguration(context.node);

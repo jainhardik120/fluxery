@@ -77,6 +77,12 @@ const NodeEventRenderer = ({
   );
 };
 
+/**
+ * Default node renderer showing input handles, output handles, and event outputs.
+ *
+ * Used as the fallback renderer when a node type has no custom handler renderer.
+ * Resolves the node schema at runtime to display typed input/output handles.
+ */
 const InputOutputNode = ({ nodeSchema, title }: { nodeSchema?: NodeSchema; title: string }) => {
   const {
     selectedRunId,

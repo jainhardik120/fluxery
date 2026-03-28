@@ -10,6 +10,10 @@ const mockUseFlow = vi.fn();
 const getRunsMock = vi.fn();
 vi.mock('@fluxery/ui', () => ({
   FluxerySidebarTab: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  createFluxerySidebarTab:
+    <Props extends object>({ render }: { render: (props: Props) => React.ReactNode }) =>
+    (props: Props) =>
+      render(props),
   useFlow: () => mockUseFlow() as unknown,
   useSidebarTabAutoSelect: vi.fn(),
   useTRPCPluginAPIs: () => ({

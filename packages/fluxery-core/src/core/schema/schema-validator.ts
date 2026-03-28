@@ -47,7 +47,7 @@ export const isJsonSchemaSubset = (
       return false;
     }
     if (schemaB.type !== undefined) {
-      return typeof schemaA.type === schemaB.type;
+      return schemaA.enum.every((value) => typeof value === schemaB.type);
     }
   }
 

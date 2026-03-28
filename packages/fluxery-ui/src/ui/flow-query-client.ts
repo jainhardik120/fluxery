@@ -22,6 +22,12 @@ const createQueryClient = (): QueryClient =>
 
 let clientQueryClientSingleton: QueryClient | undefined;
 
+/**
+ * Returns a singleton `QueryClient` on the client side, or a new instance on the server.
+ *
+ * Configured with 1-minute stale time and SuperJSON serialization for
+ * hydration/dehydration support.
+ */
 export const getQueryClient = (): QueryClient => {
   if (typeof window === 'undefined') {
     return createQueryClient();

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createAPI, defineHTTPPlugin, type HTTPPluginRequestContext } from '../plugins';
+import { createApiHandler, defineHttpPlugin, type HttpRequestContext } from '../plugins';
 
 const AI_ENDPOINT = '/ai';
 const API_ENDPOINT = '/api/plugins';
@@ -8,20 +8,20 @@ const GENERATE_WORKFLOW_URL = 'https://example.com/api/plugins/ai/generate-workf
 const OK_STATUS = 200;
 const NOT_FOUND_STATUS = 404;
 
-describe('createAPI HTTP plugin routing', () => {
+describe('createApiHandler HTTP plugin routing', () => {
   it('routes nested paths to the matching HTTP plugin endpoint prefix', async () => {
     const handlerSpy = vi.fn(async () => new Response('ok'));
-    const { handler } = createAPI({
-      endpoint: API_ENDPOINT,
+    const { handler } = createApiHandler({
+      basePath: API_ENDPOINT,
       plugins: [
-        defineHTTPPlugin({
-          endpoint: AI_ENDPOINT,
+        defineHttpPlugin({
+          path: AI_ENDPOINT,
           handler: handlerSpy,
         }),
       ],
       createContext: ({ req }) => ({
-        headers: req.headers,
-        setHeader: async () => undefined,
+        requestHeaders: req.headers,
+        setResponseHeader: async () => undefined,
       }),
     });
 
@@ -33,20 +33,20 @@ describe('createAPI HTTP plugin routing', () => {
   });
 
   it('exposes the remaining path relative to the matched HTTP plugin endpoint', async () => {
-    const handlerSpy = vi.fn(async (_request: Request, context: HTTPPluginRequestContext) =>
+    const handlerSpy = vi.fn(async (_request: Request, context: HttpRequestContext) =>
       Response.json(context.getRemainingPath()),
     );
-    const { handler } = createAPI({
-      endpoint: API_ENDPOINT,
+    const { handler } = createApiHandler({
+      basePath: API_ENDPOINT,
       plugins: [
-        defineHTTPPlugin({
-          endpoint: AI_ENDPOINT,
+        defineHttpPlugin({
+          path: AI_ENDPOINT,
           handler: handlerSpy,
         }),
       ],
       createContext: ({ req }) => ({
-        headers: req.headers,
-        setHeader: async () => undefined,
+        requestHeaders: req.headers,
+        setResponseHeader: async () => undefined,
       }),
     });
 
@@ -59,17 +59,17 @@ describe('createAPI HTTP plugin routing', () => {
 
   it('does not match partial path segments for HTTP plugin endpoints', async () => {
     const handlerSpy = vi.fn(async () => new Response('ok'));
-    const { handler } = createAPI({
-      endpoint: API_ENDPOINT,
+    const { handler } = createApiHandler({
+      basePath: API_ENDPOINT,
       plugins: [
-        defineHTTPPlugin({
-          endpoint: AI_ENDPOINT,
+        defineHttpPlugin({
+          path: AI_ENDPOINT,
           handler: handlerSpy,
         }),
       ],
       createContext: ({ req }) => ({
-        headers: req.headers,
-        setHeader: async () => undefined,
+        requestHeaders: req.headers,
+        setResponseHeader: async () => undefined,
       }),
     });
 
@@ -84,21 +84,21 @@ describe('createAPI HTTP plugin routing', () => {
   it('prefers the most specific HTTP plugin endpoint for overlapping prefixes', async () => {
     const baseHandler = vi.fn(async () => new Response('base'));
     const nestedHandler = vi.fn(async () => new Response('nested'));
-    const { handler } = createAPI({
-      endpoint: API_ENDPOINT,
+    const { handler } = createApiHandler({
+      basePath: API_ENDPOINT,
       plugins: [
-        defineHTTPPlugin({
-          endpoint: AI_ENDPOINT,
+        defineHttpPlugin({
+          path: AI_ENDPOINT,
           handler: baseHandler,
         }),
-        defineHTTPPlugin({
-          endpoint: '/ai/generate-workflow',
+        defineHttpPlugin({
+          path: '/ai/generate-workflow',
           handler: nestedHandler,
         }),
       ],
       createContext: ({ req }) => ({
-        headers: req.headers,
-        setHeader: async () => undefined,
+        requestHeaders: req.headers,
+        setResponseHeader: async () => undefined,
       }),
     });
 

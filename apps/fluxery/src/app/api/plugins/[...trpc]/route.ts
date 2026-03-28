@@ -1,4 +1,4 @@
-import { createAPI } from '@fluxery/core';
+import { createApiHandler } from '@fluxery/core';
 
 import { withRequestContext } from '@/lib/request-context';
 import { setCookieHeader } from '@/lib/set-cookie-header';
@@ -13,8 +13,8 @@ import {
   createRunsApiPlugin,
 } from './plugins';
 
-const { handler: rawHandler } = createAPI({
-  endpoint: '/api/plugins',
+const { handler: rawHandler } = createApiHandler({
+  basePath: '/api/plugins',
   plugins: [
     createRunsApiPlugin(),
     createInngestApiPlugin(),
@@ -25,8 +25,8 @@ const { handler: rawHandler } = createAPI({
     createHttpTriggerApiPlugin(),
   ],
   createContext: ({ req, resHeaders }) => ({
-    headers: req.headers,
-    setHeader: (key, value) => setCookieHeader(key, value, resHeaders),
+    requestHeaders: req.headers,
+    setResponseHeader: (key, value) => setCookieHeader(key, value, resHeaders),
   }),
 });
 

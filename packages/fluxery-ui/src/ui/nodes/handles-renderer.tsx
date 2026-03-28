@@ -6,6 +6,18 @@ import type { z } from 'zod';
 
 type JSONSchema = z.core.JSONSchema.JSONSchema;
 
+/**
+ * Renders all input handles for a node.
+ *
+ * Displays a vertical list of input handles with tooltips showing type information
+ * and configured values. Handles connected via edges are marked as non-connectable.
+ *
+ * @param allInputs - All input entries (name + schema pairs) for the node.
+ * @param inputJson - The full input JSON schema containing property definitions.
+ * @param config - The current node configuration values.
+ * @param inputsViaConfiguration - Inputs that have been configured (not connected via edge).
+ * @param tooltipEnabled - Whether tooltips are shown on hover.
+ */
 export const InputHandlesRenderer = ({
   allInputs,
   inputJson,
@@ -44,6 +56,15 @@ export const InputHandlesRenderer = ({
   );
 };
 
+/**
+ * Renders all output handles for a node.
+ *
+ * Displays a vertical list of output handles with type tooltips derived from
+ * the output JSON schema.
+ *
+ * @param outputJson - The output JSON schema containing property definitions.
+ * @param tooltipEnabled - Whether tooltips are shown on hover.
+ */
 export const OutputHandlesRenderer = ({
   outputJson,
   tooltipEnabled,

@@ -4,6 +4,7 @@ import type { FluxeryConfigRecord } from '../flow-types';
 import type { NodeRuntime, ResolvedNodeSchema, Edge, Node } from '@fluxery/core';
 import type { z } from 'zod';
 
+/** A tuple of `[propertyName, JSONSchema]` representing a single node input. */
 export type InputEntry = [string, z.core.JSONSchema._JSONSchema];
 
 const hasValidConfiguration = (configuration: unknown): configuration is FluxeryConfigRecord => {
@@ -21,14 +22,27 @@ const isConfigured = (propName: string, configuration: unknown): boolean => {
   return propName in configuration;
 };
 
-type ResolveNodeSchemaArgs<Context> = {
+type ResolveNodeSchemaArgs<Context extends object> = {
   selectedNode: string | null;
   nodeRuntime: NodeRuntime<Context>;
   nodes: Node[];
   edges: Edge[];
 };
 
-export const resolveNodeSchemaState = <Context>({
+/**
+ * Resolves the schema state for a selected node, categorizing its inputs.
+ *
+ * Computes which inputs are connected via edges, configured inline, or available
+ * for configuration. Useful for building custom node configuration UIs.
+ *
+ * @typeParam Context - Application-specific context type.
+ * @param args.selectedNode - The ID of the selected node, or `null`.
+ * @param args.nodeRuntime - The node runtime for schema resolution.
+ * @param args.nodes - All nodes in the current workflow.
+ * @param args.edges - All edges in the current workflow.
+ * @returns An object containing the resolved schema, categorized inputs, node edges, and configuration.
+ */
+export const resolveNodeSchemaState = <Context extends object>({
   selectedNode,
   nodeRuntime,
   nodes,
@@ -92,7 +106,19 @@ export const resolveNodeSchemaState = <Context>({
   };
 };
 
-export const useNodeSchemaData = <Context>({
+/**
+ * Hook that returns memoized schema state for a selected node.
+ *
+ * Wraps {@link resolveNodeSchemaState} with `useMemo` for use in React components.
+ *
+ * @typeParam Context - Application-specific context type.
+ * @param options.id - The selected node ID, or `null`.
+ * @param options.nodeRuntime - The node runtime for schema resolution.
+ * @param options.nodes - All nodes in the current workflow.
+ * @param options.edges - All edges in the current workflow.
+ * @returns Memoized schema state with categorized inputs.
+ */
+export const useNodeSchemaData = <Context extends object>({
   id,
   nodeRuntime,
   nodes,

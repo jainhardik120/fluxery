@@ -17,6 +17,20 @@ const InternalJsonSchemaBuilderField = ({ value, onChange }: FluxerySpecialField
   );
 };
 
+/**
+ * Pre-configured special field that opens a JSON schema builder dialog.
+ *
+ * Register this in your `specialFields` map to enable visual JSON schema editing
+ * for node configuration fields marked with `jsonSchemaBuilder`.
+ *
+ * @example
+ * ```tsx
+ * <FluxeryProvider
+ *   specialFields={jsonEditorSpecialField}
+ *   ...
+ * />
+ * ```
+ */
 export const jsonEditorSpecialField = {
   jsonSchemaBuilder: {
     type: 'editor',

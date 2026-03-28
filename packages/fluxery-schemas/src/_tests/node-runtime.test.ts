@@ -61,7 +61,7 @@ describe('node-runtime', () => {
   });
 
   it('supports node types registered only through handlers', () => {
-    class HandlerOnlyNode<Context = object> extends WorkflowNodeHandler<Context> {
+    class HandlerOnlyNode<Context extends object = object> extends WorkflowNodeHandler<Context> {
       override getInputSchema(
         _context: Parameters<WorkflowNodeHandler<Context>['getInputSchema']>[0],
       ) {

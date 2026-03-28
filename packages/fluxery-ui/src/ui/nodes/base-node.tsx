@@ -2,6 +2,7 @@ import { forwardRef, type HTMLAttributes } from 'react';
 
 import { cn } from '@fluxery/design-system/lib/utils';
 
+/** Base node container with border, hover states, and card styling. */
 export const BaseNode = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
@@ -17,6 +18,7 @@ export const BaseNode = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement
   ),
 );
 BaseNode.displayName = 'BaseNode';
+/** Header section of a base node with flex layout for title and handles. */
 export const BaseNodeHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
@@ -33,6 +35,7 @@ export const BaseNodeHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivE
 );
 BaseNodeHeader.displayName = 'BaseNodeHeader';
 
+/** Title heading rendered inside a `BaseNodeHeader`. */
 export const BaseNodeHeaderTitle = forwardRef<
   HTMLHeadingElement,
   HTMLAttributes<HTMLHeadingElement>
@@ -46,6 +49,7 @@ export const BaseNodeHeaderTitle = forwardRef<
 ));
 BaseNodeHeaderTitle.displayName = 'BaseNodeHeaderTitle';
 
+/** Content area of a base node with vertical flex layout and padding. */
 export const BaseNodeContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div

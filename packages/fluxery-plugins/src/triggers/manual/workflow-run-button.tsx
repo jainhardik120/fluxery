@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 
 import {
   safeParseSchema,
+  type PluginClientConfig,
   type SerializableObjectRecord,
-  type FluxeryPluginContext,
 } from '@fluxery/core';
 import { Button } from '@fluxery/design-system/components/button';
 import {
@@ -35,7 +35,7 @@ type ManualTriggerDefinition = {
 
 type WorkflowRunButtonProps<TriggerContext extends SerializableObjectRecord> = {
   triggerContext: TriggerContext;
-  pluginContext: FluxeryPluginContext;
+  pluginContext: PluginClientConfig;
   label?: string;
   onRunError?: (error: Error) => void;
   onRunSuccess?: (eventId: string) => void;

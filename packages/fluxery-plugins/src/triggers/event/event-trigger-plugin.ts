@@ -1,4 +1,4 @@
-import { defineTRPCPlugin, type Hooks, type SerializableObjectRecord } from '@fluxery/core';
+import { defineTrpcPlugin, type ApiHooks, type SerializableObjectRecord } from '@fluxery/core';
 import { z } from 'zod';
 
 type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
@@ -12,12 +12,12 @@ type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
 
 const eventTriggerTRPCPlugin = <ExtraContext extends SerializableObjectRecord>(
   callbacks: PluginCallbacks<ExtraContext>,
-  hooks?: Hooks,
+  hooks?: ApiHooks,
 ) =>
-  defineTRPCPlugin({
+  defineTrpcPlugin({
     name: 'event-trigger',
     hooks,
-    handlers: ({ router, procedure }) => {
+    createRouter: ({ router, procedure }) => {
       return router({
         saveTrigger: procedure
           .input(
@@ -50,7 +50,7 @@ export const eventTriggerPlugin = <
   ExtraContext extends SerializableObjectRecord = SerializableObjectRecord,
 >(
   callbacks: PluginCallbacks<ExtraContext>,
-  hooks?: Hooks,
+  hooks?: ApiHooks,
 ) => eventTriggerTRPCPlugin(callbacks, hooks);
 
 export type EventTriggerPlugin = ReturnType<typeof eventTriggerTRPCPlugin>;

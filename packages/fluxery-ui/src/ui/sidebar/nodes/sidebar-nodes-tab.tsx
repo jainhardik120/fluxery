@@ -134,6 +134,19 @@ const SidebarNodesTabContent = ({ Footer }: { Footer: React.ReactNode }) => {
   return <SidebarNodesTabView Footer={Footer} categorizedNodes={categorizedNodes} />;
 };
 
+/**
+ * Pre-built sidebar tab for browsing and searching available node types.
+ *
+ * Displays nodes grouped by category in an accordion layout with fuzzy search
+ * and debounced filtering. Nodes are draggable onto the canvas.
+ *
+ * @example
+ * ```tsx
+ * <FluxerySidebar>
+ *   <SidebarNodesTab />
+ * </FluxerySidebar>
+ * ```
+ */
 export const SidebarNodesTab = createFluxerySidebarTab({
   id: 'nodes',
   label: 'Nodes',

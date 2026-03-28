@@ -10,11 +10,17 @@ import {
 } from './sidebar-tab';
 
 type SidebarTabMeta = {
+  /** Unique tab identifier. */
   id: string;
+  /** Sort order (lower values appear first). */
   order: number;
+  /** Content rendered as the tab trigger label. */
   label: React.ReactNode;
+  /** CSS class applied to the tab content container. */
   contentClassName?: string;
+  /** The tab's content element. */
   element: React.ReactNode;
+  /** Optional controller element for auto-select behavior. */
   autoSelectController?: React.ReactNode;
 };
 
@@ -107,6 +113,21 @@ const SidebarCore = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+/**
+ * Sidebar panel for the Fluxery editor.
+ *
+ * Renders a fixed-width sidebar with tabbed navigation. Accepts `FluxerySidebarTab`
+ * elements or components created via `createFluxerySidebarTab` as children.
+ * Tabs are automatically sorted by `order` and the first tab is selected by default.
+ *
+ * @example
+ * ```tsx
+ * <FluxerySidebar>
+ *   <SidebarNodesTab />
+ *   <SidebarInfoTab />
+ * </FluxerySidebar>
+ * ```
+ */
 export const FluxerySidebar = ({ children }: { children: React.ReactNode }) => {
   const tabs = useMemo(() => getTabMeta(children), [children]);
   const defaultTab = tabs[0]?.id ?? '';

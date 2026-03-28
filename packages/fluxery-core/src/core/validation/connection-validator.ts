@@ -1,4 +1,4 @@
-import { type Connection } from '@xyflow/react';
+import type { Connection } from '@xyflow/react';
 
 import { TriggerHandle, type Edge, type Node } from '../../types';
 import { getSchemaProperty, type NodeRuntime } from '../runtime';
@@ -6,14 +6,7 @@ import { hasObjectConfiguration } from '../runtime/handler-utils';
 import { isJsonSchemaSubset } from '../schema/schema-validator';
 import { isEventHandle } from '../utils';
 
-const filterEdges = (edges: Edge[], nodeId: string, type: 'source' | 'target') => {
-  if (type === 'source') {
-    return edges.filter((edge) => edge.source === nodeId);
-  }
-  return edges.filter((edge) => edge.target === nodeId);
-};
-
-export const validateConnection = <Context>(
+export const validateConnection = <Context extends object>(
   edge: Connection | Edge,
   nodes: Node[],
   edges: Edge[],
@@ -38,9 +31,8 @@ export const validateConnection = <Context>(
     }
     return true;
   }
-  const connectedEdges = filterEdges(edges, edge.target, 'target');
-  const connectedEdgesNames = connectedEdges.map((edge) => edge.targetHandle);
-  if (connectedEdgesNames.includes(edge.targetHandle)) {
+  const targetEdges = edges.filter((existingEdge) => existingEdge.target === edge.target);
+  if (targetEdges.some((existingEdge) => existingEdge.targetHandle === edge.targetHandle)) {
     return false;
   }
   const targetNode = nodes.find((node) => node.id === edge.target);

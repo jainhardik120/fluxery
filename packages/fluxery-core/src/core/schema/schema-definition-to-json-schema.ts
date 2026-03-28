@@ -42,7 +42,7 @@ export interface PropertyDescriptor {
 
 /**
  * Internal model used by the builder to represent a schema being constructed.
- * This is NOT the final JSON Schema — it's the editable form model that gets
+ * This is NOT the final JSON Schema. It is the editable form model that gets
  * converted to/from JSON Schema via helper functions.
  */
 export type SchemaDefinition =
@@ -56,18 +56,14 @@ export type SchemaDefinition =
   | { type: 'literal'; value: string | number | boolean }
   | { type: 'union'; variants: SchemaDefinition[] };
 
-// ---------------------------------------------------------------------------
-// Conversion: SchemaDefinition → JSON Schema
-// ---------------------------------------------------------------------------
-
 const wrapNullable = (schema: JSONSchema.JSONSchema, nullable: boolean): JSONSchema.JSONSchema => {
   if (!nullable) return schema;
   return { anyOf: [schema, { type: 'null' }] };
 };
 
 /** Convert a SchemaDefinition into a standards-compliant JSON Schema object. */
-export const definitionToJsonSchema = (def: SchemaDefinition): JSONSchema.JSONSchema => {
-  switch (def.type) {
+export const definitionToJsonSchema = (definition: SchemaDefinition): JSONSchema.JSONSchema => {
+  switch (definition.type) {
     case 'string':
       return { type: 'string' };
     case 'number':
@@ -81,16 +77,18 @@ export const definitionToJsonSchema = (def: SchemaDefinition): JSONSchema.JSONSc
       const properties: Record<string, JSONSchema.JSONSchema> = {};
       const required: string[] = [];
 
-      for (const prop of def.properties) {
-        const propSchema = definitionToJsonSchema(prop.schema);
-        properties[prop.name] = wrapNullable(propSchema, prop.nullable);
-        if (prop.required) {
-          required.push(prop.name);
+      for (const property of definition.properties) {
+        properties[property.name] = wrapNullable(
+          definitionToJsonSchema(property.schema),
+          property.nullable,
+        );
+        if (property.required) {
+          required.push(property.name);
         }
       }
 
       return {
-        type: 'object' as const,
+        type: 'object',
         properties,
         ...(required.length > 0 ? { required } : {}),
         additionalProperties: false,
@@ -99,68 +97,60 @@ export const definitionToJsonSchema = (def: SchemaDefinition): JSONSchema.JSONSc
 
     case 'array':
       return {
-        type: 'array' as const,
-        items: definitionToJsonSchema(def.items),
+        type: 'array',
+        items: definitionToJsonSchema(definition.items),
       };
 
     case 'enum':
-      return { enum: def.values };
+      return { enum: definition.values };
 
     case 'literal':
-      return { const: def.value };
+      return { const: definition.value };
 
     case 'union':
       return {
-        anyOf: def.variants.map(definitionToJsonSchema),
+        anyOf: definition.variants.map(definitionToJsonSchema),
       };
   }
 };
 
-// ---------------------------------------------------------------------------
-// Conversion: JSON Schema → SchemaDefinition
-// ---------------------------------------------------------------------------
-
 /** Convert a JSON Schema object back into the builder's internal model. */
 export const jsonSchemaToDefinition = (schema: JSONSchema._JSONSchema): SchemaDefinition => {
   if (typeof schema === 'boolean') {
-    // true = accept anything → treat as string fallback; false = never
     return { type: 'string' };
   }
 
-  const s = schema as JSONSchema.JSONSchema;
+  const jsonSchema = schema as JSONSchema.JSONSchema;
 
-  // const → literal
-  if (s.const !== undefined) {
-    return { type: 'literal', value: s.const as string | number | boolean };
+  if (jsonSchema.const !== undefined) {
+    return { type: 'literal', value: jsonSchema.const as string | number | boolean };
   }
 
-  // enum
-  if (s.enum !== undefined) {
-    return { type: 'enum', values: s.enum.map((v) => String(v)) };
+  if (jsonSchema.enum !== undefined) {
+    return { type: 'enum', values: jsonSchema.enum.map((entry) => String(entry)) };
   }
 
-  // anyOf / oneOf → could be nullable or union
-  const unionVariants = s.anyOf ?? s.oneOf;
+  const unionVariants = jsonSchema.anyOf ?? jsonSchema.oneOf;
   if (unionVariants !== undefined) {
-    const nonNull = unionVariants.filter(
-      (v) => !(typeof v === 'object' && (v as JSONSchema.JSONSchema).type === 'null'),
+    const nonNullVariants = unionVariants.filter(
+      (variant) =>
+        !(typeof variant === 'object' && (variant as JSONSchema.JSONSchema).type === 'null'),
     );
-    const hasNull = nonNull.length < unionVariants.length;
+    const hasNullVariant = nonNullVariants.length < unionVariants.length;
 
-    // If it's a nullable wrapper (exactly 2 variants, one is null), unwrap
-    // This will be handled at the property level, but if we encounter it standalone:
-    if (hasNull && nonNull.length === 1) {
-      return jsonSchemaToDefinition(nonNull[0] as JSONSchema._JSONSchema);
+    if (hasNullVariant && nonNullVariants.length === 1) {
+      return jsonSchemaToDefinition(nonNullVariants[0] as JSONSchema._JSONSchema);
     }
 
-    // True union
     return {
       type: 'union',
-      variants: nonNull.map((v) => jsonSchemaToDefinition(v as JSONSchema._JSONSchema)),
+      variants: nonNullVariants.map((variant) =>
+        jsonSchemaToDefinition(variant as JSONSchema._JSONSchema),
+      ),
     };
   }
 
-  switch (s.type) {
+  switch (jsonSchema.type) {
     case 'string':
       return { type: 'string' };
     case 'number':
@@ -172,56 +162,61 @@ export const jsonSchemaToDefinition = (schema: JSONSchema._JSONSchema): SchemaDe
       return { type: 'null' };
 
     case 'array': {
-      const { items } = s;
+      const { items } = jsonSchema;
       if (items !== undefined && !Array.isArray(items)) {
-        return { type: 'array', items: jsonSchemaToDefinition(items as JSONSchema._JSONSchema) };
+        return {
+          type: 'array',
+          items: jsonSchemaToDefinition(items as JSONSchema._JSONSchema),
+        };
       }
       return { type: 'array', items: { type: 'string' } };
     }
 
     case 'object': {
-      if (s.properties !== undefined) {
-        const required = new Set(s.required ?? []);
-        const properties: PropertyDescriptor[] = Object.entries(
-          s.properties as Record<string, JSONSchema._JSONSchema>,
-        ).map(([name, propSchema]) => {
-          // Detect nullable wrapper
-          let innerSchema = propSchema;
-          let nullable = false;
-          if (typeof propSchema === 'object') {
-            const ps = propSchema as JSONSchema.JSONSchema;
-            const pUnion = ps.anyOf ?? ps.oneOf;
-            if (pUnion !== undefined) {
-              const pNonNull = pUnion.filter(
-                (v) => !(typeof v === 'object' && (v as JSONSchema.JSONSchema).type === 'null'),
-              );
-              if (pNonNull.length < pUnion.length && pNonNull.length === 1) {
-                nullable = true;
-                innerSchema = pNonNull[0] as JSONSchema._JSONSchema;
-              }
+      if (jsonSchema.properties === undefined) {
+        return { type: 'object', properties: [] };
+      }
+
+      const required = new Set(jsonSchema.required ?? []);
+      const properties: PropertyDescriptor[] = Object.entries(
+        jsonSchema.properties as Record<string, JSONSchema._JSONSchema>,
+      ).map(([name, propertySchema]) => {
+        let innerSchema = propertySchema;
+        let nullable = false;
+
+        if (typeof propertySchema === 'object') {
+          const propertySchemaObject = propertySchema as JSONSchema.JSONSchema;
+          const propertyUnion = propertySchemaObject.anyOf ?? propertySchemaObject.oneOf;
+          if (propertyUnion !== undefined) {
+            const nonNullVariants = propertyUnion.filter(
+              (variant) =>
+                !(
+                  typeof variant === 'object' && (variant as JSONSchema.JSONSchema).type === 'null'
+                ),
+            );
+            if (nonNullVariants.length < propertyUnion.length && nonNullVariants.length === 1) {
+              nullable = true;
+              innerSchema = nonNullVariants[0] as JSONSchema._JSONSchema;
             }
           }
+        }
 
-          return {
-            name,
-            required: required.has(name),
-            nullable,
-            schema: jsonSchemaToDefinition(innerSchema),
-          };
-        });
-        return { type: 'object', properties };
-      }
-      return { type: 'object', properties: [] };
+        return {
+          name,
+          required: required.has(name),
+          nullable,
+          schema: jsonSchemaToDefinition(innerSchema),
+        };
+      });
+
+      return { type: 'object', properties };
     }
+
     case undefined:
     default:
       return { type: 'string' };
   }
 };
-
-// ---------------------------------------------------------------------------
-// Default values
-// ---------------------------------------------------------------------------
 
 /** Create a default SchemaDefinition for a given type. */
 export const createDefaultDefinition = (type: SchemaType): SchemaDefinition => {

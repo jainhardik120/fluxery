@@ -8,7 +8,7 @@ import {
 
 import type { z } from 'zod';
 
-export class SpreadObjectNodeHandler<Context> extends WorkflowNodeHandler<Context> {
+export class SpreadObjectNodeHandler<Context extends object> extends WorkflowNodeHandler<Context> {
   private readonly inputHandle: string;
 
   constructor({ inputHandle = 'object' }: { inputHandle?: string } = {}) {

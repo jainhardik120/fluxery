@@ -1,11 +1,11 @@
-import { defineHTTPPlugin } from '@fluxery/core';
+import { defineHttpPlugin } from '@fluxery/core';
 import { serve } from 'inngest/next';
 
 import type { Inngest, InngestFunction } from 'inngest';
 
 export const inngestPlugin = (inngest: Inngest.Like, functions: InngestFunction.Like[]) =>
-  defineHTTPPlugin({
-    endpoint: '/inngest',
+  defineHttpPlugin({
+    path: '/inngest',
     handler: {
       // @ts-ignore - the types are a bit off for this, but it works fine in practice
       GET: serve({

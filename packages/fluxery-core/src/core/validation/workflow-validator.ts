@@ -7,11 +7,14 @@ import {
 } from '../../types';
 import { createNodeRuntime, type NodeHandlerRegistry, type ResolvedObjectSchema } from '../runtime';
 
+type DependencyMap = Record<string, DependencyInfo[]>;
+type AsyncDependencyMap = Record<string, string[]>;
+
 const buildAsyncDependencyMap = (
   nodes: Node[],
-  dependencyMap: Partial<Record<string, DependencyInfo[]>>,
+  dependencyMap: DependencyMap,
   asyncNodeTypes: Set<string>,
-): Partial<Record<string, string[]>> => {
+): AsyncDependencyMap => {
   const nodeTypeMap = new Map<string, string>();
   for (const node of nodes) {
     if (node.type !== undefined) {
@@ -19,7 +22,7 @@ const buildAsyncDependencyMap = (
     }
   }
 
-  const asyncDeps: Partial<Record<string, string[]>> = {};
+  const asyncDeps: AsyncDependencyMap = {};
 
   for (const node of nodes) {
     const barriers = new Set<string>();
@@ -48,11 +51,8 @@ const buildAsyncDependencyMap = (
   return asyncDeps;
 };
 
-const buildDependencyMap = (
-  nodes: Node[],
-  edges: Edge[],
-): Partial<Record<string, DependencyInfo[]>> => {
-  const dependencyMap: Partial<Record<string, DependencyInfo[]>> = {};
+const buildDependencyMap = (nodes: Node[], edges: Edge[]): DependencyMap => {
+  const dependencyMap: DependencyMap = {};
 
   for (const node of nodes) {
     dependencyMap[node.id] = [];
@@ -135,7 +135,7 @@ const validateNodeInputs = (
     missingInputs,
   };
 };
-export const validateWorkflow = <Context>(
+export const validateWorkflow = <Context extends object>(
   nodes: Node[],
   edges: Edge[],
   nodeSchemas: NodeSchemas,
@@ -145,11 +145,12 @@ export const validateWorkflow = <Context>(
   | { valid: false; errors: string[] }
   | {
       valid: true;
-      dependencyMap: Partial<Record<string, DependencyInfo[]>>;
-      asyncDependencyMap: Partial<Record<string, string[]>>;
+      dependencyMap: DependencyMap;
+      asyncDependencyMap: AsyncDependencyMap;
     } => {
   const errors: string[] = [];
-  const nodeTypes = Object.keys(nodeSchemas);
+  const nodeIds = new Set(nodes.map((node) => node.id));
+  const knownNodeTypes = new Set([...Object.keys(nodeSchemas), ...Object.keys(nodeHandlers ?? {})]);
   const nodeRuntime = createNodeRuntime({
     nodes,
     edges,
@@ -159,7 +160,7 @@ export const validateWorkflow = <Context>(
   if (nodes.length === 0) {
     return { valid: true, dependencyMap: {}, asyncDependencyMap: {} };
   }
-  let dependencyMap: Partial<Record<string, DependencyInfo[]>> = {};
+  let dependencyMap: DependencyMap = {};
   try {
     const { dependencyMap: depMap } = topologicalSort(nodes, edges);
     dependencyMap = depMap;
@@ -174,6 +175,15 @@ export const validateWorkflow = <Context>(
     errors.push(`Duplicate node IDs found: ${duplicates.join(', ')}`);
   }
 
+  for (const edge of edges) {
+    if (!nodeIds.has(edge.source)) {
+      errors.push(`Edge '${edge.id}' references missing source node '${edge.source}'`);
+    }
+    if (!nodeIds.has(edge.target)) {
+      errors.push(`Edge '${edge.id}' references missing target node '${edge.target}'`);
+    }
+  }
+
   for (const node of nodes) {
     const nodeType = node.type;
     if (nodeType === undefined) {
@@ -181,7 +191,7 @@ export const validateWorkflow = <Context>(
       continue;
     }
     const nodeName = node.id;
-    if (!nodeTypes.includes(nodeType) && nodeHandlers?.[nodeType] === undefined) {
+    if (!knownNodeTypes.has(nodeType)) {
       errors.push(`Node '${nodeName}' has invalid type: ${nodeType}`);
       continue;
     }
@@ -204,9 +214,15 @@ export const validateWorkflow = <Context>(
     asyncNodeTypes ?? new Set(),
   );
 
+  if (errors.length > 0) {
+    return {
+      valid: false,
+      errors,
+    };
+  }
+
   return {
-    valid: errors.length === 0,
-    errors,
+    valid: true,
     dependencyMap,
     asyncDependencyMap,
   };

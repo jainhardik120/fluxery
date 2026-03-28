@@ -73,6 +73,20 @@ const SidebarInfoTabContent = () => {
   );
 };
 
+/**
+ * Pre-built sidebar tab for viewing and editing the selected node's configuration.
+ *
+ * Automatically switches to this tab when a node is selected. Displays
+ * handler-defined configuration fields, edge-connected inputs, and configurable
+ * inputs with add/edit/remove capabilities.
+ *
+ * @example
+ * ```tsx
+ * <FluxerySidebar>
+ *   <SidebarInfoTab />
+ * </FluxerySidebar>
+ * ```
+ */
 export const SidebarInfoTab = createFluxerySidebarTab({
   id: 'info',
   label: 'Info',

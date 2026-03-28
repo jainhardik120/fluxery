@@ -1,8 +1,8 @@
 import {
-  defineHTTPPlugin,
-  defineTRPCPlugin,
+  defineHttpPlugin,
+  defineTrpcPlugin,
+  type ApiHooks,
   type SerializableObjectRecord,
-  type Hooks,
 } from '@fluxery/core';
 import { z } from 'zod';
 
@@ -32,12 +32,12 @@ type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
 
 const httpTriggerTRPCPlugin = <ExtraContext extends SerializableObjectRecord>(
   callbacks: PluginCallbacks<ExtraContext>,
-  hooks?: Hooks,
+  hooks?: ApiHooks,
 ) =>
-  defineTRPCPlugin({
+  defineTrpcPlugin({
     name: 'http-trigger',
     hooks,
-    handlers: ({ router, procedure }) => {
+    createRouter: ({ router, procedure }) => {
       return router({
         listTokens: procedure
           .input(
@@ -97,8 +97,8 @@ const httpTriggerInputSchema = z.object({
 const httpTriggerHTTPPlugin = <ExtraContext extends SerializableObjectRecord>(
   callbacks: PluginCallbacks<ExtraContext>,
 ) =>
-  defineHTTPPlugin({
-    endpoint: '/trigger/http',
+  defineHttpPlugin({
+    path: '/trigger/http',
     handler: async (req) => {
       if (req.method !== 'POST') {
         return new Response('Method Not Allowed', { status: 405 });
@@ -130,7 +130,7 @@ export const httpTriggerPlugin = <
   ExtraContext extends SerializableObjectRecord = SerializableObjectRecord,
 >(
   callbacks: PluginCallbacks<ExtraContext>,
-  hooks?: Hooks,
+  hooks?: ApiHooks,
 ) => [httpTriggerTRPCPlugin(callbacks, hooks), httpTriggerHTTPPlugin(callbacks)];
 
 export type HttpTriggerPlugin = ReturnType<typeof httpTriggerTRPCPlugin>;

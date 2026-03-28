@@ -20,14 +20,20 @@ const createEmptyObjectSchema = (): ResolvedObjectSchema => ({
   properties: {},
 });
 
+const isPlainObject = (value: unknown): value is Record<string, unknown> => {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+};
+
 const isZodSchema = (schema: unknown): schema is z.ZodTypeAny => {
   return (
-    schema !== null &&
-    schema !== undefined &&
-    typeof schema === 'object' &&
+    isPlainObject(schema) &&
     'safeParse' in schema &&
     typeof (schema as { safeParse?: unknown }).safeParse === 'function'
   );
+};
+
+const isJsonSchemaObject = (schema: unknown): schema is z.core.JSONSchema.JSONSchema => {
+  return isPlainObject(schema);
 };
 
 const normalizeRequired = (required: unknown): string[] | undefined => {
@@ -111,12 +117,262 @@ export const toResolvedEvents = (
   );
 };
 
+const describeValue = (value: unknown): string => {
+  if (value === null) {
+    return 'null';
+  }
+  if (Array.isArray(value)) {
+    return 'array';
+  }
+  return typeof value;
+};
+
+const buildSchemaError = (path: string, message: string): string => {
+  return `${path}: ${message}`;
+};
+
+const pathForKey = (path: string, key: string): string => {
+  return path === '$' ? `$.${key}` : `${path}.${key}`;
+};
+
+const pathForIndex = (path: string, index: number): string => {
+  return `${path}[${index}]`;
+};
+
+const validateArrayItems = (
+  schema: z.core.JSONSchema.JSONSchema,
+  value: unknown[],
+  defs: Record<string, z.core.JSONSchema._JSONSchema> | undefined,
+  path: string,
+): string | null => {
+  if (schema.prefixItems !== undefined && Array.isArray(schema.prefixItems)) {
+    if (value.length < schema.prefixItems.length) {
+      return buildSchemaError(path, `expected at least ${schema.prefixItems.length} items`);
+    }
+    for (const [index, itemSchema] of schema.prefixItems.entries()) {
+      const error = validateJsonSchemaValue(
+        itemSchema,
+        value[index],
+        defs,
+        pathForIndex(path, index),
+      );
+      if (error !== null) {
+        return error;
+      }
+    }
+  }
+
+  if (schema.items !== undefined && !Array.isArray(schema.items)) {
+    for (const [index, item] of value.entries()) {
+      const error = validateJsonSchemaValue(schema.items, item, defs, pathForIndex(path, index));
+      if (error !== null) {
+        return error;
+      }
+    }
+  }
+
+  return null;
+};
+
+const validateObjectShape = (
+  schema: z.core.JSONSchema.JSONSchema,
+  value: Record<string, unknown>,
+  defs: Record<string, z.core.JSONSchema._JSONSchema> | undefined,
+  path: string,
+): string | null => {
+  const properties = normalizeProperties(schema.properties);
+  const required = new Set(normalizeRequired(schema.required) ?? []);
+
+  for (const key of required) {
+    if (!(key in value)) {
+      return buildSchemaError(pathForKey(path, key), 'is required');
+    }
+  }
+
+  for (const [key, propertyValue] of Object.entries(value)) {
+    const propertySchema = properties[key];
+    if (propertySchema !== undefined) {
+      const error = validateJsonSchemaValue(
+        propertySchema,
+        propertyValue,
+        defs,
+        pathForKey(path, key),
+      );
+      if (error !== null) {
+        return error;
+      }
+      continue;
+    }
+
+    if (schema.propertyNames !== undefined) {
+      const keyError = validateJsonSchemaValue(
+        schema.propertyNames,
+        key,
+        defs,
+        pathForKey(path, key),
+      );
+      if (keyError !== null) {
+        return keyError;
+      }
+    }
+
+    if (schema.additionalProperties === false) {
+      return buildSchemaError(pathForKey(path, key), 'is not allowed');
+    }
+
+    if (schema.additionalProperties !== undefined && schema.additionalProperties !== true) {
+      const error = validateJsonSchemaValue(
+        schema.additionalProperties,
+        propertyValue,
+        defs,
+        pathForKey(path, key),
+      );
+      if (error !== null) {
+        return error;
+      }
+    }
+  }
+
+  return null;
+};
+
+const matchesPrimitiveType = (value: unknown, expectedType: string): boolean => {
+  switch (expectedType) {
+    case 'string':
+      return typeof value === 'string';
+    case 'number':
+      return typeof value === 'number' && Number.isFinite(value);
+    case 'integer':
+      return typeof value === 'number' && Number.isInteger(value);
+    case 'boolean':
+      return typeof value === 'boolean';
+    case 'null':
+      return value === null;
+    case 'array':
+      return Array.isArray(value);
+    case 'object':
+      return isPlainObject(value);
+    default:
+      return true;
+  }
+};
+
+const validateJsonSchemaValue = (
+  schema: z.core.JSONSchema._JSONSchema,
+  value: unknown,
+  defs: Record<string, z.core.JSONSchema._JSONSchema> | undefined,
+  path: string,
+): string | null => {
+  if (typeof schema === 'boolean') {
+    return schema ? null : buildSchemaError(path, 'is not allowed');
+  }
+
+  if (schema.$ref !== undefined) {
+    const refName = schema.$ref.replace(/^#\/\$defs\//, '');
+    const refSchema = defs?.[refName];
+    if (refSchema === undefined) {
+      return buildSchemaError(path, `could not resolve schema reference '${schema.$ref}'`);
+    }
+    return validateJsonSchemaValue(refSchema, value, defs, path);
+  }
+
+  const variants = schema.anyOf ?? schema.oneOf;
+  if (variants !== undefined) {
+    const successes = variants.filter(
+      (variant) => validateJsonSchemaValue(variant, value, defs, path) === null,
+    );
+    if (schema.oneOf !== undefined) {
+      return successes.length === 1
+        ? null
+        : buildSchemaError(path, 'did not match exactly one schema option');
+    }
+    return successes.length > 0
+      ? null
+      : buildSchemaError(path, 'did not match any allowed schema option');
+  }
+
+  if (schema.allOf !== undefined) {
+    for (const part of schema.allOf) {
+      const error = validateJsonSchemaValue(part, value, defs, path);
+      if (error !== null) {
+        return error;
+      }
+    }
+  }
+
+  if (schema.const !== undefined && value !== schema.const) {
+    return buildSchemaError(path, `expected ${JSON.stringify(schema.const)}`);
+  }
+
+  if (schema.enum !== undefined && !schema.enum.some((entry) => Object.is(entry, value))) {
+    return buildSchemaError(
+      path,
+      `expected one of ${schema.enum.map((entry) => JSON.stringify(entry)).join(', ')}`,
+    );
+  }
+
+  if (schema.type !== undefined) {
+    const schemaTypes: unknown[] = Array.isArray(schema.type) ? [...schema.type] : [schema.type];
+    const allowedTypes = schemaTypes.filter(
+      (allowedType): allowedType is string => typeof allowedType === 'string',
+    );
+    if (!allowedTypes.some((allowedType) => matchesPrimitiveType(value, allowedType))) {
+      return buildSchemaError(
+        path,
+        `expected ${allowedTypes.join(' | ')}, received ${describeValue(value)}`,
+      );
+    }
+  }
+
+  if (Array.isArray(value)) {
+    return validateArrayItems(schema, value, defs, path);
+  }
+
+  if (!Array.isArray(value) && (schema.items !== undefined || schema.prefixItems !== undefined)) {
+    return buildSchemaError(path, `expected array, received ${describeValue(value)}`);
+  }
+
+  if (isPlainObject(value)) {
+    return validateObjectShape(schema, value, defs, path);
+  }
+
+  if (
+    !isPlainObject(value) &&
+    (schema.properties !== undefined ||
+      schema.required !== undefined ||
+      schema.additionalProperties !== undefined ||
+      schema.propertyNames !== undefined)
+  ) {
+    return buildSchemaError(path, `expected object, received ${describeValue(value)}`);
+  }
+
+  return null;
+};
+
 export const safeParseSchema = (
   schema: NodeSchemaLike | undefined,
   value: unknown,
 ): SchemaParseResult => {
   if (schema === undefined || !isZodSchema(schema)) {
-    return { success: true, data: value };
+    if (schema === undefined) {
+      return { success: true, data: value };
+    }
+
+    if (!isJsonSchemaObject(schema) && typeof schema !== 'boolean') {
+      return {
+        success: false,
+        error: 'Invalid schema definition',
+      };
+    }
+
+    const defs = typeof schema === 'object' ? schema.$defs : undefined;
+    const error = validateJsonSchemaValue(schema, value, defs, '$');
+    return error === null
+      ? { success: true, data: value }
+      : {
+          success: false,
+          error,
+        };
   }
   const parsed = schema.safeParse(value);
   if (!parsed.success) {
@@ -131,16 +387,16 @@ export const safeParseSchema = (
   };
 };
 
-export const parseSchemaOrThrow = (
+export const parseSchemaOrThrow = <T>(
   schema: NodeSchemaLike | undefined,
   value: unknown,
   errorPrefix: string,
-): unknown => {
+): T => {
   const parsed = safeParseSchema(schema, value);
   if (!parsed.success) {
     throw new Error(`${errorPrefix}: ${parsed.error}`);
   }
-  return parsed.data;
+  return parsed.data as T;
 };
 
 export const getSchemaProperty = (

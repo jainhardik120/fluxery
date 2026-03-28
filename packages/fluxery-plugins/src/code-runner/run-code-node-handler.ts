@@ -13,7 +13,7 @@ import { TypeScriptExecutor } from './typescript-executor';
 
 import type { z } from 'zod';
 
-export class RunCodeNodeHandler<Context> extends WorkflowNodeHandler<Context> {
+export class RunCodeNodeHandler<Context extends object> extends WorkflowNodeHandler<Context> {
   private readonly codeField: string;
   private readonly inputSchemaField: string;
   private readonly outputSchemaField: string;

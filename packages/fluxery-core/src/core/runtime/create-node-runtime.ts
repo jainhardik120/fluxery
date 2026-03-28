@@ -32,7 +32,7 @@ const getStaticSchemaSource = (
   };
 };
 
-export const createNodeRuntime = <Context>({
+export const createNodeRuntime = <Context extends object>({
   nodes,
   edges,
   nodeSchemas,

@@ -14,10 +14,13 @@ import type { ELK as ElkInstance } from 'elkjs/lib/elk-api';
 const DEFAULT_NODE_WIDTH = 172;
 const DEFAULT_NODE_HEIGHT = 36;
 
+/** Direction for automatic workflow layout. */
 export type LayoutDirection = 'RIGHT' | 'DOWN';
 
+/** Result of a layout operation containing repositioned nodes. */
 export type LayoutResult = { nodes: Node[] };
 
+/** Interface for pluggable workflow layout algorithms. */
 export interface LayoutEngine {
   layout: (nodes: Node[], edges: Edge[], direction?: LayoutDirection) => Promise<LayoutResult>;
 }
@@ -76,7 +79,7 @@ const createDagreLayout = (options: DagreOptions = {}): LayoutEngine => {
   };
 };
 
-interface ElkOptions<Context> {
+interface ElkOptions<Context extends object> {
   /** ELK algorithm (default "layered") */
   algorithm?: string;
   /** Space between nodes on the same layer (default 80) */
@@ -91,7 +94,7 @@ interface ElkOptions<Context> {
   nodeRuntime: NodeRuntime<Context>;
 }
 
-const createElkLayout = <Context>(options: ElkOptions<Context>): LayoutEngine => {
+const createElkLayout = <Context extends object>(options: ElkOptions<Context>): LayoutEngine => {
   const {
     algorithm = 'layered',
     nodeNodeSpacing = '100',
@@ -237,7 +240,21 @@ const createElkLayout = <Context>(options: ElkOptions<Context>): LayoutEngine =>
   };
 };
 
-export const getLayoutEngine = <Context>(
+/**
+ * Factory function to create a layout engine by name.
+ *
+ * @typeParam Context - Application-specific context type (required for ELK).
+ * @param name - The layout algorithm to use: `'dagre'` for simpler graphs, `'elk'` for port-aware routing.
+ * @param options - Algorithm-specific options. See `DagreOptions` or `ElkOptions`.
+ * @returns A `LayoutEngine` instance.
+ *
+ * @example
+ * ```ts
+ * const engine = getLayoutEngine('dagre', { nodesep: 120 });
+ * const { nodes } = await engine.layout(currentNodes, currentEdges);
+ * ```
+ */
+export const getLayoutEngine = <Context extends object>(
   name: 'dagre' | 'elk',
   options?: DagreOptions | ElkOptions<Context>,
 ): LayoutEngine => {

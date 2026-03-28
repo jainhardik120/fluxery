@@ -1,12 +1,12 @@
 import type { WorkflowNodeHandler } from './workflow-node-handler';
 import type {
   Edge,
-  JsonSerializable,
+  JsonObject,
   Node,
   NodeConfigurationField,
   NodeSchemas,
+  PluginClientConfig,
   WorkflowData,
-  FluxeryPluginContext,
   WorkflowLogger,
 } from '../../types';
 import type { QueryClient } from '@tanstack/react-query';
@@ -20,7 +20,7 @@ export type NodeOutput = Record<string, unknown>;
 export type MaybePromise<T> = Promise<T> | T;
 export type DependencyMode = 'all' | 'any';
 
-export type RuntimeNodeFunction<Context> = (
+export type RuntimeNodeFunction<Context extends object> = (
   input: Record<string, unknown>,
   context: Context,
   events: Record<string, string>,
@@ -88,39 +88,40 @@ export type TRPCClient = TRPCOptionsProxy<
   }
 >;
 
-export type NodeMutationCallbackContext<ExtraContext extends JsonSerializable = JsonSerializable> =
-  {
-    currentWorkflowData: WorkflowData;
-    previousWorkflowData: WorkflowData;
-    extras: ExtraContext;
-    pluginContext: FluxeryPluginContext;
-    queryClient: QueryClient;
-    trpc: TRPCClient;
-  };
+export type NodeMutationCallbackContext<ExtraContext extends JsonObject = JsonObject> = {
+  currentWorkflowData: WorkflowData;
+  previousWorkflowData: WorkflowData;
+  extras: ExtraContext;
+  pluginContext: PluginClientConfig;
+  queryClient: QueryClient;
+  trpc: TRPCClient;
+};
 
-export type NodeAddedCallbackArgs<ExtraContext extends JsonSerializable = JsonSerializable> =
+export type NodeAddedCallbackArgs<ExtraContext extends JsonObject = JsonObject> =
   NodeMutationCallbackContext<ExtraContext> & {
     node: Node;
   };
 
-export type NodeRemovedCallbackArgs<ExtraContext extends JsonSerializable = JsonSerializable> =
+export type NodeRemovedCallbackArgs<ExtraContext extends JsonObject = JsonObject> =
   NodeMutationCallbackContext<ExtraContext> & {
     node: Node;
   };
 
-export type NodeUpdatedCallbackArgs<ExtraContext extends JsonSerializable = JsonSerializable> =
+export type NodeUpdatedCallbackArgs<ExtraContext extends JsonObject = JsonObject> =
   NodeMutationCallbackContext<ExtraContext> & {
     node: Node;
     previousNode: Node;
   };
 
-export type NodeHandlerRegistry<Context> = Partial<Record<string, WorkflowNodeHandler<Context>>>;
+export type NodeHandlerRegistry<Context extends object> = Partial<
+  Record<string, WorkflowNodeHandler<Context>>
+>;
 
-export type RuntimeNodeFunctionRegistry<Context> = Partial<
+export type RuntimeNodeFunctionRegistry<Context extends object> = Partial<
   Record<string, RuntimeNodeFunction<Context>>
 >;
 
-export type NodeRuntime<Context> = {
+export type NodeRuntime<Context extends object> = {
   getNodeHandler: (nodeType: string | undefined) => WorkflowNodeHandler<Context> | undefined;
   resolveNodeSchema: (node: Node) => ResolvedNodeSchema | undefined;
   resolveNodeSchemaById: (nodeId: string) => ResolvedNodeSchema | undefined;
@@ -128,7 +129,7 @@ export type NodeRuntime<Context> = {
   resolveNodeSchemaSourceById: (nodeId: string) => ResolvedNodeSchemaSource | undefined;
 };
 
-export type CreateNodeRuntimeArgs<Context> = {
+export type CreateNodeRuntimeArgs<Context extends object> = {
   nodes: Node[];
   edges: Edge[];
   nodeSchemas: NodeSchemas;
@@ -136,10 +137,10 @@ export type CreateNodeRuntimeArgs<Context> = {
   nodeHandlers?: NodeHandlerRegistry<Context>;
 };
 
-export type SchemaParseResult =
+export type SchemaParseResult<T = unknown> =
   | {
       success: true;
-      data: unknown;
+      data: T;
     }
   | {
       success: false;

@@ -12,7 +12,7 @@ import {
   definitionToJsonSchema,
   jsonSchemaToDefinition,
   type SchemaDefinition,
-} from '../core/schema/schema-defination-to-json-schema';
+} from '../core/schema/schema-definition-to-json-schema';
 import { isJsonSchemaSubset } from '../core/schema/schema-validator';
 
 // ---------------------------------------------------------------------------

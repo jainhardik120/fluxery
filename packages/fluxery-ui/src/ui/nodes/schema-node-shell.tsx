@@ -15,6 +15,26 @@ import NodeOutputTooltipContent from './node-output-tooltip-content';
 
 import { useFlow } from '../flow-context';
 
+/**
+ * Standard node wrapper that displays a titled card with status-colored borders.
+ *
+ * Renders a node shell with a header (including trigger/success handles), content area,
+ * and a tooltip showing run details when a workflow run is selected. Border color
+ * changes based on `NodeRunStatus` (green for completed, red for failed, etc.).
+ *
+ * @param title - The display title rendered in the node header.
+ * @param className - Additional CSS classes applied to the node container.
+ * @param showTriggerHandle - Whether to show the trigger (target) handle on the left. Defaults to `true`.
+ * @param children - Content rendered inside the node body.
+ *
+ * @example
+ * ```tsx
+ * <SchemaNodeShell title="Send Email">
+ *   <InputHandlesRenderer ... />
+ *   <OutputHandlesRenderer ... />
+ * </SchemaNodeShell>
+ * ```
+ */
 export const SchemaNodeShell = ({
   title,
   className,

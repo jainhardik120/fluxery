@@ -1,126 +1,103 @@
-import { initTRPC } from '@trpc/server';
+import { initTRPC, type AnyRouter } from '@trpc/server';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import superjson from 'superjson';
 import { treeifyError, ZodError } from 'zod';
 
-import type {
-  MiddlewareBuilder,
-  MiddlewareFunction,
-  ProcedureBuilder,
-  RouterBuilder,
-  TRPC_ERROR_CODE_KEY,
-  TRPC_ERROR_CODE_NUMBER,
-} from '@trpc/server/unstable-core-do-not-import';
+type MaybePromise<T> = T | Promise<T>;
 
-type Context = {
-  headers: Headers;
-  setHeader: (key: string, value: string) => Promise<void>;
-};
-type Meta = object;
-
-type ErrorShape = {
-  data: {
-    zodError: {
-      errors: string[];
-    } | null;
-    code: TRPC_ERROR_CODE_KEY;
-    httpStatus: number;
-    path?: string;
-    stack?: string;
-  };
-  message: string;
-  code: TRPC_ERROR_CODE_NUMBER;
+export type ApiRequestContext = {
+  requestHeaders: Headers;
+  setResponseHeader: (key: string, value: string) => MaybePromise<void>;
 };
 
-type UnsetMarker = 'unsetMarker' & {
-  __brand: 'unsetMarker';
-};
-
-type RouterBuilderRoot = RouterBuilder<{
-  ctx: Context;
-  meta: Meta;
-  errorShape: ErrorShape;
-  transformer: true;
-}>;
-
-type ProcedureBuilderRoot = ProcedureBuilder<
-  Context,
-  Meta,
-  object,
-  UnsetMarker,
-  UnsetMarker,
-  UnsetMarker,
-  UnsetMarker,
-  false
->;
-
-type MiddlewareBuilderRoot = <$ContextOverrides>(
-  fn: MiddlewareFunction<Context, Meta, object, $ContextOverrides, unknown>,
-) => MiddlewareBuilder<Context, Meta, $ContextOverrides, unknown>;
-
-type BuiltRouter = ReturnType<RouterBuilderRoot>;
-
-export type TRPCPluginContext = {
-  router: RouterBuilderRoot;
-  procedure: ProcedureBuilderRoot;
-  middleware: MiddlewareBuilderRoot;
-};
-
-type TRPCHookPayload<Ctx extends object> = {
+export type ApiHookPayload<Ctx extends object> = {
   ctx: Ctx;
   path: string;
   type: 'query' | 'mutation' | 'subscription';
   input: unknown;
 };
 
-export type TRPCCallHooks<Ctx extends object> = {
-  preCall?: (payload: TRPCHookPayload<Ctx>) => void | Promise<void>;
-  postCall?: (payload: TRPCHookPayload<Ctx> & { output: unknown }) => void | Promise<void>;
-  onError?: (payload: TRPCHookPayload<Ctx> & { error: unknown }) => void | Promise<void>;
+export type ApiHooks<Ctx extends object = ApiRequestContext> = {
+  preCall?: (payload: ApiHookPayload<Ctx>) => MaybePromise<void>;
+  postCall?: (payload: ApiHookPayload<Ctx> & { output: unknown }) => MaybePromise<void>;
+  onError?: (payload: ApiHookPayload<Ctx> & { error: unknown }) => MaybePromise<void>;
 };
 
-export type TRPCPlugin<Name extends string = string, Router extends BuiltRouter = BuiltRouter> = {
+const trpc = initTRPC.context<ApiRequestContext>().create({
+  transformer: superjson,
+  errorFormatter: ({ shape, error }) => ({
+    ...shape,
+    data: {
+      ...shape.data,
+      zodError: error.cause instanceof ZodError ? treeifyError(error.cause) : null,
+    },
+  }),
+});
+
+export type TrpcApiPluginContext = {
+  router: typeof trpc.router;
+  procedure: typeof trpc.procedure;
+  middleware: typeof trpc.middleware;
+};
+
+export type TrpcApiPlugin<Name extends string = string, Router extends AnyRouter = AnyRouter> = {
+  kind: 'trpc';
   name: Name;
-  handler: (context: TRPCPluginContext) => Router;
-  hooks?: TRPCCallHooks<Context>;
-  __brand: 'TRPCPlugin';
+  createRouter: (context: TrpcApiPluginContext) => Router;
+  hooks?: ApiHooks<ApiRequestContext>;
 };
 
-type HTTPPlugin<Endpoint extends string = string> = {
-  handler: HttpHandler | Partial<Record<HttpMethod, HttpHandler>>;
-  endpoint: Endpoint;
-  __brand: 'HTTPPlugin';
-};
+export type HttpMethod = 'DELETE' | 'GET' | 'HEAD' | 'OPTIONS' | 'PATCH' | 'POST' | 'PUT';
 
-export type HTTPPluginRequestContext = {
-  endpoint: string;
+export type HttpRequestContext = {
+  path: string;
   fullPath: string;
   pathname: string;
   getRemainingPath: () => string;
 };
 
-export type InferTRPCPluginRouter<Plugin extends TRPCPlugin> = ReturnType<Plugin['handler']>;
-export type InferTRPCPluginName<Plugin extends TRPCPlugin> = Plugin['name'];
+export type HttpHandler = (request: Request, context: HttpRequestContext) => MaybePromise<Response>;
 
-export const defineTRPCPlugin = <const Name extends string, Router extends BuiltRouter>(opts: {
+export type HttpApiPlugin<Path extends string = string> = {
+  kind: 'http';
+  path: Path;
+  handler: HttpHandler | Partial<Record<HttpMethod, HttpHandler>>;
+};
+
+export type ApiPlugin = TrpcApiPlugin | HttpApiPlugin;
+
+export type InferTrpcPluginRouter<Plugin extends TrpcApiPlugin> = ReturnType<
+  Plugin['createRouter']
+>;
+export type InferTrpcPluginName<Plugin extends TrpcApiPlugin> = Plugin['name'];
+
+export const defineTrpcPlugin = <const Name extends string, Router extends AnyRouter>(opts: {
   name: Name;
-  handlers: (context: TRPCPluginContext) => Router;
-  hooks?: TRPCCallHooks<Context>;
-}): TRPCPlugin<Name, Router> => {
+  createRouter: (context: TrpcApiPluginContext) => Router;
+  hooks?: ApiHooks<ApiRequestContext>;
+}): TrpcApiPlugin<Name, Router> => {
   return {
+    kind: 'trpc',
     name: opts.name,
-    handler: opts.handlers,
+    createRouter: opts.createRouter,
     hooks: opts.hooks,
-    __brand: 'TRPCPlugin',
   };
 };
 
-type HttpHandler = (req: Request, context: HTTPPluginRequestContext) => Promise<Response>;
-type APIHandler = (req: Request) => Promise<Response>;
-type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
-type HTTPPluginRoute = {
+export const defineHttpPlugin = <const Path extends string>(opts: {
+  path: Path;
+  handler: HttpHandler | Partial<Record<HttpMethod, HttpHandler>>;
+}): HttpApiPlugin<Path> => {
+  return {
+    kind: 'http',
+    path: opts.path,
+    handler: opts.handler,
+  };
+};
+
+type HttpPluginRoute = {
   fullPath: string;
-  plugin: HTTPPlugin;
+  plugin: HttpApiPlugin;
 };
 
 const normalizePath = (path: string) => {
@@ -135,12 +112,15 @@ const normalizePath = (path: string) => {
 const joinPaths = (base: string, suffix: string) => {
   const normalizedBase = normalizePath(base);
   const normalizedSuffix = normalizePath(suffix);
+
   if (normalizedSuffix === '/') {
     return normalizedBase;
   }
+
   if (normalizedBase === '/') {
     return normalizedSuffix;
   }
+
   return `${normalizedBase}${normalizedSuffix}`;
 };
 
@@ -148,9 +128,11 @@ const matchesHttpPluginPath = (pluginPath: string, pathname: string) => {
   if (pluginPath === pathname) {
     return true;
   }
+
   if (pluginPath === '/') {
     return pathname.startsWith('/');
   }
+
   return pathname.startsWith(`${pluginPath}/`);
 };
 
@@ -158,145 +140,155 @@ const getRemainingHttpPluginPath = (pluginPath: string, pathname: string) => {
   if (pluginPath === pathname) {
     return '';
   }
+
   if (pluginPath === '/') {
     return pathname.slice(1);
   }
+
   return pathname.slice(pluginPath.length + 1);
 };
 
-export const defineHTTPPlugin = <const Endpoint extends string>(opts: {
-  endpoint: Endpoint;
-  handler: HttpHandler | Partial<Record<HttpMethod, HttpHandler>>;
-}): HTTPPlugin<Endpoint> => {
-  return {
-    endpoint: opts.endpoint,
-    handler: opts.handler,
-    __brand: 'HTTPPlugin',
-  };
-};
+const isPluginGroup = (
+  plugin: ApiPlugin | ReadonlyArray<ApiPlugin>,
+): plugin is ReadonlyArray<ApiPlugin> => Array.isArray(plugin);
 
-type PluginDefinition = TRPCPlugin | HTTPPlugin;
+const flattenPlugins = (
+  plugins: ReadonlyArray<ApiPlugin | ReadonlyArray<ApiPlugin>> | undefined,
+): ApiPlugin[] => {
+  if (plugins === undefined) {
+    return [];
+  }
 
-export const createAPI = (opts: {
-  endpoint: string;
-  plugins?: (PluginDefinition[] | PluginDefinition)[];
-  createContext: (opts: { req: Request; resHeaders: Headers }) => Context | Promise<Context>;
-  hooks?: TRPCCallHooks<Context>;
-}): { handler: APIHandler } => {
-  const httpPlugins =
-    (opts.plugins?.flat().filter((plugin) => plugin.__brand === 'HTTPPlugin') as
-      | HTTPPlugin[]
-      | undefined) ?? [];
-  const trpcPlugins =
-    (opts.plugins?.flat().filter((plugin) => plugin.__brand === 'TRPCPlugin') as
-      | TRPCPlugin[]
-      | undefined) ?? [];
-  const httpPluginRoutes: HTTPPluginRoute[] = [];
-
-  for (const plugin of httpPlugins) {
-    const fullPath = joinPaths(opts.endpoint, plugin.endpoint);
-    if (!httpPluginRoutes.some((route) => route.fullPath === fullPath)) {
-      // Preserve existing first-match behavior for duplicate plugin endpoints.
-      httpPluginRoutes.push({ fullPath, plugin });
+  const flattened: ApiPlugin[] = [];
+  for (const plugin of plugins) {
+    if (isPluginGroup(plugin)) {
+      flattened.push(...plugin);
+    } else {
+      flattened.push(plugin);
     }
   }
-  httpPluginRoutes.sort((routeA, routeB) => routeB.fullPath.length - routeA.fullPath.length);
 
-  const t = initTRPC.context<Context>().create({
-    transformer: superjson,
-    errorFormatter: ({ shape, error }) => ({
-      ...shape,
-      data: {
-        ...shape.data,
-        zodError: error.cause instanceof ZodError ? treeifyError(error.cause) : null,
-      },
-    }),
-  });
+  return flattened;
+};
 
-  const withHooks = (
-    procedure: ProcedureBuilderRoot,
-    hooks: TRPCCallHooks<Context> | undefined,
-  ) => {
-    if (hooks === undefined) {
-      return procedure;
-    }
-    return procedure.use(
-      t.middleware(async ({ ctx, path, type, input, next }) => {
-        const payload = {
-          ctx,
-          path,
-          type,
-          input,
-        } satisfies TRPCHookPayload<Context>;
+const withHooks = (
+  procedure: typeof trpc.procedure,
+  hooks: ApiHooks<ApiRequestContext> | undefined,
+) => {
+  if (hooks === undefined) {
+    return procedure;
+  }
 
-        await hooks.preCall?.(payload);
-        try {
-          const result = await next();
-          if (result.ok) {
-            await hooks.postCall?.({
-              ...payload,
-              output: result.data,
-            });
-          }
-          return result;
-        } catch (error) {
-          await hooks.onError?.({
+  return procedure.use(
+    trpc.middleware(async ({ ctx, path, type, input, next }) => {
+      const payload: ApiHookPayload<ApiRequestContext> = {
+        ctx,
+        path,
+        type,
+        input,
+      };
+
+      await hooks.preCall?.(payload);
+
+      try {
+        const result = await next();
+        if (result.ok) {
+          await hooks.postCall?.({
             ...payload,
-            error,
+            output: result.data,
           });
-          throw error;
         }
+        return result;
+      } catch (error) {
+        await hooks.onError?.({
+          ...payload,
+          error,
+        });
+        throw error;
+      }
+    }),
+  );
+};
+
+const resolveHttpMethodHandler = (
+  plugin: HttpApiPlugin,
+  requestMethod: string,
+): HttpHandler | undefined => {
+  if (typeof plugin.handler === 'function') {
+    return plugin.handler;
+  }
+
+  const method = requestMethod.toUpperCase() as HttpMethod;
+  return plugin.handler[method];
+};
+
+export const createApiHandler = (opts: {
+  basePath: string;
+  plugins?: ReadonlyArray<ApiPlugin | ReadonlyArray<ApiPlugin>>;
+  createContext: (opts: { req: Request; resHeaders: Headers }) => MaybePromise<ApiRequestContext>;
+  hooks?: ApiHooks<ApiRequestContext>;
+}): { handler: (request: Request) => Promise<Response> } => {
+  const plugins = flattenPlugins(opts.plugins);
+  const trpcPlugins = plugins.filter((plugin): plugin is TrpcApiPlugin => plugin.kind === 'trpc');
+  const httpPlugins = plugins.filter((plugin): plugin is HttpApiPlugin => plugin.kind === 'http');
+
+  const routerEntries = new Map<string, AnyRouter>();
+  for (const plugin of trpcPlugins) {
+    if (routerEntries.has(plugin.name)) {
+      throw new Error(`Duplicate tRPC plugin name '${plugin.name}'`);
+    }
+
+    const scopedProcedure = withHooks(withHooks(trpc.procedure, opts.hooks), plugin.hooks);
+    routerEntries.set(
+      plugin.name,
+      plugin.createRouter({
+        router: trpc.router,
+        procedure: scopedProcedure,
+        middleware: trpc.middleware,
       }),
     );
-  };
+  }
 
-  const router = t.router(
-    Object.fromEntries(
-      trpcPlugins.map((plugin) => {
-        const scopedProcedure = withHooks(withHooks(t.procedure, opts.hooks), plugin.hooks);
-        const builtPluginRouter = plugin.handler({
-          router: t.router,
-          procedure: scopedProcedure,
-          middleware: t.middleware,
-        });
-        return [plugin.name, builtPluginRouter];
-      }),
-    ),
-  );
+  const httpPluginRoutes: HttpPluginRoute[] = [];
+  for (const plugin of httpPlugins) {
+    const fullPath = joinPaths(opts.basePath, plugin.path);
+    if (httpPluginRoutes.some((route) => route.fullPath === fullPath)) {
+      throw new Error(`Duplicate HTTP plugin path '${fullPath}'`);
+    }
+    httpPluginRoutes.push({ fullPath, plugin });
+  }
 
-  const handler: APIHandler = (req) => {
-    const pathname = normalizePath(new URL(req.url).pathname);
+  httpPluginRoutes.sort((left, right) => right.fullPath.length - left.fullPath.length);
+  const router = trpc.router(Object.fromEntries(routerEntries));
+
+  const handler = async (request: Request): Promise<Response> => {
+    const pathname = normalizePath(new URL(request.url).pathname);
     const matchedRoute = httpPluginRoutes.find((route) =>
       matchesHttpPluginPath(route.fullPath, pathname),
     );
+
     if (matchedRoute !== undefined) {
-      const requestContext: HTTPPluginRequestContext = {
-        endpoint: matchedRoute.plugin.endpoint,
+      const requestContext: HttpRequestContext = {
+        path: matchedRoute.plugin.path,
         fullPath: matchedRoute.fullPath,
         pathname,
         getRemainingPath: () => getRemainingHttpPluginPath(matchedRoute.fullPath, pathname),
       };
-      if (typeof matchedRoute.plugin.handler === 'function') {
-        return matchedRoute.plugin.handler(req, requestContext);
+      const httpHandler = resolveHttpMethodHandler(matchedRoute.plugin, request.method);
+      if (httpHandler === undefined) {
+        return new Response('Method Not Allowed', { status: 405 });
       }
-      const method = req.method.toUpperCase() as HttpMethod;
-      const methodHandler = matchedRoute.plugin.handler[method];
-      if (methodHandler === undefined) {
-        throw new Error(
-          `Method ${method} not implemented for endpoint ${matchedRoute.plugin.endpoint}`,
-        );
-      }
-      return methodHandler(req, requestContext);
+
+      return httpHandler(request, requestContext);
     }
+
     return fetchRequestHandler({
-      router: router,
-      req,
-      endpoint: opts.endpoint,
-      createContext: (contextOpts) =>
-        opts.createContext({ req, resHeaders: contextOpts.resHeaders }),
+      router,
+      req: request,
+      endpoint: opts.basePath,
+      createContext: ({ resHeaders }) => opts.createContext({ req: request, resHeaders }),
     });
   };
+
   return { handler };
 };
-
-export type Hooks = TRPCCallHooks<Context>;

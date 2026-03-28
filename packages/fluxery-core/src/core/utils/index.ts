@@ -10,7 +10,6 @@ import {
   type NodeFunctions,
   ExecutionSuccessHandle,
   TriggerHandle,
-  type JsonSerializable,
 } from '../../types';
 
 export const buildNodeEventId = (nodeId: string, eventName: string): `${string}###${string}` => {
@@ -41,9 +40,18 @@ export const buildNodeInput = (
     }
     const sourceResult = resultMap.get(resultId);
     if (sourceResult?.success === true) {
-      const sourceData = sourceResult.data as Record<string, unknown>;
-      if (sourceKey in sourceData) {
-        input[dep.targetHandle] = sourceData[sourceKey];
+      const sourceData = sourceResult.data;
+      if (
+        sourceData === null ||
+        sourceData === undefined ||
+        typeof sourceData !== 'object' ||
+        Array.isArray(sourceData)
+      ) {
+        continue;
+      }
+      const sourceRecord = sourceData as Record<string, unknown>;
+      if (sourceKey in sourceRecord) {
+        input[dep.targetHandle] = sourceRecord[sourceKey];
       }
     }
   }
@@ -193,13 +201,10 @@ export const defineNodeSchemaRegistry = <S extends NodeSchemas>(schemas: S) => {
   return schemas;
 };
 
-export const defineNodeFunctions = <
-  S extends NodeSchemas,
-  Context extends JsonSerializable = JsonSerializable,
->(
+export const defineNodeFunctions = <S extends NodeSchemas, Context extends object = object>(
   fnMap: NodeFunctions<S, Context>,
 ) => fnMap;
 
-export const defineNodeHandlerRegistry = <Context extends JsonSerializable = JsonSerializable>(
+export const defineNodeHandlerRegistry = <Context extends object = object>(
   registry: NodeHandlerRegistry<Context>,
 ) => registry;

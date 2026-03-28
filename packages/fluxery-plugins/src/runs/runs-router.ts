@@ -1,4 +1,4 @@
-import { defineTRPCPlugin, type Hooks } from '@fluxery/core';
+import { defineTrpcPlugin, type ApiHooks } from '@fluxery/core';
 import { GraphQLClient } from 'graphql-request';
 import { z } from 'zod';
 
@@ -16,11 +16,11 @@ const getInngestGraphQLClient = (inngestBaseUrl: string) => {
   return inngestGraphQLClientSingleton;
 };
 
-export const runsPlugin = ({ inngestBaseUrl }: { inngestBaseUrl: string }, hooks?: Hooks) =>
-  defineTRPCPlugin({
+export const runsPlugin = ({ inngestBaseUrl }: { inngestBaseUrl: string }, hooks?: ApiHooks) =>
+  defineTrpcPlugin({
     name: 'runs',
-    hooks: hooks,
-    handlers: ({ router, procedure }) => {
+    hooks,
+    createRouter: ({ router, procedure }) => {
       return router({
         getRuns: procedure
           .input(

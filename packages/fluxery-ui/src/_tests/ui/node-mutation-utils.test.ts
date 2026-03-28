@@ -1,7 +1,7 @@
 import {
   type TRPCClient,
   WorkflowNodeHandler,
-  type JsonSerializable,
+  type JsonObject,
   type Node,
   type NodeAddedCallbackArgs,
   type NodeRemovedCallbackArgs,
@@ -44,19 +44,19 @@ class TestNodeHandler extends WorkflowNodeHandler<object> {
     return z.object({});
   }
 
-  override onNodeAdded<ExtraContext extends JsonSerializable = JsonSerializable>(
+  override onNodeAdded<ExtraContext extends JsonObject = JsonObject>(
     args: NodeAddedCallbackArgs<ExtraContext>,
   ) {
     this.added(args);
   }
 
-  override onNodeRemoved<ExtraContext extends JsonSerializable = JsonSerializable>(
+  override onNodeRemoved<ExtraContext extends JsonObject = JsonObject>(
     args: NodeRemovedCallbackArgs<ExtraContext>,
   ) {
     this.removed(args);
   }
 
-  override onNodeUpdated<ExtraContext extends JsonSerializable = JsonSerializable>(
+  override onNodeUpdated<ExtraContext extends JsonObject = JsonObject>(
     args: NodeUpdatedCallbackArgs<ExtraContext>,
   ) {
     this.updated(args);

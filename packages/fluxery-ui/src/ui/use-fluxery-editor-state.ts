@@ -7,7 +7,7 @@ import {
   ExecutionSuccessHandle,
   TriggerHandle,
   createNodeRuntime,
-  type JsonSerializable,
+  type JsonObject,
   type Node,
   type TRPCClient,
   validateConnection,
@@ -59,17 +59,27 @@ const areNodeStatusesEqual = (
   return aEntries.every(([nodeId, status]) => b[nodeId] === status);
 };
 
+/** Arguments for the internal editor state hook, derived from provider props plus TRPC client. */
 type UseFluxeryEditorStateArgs<
   Context extends object,
-  ExtraContext extends JsonSerializable = JsonSerializable,
+  ExtraContext extends JsonObject = JsonObject,
 > = Omit<FluxeryProviderProps<Context, ExtraContext>, 'children' | 'queryClient'> & {
   queryClient: NonNullable<FluxeryProviderProps<Context, ExtraContext>['queryClient']>;
   trpc: TRPCClient;
 };
 
+/**
+ * Internal hook that manages the complete Fluxery editor state.
+ *
+ * Handles node/edge state, data serialization, mutation callbacks, run status,
+ * drag-and-drop, layout, and connection validation. Returns a `FluxeryContextValue`
+ * consumed by the `FluxeryContext` provider.
+ *
+ * @internal Not part of the public API — used by `FluxeryProvider`.
+ */
 export const useFluxeryEditorState = <
   Context extends object,
-  ExtraContext extends JsonSerializable = JsonSerializable,
+  ExtraContext extends JsonObject = JsonObject,
 >({
   initialData,
   onDataChange,

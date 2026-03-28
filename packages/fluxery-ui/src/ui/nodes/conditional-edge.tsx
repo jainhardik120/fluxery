@@ -110,6 +110,12 @@ const ConditionalInput = ({
   );
 };
 
+/**
+ * Custom edge renderer for conditional connections.
+ *
+ * Renders a bezier edge with an inline dropdown selector for boolean or enum
+ * output values. Updates the edge data when the selection changes.
+ */
 export const ConditionalEdge = (props: EdgeProps) => {
   const {
     sourceX,

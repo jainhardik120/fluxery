@@ -28,6 +28,22 @@ import type { z } from 'zod';
 
 import { useFlow } from '../../flow-context';
 
+/**
+ * Renders the full configuration panel for a selected node.
+ *
+ * Displays handler-defined configuration fields, edge-connected inputs (with
+ * disconnect buttons), configured inputs (editable), and unconfigured inputs
+ * (with a button to add them). Handles array and special field types.
+ *
+ * @param nodeData - The currently selected node.
+ * @param allInputs - All input entries (name + schema) for the node.
+ * @param nodeEdges - Edges connected to/from the selected node.
+ * @param configurationFields - Handler-defined configuration field definitions.
+ * @param isReadOnly - Whether the editor is in read-only mode.
+ * @param onDeleteEdge - Callback to remove an edge by ID.
+ * @param onReplaceNode - Callback to replace a node with an updated version.
+ * @param specialFields - Optional registry of special field configurations.
+ */
 export const ConfigurationSection = ({
   nodeData,
   allInputs,

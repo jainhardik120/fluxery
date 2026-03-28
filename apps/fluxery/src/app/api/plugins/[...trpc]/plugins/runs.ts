@@ -8,7 +8,7 @@ const SET_COOKIE_HEADER = 'set-cookie';
 
 const assertAuthenticated = async (
   headers: Headers,
-  setHeader: (key: string, value: string) => Promise<void>,
+  setHeader: (key: string, value: string) => void | Promise<void>,
 ) => {
   const { response: session, headers: returnedHeaders } = await auth.api.getSession({
     headers,
@@ -31,7 +31,7 @@ export const createRunsApiPlugin = (): RunsPlugin =>
     { inngestBaseUrl: env.INNGEST_BASE_URL },
     {
       preCall: async ({ ctx }) => {
-        await assertAuthenticated(ctx.headers, ctx.setHeader);
+        await assertAuthenticated(ctx.requestHeaders, ctx.setResponseHeader);
       },
     },
   );

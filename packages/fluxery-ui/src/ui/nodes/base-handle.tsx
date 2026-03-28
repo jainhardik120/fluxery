@@ -10,6 +10,7 @@ import { Handle, type HandleProps, type OnConnect } from '@xyflow/react';
 
 type BaseHandleProps = HandleProps;
 
+/** Styled wrapper around the React Flow `Handle` component with rounded borders and dark mode support. */
 export const BaseHandle: ForwardRefExoticComponent<
   HandleProps &
     Omit<HTMLAttributes<HTMLDivElement>, 'id'> & {

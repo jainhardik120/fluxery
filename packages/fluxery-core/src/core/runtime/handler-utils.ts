@@ -1,14 +1,16 @@
 import type { NodeSchemaResolutionContext } from '.';
-import type { Edge, Node } from '../../types';
+import type { Edge, JsonObject, Node } from '../../types';
 import type { z } from 'zod';
 
 import { isEventHandle } from '../utils';
 
-export const hasObjectConfiguration = (value: unknown): value is Record<string, unknown> => {
-  return value !== null && value !== undefined && typeof value === 'object';
+export const hasObjectConfiguration = (value: unknown): value is JsonObject => {
+  return (
+    value !== null && value !== undefined && typeof value === 'object' && !Array.isArray(value)
+  );
 };
 
-export const getNodeConfiguration = (node: Node | null): Record<string, unknown> => {
+export const getNodeConfiguration = (node: Node | null): JsonObject => {
   return hasObjectConfiguration(node?.data.configuration) ? node.data.configuration : {};
 };
 

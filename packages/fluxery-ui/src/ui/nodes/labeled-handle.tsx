@@ -19,6 +19,21 @@ const flexDirections = {
   left: 'flex-row',
 };
 
+/**
+ * A React Flow handle paired with a text label and optional tooltip.
+ *
+ * Label placement is determined automatically based on the handle `position`
+ * (e.g. labels appear to the right of left-positioned handles). When `connectable`
+ * is `false`, the handle dot is hidden while the label remains visible.
+ *
+ * @param title - The label text displayed next to the handle.
+ * @param position - Handle position (`'top'` | `'right'` | `'bottom'` | `'left'`).
+ * @param connectable - Whether the handle allows new connections. Defaults to `true`.
+ * @param tooltipContent - React node rendered inside the tooltip on hover.
+ * @param tooltipEnabled - Whether the tooltip is active. Defaults to `true`.
+ * @param handleClassName - Additional CSS classes for the handle element.
+ * @param labelClassName - Additional CSS classes for the label element.
+ */
 export const LabeledHandle: ForwardRefExoticComponent<
   HandleProps &
     Omit<HTMLAttributes<HTMLDivElement>, 'id'> & {

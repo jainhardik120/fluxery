@@ -1,6 +1,17 @@
 import { httpBatchLink, httpSubscriptionLink, loggerLink, splitLink } from '@trpc/client';
 import { SuperJSON } from 'superjson';
 
+/**
+ * Creates the TRPC link chain for client-server communication.
+ *
+ * Includes a logger link (development only), and a split link that routes
+ * subscriptions through SSE and regular queries/mutations through batched HTTP.
+ * Uses SuperJSON for serialization.
+ *
+ * @param baseUrl - The base URL for the API server.
+ * @param endpoint - The TRPC endpoint path (appended to `baseUrl`).
+ * @returns An array of TRPC links.
+ */
 export const createTRPCLinks = (baseUrl: string, endpoint: string) => [
   loggerLink({
     enabled: (op) =>

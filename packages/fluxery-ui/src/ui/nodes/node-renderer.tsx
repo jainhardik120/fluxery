@@ -27,13 +27,24 @@ const makeNodeComponent = (type: string, nodeSchema?: NodeSchema) => {
   return asFlowNodeComponent(nodeComponent);
 };
 
-const getKnownNodeTypes = <Context,>(
+const getKnownNodeTypes = <Context extends object>(
   nodeSchemas: NodeSchemas,
   nodeHandlers?: NodeHandlerRegistry<Context>,
 ): string[] =>
   Array.from(new Set([...Object.keys(nodeSchemas), ...Object.keys(nodeHandlers ?? {})]));
 
-export const nodeTypes = <Context,>(
+/**
+ * Creates a `NodeTypes` map for React Flow from registered node schemas and handlers.
+ *
+ * For each known node type, uses the handler's custom renderer if available,
+ * otherwise falls back to the default `InputOutputNode`. Components are memoized.
+ *
+ * @typeParam Context - Application-specific context type.
+ * @param nodeSchemas - Registry of node schemas.
+ * @param nodeHandlers - Optional registry of node handlers with custom renderers.
+ * @returns A `NodeTypes` object suitable for the React Flow `nodeTypes` prop.
+ */
+export const nodeTypes = <Context extends object>(
   nodeSchemas: NodeSchemas,
   nodeHandlers?: NodeHandlerRegistry<Context>,
 ): NodeTypes => {
@@ -51,7 +62,18 @@ export const nodeTypes = <Context,>(
 };
 
 /* This is only used for rendering preview nodes in the sidebar for picking up new nodes */
-export const nodes = <Context,>(
+/**
+ * Returns a list of available node descriptors for display in the sidebar.
+ *
+ * Resolves each registered node type against a temporary runtime to extract
+ * category, display name, and description metadata.
+ *
+ * @typeParam Context - Application-specific context type.
+ * @param nodeSchemas - Registry of node schemas.
+ * @param nodeHandlers - Optional registry of node handlers.
+ * @returns An array of node descriptors with `type`, `displayName`, `category`, and `description`.
+ */
+export const nodes = <Context extends object>(
   nodeSchemas: NodeSchemas,
   nodeHandlers?: NodeHandlerRegistry<Context>,
 ) => {
