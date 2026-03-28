@@ -135,7 +135,7 @@ export const ConditionalEdge = (props: EdgeProps) => {
       <BaseEdge markerEnd={markerEnd} path={edgePath} style={style} />
       <EdgeLabelRenderer>
         <div
-          className="nodrag nopan pointer-events-auto absolute"
+          className="nodrag nopan pointer-events-auto absolute z-6"
           style={{
             transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
           }}
