@@ -27,7 +27,7 @@
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "eslint": "^10.1.0",
-    "tsdown": "^0.21.6",
+    "tsdown": "^0.21.7",
     "tsx": "^4.21.0",
     "typescript": "^6"
   }
