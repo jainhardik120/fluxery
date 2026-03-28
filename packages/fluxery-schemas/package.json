@@ -40,7 +40,7 @@
   "peerDependencies": {
     "@fluxery/design-system": "workspace:*",
     "@xyflow/react": "^12.0.0",
-    "lucide-react": "^0.400.0",
+    "lucide-react": "^0.400.0 || ^1.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
     "zod": ">=4.0.0"
