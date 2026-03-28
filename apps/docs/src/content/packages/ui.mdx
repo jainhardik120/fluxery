@@ -29,12 +29,12 @@ Install the required peers in your app as well:
 
 ## Public entrypoints
 
-| Export                    | Purpose                                                     |
-| ------------------------- | ----------------------------------------------------------- |
-| `@fluxery/ui`             | Main React exports including the context provider           |
-| `@fluxery/ui/flow-editor` | Editor shell components and sidebar building blocks         |
-| `@fluxery/ui/styles.css`  | Package stylesheet for editor-specific UI                   |
-| `@fluxery/ui/internal/*`  | Lower-level published entrypoints for advanced integrations |
+| Export                   | Purpose                                                     |
+| ------------------------ | ----------------------------------------------------------- |
+| `@fluxery/ui`            | Main React exports including the context provider           |
+| `@fluxery/ui/fluxery`    | Editor shell components and sidebar building blocks         |
+| `@fluxery/ui/styles.css` | Package stylesheet for editor-specific UI                   |
+| `@fluxery/ui/internal/*` | Lower-level published entrypoints for advanced integrations |
 
 ## CSS setup
 
@@ -50,16 +50,16 @@ This is the safest pattern for Next.js consumer apps. It keeps the published Flu
 
 ## Main building blocks
 
-- `FlowContextProvider`
-- `FlowEditorContainer`
-- `FlowEditorCore`
-- `FlowEditorSidebar`
+- `FluxeryProvider`
+- `FluxeryContainer`
+- `FluxeryCore`
+- `FluxerySidebar`
 - `SidebarNodesTab`
 - `SidebarInfoTab`
-- `FlowEditorTopLeftPanel`
-- `FlowEditorTopRightPanel`
+- `FluxeryTopLeftPanel`
+- `FluxeryTopRightPanel`
 
-The root `@fluxery/ui` entrypoint is best for provider utilities. The `@fluxery/ui/flow-editor` subpath is useful when you want the editor shell components directly.
+The root `@fluxery/ui` entrypoint is best for provider utilities. The `@fluxery/ui/fluxery` subpath is useful when you want the editor shell components directly.
 
 ## How it fits into Fluxery
 
@@ -76,10 +76,10 @@ import '@fluxery/ui/styles.css';
 import { defineNodeSchemaRegistry } from '@fluxery/core/utils';
 import { ArithmeticNodeSchemas } from '@fluxery/schemas';
 import {
-  FlowContextProvider,
-  FlowEditorContainer,
-  FlowEditorCore,
-  FlowEditorSidebar,
+  FluxeryProvider,
+  FluxeryContainer,
+  FluxeryCore,
+  FluxerySidebar,
   SidebarInfoTab,
   SidebarNodesTab,
 } from '@fluxery/ui';
@@ -90,20 +90,20 @@ const nodeSchemas = defineNodeSchemaRegistry({
 
 export function EditorScreen() {
   return (
-    <FlowContextProvider
+    <FluxeryProvider
       initialData={{ nodes: [], edges: [] }}
       nodeSchemas={nodeSchemas}
       pluginContext={{ baseUrl: '', endpoint: '/api/plugins' }}
       theme="light"
     >
-      <FlowEditorContainer>
-        <FlowEditorCore />
-        <FlowEditorSidebar>
+      <FluxeryContainer>
+        <FluxeryCore />
+        <FluxerySidebar>
           <SidebarNodesTab Footer={null} />
           <SidebarInfoTab />
-        </FlowEditorSidebar>
-      </FlowEditorContainer>
-    </FlowContextProvider>
+        </FluxerySidebar>
+      </FluxeryContainer>
+    </FluxeryProvider>
   );
 }
 ```
@@ -124,7 +124,7 @@ The snippet above shows package composition only. The real app also wires backen
 
 - Forgetting to import both `@fluxery/design-system/globals.css` and `@fluxery/ui/styles.css`.
 - Importing Fluxery CSS through a Tailwind `@import` instead of directly from the app entrypoint.
-- Mounting `FlowEditorCore` without a surrounding `FlowContextProvider`.
+- Mounting `FluxeryCore` without a surrounding `FluxeryProvider`.
 - Expecting useful nodes in the sidebar without registering schemas.
 
 ## Related pages

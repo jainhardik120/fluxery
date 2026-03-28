@@ -27,7 +27,7 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   description:
     'Package documentation for Fluxery, covering the core runtime, UI, schemas, plugins, and Inngest integration.',
-  metadataBase: new URL('https://flow-editor-docs.local'),
+  metadataBase: new URL('https://fluxery-docs.local'),
   title: {
     default: 'Fluxery Docs',
     template: '%s | Fluxery Docs',
@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className={`${sans.variable} ${display.variable} ${mono.variable}`}>
         <Layout
           banner={banner}
-          docsRepositoryBase="https://github.com/jainhardik120/flow-editor/tree/main/apps/docs/src/content"
+          docsRepositoryBase="https://github.com/jainhardik120/fluxery/tree/main/apps/docs/src/content"
           editLink="Edit this page"
           footer={footer}
           navbar={navbar}

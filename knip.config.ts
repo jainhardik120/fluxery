@@ -7,13 +7,13 @@ const config: KnipConfig = {
     'apps/docs': {
       ignoreFiles: ['src/content/**/_meta.tsx'],
     },
-    'apps/web': {
+    'apps/fluxery': {
       entry: ['src/db/schema.ts', 'src/scripts/**/*.ts'],
       project: ['src/**/*.{ts,tsx}'],
       ignoreBinaries: ['email'],
       ignoreDependencies: ['@tailwindcss/postcss'],
     },
-    'packages/ui': {
+    'packages/fluxery-design-system': {
       project: ['src/**/*.{ts,tsx}'],
       ignoreDependencies: [
         'postcss-load-config',
@@ -22,15 +22,15 @@ const config: KnipConfig = {
         'react-hook-form',
       ],
     },
-    'packages/workflow-editor-core': {
+    'packages/fluxery-core': {
       project: ['src/**/*.{ts,tsx}'],
       includeEntryExports: true,
     },
-    'packages/workflow-editor-inngest-backend': {
+    'packages/fluxery-inngest': {
       project: ['src/**/*.{ts,tsx}'],
       includeEntryExports: true,
     },
-    'packages/workflow-editor-plugins': {
+    'packages/fluxery-plugins': {
       project: ['src/**/*.{ts,tsx}'],
       includeEntryExports: true,
       ignore: [
@@ -38,11 +38,11 @@ const config: KnipConfig = {
         'src/runs/inngest-graphql/queries.graphql.ts',
       ],
     },
-    'packages/workflow-editor-schemas': {
+    'packages/fluxery-schemas': {
       project: ['src/**/*.{ts,tsx}'],
       includeEntryExports: true,
     },
-    'packages/workflow-editor-ui': {
+    'packages/fluxery-ui': {
       project: ['src/**/*.{ts,tsx}'],
       includeEntryExports: true,
     },

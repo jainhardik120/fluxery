@@ -22,7 +22,7 @@ The Fluxery package set is layered rather than flat. Consumers usually start wit
 
 1. Build or load workflow data and validate it through `@fluxery/core`.
 2. Import `@fluxery/design-system/globals.css` and `@fluxery/ui/styles.css` in the app entrypoint.
-3. Mount the editor UI with `FlowContextProvider` and editor primitives from `@fluxery/ui`.
+3. Mount the editor UI with `FluxeryProvider` and editor primitives from `@fluxery/ui`.
 4. Register concrete node schemas and functions from `@fluxery/schemas`.
 5. Add optional plugin modules from `@fluxery/plugins` for runs, triggers, AI, layout, or backup flows.
 6. Execute workflows through `@fluxery/inngest` when the product needs Inngest-backed server orchestration.
@@ -30,5 +30,5 @@ The Fluxery package set is layered rather than flat. Consumers usually start wit
 ## Where the docs should grow
 
 - Add API reference sections for exported helpers in `core/utils` and `core/node-runtime`.
-- Add package-level recipes showing how `apps/web` wires the editor, plugin routes, and workflow execution together.
+- Add package-level recipes showing how `apps/fluxery` wires the editor, plugin routes, and workflow execution together.
 - Document plugin interoperability, especially which modules are purely UI and which expect backend callbacks or external services.

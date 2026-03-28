@@ -125,7 +125,7 @@ Documentation must not outrun the code. Every page should derive claims from one
 
 - `package.json` names, versions, exports, scripts, peer dependencies, and publish configuration
 - Public source entrypoints under `src/index.ts`, documented subpath entrypoints, and consumer-facing components
-- Existing consumer examples in `apps/web` or other working apps
+- Existing consumer examples in `apps/fluxery` or other working apps
 - Published package install behavior and release scripts
 
 When a behavior is not proven by code, docs should frame it as planned or recommended, not current fact.
@@ -156,7 +156,7 @@ When a behavior is not proven by code, docs should frame it as planned or recomm
 - Required peers
 - Exported entrypoints:
   - root
-  - `./flow-editor`
+  - `./fluxery`
   - `./styles.css`
   - `./internal/*`
 - Provider expectations

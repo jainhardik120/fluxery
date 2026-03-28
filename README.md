@@ -1,6 +1,6 @@
-# Flow Editor Monorepo
+# Fluxery Monorepo
 
-A Turborepo-powered monorepo for the Flow Editor project.
+A Turborepo-powered monorepo for the Fluxery project.
 
 ## What's inside?
 
@@ -8,9 +8,9 @@ This monorepo uses [pnpm](https://pnpm.io) as a package manager and [Turborepo](
 
 ### Apps and Packages
 
-- `apps/web`: Next.js application for Flow Editor
+- `apps/fluxery`: Next.js application for Fluxery
 - `apps/docs`: Nextra-based package documentation app
-- `apps/scheduler`: Background scheduler service for cron-based flow triggers
+- `apps/scheduler`: Background scheduler service for cron-based Fluxery triggers
 
 ### Getting Started
 

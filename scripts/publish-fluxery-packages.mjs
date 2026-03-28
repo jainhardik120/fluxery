@@ -11,12 +11,12 @@ const publishOtp =
     : process.env.NPM_PUBLISH_OTP;
 
 const packages = [
-  { name: '@fluxery/design-system', dir: 'packages/ui' },
-  { name: '@fluxery/core', dir: 'packages/workflow-editor-core' },
-  { name: '@fluxery/ui', dir: 'packages/workflow-editor-ui' },
-  { name: '@fluxery/schemas', dir: 'packages/workflow-editor-schemas' },
-  { name: '@fluxery/plugins', dir: 'packages/workflow-editor-plugins' },
-  { name: '@fluxery/inngest', dir: 'packages/workflow-editor-inngest-backend' },
+  { name: '@fluxery/design-system', dir: 'packages/fluxery-design-system' },
+  { name: '@fluxery/core', dir: 'packages/fluxery-core' },
+  { name: '@fluxery/ui', dir: 'packages/fluxery-ui' },
+  { name: '@fluxery/schemas', dir: 'packages/fluxery-schemas' },
+  { name: '@fluxery/plugins', dir: 'packages/fluxery-plugins' },
+  { name: '@fluxery/inngest', dir: 'packages/fluxery-inngest' },
 ];
 
 function run(command, args, cwd) {
