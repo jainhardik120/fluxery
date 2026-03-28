@@ -12,8 +12,9 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsup && pnpm run build:css",
+    "build": "tsup && pnpm run build:types && pnpm run build:css",
     "build:css": "pnpm exec tailwindcss -i ./src/styles/globals.css -o ./dist/globals.css --minify",
+    "build:types": "tsc -p tsconfig.build.json",
     "dev": "tsup --watch",
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "tsc --noEmit",
@@ -70,7 +71,7 @@
     "eslint": "^10.1.0",
     "tailwindcss": "^4.2.2",
     "tsup": "^8.5.1",
-    "typescript": "^5"
+    "typescript": "^6"
   },
   "exports": {
     "./globals.css": "./src/styles/globals.css",

@@ -23,6 +23,6 @@
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "eslint": "^10.1.0",
-    "typescript": "^5"
+    "typescript": "^6"
   }
 }

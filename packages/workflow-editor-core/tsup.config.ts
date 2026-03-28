@@ -7,7 +7,7 @@ export default defineConfig({
     'core/node-runtime': 'src/core/node-runtime.ts',
   },
   format: ['esm'],
-  dts: true,
+  dts: false,
   sourcemap: true,
   outDir: 'dist',
   splitting: true,

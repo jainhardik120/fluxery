@@ -32,11 +32,11 @@ import {
   TableRow,
 } from '@fluxery/design-system/components/table';
 import { useFlow, useTRPCPluginAPIs } from '@fluxery/ui/internal/flow-context';
+import { OutputHandlesRenderer } from '@fluxery/ui/internal/nodes/handles-renderer';
 import { SchemaNodeShell } from '@fluxery/ui/internal/nodes/schema-node-shell';
 import { useNodeSchemaData } from '@fluxery/ui/internal/sidebar/use-node-schema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNodeId } from '@xyflow/react';
-import { OutputHandlesRenderer } from 'node_modules/@fluxery/ui/src/ui/nodes/handles-renderer';
 
 import type { HttpTriggerPlugin } from './http-trigger-plugin';
 

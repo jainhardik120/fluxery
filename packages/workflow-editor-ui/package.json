@@ -10,8 +10,9 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsup && pnpm run build:css && node ../../scripts/ensure-use-client.mjs dist/index.js dist/flow-editor.js dist/ui/flow-context.js dist/ui/sidebar/sidebar-context.js dist/ui/sidebar/use-node-schema.js dist/ui/nodes/labeled-handle.js dist/ui/nodes/schema-node-shell.js",
+    "build": "tsup && pnpm run build:types && pnpm run build:css && node ../../scripts/ensure-use-client.mjs dist/index.js dist/flow-editor.js dist/ui/flow-context.js dist/ui/sidebar/sidebar-context.js dist/ui/sidebar/use-node-schema.js dist/ui/nodes/labeled-handle.js dist/ui/nodes/schema-node-shell.js",
     "build:css": "tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
+    "build:types": "tsc -p tsconfig.build.json",
     "dev": "tsup --watch & tailwindcss -i ./src/styles.css -o ./dist/styles.css --watch",
     "lint": "eslint --max-warnings=0 .",
     "test": "vitest run",
@@ -26,6 +27,7 @@
     "./flow-editor": "./src/flow-editor.tsx",
     "./styles.css": "./src/styles.css",
     "./internal/flow-context": "./src/ui/flow-context.tsx",
+    "./internal/nodes/handles-renderer": "./src/ui/nodes/handles-renderer.tsx",
     "./internal/sidebar/sidebar-context": "./src/ui/sidebar/sidebar-context.tsx",
     "./internal/sidebar/use-node-schema": "./src/ui/sidebar/use-node-schema.ts",
     "./internal/nodes/labeled-handle": "./src/ui/nodes/labeled-handle.tsx",
@@ -49,6 +51,10 @@
       "./internal/flow-context": {
         "import": "./dist/ui/flow-context.js",
         "types": "./dist/ui/flow-context.d.ts"
+      },
+      "./internal/nodes/handles-renderer": {
+        "import": "./dist/ui/nodes/handles-renderer.js",
+        "types": "./dist/ui/nodes/handles-renderer.d.ts"
       },
       "./internal/sidebar/sidebar-context": {
         "import": "./dist/ui/sidebar/sidebar-context.js",
@@ -100,7 +106,7 @@
     "jsdom": "^29.0.1",
     "tailwindcss": "^4.2.2",
     "tsup": "^8.5.1",
-    "typescript": "^5",
+    "typescript": "^6",
     "vitest": "^4.1.2"
   }
 }

@@ -4,7 +4,6 @@ import { useMemo } from 'react';
 
 import { ConditionalEdgeType } from '@fluxery/core';
 import { ReactFlow, Controls, Background, Panel } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
 
 import { useFlow } from './flow-context';
 import { ConditionalEdge } from './nodes/conditional-edge';

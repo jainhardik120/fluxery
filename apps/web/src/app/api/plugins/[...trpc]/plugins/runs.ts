@@ -1,4 +1,4 @@
-import { runsPlugin } from '@fluxery/plugins/runs';
+import { runsPlugin, type RunsPlugin } from '@fluxery/plugins/runs';
 import { TRPCError } from '@trpc/server';
 
 import { auth } from '@/lib/auth';
@@ -26,7 +26,7 @@ const assertAuthenticated = async (
   }
 };
 
-export const createRunsApiPlugin = () =>
+export const createRunsApiPlugin = (): RunsPlugin =>
   runsPlugin(
     { inngestBaseUrl: env.INNGEST_BASE_URL },
     {

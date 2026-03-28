@@ -7,7 +7,8 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && pnpm run build:types",
+    "build:types": "tsc -p tsconfig.build.json",
     "dev": "tsup --watch",
     "lint": "eslint --max-warnings=0 .",
     "test": "vitest run",
@@ -46,7 +47,7 @@
     "@vitest/coverage-v8": "^4.1.2",
     "eslint": "^10.1.0",
     "tsup": "^8.5.1",
-    "typescript": "^5",
+    "typescript": "^6",
     "vitest": "^4.1.2"
   }
 }

@@ -13,7 +13,7 @@ const components = readdirSync(new URL('src/components', import.meta.url))
   );
 
 const dataTableComponents = readdirSync(new URL('src/components/data-table', import.meta.url))
-  .filter((f) => f.endsWith('.ts') || f.endsWith('.tsx'))
+  .filter((f) => (f.endsWith('.ts') || f.endsWith('.tsx')) && !f.endsWith('.d.ts'))
   .reduce(
     (acc, f) => {
       const name = f.replace(/\.(ts|tsx)$/, '');
@@ -24,7 +24,7 @@ const dataTableComponents = readdirSync(new URL('src/components/data-table', imp
   );
 
 const libs = readdirSync(new URL('src/lib', import.meta.url))
-  .filter((f) => f.endsWith('.ts'))
+  .filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'))
   .reduce(
     (acc, f) => {
       const name = f.replace('.ts', '');
@@ -35,7 +35,7 @@ const libs = readdirSync(new URL('src/lib', import.meta.url))
   );
 
 const hooks = readdirSync(new URL('src/hooks', import.meta.url))
-  .filter((f) => f.endsWith('.ts'))
+  .filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'))
   .reduce(
     (acc, f) => {
       const name = f.replace('.ts', '');
@@ -53,7 +53,7 @@ export default defineConfig({
     ...hooks,
   },
   format: ['esm'],
-  dts: true,
+  dts: false,
   sourcemap: true,
   external: [
     '@dnd-kit/core',

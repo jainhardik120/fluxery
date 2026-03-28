@@ -2,7 +2,7 @@ import { defineConfig } from 'tsup';
 
 const shared = {
   format: ['esm'] as ['esm'],
-  dts: true,
+  dts: false,
   sourcemap: true,
   outDir: 'dist' as const,
   splitting: true,

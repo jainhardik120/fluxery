@@ -30,7 +30,7 @@
     "eslint-plugin-sonarjs": "^4.0.2",
     "eslint-plugin-turbo": "^2.8.21",
     "globals": "^17.4.0",
-    "typescript": "^5.9.3",
+    "typescript": "^6",
     "typescript-eslint": "^8.57.2"
   }
 }
