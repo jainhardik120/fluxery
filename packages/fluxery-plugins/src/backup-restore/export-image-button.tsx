@@ -1,7 +1,7 @@
 import { useCallback, type ComponentPropsWithoutRef } from 'react';
 
 import { Button } from '@fluxery/design-system/components/button';
-import { useFlow } from '@fluxery/ui/internal/flow-context';
+import { useFlow } from '@fluxery/ui';
 import { useReactFlow } from '@xyflow/react';
 import { toPng } from 'html-to-image';
 import { Download } from 'lucide-react';
@@ -22,8 +22,8 @@ export const ExportImageButton = ({
   } = useFlow();
 
   const exportAsImage = useCallback(async () => {
-    const flowElement = document.querySelector('.react-flow') as HTMLElement | null;
-    if (flowElement === null) return;
+    const flowElement = document.querySelector('.react-flow');
+    if (!(flowElement instanceof HTMLElement)) return;
 
     const previousViewport = getViewport();
 

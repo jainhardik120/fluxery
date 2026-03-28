@@ -15,13 +15,17 @@ Install the required peers in your app as well: `react`, `react-dom`, `@xyflow/r
 - `@fluxery/ui`
 - `@fluxery/ui/fluxery`
 - `@fluxery/ui/styles.css`
-- `@fluxery/ui/internal/*`
 
 ## Example
 
 ```tsx
 import '@fluxery/design-system/globals.css';
-import { FluxeryProvider, FluxeryContainer, FluxeryCore, FluxeryTopRightPanel } from '@fluxery/ui';
+import {
+  FluxeryProvider,
+  FluxeryContainer,
+  FluxeryCore,
+  FluxeryTopRightPanel,
+} from '@fluxery/ui';
 import '@fluxery/ui/styles.css';
 
 export function EditorScreen() {
@@ -29,7 +33,7 @@ export function EditorScreen() {
     <FluxeryProvider {...flowContext}>
       <FluxeryContainer>
         <FluxeryCore>
-          <FluxeryTopRightPanel />
+          <FluxeryTopRightPanel>{null}</FluxeryTopRightPanel>
         </FluxeryCore>
       </FluxeryContainer>
     </FluxeryProvider>

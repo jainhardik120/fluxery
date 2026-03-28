@@ -20,7 +20,7 @@ import {
   JsonSchemaObjectForm,
   PluginTRPCProvider,
   useTRPCPluginAPIs,
-  type FieldValue,
+  type FluxeryConfigRecord,
 } from '@fluxery/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Play } from 'lucide-react';
@@ -43,9 +43,9 @@ type WorkflowRunButtonProps<TriggerContext extends SerializableObjectRecord> = {
 
 const MANUAL_TRIGGER_URL_PATH = '/trigger/manual';
 const EMPTY_MANUAL_TRIGGERS: ManualTriggerDefinition[] = [];
-const EMPTY_PAYLOAD: Record<string, FieldValue> = {};
+const EMPTY_PAYLOAD: FluxeryConfigRecord = {};
 
-const isEmptyPayload = (value: Record<string, FieldValue>): boolean => {
+const isEmptyPayload = (value: FluxeryConfigRecord): boolean => {
   return Object.keys(value).length === 0;
 };
 
@@ -91,7 +91,7 @@ const WorkflowRunButtonInner = <TriggerContext extends SerializableObjectRecord>
   const { client: trpc } = useTRPCPluginAPIs<ManualTriggerPlugin>('manual-trigger');
   const [open, setOpen] = useState(false);
   const [selectedTriggerNodeId, setSelectedTriggerNodeId] = useState<string | null>(null);
-  const [payload, setPayload] = useState<Record<string, FieldValue>>({});
+  const [payload, setPayload] = useState<FluxeryConfigRecord>({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const listTriggersQueryOptions = trpc.listTriggers.queryOptions({ context: triggerContext });

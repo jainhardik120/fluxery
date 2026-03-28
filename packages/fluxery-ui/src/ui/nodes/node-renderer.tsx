@@ -10,6 +10,13 @@ import { createDisplayName } from '@fluxery/core/utils';
 
 import InputOutputNode from './input-output-node';
 
+import type { NodeTypes } from '@xyflow/react';
+
+type FlowNodeComponent = NonNullable<NodeTypes[string]>;
+
+const asFlowNodeComponent = <Props,>(component: React.ComponentType<Props>): FlowNodeComponent =>
+  component as unknown as FlowNodeComponent;
+
 const makeNodeComponent = (type: string, nodeSchema?: NodeSchema) => {
   const title = createDisplayName(type);
 
@@ -17,32 +24,31 @@ const makeNodeComponent = (type: string, nodeSchema?: NodeSchema) => {
     return <InputOutputNode nodeSchema={nodeSchema} title={title} />;
   });
   nodeComponent.displayName = title;
-  return nodeComponent;
+  return asFlowNodeComponent(nodeComponent);
 };
 
 const getKnownNodeTypes = <Context,>(
   nodeSchemas: NodeSchemas,
   nodeHandlers?: NodeHandlerRegistry<Context>,
-) => {
-  return Array.from([...Object.keys(nodeSchemas), ...Object.keys(nodeHandlers ?? {})]);
-};
+): string[] =>
+  Array.from(new Set([...Object.keys(nodeSchemas), ...Object.keys(nodeHandlers ?? {})]));
 
 export const nodeTypes = <Context,>(
   nodeSchemas: NodeSchemas,
   nodeHandlers?: NodeHandlerRegistry<Context>,
-) =>
-  Object.fromEntries(
-    getKnownNodeTypes(nodeSchemas, nodeHandlers).map((type) => {
-      if (
-        nodeHandlers !== undefined &&
-        Object.keys(nodeHandlers).includes(type) &&
-        nodeHandlers[type]?.getRenderer !== undefined
-      ) {
-        return [type, nodeHandlers[type].getRenderer()];
-      }
-      return [type, makeNodeComponent(type, nodeSchemas[type])];
-    }),
-  ) as unknown as Record<string, React.FC>;
+): NodeTypes => {
+  const resolvedNodeTypes: NodeTypes = {};
+
+  for (const type of getKnownNodeTypes(nodeSchemas, nodeHandlers)) {
+    const handlerRenderer = nodeHandlers?.[type]?.getRenderer;
+    resolvedNodeTypes[type] =
+      handlerRenderer !== undefined
+        ? asFlowNodeComponent(handlerRenderer())
+        : makeNodeComponent(type, nodeSchemas[type]);
+  }
+
+  return resolvedNodeTypes;
+};
 
 /* This is only used for rendering preview nodes in the sidebar for picking up new nodes */
 export const nodes = <Context,>(

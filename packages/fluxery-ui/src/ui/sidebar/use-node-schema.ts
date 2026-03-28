@@ -1,13 +1,12 @@
 import { useMemo } from 'react';
 
+import type { FluxeryConfigRecord } from '../flow-types';
 import type { NodeRuntime, ResolvedNodeSchema, Edge, Node } from '@fluxery/core';
 import type { z } from 'zod';
 
 export type InputEntry = [string, z.core.JSONSchema._JSONSchema];
 
-const hasValidConfiguration = (
-  configuration: unknown,
-): configuration is Record<string, unknown> => {
+const hasValidConfiguration = (configuration: unknown): configuration is FluxeryConfigRecord => {
   return configuration !== null && configuration !== undefined && typeof configuration === 'object';
 };
 
@@ -19,7 +18,7 @@ const isConfigured = (propName: string, configuration: unknown): boolean => {
   if (!hasValidConfiguration(configuration)) {
     return false;
   }
-  return Object.keys(configuration).includes(propName);
+  return propName in configuration;
 };
 
 type ResolveNodeSchemaArgs<Context> = {
@@ -89,7 +88,7 @@ export const resolveNodeSchemaState = <Context>({
     inputsViaConfiguration,
     inputsAvailableForConfiguration,
     inputsNotViaEdges,
-    config: nodeData?.data.configuration ?? {},
+    config: hasValidConfiguration(nodeData?.data.configuration) ? nodeData.data.configuration : {},
   };
 };
 

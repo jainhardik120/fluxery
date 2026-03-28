@@ -1,7 +1,7 @@
 import { useCallback, type ComponentPropsWithoutRef } from 'react';
 
 import { Button } from '@fluxery/design-system/components/button';
-import { useFlow } from '@fluxery/ui/internal/flow-context';
+import { useFlow } from '@fluxery/ui';
 import { FileJson } from 'lucide-react';
 
 import { serializeWorkflowData } from './workflow-data-utils';

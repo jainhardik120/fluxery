@@ -5,23 +5,19 @@ import { describe, expect, it, vi } from 'vitest';
 import { DraggableNode } from '../../../ui/sidebar/nodes/draggable-node';
 
 describe('DraggableNode', () => {
-  it('calls onTypeSelect and sets drag effect on drag start', () => {
-    const onTypeSelect = vi.fn();
-
-    render(
-      <DraggableNode
-        description="Adds two numbers"
-        displayName="Add"
-        type="add"
-        onTypeSelect={onTypeSelect}
-      />,
-    );
+  it('stores the node type in drag data and sets drag effect on drag start', () => {
+    render(<DraggableNode description="Adds two numbers" displayName="Add" type="add" />);
 
     const trigger = screen.getByRole('button');
-    const dataTransfer = { effectAllowed: '' } as unknown as DataTransfer;
+    const setData = vi.fn();
+    const dataTransfer = {
+      effectAllowed: '',
+      setData,
+    } as unknown as DataTransfer;
     fireEvent.dragStart(trigger, { dataTransfer });
 
-    expect(onTypeSelect).toHaveBeenCalledWith('add');
+    expect(setData).toHaveBeenCalledWith('application/x-fluxery-node-type', 'add');
+    expect(setData).toHaveBeenCalledWith('text/plain', 'add');
     expect(dataTransfer.effectAllowed).toBe('move');
   });
 });

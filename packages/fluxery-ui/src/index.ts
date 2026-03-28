@@ -5,8 +5,26 @@ export {
   PluginTRPCProvider,
   useTRPCPluginAPIs,
   getTRPCPluginAPIs,
+  useFlow,
 } from './ui/flow-context';
 export * from './ui/fluxery';
+export type {
+  FluxeryConfigRecord,
+  FluxeryConfigValue,
+  FluxeryContextValue,
+  FluxeryEditingApi,
+  FluxeryFlowViewProps,
+  FluxerySpecialFieldConfig,
+  FluxerySpecialFieldContext,
+  FluxerySpecialFieldRendererProps,
+  FluxerySpecialFields,
+  FluxeryTheme,
+} from './ui/flow-types';
+export { useNodeSchemaData, resolveNodeSchemaState } from './ui/sidebar/use-node-schema';
+export { InputHandlesRenderer, OutputHandlesRenderer } from './ui/nodes/handles-renderer';
+export { LabeledHandle } from './ui/nodes/labeled-handle';
+export { SchemaNodeShell } from './ui/nodes/schema-node-shell';
 export { JsonSchemaObjectForm } from './ui/sidebar/info/form-fields';
 export type { FieldValue } from './ui/sidebar/info/form-fields';
+export type { FluxerySidebarTabComponent } from './ui/sidebar';
 export * from './ui/json-schema-builder';

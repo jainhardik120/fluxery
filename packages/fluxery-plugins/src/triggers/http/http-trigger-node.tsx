@@ -31,10 +31,13 @@ import {
   TableHeader,
   TableRow,
 } from '@fluxery/design-system/components/table';
-import { useFlow, useTRPCPluginAPIs } from '@fluxery/ui/internal/flow-context';
-import { OutputHandlesRenderer } from '@fluxery/ui/internal/nodes/handles-renderer';
-import { SchemaNodeShell } from '@fluxery/ui/internal/nodes/schema-node-shell';
-import { useNodeSchemaData } from '@fluxery/ui/internal/sidebar/use-node-schema';
+import {
+  OutputHandlesRenderer,
+  SchemaNodeShell,
+  useFlow,
+  useNodeSchemaData,
+  useTRPCPluginAPIs,
+} from '@fluxery/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNodeId } from '@xyflow/react';
 
@@ -59,7 +62,7 @@ export const HttpTriggerNode = () => {
   const {
     nodeRuntime,
     flow: { nodes, edges },
-    selectedRunId,
+    isReadOnly,
   } = useFlow();
   const { resolvedNodeSchema } = useNodeSchemaData({
     id: nodeId,
@@ -88,10 +91,7 @@ export const HttpTriggerNode = () => {
   return (
     <SchemaNodeShell className="w-72" title={title}>
       <div className="grid grid-cols-1 gap-2 py-2">
-        <OutputHandlesRenderer
-          outputJson={outputJson}
-          tooltipEnabled={selectedRunId === undefined}
-        />
+        <OutputHandlesRenderer outputJson={outputJson} tooltipEnabled={!isReadOnly} />
       </div>
       <div className="flex flex-col border-t px-2 pt-2">
         <Dialog>

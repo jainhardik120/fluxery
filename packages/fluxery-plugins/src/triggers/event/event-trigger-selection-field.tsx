@@ -4,10 +4,7 @@ import { jsonSchemaToTypeString } from '@fluxery/core';
 import { Label } from '@fluxery/design-system/components/label';
 
 import type { EventOption } from './types';
-import type {
-  FluxerySpecialFieldRendererProps,
-  FluxerySpecialFields,
-} from '@fluxery/ui/internal/flow-context';
+import type { FluxerySpecialFieldRendererProps, FluxerySpecialFields } from '@fluxery/ui';
 
 const EventTriggerSelectorField = ({
   value,

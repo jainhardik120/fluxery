@@ -1,19 +1,22 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
 import { Button } from '@fluxery/design-system/components/button';
-import { useFlow } from '@fluxery/ui/internal/flow-context';
+import { useFlow } from '@fluxery/ui';
 import { ArrowLeftRight } from 'lucide-react';
 
 export const AutoLayoutButton = (props: ComponentPropsWithoutRef<typeof Button>) => {
-  const { onLayout } = useFlow();
+  const { editing } = useFlow();
   return (
     <Button
+      disabled={editing === null || props.disabled}
       size="icon"
       title="Auto layout"
       variant="outline"
       {...props}
       onClick={(e) => {
-        void onLayout();
+        if (editing !== null) {
+          void editing.layoutWorkflow();
+        }
         props.onClick?.(e);
       }}
     >

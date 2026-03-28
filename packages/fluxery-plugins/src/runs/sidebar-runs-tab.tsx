@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useEffectEvent, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 
 import { Badge } from '@fluxery/design-system/components/badge';
 import { ScrollArea } from '@fluxery/design-system/components/scroll-area';
-import { useTRPCPluginAPIs } from '@fluxery/ui';
-import { useFlow } from '@fluxery/ui/internal/flow-context';
-import { useSidebar } from '@fluxery/ui/internal/sidebar/sidebar-context';
+import {
+  createFluxerySidebarTab,
+  type FluxerySidebarTabComponent,
+  useFlow,
+  useSidebarTabAutoSelect,
+  useTRPCPluginAPIs,
+} from '@fluxery/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 
@@ -245,19 +249,11 @@ const RunsList = ({
   );
 };
 
-export const SidebarRunsTab = ({ setRunId, runPollingEnabled, celQuery }: SidebarRunsTabProps) => {
-  const { client: trpc } = useTRPCPluginAPIs<RunsPlugin>('runs');
-  const workflowRuns = useWorkflowRuns({
-    trpc,
-    celQuery,
-    runPollingEnabled,
-  });
-
-  return <RunsList workflowRuns={workflowRuns} onRunSelect={setRunId} />;
+const useRunsAutoSelect = (props: SidebarRunsTabProps) => {
+  useSidebarTabAutoSelect('runs', props.selectedRunId);
 };
 
-const useRunsAutoSwitch = (props: SidebarRunsTabProps) => {
-  const { setTab } = useSidebar();
+const useSelectedRunPresentation = (props: SidebarRunsTabProps) => {
   const {
     flow,
     setDummyWorkflowData,
@@ -278,16 +274,6 @@ const useRunsAutoSwitch = (props: SidebarRunsTabProps) => {
     setNodeRunPresentation,
     clearNodeRunPresentation,
   });
-
-  const setTabEffect = useEffectEvent(() => {
-    setTab('runs');
-  });
-
-  useEffect(() => {
-    if (props.selectedRunId !== undefined) {
-      setTabEffect();
-    }
-  }, [props.selectedRunId]);
 };
 
 const RunsTrigger = ({ isRunning }: { isRunning: boolean }) => {
@@ -313,9 +299,31 @@ const RunsTriggerContainer = ({ runPollingEnabled, celQuery }: SidebarRunsTabPro
   return <RunsTrigger isRunning={isRunning} />;
 };
 
-SidebarRunsTab.__sidebarTabId = 'runs';
-SidebarRunsTab.__renderTrigger = (props: SidebarRunsTabProps) => (
-  <RunsTriggerContainer {...props} />
-);
-SidebarRunsTab.__contentClassName = 'min-h-0';
-SidebarRunsTab.__useAutoSwitch = useRunsAutoSwitch;
+const SidebarRunsTabContent = (props: SidebarRunsTabProps) => {
+  useSelectedRunPresentation(props);
+
+  const { client: trpc } = useTRPCPluginAPIs<RunsPlugin>('runs');
+  const workflowRuns = useWorkflowRuns({
+    trpc,
+    celQuery: props.celQuery,
+    runPollingEnabled: props.runPollingEnabled,
+  });
+
+  return <RunsList workflowRuns={workflowRuns} onRunSelect={props.setRunId} />;
+};
+
+export const SidebarRunsTab: FluxerySidebarTabComponent<SidebarRunsTabProps> =
+  createFluxerySidebarTab<SidebarRunsTabProps>({
+    id: 'runs',
+    contentClassName: 'min-h-0',
+    label: (props) => (
+      <RunsTriggerContainer
+        celQuery={props.celQuery}
+        runPollingEnabled={props.runPollingEnabled}
+        selectedRunId={props.selectedRunId}
+        setRunId={props.setRunId}
+      />
+    ),
+    useAutoSelect: useRunsAutoSelect,
+    render: (props) => <SidebarRunsTabContent {...props} />,
+  });

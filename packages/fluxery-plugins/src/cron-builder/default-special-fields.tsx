@@ -2,10 +2,7 @@
 
 import { CronBuilder } from './cron-builder';
 
-import type {
-  FluxerySpecialFieldRendererProps,
-  FluxerySpecialFields,
-} from '@fluxery/ui/internal/flow-context';
+import type { FluxerySpecialFieldRendererProps, FluxerySpecialFields } from '@fluxery/ui';
 
 const CronBuilderSpecialField = ({ value, onChange }: FluxerySpecialFieldRendererProps) => {
   return (

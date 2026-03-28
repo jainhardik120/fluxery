@@ -3,10 +3,7 @@
 import { toObjectSchema, type NodeSchemaLike } from '@fluxery/core';
 import { Button } from '@fluxery/design-system/components/button';
 
-import type {
-  FluxerySpecialFieldRendererProps,
-  FluxerySpecialFields,
-} from '@fluxery/ui/internal/flow-context';
+import type { FluxerySpecialFieldRendererProps, FluxerySpecialFields } from '@fluxery/ui';
 
 import { WorkflowCodeEditor } from '../code-runner/workflow-code-editor';
 

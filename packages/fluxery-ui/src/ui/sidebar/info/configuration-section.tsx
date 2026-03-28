@@ -20,34 +20,38 @@ import {
   RegularField,
   SpecialFieldInput,
   type FieldValue,
+  isFieldObject,
 } from './form-fields';
 
+import type { FluxeryConfigRecord, FluxerySpecialFields } from '../../flow-types';
 import type { z } from 'zod';
 
-import { useFlow, type FluxerySpecialFields } from '../../flow-context';
+import { useFlow } from '../../flow-context';
 
 export const ConfigurationSection = ({
   nodeData,
   allInputs,
   nodeEdges,
   configurationFields,
+  isReadOnly,
   onDeleteEdge,
-  onNodesChange,
+  onReplaceNode,
   specialFields,
 }: {
   nodeData: Node;
   allInputs: [string, z.core.JSONSchema._JSONSchema][];
   nodeEdges: Edge[];
   configurationFields: NodeConfigurationField[];
+  isReadOnly: boolean;
   onDeleteEdge: (edgeId: string) => void;
-  onNodesChange: (changes: { type: 'replace'; id: string; item: Node }[]) => void;
+  onReplaceNode: (nodeId: string, node: Node) => void;
   specialFields?: FluxerySpecialFields;
 }) => {
   const { theme } = useFlow();
-  const nodeConfiguration = useMemo<Record<string, FieldValue>>(
-    () => getNodeConfiguration(nodeData) as Record<string, FieldValue>,
-    [nodeData],
-  );
+  const nodeConfiguration = useMemo<FluxeryConfigRecord>(() => {
+    const configuration = getNodeConfiguration(nodeData);
+    return isFieldObject(configuration) ? configuration : {};
+  }, [nodeData]);
   const incomingEdgesByInput = useMemo(() => {
     const edgesByInput = new Map<string, Edge[]>();
     for (const edge of nodeEdges) {
@@ -67,9 +71,10 @@ export const ConfigurationSection = ({
     return edgesByInput;
   }, [nodeData.id, nodeEdges]);
 
-  const updateConfiguration = (
-    updater: (config: Record<string, FieldValue>) => Record<string, FieldValue>,
-  ) => {
+  const updateConfiguration = (updater: (config: FluxeryConfigRecord) => FluxeryConfigRecord) => {
+    if (isReadOnly) {
+      return;
+    }
     const updatedNode: Node = {
       ...nodeData,
       data: {
@@ -77,10 +82,10 @@ export const ConfigurationSection = ({
         configuration: updater(nodeConfiguration),
       },
     };
-    onNodesChange([{ type: 'replace', id: nodeData.id, item: updatedNode }]);
+    onReplaceNode(nodeData.id, updatedNode);
   };
 
-  const updateFieldValue = (fieldName: string, value: FieldValue) => {
+  const updateFieldValue = (fieldName: string, value: FieldValue | undefined) => {
     updateConfiguration((prev) => ({ ...prev, [fieldName]: value }));
   };
 
@@ -96,23 +101,21 @@ export const ConfigurationSection = ({
       return;
     }
 
-    const schema = fieldSchema as Record<string, unknown>;
-    const type = schema.type as string;
-    const defaultValue = getDefaultValue(type);
+    const defaultValue = getDefaultValue(fieldSchema.type);
 
     updateConfiguration((prev) => ({ ...prev, [fieldName]: defaultValue }));
   };
 
-  const updateArrayItem = (fieldName: string, index: number, value: unknown) => {
+  const updateArrayItem = (fieldName: string, index: number, value: FieldValue | undefined) => {
     updateConfiguration((prev) => {
       const currentArray = Array.isArray(prev[fieldName]) ? prev[fieldName] : [];
       const newArray = [...currentArray];
-      newArray[index] = value as FieldValue;
+      newArray[index] = value ?? '';
       return { ...prev, [fieldName]: newArray };
     });
   };
 
-  const addArrayItem = (fieldName: string, itemType: string) => {
+  const addArrayItem = (fieldName: string, itemType: string | undefined) => {
     updateConfiguration((prev) => {
       const currentArray = Array.isArray(prev[fieldName]) ? prev[fieldName] : [];
       const defaultValue = getDefaultValue(itemType);
@@ -128,6 +131,9 @@ export const ConfigurationSection = ({
     });
   };
   const removeConnectedInput = (propName: string, edges: Edge[]) => {
+    if (isReadOnly) {
+      return;
+    }
     if (propName in nodeConfiguration) {
       removeField(propName);
     }
@@ -137,13 +143,9 @@ export const ConfigurationSection = ({
   };
 
   const renderField = (propName: string, propSchema: z.core.JSONSchema.JSONSchema) => {
-    const schema = propSchema as Record<string, unknown>;
-    const type = schema.type as string;
     const value = nodeConfiguration[propName];
-    const description =
-      typeof schema.description === 'string' ? String(schema.description) : undefined;
 
-    if (type === 'array') {
+    if (propSchema.type === 'array') {
       const arrayValue = Array.isArray(value) ? value : [];
       const itemsSchema = propSchema.items;
       if (
@@ -153,14 +155,17 @@ export const ConfigurationSection = ({
       ) {
         return null;
       }
-      const itemType = itemsSchema.type;
-      if (itemType === undefined) {
-        return null;
-      }
       return (
         <ArrayField
           key={propName}
-          description={description}
+          context={{
+            configuration: nodeConfiguration,
+            node: nodeData,
+            schema: propSchema,
+            theme,
+          }}
+          description={propSchema.description}
+          disabled={isReadOnly}
           propName={propName}
           schema={itemsSchema}
           specialFields={specialFields}
@@ -169,7 +174,7 @@ export const ConfigurationSection = ({
             removeField(propName);
           }}
           onItemAdd={() => {
-            addArrayItem(propName, itemType);
+            addArrayItem(propName, itemsSchema.type);
           }}
           onItemChange={(index, newValue) => {
             updateArrayItem(propName, index, newValue);
@@ -184,12 +189,19 @@ export const ConfigurationSection = ({
     return (
       <RegularField
         key={propName}
+        context={{
+          configuration: nodeConfiguration,
+          node: nodeData,
+          schema: propSchema,
+          theme,
+        }}
+        disabled={isReadOnly}
         propName={propName}
-        schema={schema}
+        schema={propSchema}
         specialFields={specialFields}
         value={value}
         onChange={(newValue) => {
-          updateFieldValue(propName, newValue as FieldValue);
+          updateFieldValue(propName, newValue);
         }}
         onFieldRemove={() => {
           removeField(propName);
@@ -222,12 +234,13 @@ export const ConfigurationSection = ({
               node: nodeData,
               theme,
             }}
+            disabled={isReadOnly}
             label={field.label}
             specialField={specialFieldKey}
             specialFields={specialFields}
             value={value}
             onChange={(nextValue) => {
-              updateFieldValue(field.key, nextValue as FieldValue);
+              updateFieldValue(field.key, nextValue as FieldValue | undefined);
             }}
           />
         )}
@@ -284,6 +297,7 @@ export const ConfigurationSection = ({
       <Button
         key={propName}
         className="h-auto w-full justify-start border-dashed px-3 py-3 text-left"
+        disabled={isReadOnly}
         size="sm"
         type="button"
         variant="outline"

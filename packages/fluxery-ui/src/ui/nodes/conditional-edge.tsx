@@ -70,7 +70,7 @@ const ConditionalInput = ({
     return [];
   }, [sourceNode, sourceHandleId, nodeRuntime]);
 
-  if (edge === undefined || edgeOptions.length === 0) {
+  if (edge === undefined || edgeOptions.length === 0 || onEdgesChange === undefined) {
     return null;
   }
 

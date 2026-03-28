@@ -2,19 +2,20 @@ import type { DragEvent } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@fluxery/design-system/components/tooltip';
 
+import { FLUXERY_NODE_TYPE_MIME } from '../../node-dnd';
+
 export const DraggableNode = ({
   type,
   displayName,
   description,
-  onTypeSelect,
 }: {
   type: string;
   displayName: string;
   description: string;
-  onTypeSelect: (type: string) => void;
 }) => {
   const onDragStart = (event: DragEvent<HTMLDivElement>, nodeType: string) => {
-    onTypeSelect(nodeType);
+    event.dataTransfer.setData(FLUXERY_NODE_TYPE_MIME, nodeType);
+    event.dataTransfer.setData('text/plain', nodeType);
     event.dataTransfer.effectAllowed = 'move';
   };
 

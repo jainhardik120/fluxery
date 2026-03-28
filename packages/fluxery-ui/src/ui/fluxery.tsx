@@ -21,7 +21,7 @@ export const FluxeryContainer = ({ children }: { children: React.ReactNode }) =>
 
 export const FluxeryCore = ({ children }: { children?: React.ReactNode }) => {
   const { flow, nodeSchemas, nodeHandlers, theme } = useFlow();
-  const nnodeTypes = useMemo(
+  const resolvedNodeTypes = useMemo(
     () => nodeTypes(nodeSchemas, nodeHandlers),
     [nodeSchemas, nodeHandlers],
   );
@@ -32,7 +32,7 @@ export const FluxeryCore = ({ children }: { children?: React.ReactNode }) => {
           colorMode={theme}
           edgeTypes={edgeTypes}
           fitView
-          nodeTypes={nnodeTypes}
+          nodeTypes={resolvedNodeTypes}
           proOptions={{ hideAttribution: true }}
           {...flow}
           minZoom={0.1}

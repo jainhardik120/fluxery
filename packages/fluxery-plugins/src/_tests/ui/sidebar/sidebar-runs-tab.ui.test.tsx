@@ -8,10 +8,10 @@ import { SidebarRunsTab } from '../../../runs/sidebar-runs-tab';
 
 const mockUseFlow = vi.fn();
 const getRunsMock = vi.fn();
-vi.mock('@fluxery/ui/internal/flow-context', () => ({
-  useFlow: () => mockUseFlow() as unknown,
-}));
 vi.mock('@fluxery/ui', () => ({
+  FluxerySidebarTab: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  useFlow: () => mockUseFlow() as unknown,
+  useSidebarTabAutoSelect: vi.fn(),
   useTRPCPluginAPIs: () => ({
     client: {
       getRuns: {
@@ -58,7 +58,11 @@ describe('SidebarRunsTab', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUseFlow.mockReturnValue({
-      celQuery: 'workflow-1',
+      flow: { nodes: [] },
+      setDummyWorkflowData: vi.fn(),
+      setUseDummyWorkflow: vi.fn(),
+      setNodeRunPresentation: vi.fn(),
+      clearNodeRunPresentation: vi.fn(),
     });
     getRunsMock.mockResolvedValue([]);
   });

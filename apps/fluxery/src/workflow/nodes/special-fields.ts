@@ -1,9 +1,7 @@
 import { codeEditorSpecialField } from '@fluxery/plugins/code-runner';
 import { cronBuilderSpecialField } from '@fluxery/plugins/cron-builder';
 import { eventTriggerSpecialField } from '@fluxery/plugins/triggers';
-import { jsonEditorSpecialField } from '@fluxery/ui';
-
-import type { FluxerySpecialFields } from '@fluxery/ui/internal/flow-context';
+import { jsonEditorSpecialField, type FluxerySpecialFields } from '@fluxery/ui';
 
 export const specialFields = {
   ...cronBuilderSpecialField,

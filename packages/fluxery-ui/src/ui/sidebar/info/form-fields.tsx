@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { createDisplayName } from '@fluxery/core/utils';
 import { Button } from '@fluxery/design-system/components/button';
@@ -25,71 +25,104 @@ import {
 import { Textarea } from '@fluxery/design-system/components/textarea';
 import { Plus, Trash2, X } from 'lucide-react';
 
-import type { FluxerySpecialFieldContext, FluxerySpecialFields } from '../../flow-context';
+import type {
+  FluxeryConfigRecord,
+  FluxeryConfigValue,
+  FluxerySpecialFieldContext,
+  FluxerySpecialFields,
+} from '../../flow-types';
 import type { z } from 'zod';
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
+type JSONSchema = z.core.JSONSchema.JSONSchema;
 
-export type FieldValue =
-  | string
-  | number
-  | boolean
-  | unknown[]
-  | Record<string, unknown>
-  | null
-  | undefined;
+export type FieldValue = FluxeryConfigValue;
 
-// ---------------------------------------------------------------------------
-// Utilities
-// ---------------------------------------------------------------------------
-
-const getStringValue = (val: unknown): string => {
-  if (typeof val === 'string') {
-    return val;
+const getStringValue = (value: FluxeryConfigValue | undefined): string => {
+  if (typeof value === 'string') {
+    return value;
   }
-  if (val !== null && val !== undefined && typeof val !== 'object' && typeof val !== 'function') {
-    return String(val);
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
   }
   return '';
 };
 
-export const getDefaultValue = (type: string): FieldValue => {
-  if (type === 'array') {
-    return [];
+export const isFieldObject = (value: unknown): value is FluxeryConfigRecord =>
+  value !== null && value !== undefined && typeof value === 'object' && !Array.isArray(value);
+
+export const getDefaultValue = (type: string | undefined): FieldValue => {
+  switch (type) {
+    case undefined:
+      return '';
+    case 'array':
+      return [];
+    case 'boolean':
+      return false;
+    case 'number':
+    case 'integer':
+      return 0;
+    case 'object':
+      return {};
+    default:
+      return '';
   }
-  if (type === 'boolean') {
-    return false;
-  }
-  if (type === 'number' || type === 'integer') {
-    return 0;
-  }
-  if (type === 'object') {
-    return {};
-  }
-  return '';
 };
 
-// ---------------------------------------------------------------------------
-// Primitive input components
-// ---------------------------------------------------------------------------
+const stringifyObjectValue = (value: FluxeryConfigValue | undefined) =>
+  JSON.stringify(isFieldObject(value) ? value : {}, null, 2);
+
+const FormFieldContainer = ({
+  title,
+  description,
+  disabled = false,
+  onRemove,
+  actions,
+  children,
+}: {
+  title: string;
+  description?: string;
+  disabled?: boolean;
+  onRemove?: () => void;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+}) => (
+  <div className="space-y-2 border p-3">
+    <div className="flex items-center justify-between gap-2">
+      <Label>{title}</Label>
+      <div className="flex items-center gap-2">
+        {actions}
+        {onRemove === undefined ? null : (
+          <Button disabled={disabled} size="sm" type="button" variant="ghost" onClick={onRemove}>
+            <X className="h-4 w-4" />
+          </Button>
+        )}
+      </div>
+    </div>
+    {children}
+    {description === undefined ? null : (
+      <p className="text-muted-foreground text-xs">{description}</p>
+    )}
+  </div>
+);
 
 const StringInput = ({
   value,
   onChange,
   placeholder,
+  disabled = false,
 }: {
-  value: unknown;
+  value: FluxeryConfigValue | undefined;
   onChange: (value: string) => void;
   placeholder?: string;
+  disabled?: boolean;
 }) => (
   <Input
+    disabled={disabled}
     placeholder={placeholder ?? 'Enter value'}
     type="text"
     value={typeof value === 'string' ? value : ''}
-    onChange={(e) => {
-      onChange(e.target.value);
+    onChange={(event) => {
+      onChange(event.target.value);
     }}
   />
 );
@@ -98,17 +131,20 @@ const NumberInput = ({
   value,
   onChange,
   placeholder,
+  disabled = false,
 }: {
-  value: unknown;
+  value: FluxeryConfigValue | undefined;
   onChange: (value: number) => void;
   placeholder?: string;
+  disabled?: boolean;
 }) => (
   <Input
+    disabled={disabled}
     placeholder={placeholder ?? 'Enter number'}
     type="number"
     value={typeof value === 'number' ? value : ''}
-    onChange={(e) => {
-      const parsed = parseFloat(e.target.value);
+    onChange={(event) => {
+      const parsed = Number.parseFloat(event.target.value);
       onChange(Number.isNaN(parsed) ? 0 : parsed);
     }}
   />
@@ -118,14 +154,17 @@ const BooleanInput = ({
   value,
   onChange,
   label,
+  disabled = false,
 }: {
-  value: unknown;
+  value: FluxeryConfigValue | undefined;
   onChange: (value: boolean) => void;
   label?: string;
+  disabled?: boolean;
 }) => (
   <div className="flex items-center space-x-2">
     <Checkbox
-      checked={(value as boolean) === true}
+      checked={value === true}
+      disabled={disabled}
       onCheckedChange={(checked) => {
         onChange(checked === true);
       }}
@@ -137,45 +176,58 @@ const BooleanInput = ({
 const ObjectInput = ({
   value,
   onChange,
+  disabled = false,
 }: {
-  value: unknown;
-  onChange: (value: Record<string, unknown>) => void;
-}) => (
-  <Textarea
-    className="font-mono text-sm"
-    placeholder={'{\n  "key": "value"\n}'}
-    rows={4}
-    value={JSON.stringify(value ?? {}, null, 2)}
-    onChange={(e) => {
-      try {
-        const parsed = JSON.parse(e.target.value) as Record<string, unknown>;
-        onChange(parsed);
-      } catch {
-        // Allow invalid JSON while typing
-      }
-    }}
-  />
-);
+  value: FluxeryConfigValue | undefined;
+  onChange: (value: FluxeryConfigRecord) => void;
+  disabled?: boolean;
+}) => {
+  const [draft, setDraft] = useState(() => stringifyObjectValue(value));
 
-// ---------------------------------------------------------------------------
-// Select / Special field components
-// ---------------------------------------------------------------------------
+  useEffect(() => {
+    setDraft(stringifyObjectValue(value));
+  }, [value]);
+
+  return (
+    <Textarea
+      className="font-mono text-sm"
+      disabled={disabled}
+      placeholder={'{\n  "key": "value"\n}'}
+      rows={4}
+      value={draft}
+      onChange={(event) => {
+        const nextDraft = event.target.value;
+        setDraft(nextDraft);
+        try {
+          const parsed = JSON.parse(nextDraft) as unknown;
+          if (isFieldObject(parsed)) {
+            onChange(parsed);
+          }
+        } catch {
+          // Keep the draft visible while the user is mid-edit.
+        }
+      }}
+    />
+  );
+};
 
 const SelectField = ({
   options,
   value,
   onChange,
   placeholder,
+  disabled = false,
 }: {
   options: Record<string, string>;
-  value: unknown;
+  value: FluxeryConfigValue | undefined;
   onChange: (value: string) => void;
   placeholder?: string;
+  disabled?: boolean;
 }) => {
-  const stringValue = typeof value === 'string' ? value : '';
+  const selectedValue = typeof value === 'string' && value !== '' ? value : undefined;
 
   return (
-    <Select value={stringValue} onValueChange={onChange}>
+    <Select disabled={disabled} value={selectedValue} onValueChange={onChange}>
       <SelectTrigger>
         <SelectValue placeholder={placeholder ?? 'Select an option...'} />
       </SelectTrigger>
@@ -191,71 +243,44 @@ const SelectField = ({
 };
 
 type SpecialFieldProps = {
-  schema?: z.core.JSONSchema.JSONSchema;
+  schema?: JSONSchema;
   value: unknown;
   onChange: (value: unknown) => void;
   specialField: string;
   specialFields?: FluxerySpecialFields;
   context?: FluxerySpecialFieldContext;
   label?: string;
+  disabled?: boolean;
 };
 
-const FixedSpecialField = (props: SpecialFieldProps & { options: Record<string, string> }) => {
-  return (
-    <SelectField
-      options={props.options}
-      value={props.value}
-      onChange={(newValue) => {
-        props.onChange(newValue);
-      }}
-    />
-  );
-};
-
-const QueriedSpecialField = (
-  props: SpecialFieldProps & {
-    query: () => {
-      data: Record<string, string> | undefined;
-    };
-  },
-) => {
-  const { data } = props.query();
-  return (
-    <SelectField
-      options={data ?? {}}
-      value={props.value}
-      onChange={(newValue) => {
-        props.onChange(newValue);
-      }}
-    />
-  );
-};
-
-const SpecialEditorField = (
-  props: SpecialFieldProps & {
-    config: Extract<
-      FluxerySpecialFields[string],
-      {
-        type: 'editor';
-      }
-    >;
-  },
-) => {
+const SpecialEditorField = ({
+  config,
+  disabled = false,
+  ...props
+}: SpecialFieldProps & {
+  config: Extract<FluxerySpecialFields[string], { type: 'editor' }>;
+}) => {
   const [open, setOpen] = useState(false);
-  const EditorComponent = props.config.component;
-  if (props.config.display !== 'dialog') {
+  const EditorComponent = config.component;
+  if (config.display !== 'dialog') {
     return (
       <EditorComponent context={props.context} value={props.value} onChange={props.onChange} />
     );
   }
 
-  const title = props.config.dialogTitle ?? `Edit ${props.label ?? 'Value'}`;
-  const description = props.config.dialogDescription ?? props.schema?.description;
+  const title = config.dialogTitle ?? `Edit ${props.label ?? 'Value'}`;
+  const description = config.dialogDescription ?? props.schema?.description;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="w-full justify-start" size="sm" type="button" variant="outline">
+        <Button
+          className="w-full justify-start"
+          disabled={disabled}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
           {`Edit ${props.label ?? 'Value'}`}
         </Button>
       </DialogTrigger>
@@ -270,29 +295,49 @@ const SpecialEditorField = (
   );
 };
 
-export const SpecialFieldInput = (props: SpecialFieldProps) => {
-  if (props.specialFields === undefined) {
+export const SpecialFieldInput = ({
+  specialFields,
+  specialField,
+  context,
+  disabled = false,
+  ...props
+}: SpecialFieldProps) => {
+  if (specialFields === undefined) {
     return null;
   }
-  const specialFieldConfig = props.specialFields[props.specialField];
+
+  const specialFieldConfig = specialFields[specialField];
   if (specialFieldConfig === undefined) {
     return null;
   }
 
   if (specialFieldConfig.type === 'options') {
-    const query = specialFieldConfig.options;
-    if (typeof query !== 'function') {
-      return <FixedSpecialField {...props} options={query} />;
-    }
-    return <QueriedSpecialField {...props} query={query} />;
+    const options =
+      typeof specialFieldConfig.options === 'function'
+        ? specialFieldConfig.options(context)
+        : specialFieldConfig.options;
+    return (
+      <SelectField
+        disabled={disabled}
+        options={options}
+        value={typeof props.value === 'string' ? props.value : undefined}
+        onChange={(nextValue) => {
+          props.onChange(nextValue);
+        }}
+      />
+    );
   }
 
-  return <SpecialEditorField {...props} config={specialFieldConfig} />;
+  return (
+    <SpecialEditorField
+      {...props}
+      config={specialFieldConfig}
+      context={context}
+      disabled={disabled}
+      specialField={specialField}
+    />
+  );
 };
-
-// ---------------------------------------------------------------------------
-// Generic InputField (delegates to the right primitive)
-// ---------------------------------------------------------------------------
 
 const InputField = ({
   schema,
@@ -301,62 +346,83 @@ const InputField = ({
   placeholder,
   label,
   specialFields,
+  context,
+  disabled = false,
 }: {
-  schema: z.core.JSONSchema.JSONSchema;
-  value: unknown;
-  onChange: (value: unknown) => void;
+  schema: JSONSchema;
+  value: FluxeryConfigValue | undefined;
+  onChange: (value: FluxeryConfigValue | undefined) => void;
   placeholder?: string;
   label?: string;
   specialFields?: FluxerySpecialFields;
+  context?: FluxerySpecialFieldContext;
+  disabled?: boolean;
 }) => {
-  const { type } = schema;
   if (
     'specialField' in schema &&
-    schema['specialField'] !== undefined &&
-    schema['specialField'] !== ''
+    typeof schema.specialField === 'string' &&
+    schema.specialField !== ''
   ) {
     return (
       <SpecialFieldInput
+        context={context}
+        disabled={disabled}
         label={label}
         schema={schema}
-        specialField={schema['specialField'] as string}
+        specialField={schema.specialField}
         specialFields={specialFields}
+        value={value}
+        onChange={(nextValue) => {
+          onChange(nextValue as FluxeryConfigValue | undefined);
+        }}
+      />
+    );
+  }
+
+  if (schema.type === 'string') {
+    return (
+      <StringInput
+        disabled={disabled}
+        placeholder={placeholder}
         value={value}
         onChange={onChange}
       />
     );
   }
-  if (type === 'string') {
-    return <StringInput placeholder={placeholder} value={value} onChange={onChange} />;
+
+  if (schema.type === 'number' || schema.type === 'integer') {
+    return (
+      <NumberInput
+        disabled={disabled}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+      />
+    );
   }
 
-  if (type === 'number' || type === 'integer') {
-    return <NumberInput placeholder={placeholder} value={value} onChange={onChange} />;
+  if (schema.type === 'boolean') {
+    return (
+      <BooleanInput disabled={disabled} label={placeholder} value={value} onChange={onChange} />
+    );
   }
 
-  if (type === 'boolean') {
-    return <BooleanInput label={placeholder} value={value} onChange={onChange} />;
-  }
-
-  if (type === 'object') {
-    return <ObjectInput value={value} onChange={onChange} />;
+  if (schema.type === 'object') {
+    return <ObjectInput disabled={disabled} value={value} onChange={onChange} />;
   }
 
   return (
     <Input
+      disabled={disabled}
       placeholder={placeholder ?? 'Enter value'}
       type="text"
       value={getStringValue(value)}
-      onChange={(e) => {
-        onChange(e.target.value);
+      onChange={(event) => {
+        onChange(event.target.value);
       }}
     />
   );
 };
-
-// ---------------------------------------------------------------------------
-// Composite field components (used by the configuration dialog)
-// ---------------------------------------------------------------------------
 
 export const ArrayField = ({
   propName,
@@ -368,35 +434,43 @@ export const ArrayField = ({
   onItemDelete,
   onFieldRemove,
   specialFields,
+  context,
+  disabled = false,
 }: {
   propName: string;
-  value: unknown[];
-  schema: z.core.JSONSchema.JSONSchema;
+  value: FluxeryConfigValue[];
+  schema: JSONSchema;
   description?: string;
-  onItemChange: (index: number, value: unknown) => void;
+  onItemChange: (index: number, value: FluxeryConfigValue | undefined) => void;
   onItemAdd: () => void;
   onItemDelete: (index: number) => void;
-  onFieldRemove: () => void;
+  onFieldRemove?: () => void;
   specialFields?: FluxerySpecialFields;
+  context?: FluxerySpecialFieldContext;
+  disabled?: boolean;
 }) => {
   const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
+  const itemKeysRef = useRef<string[]>([]);
+  if (itemKeysRef.current.length > value.length) {
+    itemKeysRef.current = itemKeysRef.current.slice(0, value.length);
+  }
+  while (itemKeysRef.current.length < value.length) {
+    itemKeysRef.current.push(crypto.randomUUID());
+  }
+
   return (
-    <div className="space-y-2 border p-3">
-      <div className="flex items-center justify-between">
-        <Label>{readableTitle}</Label>
-        <div className="flex gap-2">
-          <Button size="sm" type="button" variant="outline" onClick={onItemAdd}>
-            <Plus className="mr-1 h-4 w-4" />
-            Add Item
-          </Button>
-          <Button size="sm" type="button" variant="ghost" onClick={onFieldRemove}>
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-      {description === undefined ? null : (
-        <p className="text-muted-foreground text-xs">{description}</p>
-      )}
+    <FormFieldContainer
+      actions={
+        <Button disabled={disabled} size="sm" type="button" variant="outline" onClick={onItemAdd}>
+          <Plus className="mr-1 h-4 w-4" />
+          Add Item
+        </Button>
+      }
+      description={description}
+      disabled={disabled}
+      title={readableTitle}
+      onRemove={onFieldRemove}
+    >
       <div className="space-y-2">
         {value.length === 0 ? (
           <p className="text-muted-foreground text-sm">
@@ -404,10 +478,11 @@ export const ArrayField = ({
           </p>
         ) : (
           value.map((item, index) => (
-            // eslint-disable-next-line react/no-array-index-key
-            <div key={`${propName}-${index}`} className="flex items-start gap-2">
+            <div key={itemKeysRef.current[index]} className="flex items-start gap-2">
               <div className="flex-1">
                 <InputField
+                  context={context}
+                  disabled={disabled}
                   label={`Item ${index + 1}`}
                   placeholder={`Item ${index + 1}`}
                   schema={schema}
@@ -419,6 +494,7 @@ export const ArrayField = ({
                 />
               </div>
               <Button
+                disabled={disabled}
                 size="sm"
                 type="button"
                 variant="ghost"
@@ -432,7 +508,7 @@ export const ArrayField = ({
           ))
         )}
       </div>
-    </div>
+    </FormFieldContainer>
   );
 };
 
@@ -443,28 +519,33 @@ export const RegularField = ({
   onFieldRemove,
   schema,
   specialFields,
+  context,
+  disabled = false,
 }: {
   propName: string;
-  value: unknown;
-  onChange: (value: unknown) => void;
-  onFieldRemove: () => void;
-  schema: z.core.JSONSchema.JSONSchema;
+  value: FluxeryConfigValue | undefined;
+  onChange: (value: FluxeryConfigValue | undefined) => void;
+  onFieldRemove?: () => void;
+  schema: JSONSchema;
   specialFields?: FluxerySpecialFields;
+  context?: FluxerySpecialFieldContext;
+  disabled?: boolean;
 }) => {
-  const { type, description } = schema;
   const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
-  if (type === undefined) {
+  if (schema.type === undefined) {
     return null;
   }
+
   return (
-    <div className="space-y-2 border p-3">
-      <div className="flex items-center justify-between">
-        <Label htmlFor={propName}>{readableTitle}</Label>
-        <Button size="sm" type="button" variant="ghost" onClick={onFieldRemove}>
-          <X className="h-4 w-4" />
-        </Button>
-      </div>
+    <FormFieldContainer
+      description={schema.description}
+      disabled={disabled}
+      title={readableTitle}
+      onRemove={onFieldRemove}
+    >
       <InputField
+        context={context}
+        disabled={disabled}
         label={readableTitle}
         placeholder={`Enter ${readableTitle}`}
         schema={schema}
@@ -472,118 +553,7 @@ export const RegularField = ({
         value={value}
         onChange={onChange}
       />
-      {description === undefined ? null : (
-        <p className="text-muted-foreground text-xs">{description}</p>
-      )}
-    </div>
-  );
-};
-
-const SchemaFormArrayField = ({
-  propName,
-  value,
-  schema,
-  description,
-  onItemChange,
-  onItemAdd,
-  onItemDelete,
-  specialFields,
-}: {
-  propName: string;
-  value: unknown[];
-  schema: z.core.JSONSchema.JSONSchema;
-  description?: string;
-  onItemChange: (index: number, value: unknown) => void;
-  onItemAdd: () => void;
-  onItemDelete: (index: number) => void;
-  specialFields?: FluxerySpecialFields;
-}) => {
-  const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
-  return (
-    <div className="space-y-2 border p-3">
-      <div className="flex items-center justify-between">
-        <Label>{readableTitle}</Label>
-        <Button size="sm" type="button" variant="outline" onClick={onItemAdd}>
-          <Plus className="mr-1 h-4 w-4" />
-          Add Item
-        </Button>
-      </div>
-      {description === undefined ? null : (
-        <p className="text-muted-foreground text-xs">{description}</p>
-      )}
-      <div className="space-y-2">
-        {value.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            No items. Click &quot;Add Item&quot; to add.
-          </p>
-        ) : (
-          value.map((item, index) => (
-            // eslint-disable-next-line react/no-array-index-key
-            <div key={`${propName}-${index}`} className="flex items-start gap-2">
-              <div className="flex-1">
-                <InputField
-                  label={`Item ${index + 1}`}
-                  placeholder={`Item ${index + 1}`}
-                  schema={schema}
-                  specialFields={specialFields}
-                  value={item}
-                  onChange={(newValue) => {
-                    onItemChange(index, newValue);
-                  }}
-                />
-              </div>
-              <Button
-                size="sm"
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  onItemDelete(index);
-                }}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-          ))
-        )}
-      </div>
-    </div>
-  );
-};
-
-const SchemaFormRegularField = ({
-  propName,
-  value,
-  onChange,
-  schema,
-  specialFields,
-}: {
-  propName: string;
-  value: unknown;
-  onChange: (value: unknown) => void;
-  schema: z.core.JSONSchema.JSONSchema;
-  specialFields?: FluxerySpecialFields;
-}) => {
-  const { type, description } = schema;
-  const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
-  if (type === undefined) {
-    return null;
-  }
-
-  return (
-    <div className="space-y-2 border p-3">
-      <Label htmlFor={propName}>{readableTitle}</Label>
-      <InputField
-        label={readableTitle}
-        placeholder={`Enter ${readableTitle}`}
-        schema={schema}
-        specialFields={specialFields}
-        value={value}
-        onChange={onChange}
-      />
-      {description === undefined ? null : (
-        <p className="text-muted-foreground text-xs">{description}</p>
-      )}
-    </div>
+    </FormFieldContainer>
   );
 };
 
@@ -594,8 +564,8 @@ export const JsonSchemaObjectForm = ({
   specialFields,
 }: {
   schema: z.core.JSONSchema._JSONSchema | null | undefined;
-  value: Record<string, FieldValue>;
-  onChange: (value: Record<string, FieldValue>) => void;
+  value: FluxeryConfigRecord;
+  onChange: (value: FluxeryConfigRecord) => void;
   specialFields?: FluxerySpecialFields;
 }) => {
   if (
@@ -629,30 +599,30 @@ export const JsonSchemaObjectForm = ({
     );
   }
 
-  const updateFieldValue = (fieldName: string, nextValue: FieldValue) => {
+  const updateFieldValue = (fieldName: string, nextValue: FieldValue | undefined) => {
     onChange({ ...value, [fieldName]: nextValue });
   };
 
-  const updateArrayItem = (fieldName: string, index: number, nextValue: unknown) => {
-    const currentArray = Array.isArray(value[fieldName]) ? (value[fieldName] as unknown[]) : [];
+  const updateArrayItem = (fieldName: string, index: number, nextValue: FieldValue | undefined) => {
+    const currentArray = Array.isArray(value[fieldName]) ? value[fieldName] : [];
     const nextArray = [...currentArray];
-    nextArray[index] = nextValue;
-    onChange({ ...value, [fieldName]: nextArray as FieldValue });
+    nextArray[index] = nextValue ?? '';
+    onChange({ ...value, [fieldName]: nextArray });
   };
 
-  const addArrayItem = (fieldName: string, itemType: string) => {
-    const currentArray = Array.isArray(value[fieldName]) ? (value[fieldName] as unknown[]) : [];
+  const addArrayItem = (fieldName: string, itemType: string | undefined) => {
+    const currentArray = Array.isArray(value[fieldName]) ? value[fieldName] : [];
     onChange({
       ...value,
-      [fieldName]: [...currentArray, getDefaultValue(itemType)] as FieldValue,
+      [fieldName]: [...currentArray, getDefaultValue(itemType)],
     });
   };
 
   const deleteArrayItem = (fieldName: string, index: number) => {
-    const currentArray = Array.isArray(value[fieldName]) ? (value[fieldName] as unknown[]) : [];
+    const currentArray = Array.isArray(value[fieldName]) ? value[fieldName] : [];
     onChange({
       ...value,
-      [fieldName]: currentArray.filter((_, itemIndex) => itemIndex !== index) as FieldValue,
+      [fieldName]: currentArray.filter((_, itemIndex) => itemIndex !== index),
     });
   };
 
@@ -668,24 +638,21 @@ export const JsonSchemaObjectForm = ({
           if (
             itemsSchema === undefined ||
             typeof itemsSchema !== 'object' ||
-            Array.isArray(itemsSchema) ||
-            itemsSchema.type === undefined
+            Array.isArray(itemsSchema)
           ) {
             return null;
           }
 
-          const itemType = itemsSchema.type;
-
           return (
-            <SchemaFormArrayField
+            <ArrayField
               key={propName}
               description={propSchema.description}
               propName={propName}
               schema={itemsSchema}
               specialFields={specialFields}
-              value={Array.isArray(value[propName]) ? (value[propName] as unknown[]) : []}
+              value={Array.isArray(value[propName]) ? value[propName] : []}
               onItemAdd={() => {
-                addArrayItem(propName, itemType);
+                addArrayItem(propName, itemsSchema.type);
               }}
               onItemChange={(index, nextValue) => {
                 updateArrayItem(propName, index, nextValue);
@@ -698,14 +665,14 @@ export const JsonSchemaObjectForm = ({
         }
 
         return (
-          <SchemaFormRegularField
+          <RegularField
             key={propName}
             propName={propName}
             schema={propSchema}
             specialFields={specialFields}
             value={value[propName]}
             onChange={(nextValue) => {
-              updateFieldValue(propName, nextValue as FieldValue);
+              updateFieldValue(propName, nextValue);
             }}
           />
         );

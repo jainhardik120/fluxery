@@ -2,7 +2,7 @@ import { toObjectSchema, type NodeSchemaLike } from '@fluxery/core';
 
 import { JsonSchemaBuilder } from './json-schema-builder';
 
-import type { FluxerySpecialFieldRendererProps, FluxerySpecialFields } from '../flow-context';
+import type { FluxerySpecialFieldRendererProps, FluxerySpecialFields } from '../flow-types';
 
 const InternalJsonSchemaBuilderField = ({ value, onChange }: FluxerySpecialFieldRendererProps) => {
   const schemaValue = toObjectSchema(value as NodeSchemaLike | undefined);

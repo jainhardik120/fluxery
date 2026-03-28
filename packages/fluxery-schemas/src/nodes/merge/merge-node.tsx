@@ -6,10 +6,7 @@ import { getNodeConfiguration, jsonSchemaToTypeString } from '@fluxery/core';
 import { createDisplayName } from '@fluxery/core/utils';
 import { Button } from '@fluxery/design-system/components/button';
 import { cn } from '@fluxery/design-system/lib/utils';
-import { useFlow } from '@fluxery/ui/internal/flow-context';
-import { LabeledHandle } from '@fluxery/ui/internal/nodes/labeled-handle';
-import { SchemaNodeShell } from '@fluxery/ui/internal/nodes/schema-node-shell';
-import { useNodeSchemaData } from '@fluxery/ui/internal/sidebar/use-node-schema';
+import { LabeledHandle, SchemaNodeShell, useFlow, useNodeSchemaData } from '@fluxery/ui';
 import { Position, useNodeId, useReactFlow, useUpdateNodeInternals } from '@xyflow/react';
 import { Plus, X } from 'lucide-react';
 
@@ -92,16 +89,13 @@ const normalizeInputs = (inputs: MergeInputDefinition[]): NormalizedMergeInput[]
 
 const MergeNode = () => {
   const nodeId = useNodeId();
-  const { setNodes } = useReactFlow();
+  const { setNodes, setEdges } = useReactFlow();
   const updateNodeInternals = useUpdateNodeInternals();
   const {
     nodeRuntime,
-    setEdges,
     flow: { nodes, edges },
-    selectedRunId,
-    useDummyWorkflow,
+    isReadOnly,
   } = useFlow();
-  const isReadOnly = selectedRunId !== undefined || useDummyWorkflow;
 
   const nodeData = useMemo(() => {
     if (nodeId === null) {
@@ -261,7 +255,7 @@ const MergeNode = () => {
                       handleId={buildMergeHandleId(input.id, propName)}
                       label={createDisplayName(propName)}
                       schema={propSchema}
-                      tooltipEnabled={selectedRunId === undefined}
+                      tooltipEnabled={!isReadOnly}
                       type="input"
                     />
                   ))
@@ -280,7 +274,7 @@ const MergeNode = () => {
                 handleId={propName}
                 label={createDisplayName(propName)}
                 schema={propSchema}
-                tooltipEnabled={selectedRunId === undefined}
+                tooltipEnabled={!isReadOnly}
                 type="output"
               />
             ))

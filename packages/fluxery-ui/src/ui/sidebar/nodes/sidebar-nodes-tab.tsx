@@ -25,17 +25,16 @@ import {
 
 import { useFlow } from '../../flow-context';
 import { nodes } from '../../nodes/node-renderer';
+import { createFluxerySidebarTab } from '../sidebar-tab';
 
 const DEBOUNCE_DELAY = 300;
 
 const SidebarNodesTabView = ({
   Footer,
   categorizedNodes,
-  onTypeSelect,
 }: {
   Footer?: React.ReactNode;
   categorizedNodes: CategorizedSidebarNodes;
-  onTypeSelect: (type: string) => void;
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -111,7 +110,6 @@ const SidebarNodesTabView = ({
                         description={node.description}
                         displayName={node.displayName}
                         type={node.type}
-                        onTypeSelect={onTypeSelect}
                       />
                     ))}
                   </div>
@@ -126,22 +124,19 @@ const SidebarNodesTabView = ({
   );
 };
 
-export const SidebarNodesTab = ({ Footer }: { Footer: React.ReactNode }) => {
-  const { nodeSchemas, nodeHandlers, setType } = useFlow();
+const SidebarNodesTabContent = ({ Footer }: { Footer: React.ReactNode }) => {
+  const { nodeSchemas, nodeHandlers } = useFlow();
 
   const categorizedNodes = useMemo(() => {
     return categorizeSidebarNodes(nodes(nodeSchemas, nodeHandlers));
   }, [nodeHandlers, nodeSchemas]);
 
-  return (
-    <SidebarNodesTabView
-      Footer={Footer}
-      categorizedNodes={categorizedNodes}
-      onTypeSelect={setType}
-    />
-  );
+  return <SidebarNodesTabView Footer={Footer} categorizedNodes={categorizedNodes} />;
 };
 
-SidebarNodesTab.__sidebarTabId = 'nodes';
-SidebarNodesTab.__renderTrigger = () => 'Nodes';
-SidebarNodesTab.__contentClassName = 'min-h-0 h-full';
+export const SidebarNodesTab = createFluxerySidebarTab({
+  id: 'nodes',
+  label: 'Nodes',
+  contentClassName: 'min-h-0 h-full',
+  render: ({ Footer }: { Footer: React.ReactNode }) => <SidebarNodesTabContent Footer={Footer} />,
+});

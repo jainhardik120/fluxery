@@ -11,7 +11,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@fluxery/design-system/components/popover';
-import { useFlow } from '@fluxery/ui/internal/flow-context';
+import { useFlow, type FluxeryConfigRecord, type FluxeryConfigValue } from '@fluxery/ui';
 import { Loader, Sparkles } from 'lucide-react';
 import { z } from 'zod';
 
@@ -19,13 +19,31 @@ import { GenerateWorkflowSchema, type GenerateWorkflow } from './schema';
 
 const DEFAULT_NODE_WIDTH = 300;
 
+const toConfigValue = (value: unknown): FluxeryConfigValue | undefined => {
+  if (
+    value === null ||
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+  ) {
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((entry) => toConfigValue(entry) ?? null);
+  }
+
+  if (value !== undefined && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [key, toConfigValue(entry)]),
+    ) as FluxeryConfigRecord;
+  }
+
+  return undefined;
+};
+
 const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
-  const {
-    addNode,
-    flow: { onConnect },
-    nodeSchemas,
-    nodeHandlers,
-  } = useFlow();
+  const { editing, nodeSchemas, nodeHandlers } = useFlow();
   const { submit, object, isLoading } = useObject({
     api: `${apiRoute}/generate-workflow`,
     schema: GenerateWorkflowSchema,
@@ -89,6 +107,9 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
       return newEdges.slice(0, completedEdgesCount) as GenerateWorkflow['edges'];
     })();
     if (newNodesInObject.length > 0) {
+      if (editing === null) {
+        return;
+      }
       newNodesInObject.forEach((node) => {
         const nodeSchema = nodeSchemas[node.type];
         const inputSchema = (() => {
@@ -109,7 +130,7 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
           });
           return runtime.resolveNodeSchema(previewNode)?.input;
         })();
-        const configuration = Object.entries(node.configuration).reduce<Record<string, unknown>>(
+        const configuration = Object.entries(node.configuration).reduce<FluxeryConfigRecord>(
           (acc, [key, value]) => {
             const property = inputSchema?.properties?.[key] as { type?: string } | undefined;
             if (property === undefined) {
@@ -128,12 +149,12 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
                 parsedValue = value;
               }
             }
-            acc[key] = parsedValue;
+            acc[key] = toConfigValue(parsedValue);
             return acc;
           },
           {},
         );
-        const newNodeId = addNode({
+        const newNodeId = editing.addNode({
           type: node.type,
           position: { x: DEFAULT_NODE_WIDTH * node.index, y: 0 },
           data: { configuration: configuration },
@@ -144,6 +165,9 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
       lastNodeRef.current = (lastNodeRef.current ?? -1) + newNodesInObject.length;
     }
     if (newEdgesInObject.length > 0) {
+      if (editing === null) {
+        return;
+      }
       newEdgesInObject.forEach((edge) => {
         const sourceId =
           typeof edge.sourceId === 'number'
@@ -156,7 +180,7 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
         if (sourceId === null || targetId === null) {
           return;
         }
-        onConnect({
+        editing.connectNodes({
           source: sourceId,
           target: targetId,
           sourceHandle: edge.sourceHandle,
@@ -165,12 +189,12 @@ const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
       });
       lastEdgeRef.current = (lastEdgeRef.current ?? -1) + newEdgesInObject.length;
     }
-  }, [object, addNode, onConnect, nodeHandlers, nodeSchemas]);
+  }, [editing, nodeHandlers, nodeSchemas, object]);
 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button className="w-full" variant="outline">
+        <Button className="w-full" disabled={editing === null} variant="outline">
           <div className="flex h-full w-full items-center justify-center gap-3">
             Generate with AI <Sparkles className="size-3.5" />
           </div>

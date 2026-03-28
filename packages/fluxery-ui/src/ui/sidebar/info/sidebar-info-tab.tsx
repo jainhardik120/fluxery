@@ -1,21 +1,24 @@
-import { useCallback, useEffect, useEffectEvent, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { ScrollArea } from '@fluxery/design-system/components/scroll-area';
+import { useReactFlow } from '@xyflow/react';
 
 import { ConfigurationSection } from './configuration-section';
 
 import { useFlow } from '../../flow-context';
-import { useSidebar } from '../sidebar-context';
+import { useSidebarTabAutoSelect } from '../sidebar-context';
+import { createFluxerySidebarTab } from '../sidebar-tab';
 import { useNodeSchemaData } from '../use-node-schema';
 
-export const SidebarInfoTab = () => {
+const SidebarInfoTabContent = () => {
   const {
     selectedNode,
-    setEdges,
     nodeRuntime,
     specialFields,
-    flow: { nodes: flowNodes, edges: flowEdges, onNodesChange },
+    flow: { nodes: flowNodes, edges: flowEdges },
+    isReadOnly,
   } = useFlow();
+  const { setEdges, setNodes } = useReactFlow();
   const selectedNodeData = useMemo(() => {
     return flowNodes.find((node) => node.id === selectedNode);
   }, [flowNodes, selectedNode]);
@@ -28,9 +31,17 @@ export const SidebarInfoTab = () => {
 
   const deleteEdge = useCallback(
     (edgeId: string) => {
-      setEdges((edges) => edges.filter((edge) => edge.id !== edgeId));
+      setEdges((currentEdges) => currentEdges.filter((edge) => edge.id !== edgeId));
     },
     [setEdges],
+  );
+  const replaceNode = useCallback(
+    (nodeId: string, nextNode: (typeof flowNodes)[number]) => {
+      setNodes((currentNodes) =>
+        currentNodes.map((node) => (node.id === nodeId ? nextNode : node)),
+      );
+    },
+    [setNodes],
   );
   const configurationFields = useMemo(() => {
     return nodeSchemaState.resolvedNodeSchema?.configurationFields ?? [];
@@ -50,33 +61,25 @@ export const SidebarInfoTab = () => {
         <ConfigurationSection
           allInputs={nodeSchemaState.allInputs}
           configurationFields={configurationFields}
+          isReadOnly={isReadOnly}
           nodeData={selectedNodeData}
           nodeEdges={nodeSchemaState.nodeEdges}
           specialFields={specialFields}
           onDeleteEdge={deleteEdge}
-          onNodesChange={onNodesChange}
+          onReplaceNode={replaceNode}
         />
       </ScrollArea>
     </div>
   );
 };
 
-const useInfoAutoSwitch = () => {
-  const { setTab } = useSidebar();
-  const { selectedNode } = useFlow();
-
-  const setTabEffect = useEffectEvent(() => {
-    setTab('info');
-  });
-
-  useEffect(() => {
-    if (selectedNode !== null) {
-      setTabEffect();
-    }
-  }, [selectedNode]);
-};
-
-SidebarInfoTab.__sidebarTabId = 'info';
-SidebarInfoTab.__renderTrigger = () => 'Info';
-SidebarInfoTab.__contentClassName = 'min-h-0 h-full';
-SidebarInfoTab.__useAutoSwitch = useInfoAutoSwitch;
+export const SidebarInfoTab = createFluxerySidebarTab({
+  id: 'info',
+  label: 'Info',
+  contentClassName: 'min-h-0 h-full',
+  useAutoSelect: () => {
+    const { selectedNode } = useFlow();
+    useSidebarTabAutoSelect('info', selectedNode);
+  },
+  render: () => <SidebarInfoTabContent />,
+});
