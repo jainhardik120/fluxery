@@ -5,6 +5,7 @@ import { setCookieHeader } from '@/lib/set-cookie-header';
 
 import {
   createAiApiPlugin,
+  createBlocksApiPlugin,
   createCronTriggerApiPlugin,
   createEventTriggerApiPlugin,
   createHttpTriggerApiPlugin,
@@ -16,6 +17,7 @@ import {
 const { handler: rawHandler } = createApiHandler({
   basePath: '/api/plugins',
   plugins: [
+    createBlocksApiPlugin(),
     createRunsApiPlugin(),
     createInngestApiPlugin(),
     createAiApiPlugin(),

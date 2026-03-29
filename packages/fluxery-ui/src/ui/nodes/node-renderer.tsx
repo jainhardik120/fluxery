@@ -47,8 +47,9 @@ const getKnownNodeTypes = <Context extends object>(
 export const nodeTypes = <Context extends object>(
   nodeSchemas: NodeSchemas,
   nodeHandlers?: NodeHandlerRegistry<Context>,
+  additionalNodeTypes: NodeTypes = {},
 ): NodeTypes => {
-  const resolvedNodeTypes: NodeTypes = {};
+  const resolvedNodeTypes: NodeTypes = { ...additionalNodeTypes };
 
   for (const type of getKnownNodeTypes(nodeSchemas, nodeHandlers)) {
     const handlerRenderer = nodeHandlers?.[type]?.getRenderer;

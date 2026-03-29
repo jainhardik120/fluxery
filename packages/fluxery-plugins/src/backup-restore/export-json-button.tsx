@@ -11,7 +11,7 @@ export const ExportJsonButton = ({
   ...props
 }: ComponentPropsWithoutRef<typeof Button> & { fileName: string }) => {
   const {
-    flow: { nodes, edges },
+    workflow: { nodes, edges },
   } = useFlow();
 
   const exportAsJson = useCallback(() => {

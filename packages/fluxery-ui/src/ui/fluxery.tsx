@@ -2,12 +2,22 @@
 
 import { useMemo } from 'react';
 
-import { ConditionalEdgeType } from '@fluxery/core';
-import { ReactFlow, Controls, Background, Panel } from '@xyflow/react';
+import { ConditionalEdgeType, type Node } from '@fluxery/core';
+import {
+  ReactFlow,
+  Controls,
+  Background,
+  Panel,
+  type NodeMouseHandler,
+  type NodeTypes,
+} from '@xyflow/react';
 
+import { useFluxeryCanvas } from './canvas-context';
 import { useFlow } from './flow-context';
 import { ConditionalEdge } from './nodes/conditional-edge';
 import { nodeTypes } from './nodes/node-renderer';
+
+import type { FluxeryFlowViewProps } from './flow-types';
 
 const edgeTypes = {
   [ConditionalEdgeType]: ConditionalEdge,
@@ -46,12 +56,27 @@ export const FluxeryContainer = ({ children }: { children: React.ReactNode }) =>
  * </FluxeryCore>
  * ```
  */
-export const FluxeryCore = ({ children }: { children?: React.ReactNode }) => {
+export const FluxeryCore = ({
+  children,
+  flowView,
+  nodeTypes: additionalNodeTypes,
+  onNodeDoubleClick,
+}: {
+  children?: React.ReactNode;
+  flowView?: FluxeryFlowViewProps;
+  nodeTypes?: NodeTypes;
+  onNodeDoubleClick?: NodeMouseHandler<Node>;
+}) => {
   const { flow, nodeSchemas, nodeHandlers, theme } = useFlow();
+  const canvas = useFluxeryCanvas();
+  const canvasNodeTypes = canvas?.nodeTypes;
   const resolvedNodeTypes = useMemo(
-    () => nodeTypes(nodeSchemas, nodeHandlers),
-    [nodeSchemas, nodeHandlers],
+    () =>
+      nodeTypes(nodeSchemas, nodeHandlers, { ...(canvasNodeTypes ?? {}), ...additionalNodeTypes }),
+    [additionalNodeTypes, canvasNodeTypes, nodeSchemas, nodeHandlers],
   );
+  const resolvedFlow = flowView ?? canvas?.flowView ?? flow;
+  const resolvedNodeDoubleClick = onNodeDoubleClick ?? canvas?.onNodeDoubleClick;
   return (
     <div className="flex h-full w-full">
       <div className="h-full w-full flex-1">
@@ -61,8 +86,9 @@ export const FluxeryCore = ({ children }: { children?: React.ReactNode }) => {
           fitView
           nodeTypes={resolvedNodeTypes}
           proOptions={{ hideAttribution: true }}
-          {...flow}
+          {...resolvedFlow}
           minZoom={0.1}
+          onNodeDoubleClick={resolvedNodeDoubleClick}
         >
           <Controls />
           <Background />

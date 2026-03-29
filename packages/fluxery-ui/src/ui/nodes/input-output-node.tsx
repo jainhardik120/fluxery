@@ -90,6 +90,7 @@ const InputOutputNode = ({ nodeSchema, title }: { nodeSchema?: NodeSchema; title
     flow: { nodes, edges },
   } = useFlow();
   const nodeId = useNodeId();
+  const currentNode = useMemo(() => nodes.find((node) => node.id === nodeId), [nodeId, nodes]);
   const { allInputs, inputsViaConfiguration, resolvedNodeSchema, config } = useNodeSchemaData({
     id: nodeId,
     edges,
@@ -127,7 +128,14 @@ const InputOutputNode = ({ nodeSchema, title }: { nodeSchema?: NodeSchema; title
   );
 
   return (
-    <SchemaNodeShell className="w-56" title={title}>
+    <SchemaNodeShell
+      className="w-56"
+      title={
+        typeof currentNode?.data.title === 'string' && currentNode.data.title.length > 0
+          ? currentNode.data.title
+          : title
+      }
+    >
       <div className="grid grid-cols-2 gap-2 py-2">
         <InputHandlesRenderer
           allInputs={allInputs}

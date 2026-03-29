@@ -489,7 +489,13 @@ export const ArrayField = ({
   context?: FluxerySpecialFieldContext;
   disabled?: boolean;
 }) => {
-  const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
+  const readableTitle = useMemo(
+    () =>
+      typeof schema.title === 'string' && schema.title.length > 0
+        ? schema.title
+        : createDisplayName(propName),
+    [propName, schema.title],
+  );
   const itemKeysRef = useRef<string[]>([]);
   if (itemKeysRef.current.length > value.length) {
     itemKeysRef.current = itemKeysRef.current.slice(0, value.length);
@@ -586,7 +592,13 @@ export const RegularField = ({
   context?: FluxerySpecialFieldContext;
   disabled?: boolean;
 }) => {
-  const readableTitle = useMemo(() => createDisplayName(propName), [propName]);
+  const readableTitle = useMemo(
+    () =>
+      typeof schema.title === 'string' && schema.title.length > 0
+        ? schema.title
+        : createDisplayName(propName),
+    [propName, schema.title],
+  );
   if (schema.type === undefined) {
     return null;
   }

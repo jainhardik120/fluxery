@@ -5,8 +5,8 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint",
-    "lint:fix": "turbo run lint -- --fix",
+    "lint": "turbo run lint --continue=always",
+    "lint:fix": "turbo run lint --continue=always -- --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mdx,mjs}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mdx,mjs}\"",
     "typecheck": "turbo run typecheck",

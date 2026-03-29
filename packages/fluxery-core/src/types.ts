@@ -16,10 +16,13 @@ export type JsonObject = {
 /** A workflow graph node extending React Flow's node type with an optional configuration payload. */
 export type Node = XYNode<{
   configuration?: Record<string, unknown> | null;
+  [key: string]: unknown;
 }>;
 
 /** A workflow graph edge (alias for React Flow's edge type). */
-export type Edge = XYEdge;
+export type Edge = XYEdge<{
+  [key: string]: unknown;
+}>;
 
 /** Serializable snapshot of a workflow graph — the nodes and edges that make up the graph. */
 export type WorkflowData = {

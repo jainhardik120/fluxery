@@ -1,4 +1,22 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+
+export type FluxerySidebarRegisteredTab = {
+  autoSelectController?: ReactNode;
+  contentClassName?: string;
+  element: ReactNode;
+  id: string;
+  label: ReactNode;
+  order: number;
+};
 
 /** State exposed by the sidebar context. */
 type SidebarContextType = {
@@ -8,6 +26,12 @@ type SidebarContextType = {
   setTab: (tabId: string) => void;
   /** List of all registered tab IDs in the sidebar. */
   availableTabs: string[];
+  /** All registered tabs sorted by order. */
+  registeredTabs: FluxerySidebarRegisteredTab[];
+  /** Registers or updates a sidebar tab. */
+  registerTab: (tab: FluxerySidebarRegisteredTab) => void;
+  /** Unregisters a sidebar tab by id. */
+  unregisterTab: (tabId: string) => void;
 };
 
 const SidebarContext = createContext<SidebarContextType | null>(null);
@@ -37,22 +61,75 @@ export const useFluxerySidebar = () => {
 export const SidebarProvider = ({
   children,
   defaultTab,
-  availableTabs,
+  availableTabs: providedAvailableTabs,
 }: {
   children: ReactNode;
-  /** The tab ID selected on mount. */
-  defaultTab: string;
-  /** List of all registered tab IDs. */
-  availableTabs: string[];
+  defaultTab?: string;
+  availableTabs?: string[];
 }) => {
-  const [currentTab, setCurrentTab] = useState<string>(defaultTab);
+  const [currentTab, setCurrentTab] = useState<string>(defaultTab ?? '');
+  const [registeredTabsById, setRegisteredTabsById] = useState<
+    Record<string, FluxerySidebarRegisteredTab>
+  >({});
+  const registeredTabs = useMemo(
+    () => Object.values(registeredTabsById).sort((a, b) => a.order - b.order),
+    [registeredTabsById],
+  );
+  const availableTabs = useMemo(
+    () =>
+      registeredTabs.length > 0
+        ? registeredTabs.map((tab) => tab.id)
+        : (providedAvailableTabs ?? []),
+    [providedAvailableTabs, registeredTabs],
+  );
+
+  const registerTab = useCallback((tab: FluxerySidebarRegisteredTab) => {
+    setRegisteredTabsById((currentTabs) => {
+      const currentTabState = currentTabs[tab.id];
+      const isSameTab =
+        currentTabState?.order === tab.order &&
+        currentTabState.contentClassName === tab.contentClassName &&
+        Object.is(currentTabState.label, tab.label) &&
+        Object.is(currentTabState.element, tab.element) &&
+        Object.is(currentTabState.autoSelectController, tab.autoSelectController);
+      if (isSameTab) {
+        return currentTabs;
+      }
+
+      return {
+        ...currentTabs,
+        [tab.id]: tab,
+      };
+    });
+  }, []);
+
+  const unregisterTab = useCallback((tabId: string) => {
+    setRegisteredTabsById((currentTabs) => {
+      if (!(tabId in currentTabs)) {
+        return currentTabs;
+      }
+
+      const nextTabs = { ...currentTabs };
+      delete nextTabs[tabId];
+      return nextTabs;
+    });
+  }, []);
+  const resolvedCurrentTab = useMemo(() => {
+    if (availableTabs.includes(currentTab)) {
+      return currentTab;
+    }
+    return availableTabs[0] ?? '';
+  }, [availableTabs, currentTab]);
 
   return (
     <SidebarContext.Provider
       value={{
-        currentTab,
+        currentTab: resolvedCurrentTab,
         setTab: setCurrentTab,
         availableTabs,
+        registeredTabs,
+        registerTab,
+        unregisterTab,
       }}
     >
       {children}

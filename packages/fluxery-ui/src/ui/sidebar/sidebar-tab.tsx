@@ -1,3 +1,7 @@
+import { useEffect, useMemo } from 'react';
+
+import { useFluxerySidebar, type FluxerySidebarRegisteredTab } from './sidebar-context';
+
 const SIDEBAR_TAB_DEFINITION = Symbol('fluxery.sidebar-tab-definition');
 
 /** Props for the declarative JSX-based sidebar tab. */
@@ -28,6 +32,30 @@ type FluxerySidebarTabDefinition<Props> = {
   useAutoSelect?: (props: Props) => void;
 };
 
+const SidebarTabAutoSelectController = <Props extends object>({
+  props,
+  useAutoSelect,
+}: {
+  props: Props;
+  useAutoSelect: (props: Props) => void;
+}) => {
+  useAutoSelect(props);
+  return null;
+};
+
+const SidebarTabRegistration = ({ tab }: { tab: FluxerySidebarRegisteredTab }) => {
+  const { registerTab, unregisterTab } = useFluxerySidebar();
+
+  useEffect(() => {
+    registerTab(tab);
+    return () => {
+      unregisterTab(tab.id);
+    };
+  }, [registerTab, tab, unregisterTab]);
+
+  return null;
+};
+
 /**
  * A sidebar tab component type with embedded tab definition metadata.
  *
@@ -54,7 +82,20 @@ export type FluxerySidebarTabComponent<Props> = React.ComponentType<Props> & {
  * </FluxerySidebar>
  * ```
  */
-export const FluxerySidebarTab = (_props: FluxerySidebarTabProps) => null;
+export const FluxerySidebarTab = (props: FluxerySidebarTabProps) => {
+  const tab = useMemo<FluxerySidebarRegisteredTab>(
+    () => ({
+      id: props.id,
+      order: props.order ?? 0,
+      label: props.label,
+      contentClassName: props.contentClassName,
+      element: props.children,
+    }),
+    [props.children, props.contentClassName, props.id, props.label, props.order],
+  );
+
+  return <SidebarTabRegistration tab={tab} />;
+};
 
 FluxerySidebarTab.displayName = 'FluxerySidebarTab';
 
@@ -101,7 +142,28 @@ export const createFluxerySidebarTab = <Props extends object>({
   render: (props: Props) => React.ReactNode;
   useAutoSelect?: (props: Props) => void;
 }): FluxerySidebarTabComponent<Props> => {
-  const SidebarTabComponent: FluxerySidebarTabComponent<Props> = (props: Props) => render(props);
+  const SidebarTabComponent: FluxerySidebarTabComponent<Props> = (props: Props) => {
+    const tab = useMemo<FluxerySidebarRegisteredTab>(
+      () => ({
+        id,
+        order,
+        label: typeof label === 'function' ? label(props) : label,
+        contentClassName,
+        element: render(props),
+        autoSelectController:
+          useAutoSelect === undefined ? undefined : (
+            <SidebarTabAutoSelectController
+              key={`${id}-auto-select`}
+              props={props}
+              useAutoSelect={useAutoSelect}
+            />
+          ),
+      }),
+      [props],
+    );
+
+    return <SidebarTabRegistration tab={tab} />;
+  };
   const definition: FluxerySidebarTabDefinition<Props> = {
     id,
     order,

@@ -7,8 +7,14 @@ import { validateWorkflow, type WorkflowData } from '@fluxery/core';
 import { Button } from '@fluxery/design-system/components/button';
 import { GenerateWithAIButton } from '@fluxery/plugins/ai';
 import { ExportImageButton, ExportJsonButton } from '@fluxery/plugins/backup-restore';
+import {
+  BlocksProvider,
+  SidebarBlockInfoTab,
+  SidebarBlocksTab,
+  useBlocks,
+} from '@fluxery/plugins/blocks';
 import { AutoLayoutButton } from '@fluxery/plugins/layout';
-import { SidebarRunsTab } from '@fluxery/plugins/runs';
+import { RunsCanvasProvider, SidebarRunsTab } from '@fluxery/plugins/runs';
 import { WorkflowRunButton } from '@fluxery/plugins/triggers';
 import { FluxeryProvider } from '@fluxery/ui';
 import {
@@ -38,6 +44,21 @@ import { specialFields } from '@/workflow/nodes/special-fields';
 import '@fluxery/plugins/styles.css';
 
 type SaveStatus = 'Saved' | 'Unsaved' | 'Saving' | { error: string[] };
+
+const BlockScopeExitButton = () => {
+  const blocks = useBlocks();
+
+  if (blocks.scopedBlockId === null) {
+    return null;
+  }
+
+  return (
+    <Button variant="outline" onClick={blocks.exitScope}>
+      Exit Block Scope
+    </Button>
+  );
+};
+
 const WorkflowClientComponent = ({
   workflowId,
   flowData,
@@ -189,41 +210,57 @@ const WorkflowClientComponent = ({
         theme={theme}
         onDataChange={onDataChange}
       >
-        <FluxeryContainer>
-          <FluxeryCore>
-            <FluxeryTopLeftPanel>
-              <AutoLayoutButton />
-              <ExportImageButton fileName={`workflow-${workflowId}`} />
-              <ExportJsonButton fileName={`workflow-${workflowId}`} />
-            </FluxeryTopLeftPanel>
-            <FluxeryTopRightPanel>
-              {runId !== undefined && (
-                <Button
-                  variant="destructive"
-                  onClick={() => {
-                    setLastEventId(null);
-                    setRunId(undefined);
-                  }}
-                >
-                  Exit Run View
-                </Button>
-              )}
-            </FluxeryTopRightPanel>
-          </FluxeryCore>
-          <FluxerySidebar>
-            <SidebarNodesTab Footer={<GenerateWithAIButton apiRoute="/api/plugins/ai" />} />
-            <SidebarInfoTab />
-            <SidebarRunsTab
-              celQuery={`event.data.workflowId == "${workflowId}"`}
-              runPollingEnabled
-              selectedRunId={runId}
-              setRunId={onRunSelect}
-            />
-          </FluxerySidebar>
-        </FluxeryContainer>
+        <BlocksProvider>
+          <RunsCanvasProvider selectedRunId={runId}>
+            <FluxeryContainer>
+              <FluxeryCore>
+                <FluxeryTopLeftPanel>
+                  <AutoLayoutButton />
+                  <ExportImageButton fileName={`workflow-${workflowId}`} />
+                  <ExportJsonButton fileName={`workflow-${workflowId}`} />
+                </FluxeryTopLeftPanel>
+                <FluxeryTopRightPanel>
+                  {runId !== undefined && (
+                    <Button
+                      variant="destructive"
+                      onClick={() => {
+                        setLastEventId(null);
+                        setRunId(undefined);
+                      }}
+                    >
+                      Exit Run View
+                    </Button>
+                  )}
+                  <BlockScopeExitButton />
+                </FluxeryTopRightPanel>
+              </FluxeryCore>
+              <FluxerySidebar>
+                <SidebarNodesTab Footer={<GenerateWithAIButton apiRoute="/api/plugins/ai" />} />
+                <InfoTab />
+                <SidebarBlocksTab />
+                <SidebarRunsTab
+                  celQuery={`event.data.workflowId == "${workflowId}"`}
+                  runPollingEnabled
+                  selectedRunId={runId}
+                  setRunId={onRunSelect}
+                />
+              </FluxerySidebar>
+            </FluxeryContainer>
+          </RunsCanvasProvider>
+        </BlocksProvider>
       </FluxeryProvider>
     </>
   );
+};
+
+const InfoTab = () => {
+  const blocks = useBlocks();
+  const showBlockInfoTab = blocks.scopedBlockId === null && blocks.selectedBlockId !== null;
+
+  if (showBlockInfoTab) {
+    return <SidebarBlockInfoTab />;
+  }
+  return <SidebarInfoTab />;
 };
 
 export default WorkflowClientComponent;

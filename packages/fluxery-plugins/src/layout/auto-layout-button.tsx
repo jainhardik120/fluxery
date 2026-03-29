@@ -1,11 +1,13 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
 import { Button } from '@fluxery/design-system/components/button';
-import { useFlow } from '@fluxery/ui';
+import { useFlow, useFluxeryEditorActions } from '@fluxery/ui';
 import { ArrowLeftRight } from 'lucide-react';
 
 export const AutoLayoutButton = (props: ComponentPropsWithoutRef<typeof Button>) => {
-  const { editing } = useFlow();
+  const { editing: baseEditing } = useFlow();
+  const editorActions = useFluxeryEditorActions();
+  const editing = editorActions?.editing ?? baseEditing;
   return (
     <Button
       disabled={editing === null || props.disabled}

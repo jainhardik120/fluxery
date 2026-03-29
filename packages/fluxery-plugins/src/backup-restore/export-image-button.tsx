@@ -18,7 +18,7 @@ export const ExportImageButton = ({
 }) => {
   const { getViewport, fitView, setViewport } = useReactFlow();
   const {
-    flow: { nodes, edges },
+    workflow: { nodes, edges },
   } = useFlow();
 
   const exportAsImage = useCallback(async () => {

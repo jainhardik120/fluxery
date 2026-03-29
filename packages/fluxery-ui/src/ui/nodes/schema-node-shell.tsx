@@ -38,11 +38,13 @@ import { useFlow } from '../flow-context';
 export const SchemaNodeShell = ({
   title,
   className,
+  contentClassName,
   showTriggerHandle = true,
   children,
 }: {
   title: string;
   className?: string;
+  contentClassName?: string;
   showTriggerHandle?: boolean;
   children: React.ReactNode;
 }) => {
@@ -107,7 +109,9 @@ export const SchemaNodeShell = ({
               />
               <BaseNodeHeaderTitle className="text-center">{title}</BaseNodeHeaderTitle>
             </BaseNodeHeader>
-            <BaseNodeContent className="w-full px-0 py-2">{children}</BaseNodeContent>
+            <BaseNodeContent className={cn('w-full px-0 py-2', contentClassName)}>
+              {children}
+            </BaseNodeContent>
           </BaseNode>
         </TooltipTrigger>
         <NodeOutputTooltipContent

@@ -1,4 +1,5 @@
 export { createAiApiPlugin } from './ai';
+export { createBlocksApiPlugin } from './blocks';
 export { createCronTriggerApiPlugin } from './cron';
 export { createEventTriggerApiPlugin } from './event';
 export { createHttpTriggerApiPlugin } from './http';

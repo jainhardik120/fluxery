@@ -263,6 +263,17 @@ export const useFluxeryEditorState = <
     setNodes([...layoutedNodes]);
   }, [edges, layoutEngine, nodes, setNodes]);
 
+  const layoutGraph = useCallback(
+    async (graphNodes: Node[], graphEdges: Edge[]) => {
+      const result = await layoutEngine.layout(graphNodes, graphEdges);
+      return {
+        nodes: result.nodes,
+        edges: result.edges,
+      };
+    },
+    [layoutEngine],
+  );
+
   const isReadOnly = nodeRunPresentation.selectedRunId !== undefined || useDummyWorkflow;
   const displayedNodes =
     useDummyWorkflow && dummyWorkflowData !== undefined ? dummyWorkflowData.nodes : nodes;
@@ -307,6 +318,12 @@ export const useFluxeryEditorState = <
 
   return {
     ...rest,
+    workflow: {
+      edges,
+      nodes,
+      setEdges,
+      setNodes,
+    },
     selectedNode,
     selectedRunId: nodeRunPresentation.selectedRunId,
     nodeRunStatuses: nodeRunPresentation.nodeStatuses,
@@ -318,6 +335,7 @@ export const useFluxeryEditorState = <
     useDummyWorkflow,
     setUseDummyWorkflow,
     onLayout,
+    layoutGraph,
     flow,
     nodeRuntime,
     isReadOnly,

@@ -97,6 +97,13 @@ export type FluxeryFlowViewProps = {
   isValidConnection: (edge: Connection | Edge) => boolean;
 };
 
+export type FluxeryWorkflowState = {
+  edges: Edge[];
+  nodes: Node[];
+  setEdges: React.Dispatch<React.SetStateAction<Edge[]>>;
+  setNodes: React.Dispatch<React.SetStateAction<Node[]>>;
+};
+
 /** API for imperatively editing the workflow graph (adding nodes, connecting, and laying out). */
 export type FluxeryEditingApi = {
   /** Adds a new node to the graph and returns the generated node ID. */
@@ -146,6 +153,8 @@ export type FluxeryContextValue<
   pluginContext: PluginClientConfig;
   /** Application-specific extra context data passed through the provider. */
   extras: ExtraContext;
+  /** Raw persisted workflow graph state. */
+  workflow: FluxeryWorkflowState;
   /** The ID of the currently selected node, or `null` if none is selected. */
   selectedNode: string | null;
   /** The ID of the currently displayed workflow run. */
@@ -168,6 +177,8 @@ export type FluxeryContextValue<
   setUseDummyWorkflow: React.Dispatch<React.SetStateAction<boolean>>;
   /** Re-runs the layout engine and repositions all nodes. */
   onLayout: () => Promise<void>;
+  /** Runs the configured layout engine against an arbitrary graph snapshot. */
+  layoutGraph: (nodes: Node[], edges: Edge[]) => Promise<{ nodes: Node[]; edges: Edge[] }>;
   /** Props to spread onto the React Flow canvas component. */
   flow: FluxeryFlowViewProps;
   /** Runtime for resolving node schemas given the current graph state. */

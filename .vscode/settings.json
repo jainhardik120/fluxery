@@ -22,5 +22,8 @@
   },
   "js/ts.tsdk.path": "node_modules/typescript/lib",
   "js/ts.tsdk.promptToUseWorkspaceVersion": true,
-  "js/ts.implicitProjectConfig.checkJs": false
+  "js/ts.implicitProjectConfig.checkJs": false,
+  "yaml.schemas": {
+    "./.vscode/schemas/otel-collector-config.schema.json": "otel/otel-collector-config.yaml"
+  }
 }

@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
 import { ScrollArea } from '@fluxery/design-system/components/scroll-area';
-import { useReactFlow } from '@xyflow/react';
 
 import { ConfigurationSection } from './configuration-section';
 
@@ -15,10 +14,10 @@ const SidebarInfoTabContent = () => {
     selectedNode,
     nodeRuntime,
     specialFields,
+    workflow,
     flow: { nodes: flowNodes, edges: flowEdges },
     isReadOnly,
   } = useFlow();
-  const { setEdges, setNodes } = useReactFlow();
   const selectedNodeData = useMemo(() => {
     return flowNodes.find((node) => node.id === selectedNode);
   }, [flowNodes, selectedNode]);
@@ -31,17 +30,17 @@ const SidebarInfoTabContent = () => {
 
   const deleteEdge = useCallback(
     (edgeId: string) => {
-      setEdges((currentEdges) => currentEdges.filter((edge) => edge.id !== edgeId));
+      workflow.setEdges((currentEdges) => currentEdges.filter((edge) => edge.id !== edgeId));
     },
-    [setEdges],
+    [workflow],
   );
   const replaceNode = useCallback(
     (nodeId: string, nextNode: (typeof flowNodes)[number]) => {
-      setNodes((currentNodes) =>
+      workflow.setNodes((currentNodes) =>
         currentNodes.map((node) => (node.id === nodeId ? nextNode : node)),
       );
     },
-    [setNodes],
+    [workflow],
   );
   const configurationFields = useMemo(() => {
     return nodeSchemaState.resolvedNodeSchema?.configurationFields ?? [];
