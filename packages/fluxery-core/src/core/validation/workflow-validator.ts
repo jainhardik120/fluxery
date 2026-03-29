@@ -135,6 +135,19 @@ const validateNodeInputs = (
     missingInputs,
   };
 };
+/**
+ * Validates an entire workflow graph.
+ *
+ * Checks for:
+ * - Circular dependencies (topological sort)
+ * - Duplicate node IDs
+ * - Missing or invalid node types
+ * - Dangling edge references
+ * - Unsatisfied required inputs
+ *
+ * Returns a discriminated union: `{ valid: true, dependencyMap, asyncDependencyMap }`
+ * on success, or `{ valid: false, errors }` on failure.
+ */
 export const validateWorkflow = <Context extends object>(
   nodes: Node[],
   edges: Edge[],

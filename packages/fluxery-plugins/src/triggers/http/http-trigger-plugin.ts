@@ -1,9 +1,4 @@
-import {
-  defineHttpPlugin,
-  defineTrpcPlugin,
-  type ApiHooks,
-  type SerializableObjectRecord,
-} from '@fluxery/core';
+import { defineHttpPlugin, defineTrpcPlugin, type ApiHooks, type JsonObject } from '@fluxery/core';
 import { z } from 'zod';
 
 const TOKEN_LENGTH_TO_DISPLAY = 4;
@@ -15,7 +10,7 @@ type TokenInfo = {
   token: string;
 };
 
-type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
+type PluginCallbacks<ExtraContext extends JsonObject> = {
   listTokens: (input: { extras: ExtraContext; nodeId: string }) => Promise<TokenInfo[]>;
   createToken: (input: { extras: ExtraContext; nodeId: string }) => Promise<{ token: string }>;
   deleteAllTokens: (input: { extras: ExtraContext; nodeId: string }) => Promise<number>;
@@ -25,12 +20,12 @@ type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
   ) => Promise<ExtraContext & { nodeId: string }> | (ExtraContext & { nodeId: string });
   triggerCallback: (
     workflowContext: {
-      trigger: { type: string; id: string; data?: SerializableObjectRecord | null };
+      trigger: { type: string; id: string; data?: JsonObject | null };
     } & ExtraContext,
   ) => Promise<string>;
 };
 
-const httpTriggerTRPCPlugin = <ExtraContext extends SerializableObjectRecord>(
+const httpTriggerTRPCPlugin = <ExtraContext extends JsonObject>(
   callbacks: PluginCallbacks<ExtraContext>,
   hooks?: ApiHooks,
 ) =>
@@ -94,7 +89,7 @@ const httpTriggerInputSchema = z.object({
   token: z.string(),
 });
 
-const httpTriggerHTTPPlugin = <ExtraContext extends SerializableObjectRecord>(
+const httpTriggerHTTPPlugin = <ExtraContext extends JsonObject>(
   callbacks: PluginCallbacks<ExtraContext>,
 ) =>
   defineHttpPlugin({
@@ -113,7 +108,7 @@ const httpTriggerHTTPPlugin = <ExtraContext extends SerializableObjectRecord>(
         trigger: {
           type: 'http',
           id: `http:${extraContext.nodeId}`,
-          data: data as SerializableObjectRecord | null,
+          data: data as JsonObject | null,
         },
       };
       const eventId = await callbacks.triggerCallback({
@@ -126,9 +121,7 @@ const httpTriggerHTTPPlugin = <ExtraContext extends SerializableObjectRecord>(
     },
   });
 
-export const httpTriggerPlugin = <
-  ExtraContext extends SerializableObjectRecord = SerializableObjectRecord,
->(
+export const httpTriggerPlugin = <ExtraContext extends JsonObject = JsonObject>(
   callbacks: PluginCallbacks<ExtraContext>,
   hooks?: ApiHooks,
 ) => [httpTriggerTRPCPlugin(callbacks, hooks), httpTriggerHTTPPlugin(callbacks)];

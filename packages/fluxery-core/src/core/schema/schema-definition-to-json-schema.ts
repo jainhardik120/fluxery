@@ -218,7 +218,7 @@ export const jsonSchemaToDefinition = (schema: JSONSchema._JSONSchema): SchemaDe
   }
 };
 
-/** Create a default SchemaDefinition for a given type. */
+/** Create a default `SchemaDefinition` for a given type. */
 export const createDefaultDefinition = (type: SchemaType): SchemaDefinition => {
   switch (type) {
     case 'string':
@@ -242,7 +242,7 @@ export const createDefaultDefinition = (type: SchemaType): SchemaDefinition => {
   }
 };
 
-/** Create a default PropertyDescriptor with a given name. */
+/** Create a default `PropertyDescriptor` with a given name and `type: 'string'`. */
 export const createDefaultProperty = (name: string): PropertyDescriptor => ({
   name,
   required: true,

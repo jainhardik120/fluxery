@@ -8,7 +8,7 @@ import {
   type NodeSchemaLike,
   type NodeSchemaResolutionContext,
   type NodeUpdatedCallbackArgs,
-  type SerializableObjectRecord,
+  type JsonObject,
   WorkflowNodeHandler,
 } from '@fluxery/core';
 import { getTRPCPluginAPIs } from '@fluxery/ui';
@@ -48,7 +48,7 @@ export class EventTriggerNodeHandler<
       type: string;
       id: string;
       eventName: string;
-      data?: SerializableObjectRecord | null;
+      data?: JsonObject | null;
     };
   },
 > extends WorkflowNodeHandler<Context> {

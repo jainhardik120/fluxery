@@ -5,11 +5,15 @@ import { treeifyError, ZodError } from 'zod';
 
 type MaybePromise<T> = T | Promise<T>;
 
+/** Context provided to every API request handler, with access to request/response headers. */
 export type ApiRequestContext = {
+  /** The incoming request headers. */
   requestHeaders: Headers;
+  /** Sets a header on the outgoing response. */
   setResponseHeader: (key: string, value: string) => MaybePromise<void>;
 };
 
+/** Payload passed to API hook callbacks. */
 export type ApiHookPayload<Ctx extends object> = {
   ctx: Ctx;
   path: string;
@@ -17,9 +21,13 @@ export type ApiHookPayload<Ctx extends object> = {
   input: unknown;
 };
 
+/** Lifecycle hooks that run before/after API calls and on errors. */
 export type ApiHooks<Ctx extends object = ApiRequestContext> = {
+  /** Called before the procedure executes. */
   preCall?: (payload: ApiHookPayload<Ctx>) => MaybePromise<void>;
+  /** Called after a successful procedure execution, with the output. */
   postCall?: (payload: ApiHookPayload<Ctx> & { output: unknown }) => MaybePromise<void>;
+  /** Called when a procedure throws an error. */
   onError?: (payload: ApiHookPayload<Ctx> & { error: unknown }) => MaybePromise<void>;
 };
 
@@ -34,43 +42,89 @@ const trpc = initTRPC.context<ApiRequestContext>().create({
   }),
 });
 
+/** Context provided to TRPC plugin `createRouter` functions, containing the TRPC builder primitives. */
 export type TrpcApiPluginContext = {
   router: typeof trpc.router;
   procedure: typeof trpc.procedure;
   middleware: typeof trpc.middleware;
 };
 
+/**
+ * A TRPC-based API plugin that registers a named sub-router.
+ *
+ * @typeParam Name - The string literal name of the plugin.
+ * @typeParam Router - The TRPC router type created by the plugin.
+ */
 export type TrpcApiPlugin<Name extends string = string, Router extends AnyRouter = AnyRouter> = {
   kind: 'trpc';
+  /** Unique name used as the router key and for client-side access via `useTRPCPluginAPIs`. */
   name: Name;
+  /** Factory function that receives TRPC primitives and returns a router. */
   createRouter: (context: TrpcApiPluginContext) => Router;
+  /** Optional lifecycle hooks scoped to this plugin. */
   hooks?: ApiHooks<ApiRequestContext>;
 };
 
+/** Standard HTTP methods supported by HTTP API plugins. */
 export type HttpMethod = 'DELETE' | 'GET' | 'HEAD' | 'OPTIONS' | 'PATCH' | 'POST' | 'PUT';
 
+/** Context passed to HTTP plugin handlers with path matching information. */
 export type HttpRequestContext = {
+  /** The plugin's configured path prefix. */
   path: string;
+  /** The fully resolved path including the base path. */
   fullPath: string;
+  /** The request's URL pathname. */
   pathname: string;
+  /** Returns the URL path segment after the plugin's matched prefix. */
   getRemainingPath: () => string;
 };
 
+/** A function that handles an HTTP request and returns a Response. */
 export type HttpHandler = (request: Request, context: HttpRequestContext) => MaybePromise<Response>;
 
+/**
+ * An HTTP-based API plugin that mounts a handler at a specific path.
+ *
+ * @typeParam Path - The string literal path prefix for the plugin.
+ */
 export type HttpApiPlugin<Path extends string = string> = {
   kind: 'http';
+  /** Path prefix where this plugin's handlers are mounted. */
   path: Path;
+  /** A single handler function, or a map of HTTP methods to handler functions. */
   handler: HttpHandler | Partial<Record<HttpMethod, HttpHandler>>;
 };
 
+/** Union type of all supported API plugin kinds. */
 export type ApiPlugin = TrpcApiPlugin | HttpApiPlugin;
 
+/** Extracts the router type from a TRPC API plugin. */
 export type InferTrpcPluginRouter<Plugin extends TrpcApiPlugin> = ReturnType<
   Plugin['createRouter']
 >;
+/** Extracts the name string from a TRPC API plugin. */
 export type InferTrpcPluginName<Plugin extends TrpcApiPlugin> = Plugin['name'];
 
+/**
+ * Creates a typed TRPC API plugin definition.
+ *
+ * @typeParam Name - The plugin's unique name (inferred from `opts.name`).
+ * @typeParam Router - The TRPC router type (inferred from `opts.createRouter`).
+ * @param opts.name - Unique plugin name used as the router key.
+ * @param opts.createRouter - Factory receiving TRPC primitives, returns a router.
+ * @param opts.hooks - Optional lifecycle hooks scoped to this plugin.
+ * @returns A `TrpcApiPlugin` instance.
+ *
+ * @example
+ * ```ts
+ * const myPlugin = defineTrpcPlugin({
+ *   name: 'myPlugin',
+ *   createRouter: ({ router, procedure }) =>
+ *     router({ hello: procedure.query(() => 'world') }),
+ * });
+ * ```
+ */
 export const defineTrpcPlugin = <const Name extends string, Router extends AnyRouter>(opts: {
   name: Name;
   createRouter: (context: TrpcApiPluginContext) => Router;
@@ -84,6 +138,22 @@ export const defineTrpcPlugin = <const Name extends string, Router extends AnyRo
   };
 };
 
+/**
+ * Creates a typed HTTP API plugin definition.
+ *
+ * @typeParam Path - The path prefix (inferred from `opts.path`).
+ * @param opts.path - URL path prefix where the handler is mounted.
+ * @param opts.handler - A handler function or a map of HTTP methods to handlers.
+ * @returns An `HttpApiPlugin` instance.
+ *
+ * @example
+ * ```ts
+ * const webhookPlugin = defineHttpPlugin({
+ *   path: '/webhooks',
+ *   handler: async (req) => new Response('OK'),
+ * });
+ * ```
+ */
 export const defineHttpPlugin = <const Path extends string>(opts: {
   path: Path;
   handler: HttpHandler | Partial<Record<HttpMethod, HttpHandler>>;
@@ -222,6 +292,27 @@ const resolveHttpMethodHandler = (
   return plugin.handler[method];
 };
 
+/**
+ * Creates a unified API request handler that routes to TRPC and HTTP plugins.
+ *
+ * TRPC plugins are merged into a single router. HTTP plugins are matched by path
+ * prefix (longest match wins). Duplicate names/paths throw at initialization.
+ *
+ * @param opts.basePath - The base URL path for the API (e.g. `'/api'`).
+ * @param opts.plugins - Array of API plugins (TRPC and/or HTTP), optionally nested.
+ * @param opts.createContext - Factory to create the request context from the incoming request.
+ * @param opts.hooks - Optional global lifecycle hooks applied to all TRPC procedures.
+ * @returns An object with a `handler` function suitable for use as a fetch handler.
+ *
+ * @example
+ * ```ts
+ * const api = createApiHandler({
+ *   basePath: '/api',
+ *   plugins: [myTrpcPlugin, myHttpPlugin],
+ *   createContext: ({ req, resHeaders }) => ({ requestHeaders: req.headers, setResponseHeader: (k, v) => resHeaders.set(k, v) }),
+ * });
+ * ```
+ */
 export const createApiHandler = (opts: {
   basePath: string;
   plugins?: ReadonlyArray<ApiPlugin | ReadonlyArray<ApiPlugin>>;

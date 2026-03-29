@@ -9,7 +9,7 @@ import {
   type NodeSchemaLike,
   type NodeSchemaResolutionContext,
   type NodeUpdatedCallbackArgs,
-  type SerializableObjectRecord,
+  type JsonObject,
 } from '@fluxery/core';
 import { getTRPCPluginAPIs } from '@fluxery/ui';
 import { NonRetriableError } from 'inngest';
@@ -22,7 +22,7 @@ const MANUAL_TRIGGER_PLUGIN_NAME = 'manual-trigger';
 const PAYLOAD_SCHEMA_KEY = 'payloadSchema';
 
 export class ManualTriggerNodeHandler<
-  Context extends { trigger: { type: string; id: string; data?: SerializableObjectRecord | null } },
+  Context extends { trigger: { type: string; id: string; data?: JsonObject | null } },
 > extends WorkflowNodeHandler<Context> {
   override getInputSchema(): z.core.JSONSchema._JSONSchema {
     return EMPTY_OBJECT_SCHEMA;
@@ -108,7 +108,7 @@ export class ManualTriggerNodeHandler<
     const client = getTRPCPluginAPIs<ManualTriggerPlugin>(args.trpc, MANUAL_TRIGGER_PLUGIN_NAME);
     await args.queryClient.invalidateQueries({
       queryKey: client.listTriggers.queryOptions({
-        context: args.extras as SerializableObjectRecord,
+        context: args.extras as JsonObject,
       }).queryKey,
     });
   }

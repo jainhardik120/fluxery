@@ -27,10 +27,18 @@ const Table = () => {
       {
         accessorKey: 'createdAt',
         header: 'Created At',
+        cell: ({ row }) => {
+          const { createdAt } = row.original;
+          return new Date(createdAt).toLocaleString();
+        },
       },
       {
         accessorKey: 'updatedAt',
         header: 'Updated At',
+        cell: ({ row }) => {
+          const { updatedAt } = row.original;
+          return new Date(updatedAt).toLocaleString();
+        },
       },
     ],
     pageCount: 1,

@@ -14,7 +14,7 @@ import {
   type NodeSchemas,
   type RuntimeNodeFunctionRegistry,
   type WorkflowData,
-  type SerializableObjectRecord,
+  type JsonObject,
 } from '@fluxery/core';
 import { buildNodeEventId, buildNodeInput, isEventHandle } from '@fluxery/core/utils';
 import { type Context, type EventPayload, type Inngest, NonRetriableError } from 'inngest';
@@ -266,8 +266,8 @@ const executeNode = async <Context extends ExecutionContext>(
 
 export const automation = async <
   S extends NodeSchemas,
-  FunctionContext extends SerializableObjectRecord,
-  HandlerContext extends SerializableObjectRecord,
+  FunctionContext extends JsonObject,
+  HandlerContext extends JsonObject,
   Params,
 >(
   {
@@ -286,7 +286,7 @@ export const automation = async <
   >,
   nodeSchemas: S,
   nodeFunctions: NodeFunctions<S, FunctionContext & ExecutionContext>,
-  getParams: (eventData: SerializableObjectRecord) => Params,
+  getParams: (eventData: JsonObject) => Params,
   getWorkflowData: GetWorkflowData<Params>,
   options?: {
     nodeHandlers?: NodeHandlerRegistry<HandlerContext & ExecutionContext>;
@@ -298,12 +298,12 @@ export const automation = async <
   }
   const executionTimestamp = event.ts !== undefined ? new Date(event.ts) : new Date();
   const contextData = {
-    ...(event.data as HandlerContext & FunctionContext & SerializableObjectRecord),
+    ...(event.data as HandlerContext & FunctionContext & JsonObject),
     runId,
     eventId,
     invokeTimestamp: executionTimestamp,
   };
-  const params = getParams(event.data as SerializableObjectRecord);
+  const params = getParams(event.data as JsonObject);
   const workflowChart = await step.run('get-workflow', () =>
     fetchWorkflow(params, getWorkflowData),
   );

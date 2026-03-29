@@ -30,6 +30,7 @@ export const flowRouter = createTRPCRouter({
       where: {
         userId: ctx.user.id,
       },
+      orderBy: { updatedAt: 'desc' },
     });
   }),
   getFlowData: protectedProcedure.input(z.string().brand('workflowId')).query(({ ctx, input }) => {

@@ -1,9 +1,4 @@
-import {
-  defineHttpPlugin,
-  defineTrpcPlugin,
-  type ApiHooks,
-  type SerializableObjectRecord,
-} from '@fluxery/core';
+import { defineHttpPlugin, defineTrpcPlugin, type ApiHooks, type JsonObject } from '@fluxery/core';
 import { z } from 'zod';
 
 const manualTriggerPayloadSchema = z.object({
@@ -12,8 +7,8 @@ const manualTriggerPayloadSchema = z.object({
   nodeId: z.string().optional(),
 });
 
-type ManualTriggerContext<TContext extends SerializableObjectRecord> = TContext & {
-  trigger: { type: string; id: string; data?: SerializableObjectRecord | null };
+type ManualTriggerContext<TContext extends JsonObject> = TContext & {
+  trigger: { type: string; id: string; data?: JsonObject | null };
 };
 
 type ManualTriggerDefinition = {
@@ -21,10 +16,7 @@ type ManualTriggerDefinition = {
   payloadSchema: z.core.JSONSchema._JSONSchema | null;
 };
 
-type PluginCallbacks<
-  Context extends SerializableObjectRecord,
-  TriggerExtraContext extends SerializableObjectRecord,
-> = {
+type PluginCallbacks<Context extends JsonObject, TriggerExtraContext extends JsonObject> = {
   contextSchema: z.ZodType<Context>;
   listTriggers: (input: { context: Context }) => Promise<ManualTriggerDefinition[]>;
   saveTrigger: (input: {
@@ -38,14 +30,14 @@ type PluginCallbacks<
   ) => Promise<string>;
   preCheck: (input: {
     context: Context;
-    data?: SerializableObjectRecord | null;
+    data?: JsonObject | null;
     nodeId?: string;
   }) => Promise<TriggerExtraContext> | TriggerExtraContext;
 };
 
 const manualTriggerTRPCPlugin = <
-  Context extends SerializableObjectRecord,
-  TriggerExtraContext extends SerializableObjectRecord,
+  Context extends JsonObject,
+  TriggerExtraContext extends JsonObject,
 >(
   callbacks: PluginCallbacks<Context, TriggerExtraContext>,
   hooks?: ApiHooks,
@@ -93,8 +85,8 @@ const manualTriggerTRPCPlugin = <
   });
 
 const manualTriggerHTTPPlugin = <
-  Context extends SerializableObjectRecord,
-  TriggerExtraContext extends SerializableObjectRecord,
+  Context extends JsonObject,
+  TriggerExtraContext extends JsonObject,
 >(
   callbacks: PluginCallbacks<Context, TriggerExtraContext>,
 ) =>
@@ -114,7 +106,7 @@ const manualTriggerHTTPPlugin = <
       }
       const input = {
         context: parsedContext.data,
-        data: (payload.data.data as SerializableObjectRecord | null) ?? null,
+        data: (payload.data.data as JsonObject | null) ?? null,
         nodeId: payload.data.nodeId,
       };
       const extraContext = await callbacks.preCheck(input);
@@ -137,8 +129,8 @@ const manualTriggerHTTPPlugin = <
   });
 
 export const manualTriggerPlugin = <
-  Context extends SerializableObjectRecord = SerializableObjectRecord,
-  TriggerExtraContext extends SerializableObjectRecord = SerializableObjectRecord,
+  Context extends JsonObject = JsonObject,
+  TriggerExtraContext extends JsonObject = JsonObject,
 >(
   callbacks: PluginCallbacks<Context, TriggerExtraContext>,
   hooks?: ApiHooks,

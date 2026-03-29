@@ -2,11 +2,7 @@
 
 import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 
-import {
-  safeParseSchema,
-  type PluginClientConfig,
-  type SerializableObjectRecord,
-} from '@fluxery/core';
+import { safeParseSchema, type PluginClientConfig, type JsonObject } from '@fluxery/core';
 import { Button } from '@fluxery/design-system/components/button';
 import {
   Dialog,
@@ -33,7 +29,7 @@ type ManualTriggerDefinition = {
   payloadSchema: z.core.JSONSchema._JSONSchema | null;
 };
 
-type WorkflowRunButtonProps<TriggerContext extends SerializableObjectRecord> = {
+type WorkflowRunButtonProps<TriggerContext extends JsonObject> = {
   triggerContext: TriggerContext;
   pluginContext: PluginClientConfig;
   label?: string;
@@ -79,7 +75,7 @@ const getTriggerDescription = (trigger: ManualTriggerDefinition): string => {
   return `Node ID: ${trigger.nodeId}`;
 };
 
-const WorkflowRunButtonInner = <TriggerContext extends SerializableObjectRecord>({
+const WorkflowRunButtonInner = <TriggerContext extends JsonObject>({
   triggerContext,
   pluginContext,
   label = 'Run',
@@ -321,7 +317,7 @@ const WorkflowRunButtonInner = <TriggerContext extends SerializableObjectRecord>
   );
 };
 
-export const WorkflowRunButton = <TriggerContext extends SerializableObjectRecord>(
+export const WorkflowRunButton = <TriggerContext extends JsonObject>(
   props: WorkflowRunButtonProps<TriggerContext>,
 ) => {
   const queryClient = useQueryClient();

@@ -1,7 +1,7 @@
-import { defineTrpcPlugin, type ApiHooks, type SerializableObjectRecord } from '@fluxery/core';
+import { defineTrpcPlugin, type ApiHooks, type JsonObject } from '@fluxery/core';
 import { z } from 'zod';
 
-type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
+type PluginCallbacks<ExtraContext extends JsonObject> = {
   saveTrigger: (input: {
     eventName: string;
     extras: ExtraContext;
@@ -10,7 +10,7 @@ type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
   deleteTrigger: (input: { extras: ExtraContext; nodeId: string }) => Promise<void>;
 };
 
-const eventTriggerTRPCPlugin = <ExtraContext extends SerializableObjectRecord>(
+const eventTriggerTRPCPlugin = <ExtraContext extends JsonObject>(
   callbacks: PluginCallbacks<ExtraContext>,
   hooks?: ApiHooks,
 ) =>
@@ -46,9 +46,7 @@ const eventTriggerTRPCPlugin = <ExtraContext extends SerializableObjectRecord>(
     },
   });
 
-export const eventTriggerPlugin = <
-  ExtraContext extends SerializableObjectRecord = SerializableObjectRecord,
->(
+export const eventTriggerPlugin = <ExtraContext extends JsonObject = JsonObject>(
   callbacks: PluginCallbacks<ExtraContext>,
   hooks?: ApiHooks,
 ) => eventTriggerTRPCPlugin(callbacks, hooks);

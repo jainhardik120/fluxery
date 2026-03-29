@@ -7,7 +7,7 @@ import {
   type NodeSchemaLike,
   type NodeSchemaResolutionContext,
   type NodeRemovedCallbackArgs,
-  type SerializableObjectRecord,
+  type JsonObject,
 } from '@fluxery/core';
 import { getTRPCPluginAPIs } from '@fluxery/ui';
 import { NonRetriableError } from 'inngest';
@@ -20,7 +20,7 @@ import type { z } from 'zod';
 const TRIGGER_CATEGORY = 'trigger';
 
 export class HttpTriggerNodeHandler<
-  Context extends { trigger: { type: string; id: string; data?: SerializableObjectRecord | null } },
+  Context extends { trigger: { type: string; id: string; data?: JsonObject | null } },
 > extends WorkflowNodeHandler<Context> {
   override getInputSchema(): z.core.JSONSchema._JSONSchema {
     return EMPTY_OBJECT_SCHEMA;

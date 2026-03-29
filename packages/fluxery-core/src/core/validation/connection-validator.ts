@@ -6,6 +6,13 @@ import { hasObjectConfiguration } from '../runtime/handler-utils';
 import { isJsonSchemaSubset } from '../schema/schema-validator';
 import { isEventHandle } from '../utils';
 
+/**
+ * Validates whether a proposed connection (edge) between two nodes is type-safe.
+ *
+ * Checks that the source output property's schema is a valid subset of the
+ * target input property's schema, the target handle is not already connected,
+ * and the handle is not already statically configured.
+ */
 export const validateConnection = <Context extends object>(
   edge: Connection | Edge,
   nodes: Node[],

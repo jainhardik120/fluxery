@@ -1,9 +1,4 @@
-import {
-  defineHttpPlugin,
-  defineTrpcPlugin,
-  type ApiHooks,
-  type SerializableObjectRecord,
-} from '@fluxery/core';
+import { defineHttpPlugin, defineTrpcPlugin, type ApiHooks, type JsonObject } from '@fluxery/core';
 import { z } from 'zod';
 
 const cronTriggerInputSchema = z.object({
@@ -21,7 +16,7 @@ const activeCronTriggersSchema = z.array(activeCronTriggerSchema);
 
 type WorkflowContext = { trigger: { type: string; id: string } };
 
-type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
+type PluginCallbacks<ExtraContext extends JsonObject> = {
   listActiveTriggers: () => Promise<z.infer<typeof activeCronTriggersSchema>>;
   saveTrigger: (input: {
     cronExpression: string;
@@ -35,7 +30,7 @@ type PluginCallbacks<ExtraContext extends SerializableObjectRecord> = {
   ) => Promise<ExtraContext & { nodeId: string }> | (ExtraContext & { nodeId: string });
 };
 
-const cronTriggerTRPCPlugin = <ExtraContext extends SerializableObjectRecord>(
+const cronTriggerTRPCPlugin = <ExtraContext extends JsonObject>(
   callbacks: PluginCallbacks<ExtraContext>,
   hooks?: ApiHooks,
 ) =>
@@ -74,7 +69,7 @@ const cronTriggerTRPCPlugin = <ExtraContext extends SerializableObjectRecord>(
     },
   });
 
-const cronTriggerHTTPPlugin = <ExtraContext extends SerializableObjectRecord>(
+const cronTriggerHTTPPlugin = <ExtraContext extends JsonObject>(
   callbacks: PluginCallbacks<ExtraContext>,
 ) =>
   defineHttpPlugin({
@@ -106,9 +101,7 @@ const cronTriggerHTTPPlugin = <ExtraContext extends SerializableObjectRecord>(
     },
   });
 
-export const cronTriggerPlugin = <
-  ExtraContext extends SerializableObjectRecord = SerializableObjectRecord,
->(
+export const cronTriggerPlugin = <ExtraContext extends JsonObject = JsonObject>(
   callbacks: PluginCallbacks<ExtraContext>,
   hooks?: ApiHooks,
 ) => [cronTriggerTRPCPlugin(callbacks, hooks), cronTriggerHTTPPlugin(callbacks)];

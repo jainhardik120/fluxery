@@ -1,26 +1,26 @@
 import { type EventTriggerDefinition, type EventTriggerDefinitions } from './event-trigger-handler';
 
-import type { MaybePromise, SerializableObjectRecord } from '@fluxery/core';
+import type { MaybePromise, JsonObject } from '@fluxery/core';
 import type { z } from 'zod';
 
-type EventTriggerTarget<ExecutionContext extends SerializableObjectRecord> = {
+type EventTriggerTarget<ExecutionContext extends JsonObject> = {
   dedupeKey: string;
   nodeId: string;
   executionContext: ExecutionContext;
 };
 
-type EventTriggerWorkflowCallback<ExecutionContext extends SerializableObjectRecord> = (
+type EventTriggerWorkflowCallback<ExecutionContext extends JsonObject> = (
   input: ExecutionContext & {
     trigger: {
       type: string;
       id: string;
       eventName: string;
-      data?: SerializableObjectRecord | null;
+      data?: JsonObject | null;
     };
   },
 ) => Promise<string>;
 
-const dedupeTargets = <ExecutionContext extends SerializableObjectRecord>(
+const dedupeTargets = <ExecutionContext extends JsonObject>(
   targets: EventTriggerTarget<ExecutionContext>[],
 ): EventTriggerTarget<ExecutionContext>[] => {
   const seen = new Set<string>();
@@ -39,7 +39,7 @@ const dedupeTargets = <ExecutionContext extends SerializableObjectRecord>(
 
 export const defineEventTriggerPlugin = <
   const TEvents extends Record<string, EventTriggerDefinition>,
-  ExecutionContext extends SerializableObjectRecord,
+  ExecutionContext extends JsonObject,
 >({
   events,
   getTargetsFromEventName,
@@ -72,7 +72,7 @@ export const defineEventTriggerPlugin = <
       const eventId = await triggerWorkflow({
         ...target.executionContext,
         trigger: {
-          data: parsedData.data as SerializableObjectRecord,
+          data: parsedData.data as JsonObject,
           eventName,
           id: `event:${target.nodeId}`,
           type: 'event',

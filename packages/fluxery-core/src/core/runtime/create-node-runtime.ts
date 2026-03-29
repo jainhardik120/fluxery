@@ -16,6 +16,10 @@ import type {
 } from './types';
 import type { NodeSchema } from '../../types';
 
+/**
+ * Converts a static `NodeSchema` into a `ResolvedNodeSchemaSource` without
+ * running handler resolution (used as a fallback for circular dependencies).
+ */
 const getStaticSchemaSource = (
   nodeSchema: NodeSchema | undefined,
 ): ResolvedNodeSchemaSource | undefined => {
@@ -32,6 +36,12 @@ const getStaticSchemaSource = (
   };
 };
 
+/**
+ * Creates a {@link NodeRuntime} for the given graph.
+ *
+ * The runtime caches resolved schemas and guards against circular resolution.
+ * When a cycle is detected the static `NodeSchema` is used as a fallback.
+ */
 export const createNodeRuntime = <Context extends object>({
   nodes,
   edges,

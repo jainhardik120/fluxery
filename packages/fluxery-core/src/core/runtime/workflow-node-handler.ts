@@ -18,53 +18,77 @@ import type {
 import type { JsonObject, NodeConfigurationField, NodeSchema } from '../../types';
 import type { z } from 'zod';
 
+/**
+ * Abstract base class for custom node type handlers.
+ *
+ * Subclass this to define dynamic schema resolution, custom execution logic,
+ * and lifecycle callbacks (onNodeAdded/Removed/Updated) for a node type.
+ */
 export abstract class WorkflowNodeHandler<Context extends object> {
+  /** Returns the input schema for this node given the current graph context. */
   abstract getInputSchema(context: NodeSchemaResolutionContext): NodeSchemaLike | undefined;
+  /** Returns the output schema for this node given the current graph context. */
   abstract getOutputSchema(context: NodeSchemaResolutionContext): NodeSchemaLike | undefined;
 
+  /** Returns event schemas emitted by this node, if any. */
   getEvents(
     _context: NodeSchemaResolutionContext,
   ): Record<string, NodeEventSchemaLike> | undefined {
     return undefined;
   }
 
+  /** Returns the display category for this node type. */
   getCategory(_context: NodeSchemaResolutionContext): string | undefined {
     return undefined;
   }
 
+  /** Returns a human-readable description for this node type. */
   getDescription(_context: NodeSchemaResolutionContext): string | undefined {
     return undefined;
   }
 
+  /** Returns configuration field descriptors shown in the node sidebar. */
   getConfigurationFields(
     _context: NodeSchemaResolutionContext,
   ): NodeConfigurationField[] | undefined {
     return undefined;
   }
 
+  /** Returns the dependency wait mode (`'all'` or `'any'`) for execution scheduling. */
   getDependencyMode(_context: NodeSchemaResolutionContext): DependencyMode {
     return 'all';
   }
 
+  /** Returns a custom React component for rendering this node inside the canvas. */
   getRenderer?(): React.ComponentType<{ nodeId: string }>;
 
+  /** Executes the node's logic with the given input/context. Override to implement runtime behaviour. */
   execute(_args: NodeExecutionArgs<Context>): MaybePromise<NodeOutput> {
     throw new Error('Node execution is not implemented for this node type');
   }
 
+  /** Lifecycle callback invoked when a node of this type is added to the graph. */
   onNodeAdded<ExtraContext extends JsonObject = JsonObject>(
     _args: NodeAddedCallbackArgs<ExtraContext>,
   ): MaybePromise<void> {}
 
+  /** Lifecycle callback invoked when a node of this type is removed from the graph. */
   onNodeRemoved<ExtraContext extends JsonObject = JsonObject>(
     _args: NodeRemovedCallbackArgs<ExtraContext>,
   ): MaybePromise<void> {}
 
+  /** Lifecycle callback invoked when a node of this type is updated in the graph. */
   onNodeUpdated<ExtraContext extends JsonObject = JsonObject>(
     _args: NodeUpdatedCallbackArgs<ExtraContext>,
   ): MaybePromise<void> {}
 }
 
+/**
+ * Default node handler backed by a static {@link NodeSchema} and an optional runtime function.
+ *
+ * Used automatically by `createNodeRuntime` for node types that do not provide
+ * a custom `WorkflowNodeHandler`.
+ */
 export class BasicInputOutputNodeHandler<
   Context extends object,
 > extends WorkflowNodeHandler<Context> {

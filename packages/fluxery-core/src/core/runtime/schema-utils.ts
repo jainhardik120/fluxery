@@ -9,6 +9,7 @@ import type {
 } from './types';
 import type { NodeEvent } from '../../types';
 
+/** An empty resolved object schema with no properties. Used as a fallback. */
 export const EMPTY_OBJECT_SCHEMA: ResolvedObjectSchema = {
   type: 'object',
   properties: {},
@@ -53,6 +54,11 @@ const normalizeProperties = (
   return properties as Record<string, z.core.JSONSchema._JSONSchema>;
 };
 
+/**
+ * Converts a `NodeSchemaLike` (Zod type or raw JSON Schema) into a normalised
+ * `ResolvedObjectSchema` with `type: 'object'`. Returns the empty object schema
+ * if the input is `undefined`, a boolean, or not object-shaped.
+ */
 export const toObjectSchema = (schema: NodeSchemaLike | undefined): ResolvedObjectSchema => {
   if (schema === undefined || typeof schema === 'boolean') {
     return createEmptyObjectSchema();
@@ -83,6 +89,7 @@ export const toObjectSchema = (schema: NodeSchemaLike | undefined): ResolvedObje
   };
 };
 
+/** Converts a map of `NodeEvent` definitions into `NodeEventSchemaLike` form (Zod/JSON-Schema agnostic). */
 export const toEventSchemaLike = (
   events: Record<string, NodeEvent> | undefined,
 ): Record<string, NodeEventSchemaLike> | undefined => {
@@ -100,6 +107,7 @@ export const toEventSchemaLike = (
   );
 };
 
+/** Fully resolves event schemas by converting each event's data to a `ResolvedObjectSchema`. */
 export const toResolvedEvents = (
   events: Record<string, NodeEventSchemaLike> | undefined,
 ): Record<string, ResolvedNodeEventSchema> | undefined => {
@@ -349,6 +357,12 @@ const validateJsonSchemaValue = (
   return null;
 };
 
+/**
+ * Validates `value` against `schema` without throwing.
+ *
+ * Supports both Zod schemas (via `safeParse`) and plain JSON Schema objects
+ * (via a built-in structural validator).
+ */
 export const safeParseSchema = (
   schema: NodeSchemaLike | undefined,
   value: unknown,
@@ -387,6 +401,7 @@ export const safeParseSchema = (
   };
 };
 
+/** Parses `value` against `schema` and throws with `errorPrefix` on failure. */
 export const parseSchemaOrThrow = <T>(
   schema: NodeSchemaLike | undefined,
   value: unknown,
@@ -399,6 +414,7 @@ export const parseSchemaOrThrow = <T>(
   return parsed.data as T;
 };
 
+/** Retrieves a single property's JSON Schema from a resolved object schema. */
 export const getSchemaProperty = (
   schema: ResolvedObjectSchema | undefined,
   propertyName: string,

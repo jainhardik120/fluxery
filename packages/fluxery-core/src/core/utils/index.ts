@@ -12,14 +12,20 @@ import {
   TriggerHandle,
 } from '../../types';
 
+/** Builds a composite event result ID from a node ID and event name (format: `nodeId###eventName`). */
 export const buildNodeEventId = (nodeId: string, eventName: string): `${string}###${string}` => {
   return `${nodeId}###${eventName}`;
 };
 
+/** Returns `true` if the given handle ID represents the execution-success output. */
 export const isExecutionSuccessHandle = (handleId: string | undefined): boolean => {
   return handleId === ExecutionSuccessHandle;
 };
 
+/**
+ * Assembles the runtime input record for a node by merging its static
+ * configuration with data from upstream execution results.
+ */
 export const buildNodeInput = (
   node: Node,
   dependencies: DependencyInfo[],
@@ -101,6 +107,11 @@ const KNOWN_ACRONYMS = new Set([
   'yaml',
 ]);
 
+/**
+ * Converts a camelCase, snake_case, kebab-case, or PascalCase identifier
+ * into a human-readable title-cased display name. Known acronyms are fully
+ * capitalised (e.g. `"apiUrl"` → `"API URL"`).
+ */
 export const createDisplayName = (input: string): string => {
   if (input.length === 0) {
     return '';
@@ -155,6 +166,12 @@ export const createDisplayName = (input: string): string => {
     .trim();
 };
 
+/**
+ * Parses a handle ID to determine if it references a node event.
+ *
+ * Event handles use the `###` separator (e.g. `"eventName###propertyKey"`).
+ * Returns a discriminated union with `isEvent` indicating the result.
+ */
 export const isEventHandle = (
   handleId: string | undefined,
 ):
@@ -191,20 +208,24 @@ export const isEventHandle = (
   };
 };
 
+/** Identity helper for defining a type-safe `NodeSchema`. */
 export const defineNodeSchema = <I extends z.ZodObject, O extends z.ZodObject>(
   schema: NodeSchema<I, O>,
 ) => {
   return schema;
 };
 
+/** Identity helper for defining a type-safe node schema registry. */
 export const defineNodeSchemaRegistry = <S extends NodeSchemas>(schemas: S) => {
   return schemas;
 };
 
+/** Identity helper for defining a type-safe node function map. */
 export const defineNodeFunctions = <S extends NodeSchemas, Context extends object = object>(
   fnMap: NodeFunctions<S, Context>,
 ) => fnMap;
 
+/** Identity helper for defining a type-safe node handler registry. */
 export const defineNodeHandlerRegistry = <Context extends object = object>(
   registry: NodeHandlerRegistry<Context>,
 ) => registry;

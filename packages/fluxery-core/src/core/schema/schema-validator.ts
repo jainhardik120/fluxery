@@ -1,6 +1,11 @@
 import type { JSONSchema } from 'zod/v4/core';
 
-/* Returns true if we can give schemaA as input to schemaB and it is valid */
+/**
+ * Checks whether `schemaA` is a structural subset of `schemaB`.
+ *
+ * Returns `true` if every value valid under `schemaA` would also be valid
+ * under `schemaB`. Used by the connection validator to enforce type-safe edges.
+ */
 export const isJsonSchemaSubset = (
   schemaA_: JSONSchema._JSONSchema,
   schemaB_: JSONSchema._JSONSchema,

@@ -4,16 +4,19 @@ import type { z } from 'zod';
 
 import { isEventHandle } from '../utils';
 
+/** Type guard: returns `true` if `value` is a non-null, non-array plain object. */
 export const hasObjectConfiguration = (value: unknown): value is JsonObject => {
   return (
     value !== null && value !== undefined && typeof value === 'object' && !Array.isArray(value)
   );
 };
 
+/** Extracts the configuration record from a node, returning an empty object when absent. */
 export const getNodeConfiguration = (node: Node | null): JsonObject => {
   return hasObjectConfiguration(node?.data.configuration) ? node.data.configuration : {};
 };
 
+/** Reads a JSON Schema value stored in the node's configuration under `key`. */
 export const getSchemaFromConfiguration = (
   node: Node,
   key: string,
@@ -32,6 +35,11 @@ export const getSchemaFromConfiguration = (
   return undefined;
 };
 
+/**
+ * Resolves the JSON Schema of a source property referenced by an edge.
+ *
+ * Handles both regular output handles and event handles (identified by `###` separator).
+ */
 export const getSourcePropertySchema = (
   edge: Edge,
   context: NodeSchemaResolutionContext,

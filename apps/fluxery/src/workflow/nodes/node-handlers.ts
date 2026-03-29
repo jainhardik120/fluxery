@@ -14,7 +14,7 @@ import {
 
 import { NodeType } from './node-types';
 
-import type { SerializableObjectRecord } from '@fluxery/core';
+import type { JsonObject } from '@fluxery/core';
 
 import { workflowEventDefinitions } from '../triggers/event-definitions';
 
@@ -22,7 +22,7 @@ export const nodeHandlers = defineNodeHandlerRegistry<{
   trigger: {
     type: string;
     id: string;
-    data?: SerializableObjectRecord | null;
+    data?: JsonObject | null;
     eventName?: string;
   };
 }>({
