@@ -5,6 +5,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
+    "docs:codex:orchestrate": "node scripts/codex-documentation-orchestrator.mjs",
     "lint": "turbo run lint --continue=always",
     "lint:fix": "turbo run lint --continue=always -- --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mdx,mjs}\"",
@@ -26,6 +27,7 @@
     "precommit": "lint-staged && pnpm typecheck"
   },
   "devDependencies": {
+    "@openai/codex-sdk": "^0.117.0",
     "@workspace/typescript-config": "workspace:*",
     "husky": "^9.1.7",
     "jscpd": "^4.0.8",
