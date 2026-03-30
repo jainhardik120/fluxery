@@ -178,6 +178,11 @@ export const createFluxerySidebarTab = <Props extends object>({
   return SidebarTabComponent;
 };
 
+/**
+ * Returns `true` when a child is the declarative JSX form created with {@link FluxerySidebarTab}.
+ *
+ * Fluxery uses this to normalize sidebar children into a shared registration shape.
+ */
 export const isFluxerySidebarTabElement = (
   child: React.ReactNode,
 ): child is FluxerySidebarTabElement =>
@@ -186,6 +191,12 @@ export const isFluxerySidebarTabElement = (
   'type' in child &&
   child.type === FluxerySidebarTab;
 
+/**
+ * Returns `true` when a child is a component created by {@link createFluxerySidebarTab}.
+ *
+ * The check looks for the private symbol metadata attached by the factory, which keeps
+ * reusable tabs distinguishable from arbitrary React components rendered in the sidebar.
+ */
 export const isFluxerySidebarTabComponentElement = <Props extends object>(
   child: React.ReactNode,
 ): child is React.ReactElement<Props, FluxerySidebarTabComponent<Props>> =>
@@ -195,6 +206,12 @@ export const isFluxerySidebarTabComponentElement = <Props extends object>(
   typeof child.type === 'function' &&
   SIDEBAR_TAB_DEFINITION in child.type;
 
+/**
+ * Reads the normalized tab definition metadata from a factory-created sidebar tab element.
+ *
+ * This lets the sidebar register labels, sort order, and optional auto-select behavior
+ * without having to render the tab body eagerly.
+ */
 export const getFluxerySidebarTabDefinition = <Props extends object>(
   child: React.ReactElement<Props, FluxerySidebarTabComponent<Props>>,
 ) => child.type[SIDEBAR_TAB_DEFINITION];

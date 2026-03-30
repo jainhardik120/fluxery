@@ -77,7 +77,12 @@ export type ResolvedNodeSchema = {
   description: string;
 };
 
-/** Pre-resolution schema source (schemas may still be Zod types, not yet converted to JSON Schema). */
+/**
+ * Pre-resolution schema source returned by `NodeRuntime.resolveNodeSchemaSource`.
+ *
+ * Fields may still be Zod schemas instead of JSON Schema and can come from a
+ * static `NodeSchema` fallback when circular resolution is detected.
+ */
 export type ResolvedNodeSchemaSource = {
   input: NodeSchemaLike;
   output: NodeSchemaLike;
@@ -97,9 +102,9 @@ export type NodeSchemaResolutionContext = {
   edges: Edge[];
   /** Static node schema registry. */
   nodeSchemas: NodeSchemas;
-  /** Resolves another node's fully resolved schema (handles circular references). */
+  /** Resolves another node's fully resolved schema with the same cycle-safe caching used by the runtime. */
   resolveNodeSchema: (nodeId: string) => ResolvedNodeSchema | undefined;
-  /** Resolves another node's pre-resolution schema source. */
+  /** Resolves another node's pre-resolution schema source, including static fallbacks for cycles. */
   resolveNodeSchemaSource: (nodeId: string) => ResolvedNodeSchemaSource | undefined;
 };
 
@@ -113,7 +118,7 @@ export type NodeExecutionArgs<Context> = {
   context: Context;
   /** Logger for the execution. */
   logger: WorkflowLogger;
-  /** Map of event names to their emitter IDs. */
+  /** Map of event names to emitter IDs that downstream nodes can target with event handles. */
   events: Record<string, string>;
 };
 
@@ -164,12 +169,12 @@ export type NodeUpdatedCallbackArgs<ExtraContext extends JsonObject = JsonObject
     previousNode: Node;
   };
 
-/** Registry of `WorkflowNodeHandler` instances keyed by node type name. */
+/** Registry of `WorkflowNodeHandler` instances keyed by node type name. Custom handlers take precedence over static schemas. */
 export type NodeHandlerRegistry<Context extends object> = Partial<
   Record<string, WorkflowNodeHandler<Context>>
 >;
 
-/** Registry of runtime node functions keyed by node type name. */
+/** Registry of runtime node functions keyed by node type name, used when a node type falls back to `BasicInputOutputNodeHandler`. */
 export type RuntimeNodeFunctionRegistry<Context extends object> = Partial<
   Record<string, RuntimeNodeFunction<Context>>
 >;
@@ -177,7 +182,9 @@ export type RuntimeNodeFunctionRegistry<Context extends object> = Partial<
 /**
  * Runtime interface for resolving node handlers and schemas within a workflow graph.
  *
- * Created via {@link createNodeRuntime}. Provides cached, cycle-safe schema resolution.
+ * Created via {@link createNodeRuntime}. Provides cached, cycle-safe schema
+ * resolution and synthesizes `BasicInputOutputNodeHandler` instances for static
+ * node types that do not register custom handlers.
  */
 export type NodeRuntime<Context extends object> = {
   /** Returns the `WorkflowNodeHandler` for the given node type, or `undefined`. */
@@ -200,9 +207,9 @@ export type CreateNodeRuntimeArgs<Context extends object> = {
   edges: Edge[];
   /** Static node schema registry. */
   nodeSchemas: NodeSchemas;
-  /** Optional map of runtime node functions (used by `BasicInputOutputNodeHandler`). */
+  /** Optional map of runtime node functions used when no custom handler is registered for a node type. */
   nodeFunctions?: RuntimeNodeFunctionRegistry<Context>;
-  /** Optional map of custom node handlers (override static schemas). */
+  /** Optional map of custom node handlers that override static schema-only behaviour. */
   nodeHandlers?: NodeHandlerRegistry<Context>;
 };
 

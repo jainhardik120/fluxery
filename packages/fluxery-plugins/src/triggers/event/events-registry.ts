@@ -37,6 +37,12 @@ const dedupeTargets = <ExecutionContext extends JsonObject>(
   return deduped;
 };
 
+/**
+ * Builds a typed event dispatcher for app-defined workflow triggers.
+ *
+ * Each call to `sendEvent` validates payloads against the registered Zod schema, deduplicates
+ * workflow targets returned by `getTargetsFromEventName`, and then fans out to `triggerWorkflow`.
+ */
 export const defineEventTriggerPlugin = <
   const TEvents extends Record<string, EventTriggerDefinition>,
   ExecutionContext extends JsonObject,

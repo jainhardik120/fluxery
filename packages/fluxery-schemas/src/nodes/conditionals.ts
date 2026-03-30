@@ -7,6 +7,9 @@ import { z } from 'zod';
 
 const CATEGORY = 'Conditionals';
 
+/**
+ * Built-in schemas for comparisons and truthiness checks.
+ */
 export const ConditionalNodeSchemas = defineNodeSchemaRegistry({
   equals: defineNodeSchema({
     input: z.object({
@@ -84,6 +87,11 @@ export const ConditionalNodeSchemas = defineNodeSchemaRegistry({
   }),
 });
 
+/**
+ * Runtime implementations for {@link ConditionalNodeSchemas}.
+ *
+ * `isEmpty` accepts strings, arrays, and plain objects and evaluates their length or key count.
+ */
 export const ConditionalNodeFunctions = defineNodeFunctions<typeof ConditionalNodeSchemas>({
   equals: (input) => ({ result: input.a === input.b }),
   notEquals: (input) => ({ result: input.a !== input.b }),

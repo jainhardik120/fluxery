@@ -1,3 +1,9 @@
+/**
+ * Formats a date-like value for the data-table UI.
+ *
+ * Invalid or missing values resolve to an empty string so cell renderers can
+ * stay defensive without extra guards.
+ */
 export const formatDate = (
   date: Date | string | number | undefined,
   opts: Intl.DateTimeFormatOptions = {},

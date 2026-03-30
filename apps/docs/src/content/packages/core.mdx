@@ -1,92 +1,219 @@
 ---
 title: core
-description: Runtime contracts, validation helpers, schema registries, and HTTP plugin utilities for Fluxery.
+description: Runtime contracts, validation helpers, schema tooling, and API transport helpers for Fluxery.
 ---
 
 # `@fluxery/core`
 
-`@fluxery/core` is the runtime contract for Fluxery. It defines the shared workflow types, validation helpers, schema registry utilities, runtime helpers, and HTTP plugin utilities that the higher-level UI and backend packages build on top of.
+`@fluxery/core` defines the shared contract that the rest of Fluxery builds on. It publishes the workflow graph types, validation helpers, schema and runtime utilities, and the plugin transport helpers used to expose Fluxery APIs.
 
-If you need to validate workflow data, define custom node schemas, build plugin APIs, or share workflow types across server and client boundaries, start here.
+Use this package when you need to describe workflow nodes, validate a graph before saving or execution, resolve node schemas at runtime, or mount Fluxery plugin routes. It does not render editor UI and it does not ship any CSS.
 
 ## Install
 
 ```bash
-pnpm add @fluxery/core
+pnpm add @fluxery/core react @xyflow/react zod @tanstack/react-query @trpc/tanstack-react-query
 ```
 
-Install the package peers required by the published contract:
+Those packages are the declared peers in `packages/fluxery-core/package.json`. They are part of the published type surface:
 
-- `react`
-- `@xyflow/react`
-- `zod`
+- `WorkflowNodeHandler` can expose React renderers for `@fluxery/ui`.
+- `Node` and `Edge` are based on `@xyflow/react` types.
+- Schema definitions and helpers use `zod`.
+- Node mutation callback types reference TanStack Query and tRPC React Query types.
+
+You do not install `@trpc/server` or `superjson` separately just to satisfy this package. They are regular dependencies of `@fluxery/core`.
+
+If you want ready-made node packs instead of defining your own schemas, add `@fluxery/schemas` alongside this package.
 
 ## Public entrypoints
 
-| Export                       | Purpose                                                         |
-| ---------------------------- | --------------------------------------------------------------- |
-| `@fluxery/core`              | Shared types, plugin contracts, runtime exports, schema helpers |
-| `@fluxery/core/utils`        | Schema registry helpers, node function helpers, and utilities   |
-| `@fluxery/core/node-runtime` | Runtime construction helpers for node execution                 |
+| Export                       | Purpose                                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------------- |
+| `@fluxery/core`              | Workflow types, validators, plugin helpers, runtime helpers, and schema utilities         |
+| `@fluxery/core/utils`        | Node schema, node function, and node handler registry helpers plus handle utilities       |
+| `@fluxery/core/node-runtime` | Stable runtime-only import path that mirrors the runtime exports from the root entrypoint |
 
-## What the package gives you
+## What it owns
 
-- `validateWorkflow` checks workflow graphs before execution or persistence.
-- `validateConnection` validates a proposed edge between node handles.
-- `defineNodeSchemaRegistry` and `defineNodeFunctions` let you assemble strongly typed node packs.
-- `createAPI` gives backend integrations a common HTTP plugin surface.
-- Schema helpers such as `json-schema-to-type-string` and validators let UI and runtime code derive types from schema definitions.
+- Graph types such as `WorkflowData`, `Node`, `Edge`, and execution result types
+- Validators such as `validateWorkflow` and `validateConnection`
+- Schema helpers such as `jsonSchemaToTypeString`, `definitionToJsonSchema`, and `safeParseSchema`
+- Runtime helpers such as `createNodeRuntime` and `getSchemaProperty`
+- Plugin transport helpers such as `defineTrpcPlugin`, `defineHttpPlugin`, and `createApiHandler`
 
-## How it fits into Fluxery
+## Choose the import path
 
-- `@fluxery/ui` consumes the runtime contract exposed here.
-- `@fluxery/schemas` uses `defineNodeSchemaRegistry` and `defineNodeFunctions` to publish ready-made node packs.
-- `@fluxery/inngest` uses the runtime and validation layer for workflow execution.
-- `@fluxery/plugins/triggers` and `apps/fluxery` use `createAPI` to expose plugin routes.
+- Use `@fluxery/core` when you want the broad package surface. The root entrypoint re-exports the runtime helpers and utility helpers in addition to the core types and validators.
+- Use `@fluxery/core/utils` when you want focused imports for `defineNodeSchema`, `defineNodeSchemaRegistry`, `defineNodeFunctions`, `defineNodeHandlerRegistry`, or handle utilities.
+- Use `@fluxery/core/node-runtime` when you want the runtime helpers through the dedicated runtime-only subpath published in the export map.
 
-## Minimal example
+## Composition rules
+
+- `nodeSchemas` describe the static contract for each node type and drive validation.
+- `nodeFunctions` supply execution logic for schema-backed nodes.
+- `nodeHandlers` are the escape hatch for graph-aware or custom-rendered nodes. `createNodeRuntime(...)` gives handlers precedence over static schemas, and `validateWorkflow(...)` still treats those handler-backed node types as valid.
+- `createNodeRuntime(...)` synthesizes a default handler from a `NodeSchema` plus an optional matching `nodeFunctions` entry when you do not register a custom handler.
+
+## Minimal validation example
+
+This is the smallest self-contained pattern: define a schema with `@fluxery/core/utils`, then validate a `WorkflowData` graph against it.
 
 ```ts
 import { validateWorkflow, type WorkflowData } from '@fluxery/core';
-import { defineNodeSchemaRegistry } from '@fluxery/core/utils';
-import { ArithmeticNodeSchemas } from '@fluxery/schemas';
+import { defineNodeSchema, defineNodeSchemaRegistry } from '@fluxery/core/utils';
+import { z } from 'zod';
 
 const nodeSchemas = defineNodeSchemaRegistry({
-  ...ArithmeticNodeSchemas,
+  add: defineNodeSchema({
+    input: z.object({
+      a: z.number(),
+      b: z.number(),
+    }),
+    output: z.object({
+      result: z.number(),
+    }),
+    category: 'Math',
+    description: 'Adds two numbers',
+  }),
 });
 
 const workflow: WorkflowData = {
+  nodes: [
+    {
+      id: 'add-1',
+      type: 'add',
+      position: { x: 0, y: 0 },
+      data: {
+        configuration: {
+          a: 1,
+          b: 2,
+        },
+      },
+    },
+  ],
   edges: [],
-  nodes: [],
 };
 
-const result = validateWorkflow(workflow.nodes, workflow.edges, nodeSchemas, undefined);
+const result = validateWorkflow(workflow.nodes, workflow.edges, nodeSchemas);
 ```
 
-## Backend plugin example
+`validateWorkflow(...)` checks for missing node types, dangling edges, circular dependencies, duplicate node IDs, and required inputs. If you want a ready-made registry instead of defining your own schema pack, compose exports from `@fluxery/schemas` into `defineNodeSchemaRegistry(...)`.
 
-`@fluxery/core` also provides the HTTP plugin API used by backend integrations:
+## Execution-side example
+
+When you are ready to execute or inspect schemas at runtime, pair the same `nodeSchemas` registry with matching `nodeFunctions`. The runtime-only subpath is useful here if you want to keep imports explicit.
 
 ```ts
-import { createAPI } from '@fluxery/core';
-import { runsPlugin } from '@fluxery/plugins/runs';
+import { type WorkflowData } from '@fluxery/core';
+import { createNodeRuntime } from '@fluxery/core/node-runtime';
+import {
+  defineNodeFunctions,
+  defineNodeSchema,
+  defineNodeSchemaRegistry,
+} from '@fluxery/core/utils';
+import { z } from 'zod';
 
-const { handler } = createAPI({
-  endpoint: '/api/plugins',
-  plugins: [runsPlugin({ inngestBaseUrl: 'https://example.inngest.com' })],
-  createContext: ({ req, resHeaders }) => ({ req, resHeaders }),
+const workflow: WorkflowData = {
+  nodes: [
+    {
+      id: 'add-1',
+      type: 'add',
+      position: { x: 0, y: 0 },
+      data: {
+        configuration: {
+          a: 1,
+          b: 2,
+        },
+      },
+    },
+  ],
+  edges: [],
+};
+
+const nodeSchemas = defineNodeSchemaRegistry({
+  add: defineNodeSchema({
+    input: z.object({
+      a: z.number(),
+      b: z.number(),
+    }),
+    output: z.object({
+      result: z.number(),
+    }),
+    category: 'Math',
+    description: 'Adds two numbers',
+  }),
+});
+
+const nodeFunctions = defineNodeFunctions<typeof nodeSchemas>({
+  add: (input) => ({
+    result: input.a + input.b,
+  }),
+});
+
+const nodeRuntime = createNodeRuntime({
+  nodes: workflow.nodes,
+  edges: workflow.edges,
+  nodeSchemas,
+  nodeFunctions,
+});
+
+const resolvedSchema = nodeRuntime.resolveNodeSchemaById('add-1');
+```
+
+`createNodeRuntime(...)` caches resolved schemas by node ID and falls back to a synthesized default handler for schema-backed nodes. Reach for `nodeHandlers` only when a node type needs graph-aware schema resolution, lifecycle callbacks, or a custom renderer.
+
+Most repo consumers import these helpers from the root package, so treat the subpaths as narrower entrypoints rather than separate feature sets.
+
+## API route example
+
+`@fluxery/core` also publishes the transport layer used by Fluxery plugin routes. The real app mounts it under `apps/fluxery/src/app/api/plugins/[...trpc]/route.ts` with `createApiHandler`.
+
+```ts
+import { createApiHandler, defineHttpPlugin } from '@fluxery/core';
+
+const healthPlugin = defineHttpPlugin({
+  path: '/health',
+  handler: async () => new Response('ok'),
+});
+
+const { handler } = createApiHandler({
+  basePath: '/api/plugins',
+  plugins: [healthPlugin],
+  createContext: ({ req, resHeaders }) => ({
+    requestHeaders: req.headers,
+    setResponseHeader: (key, value) => resHeaders.set(key, value),
+  }),
 });
 ```
 
+`createApiHandler(...)` merges tRPC plugins and HTTP plugins into one request handler. Use `defineTrpcPlugin(...)` for typed tRPC routers and `defineHttpPlugin(...)` for path-based HTTP handlers. The plugin `path` is resolved under `basePath`, so the `'/health'` plugin above responds at `/api/plugins/health`.
+
+## How it fits into Fluxery
+
+- `@fluxery/ui` renders editor state with the graph types and runtime helpers from this package.
+- `@fluxery/schemas` publishes ready-made node schema registries, node functions, and handlers built on the registry helpers here.
+- `@fluxery/inngest` uses `validateWorkflow`, `createNodeRuntime`, and the shared types to execute workflows.
+- `@fluxery/plugins` builds optional feature modules on top of the plugin transport helpers from this package.
+
+## Boundaries
+
+- `@fluxery/core` does not render nodes, sidebars, or providers. Reach for `@fluxery/ui` when you need a React editor.
+- `@fluxery/core` does not ship a built-in node catalog. Reach for `@fluxery/schemas` or define your own schemas and functions.
+- `@fluxery/core` does not execute workflows on its own. It gives you the contracts and helpers that execution adapters such as `@fluxery/inngest` consume.
+
 ## Common pitfalls
 
-- Treating `@fluxery/core` as a UI package. It provides the runtime contract, not rendered editor components.
-- Re-implementing node registry helpers locally instead of using `defineNodeSchemaRegistry` and `defineNodeFunctions`.
-- Skipping validation before saving or executing workflow data.
+- Treating `@fluxery/core` as a UI package. It has no rendered components and no CSS entrypoint.
+- Using `createAPI` or an `endpoint` option from older docs. The exported helper is `createApiHandler`, and it takes `basePath`.
+- Defining an HTTP plugin path as though it were the final route. `defineHttpPlugin({ path })` mounts under the `basePath` you pass to `createApiHandler(...)`.
+- Registering node schemas without providing matching node functions or node handlers where workflows actually execute.
+- Skipping `validateWorkflow(...)` before persisting or running user-authored graphs.
 
 ## Related pages
 
 - [`@fluxery/ui`](/packages/ui)
 - [`@fluxery/schemas`](/packages/schemas)
+- [`@fluxery/plugins`](/packages/plugins)
 - [`@fluxery/inngest`](/packages/inngest)
 - [Architecture](/architecture)

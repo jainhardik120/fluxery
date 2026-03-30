@@ -42,6 +42,12 @@ const toConfigValue = (value: unknown): FluxeryConfigValue | undefined => {
   return undefined;
 };
 
+/**
+ * Editor action button that streams a workflow draft from the package's `/ai/generate-workflow`
+ * endpoint and incrementally inserts the generated nodes and edges into the current canvas.
+ *
+ * `apiRoute` should point at the host app route where {@link aiPlugin} is mounted.
+ */
 const GenerateWithAIButton = ({ apiRoute }: { apiRoute: string }) => {
   const { editing, nodeSchemas, nodeHandlers } = useFlow();
   const { submit, object, isLoading } = useObject({

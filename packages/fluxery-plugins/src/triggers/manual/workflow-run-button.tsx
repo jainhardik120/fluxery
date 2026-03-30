@@ -317,6 +317,13 @@ const WorkflowRunButtonInner = <TriggerContext extends JsonObject>({
   );
 };
 
+/**
+ * Client-side button for listing persisted manual trigger nodes and dispatching a run through the
+ * `/trigger/manual` endpoint.
+ *
+ * The component wraps itself in `PluginTRPCProvider`, so callers only need to pass the plugin client
+ * config and the trigger context expected by the host app's manual trigger integration.
+ */
 export const WorkflowRunButton = <TriggerContext extends JsonObject>(
   props: WorkflowRunButtonProps<TriggerContext>,
 ) => {

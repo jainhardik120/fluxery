@@ -2,6 +2,12 @@ import * as React from 'react';
 
 const MOBILE_BREAKPOINT = 768;
 
+/**
+ * Tracks whether the viewport is narrower than the shared mobile breakpoint.
+ *
+ * The hook initializes on the client and returns `false` during the first
+ * render until media-query state has been resolved.
+ */
 export const useIsMobile = () => {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined);
 

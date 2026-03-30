@@ -1,29 +1,46 @@
 ---
 title: schemas
-description: Built-in node schema registries, handlers, and function packs for common workflow nodes.
+description: Built-in node schema packs, matching node functions, and object-composition handlers for Fluxery.
 ---
 
 # `@fluxery/schemas`
 
-`@fluxery/schemas` publishes ready-made node schema registries, handlers, and function packs for common workflow operations. It is the fastest way to stand up a visible, interactive Fluxery editor without designing every node type yourself.
+`@fluxery/schemas` is Fluxery's built-in node catalog. It publishes ready-made schema registries and matching node functions for common workflow operations, plus three handler classes for object-composition nodes.
 
-Use this package when you want a practical default node library for arithmetic, logic, strings, arrays, dates, HTTP calls, and merge-style object handling.
+Use this package when you want a practical default node library instead of defining every node type yourself. It gives you the schema side, the execution side, and a few graph-aware handlers, but it does not render an editor or execute workflows on its own.
 
 ## Install
 
+If you want the standard Fluxery editor stack with these built-in nodes and the registry helpers used in the examples below:
+
 ```bash
-pnpm add @fluxery/schemas @fluxery/ui @fluxery/design-system
+pnpm add @fluxery/core @fluxery/schemas @fluxery/ui @fluxery/design-system
 ```
 
-Install the required peers in your app as well:
+`@fluxery/schemas` also declares these peers in `packages/fluxery-schemas/package.json`:
 
 - `react`
 - `react-dom`
 - `@xyflow/react`
 - `lucide-react`
 - `zod`
+- `@fluxery/design-system`
 
-## Public surface
+Install `@fluxery/core` directly if your app imports `defineNodeSchemaRegistry(...)`, `defineNodeFunctions(...)`, or `defineNodeHandlerRegistry(...)` from `@fluxery/core/utils`, as the examples on this page do.
+
+The package only publishes a root entrypoint. There are no documented subpath exports, so the published peer set applies to the package as a whole.
+
+There is no runtime-only subpath for server consumers. Even if you only plan to use `*NodeFunctions` during execution, installation still follows the package-level peer requirements above because the published surface is a single root entrypoint.
+
+## Public entrypoint
+
+| Export             | Purpose                                                               |
+| ------------------ | --------------------------------------------------------------------- |
+| `@fluxery/schemas` | All built-in schema packs, matching node-function packs, and handlers |
+
+## What ships
+
+Schema and function packs:
 
 - `ArithmeticNodeSchemas` and `ArithmeticNodeFunctions`
 - `ConditionalNodeSchemas` and `ConditionalNodeFunctions`
@@ -32,61 +49,114 @@ Install the required peers in your app as well:
 - `LogicNodeSchemas` and `LogicNodeFunctions`
 - `DateTimeNodeSchemas` and `DateTimeNodeFunctions`
 - `HttpNodeSchemas` and `HttpNodeFunctions`
+
+Handler exports:
+
 - `CombineObjectNodeHandler`
 - `SpreadObjectNodeHandler`
 - `MergeAnyNodeHandler`
 
-`@fluxery/schemas` only publishes a root entrypoint. Compose the exported registries into your own `defineNodeSchemaRegistry(...)` call from `@fluxery/core/utils`.
+The schema packs cover common node types such as arithmetic operations, comparisons, string transforms, array operations, boolean logic, date and time helpers, and a single `httpRequest` node.
 
-## How it fits into Fluxery
+There is no combined `AllNodeSchemas` or `AllNodeFunctions` export. Consumers pick the packs they want and spread them into their own registries.
 
-- `@fluxery/core` supplies the registry utilities these packs are built with.
-- `@fluxery/ui` renders the registered node types in the editor.
-- `@fluxery/design-system` supplies the shared component styling.
-- `@fluxery/inngest` or your own runtime code consumes the matching node functions when workflows execute.
+## Register the right layer
 
-## Minimal example
+- Add `*NodeSchemas` to your `defineNodeSchemaRegistry(...)` call so validation and editor tooling know which node types exist.
+- Add the matching `*NodeFunctions` to your `defineNodeFunctions(...)` call wherever workflows execute.
+- Register `CombineObjectNodeHandler`, `SpreadObjectNodeHandler`, and `MergeAnyNodeHandler` separately with `defineNodeHandlerRegistry(...)`. They are handlers, not schema packs.
+
+This split matters because `@fluxery/schemas` exports both schema-backed nodes and handler-backed nodes from the same root entrypoint.
+
+If your workflows do not use the object-composition nodes, you can skip `nodeHandlers` entirely and just compose the schema and function packs you need.
+
+## Node type ownership
+
+- Schema pack node IDs come from the registries themselves. When you spread `ArithmeticNodeSchemas`, `HttpNodeSchemas`, or `DateTimeNodeSchemas`, you are adopting built-in node types such as `add`, `httpRequest`, and `getInvokeTime`.
+- Handler node IDs do not come from this package. `CombineObjectNodeHandler`, `SpreadObjectNodeHandler`, and `MergeAnyNodeHandler` are classes only, so your app decides which node type strings map to them.
+
+The repo app maps those handlers to `combine-object`, `spread-object`, and `merge-any` under `apps/fluxery/src/workflow/nodes/node-handlers.ts`.
+
+## Minimal composition example
+
+This is the actual minimum for schema-backed nodes: compose the packs you want into `nodeSchemas`, then mirror those same packs in `nodeFunctions`.
 
 ```ts
-import { defineNodeSchemaRegistry } from '@fluxery/core/utils';
+import { defineNodeFunctions, defineNodeSchemaRegistry } from '@fluxery/core/utils';
 import {
   ArithmeticNodeFunctions,
   ArithmeticNodeSchemas,
-  DateTimeNodeFunctions,
-  DateTimeNodeSchemas,
   ConditionalNodeFunctions,
   ConditionalNodeSchemas,
+  HttpNodeFunctions,
+  HttpNodeSchemas,
 } from '@fluxery/schemas';
 
-const nodeSchemas = defineNodeSchemaRegistry({
+export const nodeSchemas = defineNodeSchemaRegistry({
   ...ArithmeticNodeSchemas,
   ...ConditionalNodeSchemas,
-  ...DateTimeNodeSchemas,
+  ...HttpNodeSchemas,
 });
 
-const nodeFunctions = {
+export const nodeFunctions = defineNodeFunctions<typeof nodeSchemas, { invokeTimestamp: Date }>({
   ...ArithmeticNodeFunctions,
   ...ConditionalNodeFunctions,
-  ...DateTimeNodeFunctions,
-};
+  ...HttpNodeFunctions,
+});
 ```
 
-## What you get out of the box
+Use the same node type IDs on both the editor side and the runtime side. For schema-backed nodes, that means the keys in `nodeSchemas` and `nodeFunctions` must stay aligned.
 
-- Arithmetic nodes such as add and multiply
-- Conditional and logic nodes
-- String and array manipulation nodes
-- Date and time helpers
-- HTTP-oriented nodes and functions
-- Merge and object composition handlers
+## Optional handler registration
 
-The demo app under `fluxery-demo` uses these registries to open with a visible starter graph immediately.
+Add handlers only if your workflows use the object-composition nodes. This mirrors the repo app under `apps/fluxery/src/workflow/nodes/node-handlers.ts`.
+
+```ts
+import { defineNodeHandlerRegistry } from '@fluxery/core/utils';
+import {
+  CombineObjectNodeHandler,
+  MergeAnyNodeHandler,
+  SpreadObjectNodeHandler,
+} from '@fluxery/schemas';
+
+export const nodeHandlers = defineNodeHandlerRegistry({
+  'combine-object': new CombineObjectNodeHandler(),
+  'spread-object': new SpreadObjectNodeHandler(),
+  'merge-any': new MergeAnyNodeHandler(),
+});
+```
+
+For handler-backed nodes, the IDs you choose in `defineNodeHandlerRegistry(...)` must match the node types you put into workflow data.
+
+If you are not using `combine-object`, `spread-object`, or `merge-any`, drop the `nodeHandlers` block instead of registering unused handlers.
+
+The real app also composes these built-in packs with custom schemas defined locally, so treat `@fluxery/schemas` as a starter catalog rather than a closed set.
+
+## Package boundaries
+
+- `@fluxery/core` supplies the registry helpers and runtime contracts that these exports build on.
+- `@fluxery/ui` renders the editor that consumes these schema packs and handlers.
+- `@fluxery/design-system` supplies the shared components used by the handler UI.
+- `@fluxery/inngest` or your own runtime adapter is where workflow execution actually happens.
+
+`@fluxery/schemas` does not provide a provider component, CSS entrypoint, persistence layer, or workflow runner.
+
+## Behavior that matters in practice
+
+- `HttpNodeFunctions.httpRequest` uses global `fetch`, defaults `Content-Type` to `application/json`, appends `queryParams`, only sends `body` for `POST`, `PUT`, and `PATCH`, and parses JSON responses when the response content type includes `application/json`.
+- `DateTimeNodeFunctions.getInvokeTime` reads `context.invokeTimestamp`, so runtimes that use it need to provide that field.
+- `CombineObjectNodeHandler` merges connected non-trigger inputs into one object output.
+- `SpreadObjectNodeHandler` exposes properties from an incoming object as output handles and returns `{}` when the runtime input is not a plain object.
+- `MergeAnyNodeHandler` is graph-aware: it resolves its input and output schema from node configuration, runs when any configured predecessor completes, and ships a custom renderer for the merge node UI.
 
 ## Common pitfalls
 
-- Registering the schema groups but forgetting to provide the matching node functions on the execution side.
-- Assuming the package renders UI by itself. It only supplies registries and handlers.
-- Forgetting that some advanced workflows still need your own domain-specific nodes in addition to the built-in packs.
+- Registering a schema pack in `nodeSchemas` but forgetting the matching entry in `nodeFunctions`.
+- Treating the handler classes like schema packs. They belong in `defineNodeHandlerRegistry(...)`, not `defineNodeSchemaRegistry(...)`.
+- Using `getInvokeTime` without providing `invokeTimestamp` in the runtime context.
+- Assuming `httpRequest` behaves like a generic transport wrapper. Its behavior is defined by the built-in `fetch` implementation in this package.
+- Expecting a server-only install path with fewer peers. The package does not publish a runtime-only subpath.
+- Expecting this package to be a complete editor setup. You still need `@fluxery/ui` for the React editor layer and a runtime adapter to execute workflows.
 
 ## Related pages
 

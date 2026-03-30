@@ -4,7 +4,13 @@ import equal from 'fast-deep-equal';
 import type { Edge, Node } from '@fluxery/core';
 import type { Connection } from '@xyflow/react';
 
+/**
+ * Synthetic node type used when a workflow is projected into higher-level block instances.
+ */
 export const FLUXERY_BLOCK_NODE_TYPE = '__fluxery_block__';
+/**
+ * MIME type used for serialized block template drag-and-drop and clipboard payloads.
+ */
 export const FLUXERY_BLOCK_TEMPLATE_MIME = 'application/x-fluxery-block-template';
 
 const BLOCK_HANDLE_SEPARATOR = '::';
@@ -31,6 +37,12 @@ export type FluxeryBlockConfigField = {
   portId: string;
 };
 
+/**
+ * Serializable snapshot of a reusable block definition.
+ *
+ * Template node positions are stored relative to the selection origin so the block can be
+ * instantiated at any canvas position later.
+ */
 export type FluxeryBlockTemplate = {
   id?: string;
   name: string;
@@ -41,6 +53,12 @@ export type FluxeryBlockTemplate = {
   configFields: FluxeryBlockConfigField[];
 };
 
+/**
+ * Metadata stored on raw workflow nodes that belong to a block instance.
+ *
+ * These labels and template references let the block projection layer render friendly block-level
+ * names without mutating the underlying node schemas.
+ */
 export type FluxeryBlockNodeMetadata = {
   blockId: string;
   configLabels?: Record<string, string>;
@@ -55,6 +73,9 @@ export type FluxeryBlockEdgeMetadata = {
   blockIds: string[];
 };
 
+/**
+ * Runtime summary of one block instance currently present in the workflow graph.
+ */
 export type FluxeryBlockInstance = {
   blockId: string;
   configFields: FluxeryBlockConfigField[];
@@ -110,6 +131,9 @@ type BlockNodeDisplayData = NodeWithBlockData & {
 const hasObjectValue = (value: unknown): value is Record<string, unknown> =>
   value !== null && value !== undefined && typeof value === 'object' && !Array.isArray(value);
 
+/**
+ * Reads the block metadata previously attached to a raw workflow node.
+ */
 export const getBlockMetadata = (node: Node): FluxeryBlockNodeMetadata | undefined => {
   const nodeData = node.data as NodeWithBlockData;
   if (!hasObjectValue(nodeData.block)) {
@@ -131,6 +155,9 @@ const getBlockIdsFromEdgeData = (edge: Edge): string[] => {
   return blockIds.filter((blockId): blockId is string => typeof blockId === 'string');
 };
 
+/**
+ * Attaches or removes block metadata on a raw workflow node without disturbing the rest of its data.
+ */
 export const attachBlockMetadataToNode = (
   node: Node,
   block: FluxeryBlockNodeMetadata | undefined,
@@ -199,6 +226,10 @@ const getDefaultConfigLabel = (node: Node, key: string): string =>
 const buildPortId = (nodeId: string, handle: string): string =>
   `${nodeId}${BLOCK_HANDLE_SEPARATOR}${handle}`;
 
+/**
+ * Encodes an original node handle so a projected block node can still route connections back to the
+ * underlying raw workflow node and port.
+ */
 export const buildBlockHandleId = (
   direction: 'input' | 'output',
   nodeId: string,
@@ -206,6 +237,10 @@ export const buildBlockHandleId = (
 ): string =>
   `${direction === 'input' ? BLOCK_INPUT_HANDLE_PREFIX : BLOCK_OUTPUT_HANDLE_PREFIX}${BLOCK_HANDLE_SEPARATOR}${nodeId}${BLOCK_HANDLE_SEPARATOR}${handle}`;
 
+/**
+ * Reverses {@link buildBlockHandleId}. Returns `null` for handles that do not belong to a projected
+ * block node.
+ */
 export const parseBlockHandleId = (
   handleId: string | null | undefined,
 ): { direction: 'input' | 'output'; nodeId: string; handle: string } | null => {
@@ -234,6 +269,9 @@ export const parseBlockHandleId = (
 const getSyntheticBlockNodeId = (blockId: string) =>
   `${FLUXERY_BLOCK_NODE_TYPE}${BLOCK_HANDLE_SEPARATOR}${blockId}`;
 
+/**
+ * Returns the backing block id for a projected synthetic block node id.
+ */
 export const parseSyntheticBlockNodeId = (nodeId: string | null | undefined): string | null => {
   if (typeof nodeId !== 'string') {
     return null;
@@ -245,6 +283,9 @@ export const parseSyntheticBlockNodeId = (nodeId: string | null | undefined): st
   return nodeId.slice(prefix.length);
 };
 
+/**
+ * Detects whether a node belongs to the projected block layer rather than the raw workflow graph.
+ */
 export const isBlockNode = (node: Pick<Node, 'type'> | undefined): boolean =>
   node?.type === FLUXERY_BLOCK_NODE_TYPE;
 
@@ -507,6 +548,13 @@ const toDisplayedBoundaryEdge = (
   };
 };
 
+/**
+ * Projects a raw workflow into the displayed graph used by the block-aware editor.
+ *
+ * When no block is scoped, raw nodes that belong to the same block are collapsed into one synthetic
+ * block node and boundary edges are rewritten to use encoded block handles. When a block is scoped,
+ * only that block's raw nodes and internal edges remain visible.
+ */
 export const projectWorkflowWithBlocks = (
   nodes: Node[],
   edges: Edge[],
@@ -574,6 +622,9 @@ const setNodeSelection = (node: Node, selected: boolean): Node => ({
   selected,
 });
 
+/**
+ * Mirrors selection changes from a displayed block node back onto all raw nodes inside that block.
+ */
 export const selectBlockNodes = (nodes: Node[], blockId: string, selected: boolean): Node[] =>
   nodes.map((node) => {
     const nodeBlockId = getBlockMetadata(node)?.blockId;
@@ -583,6 +634,10 @@ export const selectBlockNodes = (nodes: Node[], blockId: string, selected: boole
     return selected ? setNodeSelection(node, false) : node;
   });
 
+/**
+ * Repositions every raw node inside a block by the delta between the current and desired block
+ * anchor positions.
+ */
 export const moveBlockNodes = (
   nodes: Node[],
   blockId: string,
@@ -609,6 +664,10 @@ export const moveBlockNodes = (
   });
 };
 
+/**
+ * Applies positions from the displayed graph back onto the raw workflow nodes after layout or drag
+ * operations, translating synthetic block nodes into per-node movement.
+ */
 export const applyDisplayedLayoutToRawNodes = (nodes: Node[], displayedNodes: Node[]): Node[] => {
   let nextNodes = nodes;
 
@@ -634,6 +693,9 @@ export const applyDisplayedLayoutToRawNodes = (nodes: Node[], displayedNodes: No
   return nextNodes;
 };
 
+/**
+ * Removes all raw nodes and edges that belong to a block instance.
+ */
 export const removeBlockFromWorkflow = (
   nodes: Node[],
   edges: Edge[],
@@ -649,12 +711,21 @@ export const removeBlockFromWorkflow = (
   };
 };
 
+/**
+ * Clears raw node selection state before selecting or instantiating a different block.
+ */
 export const clearBlockSelection = (nodes: Node[]): Node[] =>
   nodes.map((node) => ({
     ...node,
     selected: false,
   }));
 
+/**
+ * Builds a reusable block template from a multi-node selection.
+ *
+ * The selection must contain at least two raw nodes and cannot already include nodes that belong to
+ * an existing block instance.
+ */
 export const buildBlockTemplateFromSelection = (
   nodes: Node[],
   edges: Edge[],
@@ -819,6 +890,10 @@ const getTemplateNodeMetadata = (
   };
 };
 
+/**
+ * Converts an existing multi-node selection into a block instance in-place by attaching block
+ * metadata to the selected nodes and marking any touched edges with the new block id.
+ */
 export const createBlockFromSelection = ({
   blockId,
   edges,
@@ -868,6 +943,10 @@ export const createBlockFromSelection = ({
   };
 };
 
+/**
+ * Instantiates a block template as a fresh block instance by assigning new ids, offsetting node
+ * positions, and attaching block metadata to the cloned nodes and edges.
+ */
 export const instantiateBlockTemplate = ({
   blockId,
   position,
@@ -926,6 +1005,10 @@ export const instantiateBlockTemplate = ({
   };
 };
 
+/**
+ * Converts a connection created against displayed block nodes back into the equivalent raw
+ * node-to-node connection and returns the block ids it traverses.
+ */
 export const resolveRawConnectionFromDisplayed = (
   connection: Connection,
 ): {
@@ -971,9 +1054,16 @@ export const resolveRawConnectionFromDisplayed = (
   };
 };
 
+/**
+ * Adds or merges block ids onto an edge so boundary edges can keep track of which block instances
+ * they cross.
+ */
 export const withConnectionBlockMetadata = (edge: Edge, blockIds: string[]): Edge =>
   setEdgeBlockIds(edge, Array.from(new Set([...getBlockIdsFromEdgeData(edge), ...blockIds])));
 
+/**
+ * Safely reads the display-layer payload stored on a synthetic block node.
+ */
 export const getBlockDisplayData = (
   node: Pick<Node, 'type' | 'data'>,
 ): BlockNodeDisplayData | null => {
@@ -994,6 +1084,9 @@ export const getBlockDisplayData = (
   return nodeData as BlockNodeDisplayData;
 };
 
+/**
+ * Updates the display label for one raw node inside a block instance.
+ */
 export const updateBlockNodeLabel = (
   nodes: Node[],
   blockId: string,
@@ -1020,6 +1113,9 @@ export const updateBlockNodeLabel = (
     );
   });
 
+/**
+ * Updates the friendly label for one exposed input or output port inside a block instance.
+ */
 export const updateBlockPortLabel = (
   nodes: Node[],
   blockId: string,
@@ -1044,6 +1140,9 @@ export const updateBlockPortLabel = (
     });
   });
 
+/**
+ * Updates the friendly label for one exposed configuration field inside a block instance.
+ */
 export const updateBlockConfigFieldLabel = (
   nodes: Node[],
   blockId: string,
@@ -1065,6 +1164,10 @@ export const updateBlockConfigFieldLabel = (
     });
   });
 
+/**
+ * Resolves the raw edge id for a displayed edge, falling back to the edge id itself when the edge
+ * was never projected through the block display layer.
+ */
 export const getRawEdgeId = (edge: Edge): string => {
   const edgeData = edge.data as EdgeWithBlockData | undefined;
   return edgeData?.rawEdgeId ?? edge.id;

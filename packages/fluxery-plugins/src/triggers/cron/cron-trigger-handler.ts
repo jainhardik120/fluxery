@@ -25,6 +25,12 @@ const getConfiguredCronExpression = (
     : undefined;
 };
 
+/**
+ * Workflow entry-node handler for scheduler-driven runs.
+ *
+ * It mirrors the node's configured cron expression into the paired cron plugin so host apps can
+ * provision or remove external schedules as the workflow changes.
+ */
 export class CronTriggerNodeHandler<
   Context extends { trigger: { type: string; id: string } },
 > extends WorkflowNodeHandler<Context> {

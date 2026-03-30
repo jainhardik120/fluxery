@@ -43,7 +43,9 @@ export interface PropertyDescriptor {
 /**
  * Internal model used by the builder to represent a schema being constructed.
  * This is NOT the final JSON Schema. It is the editable form model that gets
- * converted to/from JSON Schema via helper functions.
+ * converted to/from JSON Schema via helper functions. The supported variants
+ * intentionally track the subset of JSON Schema that Fluxery's editor and
+ * runtime helpers can round-trip safely.
  */
 export type SchemaDefinition =
   | { type: 'string' }
@@ -61,7 +63,12 @@ const wrapNullable = (schema: JSONSchema.JSONSchema, nullable: boolean): JSONSch
   return { anyOf: [schema, { type: 'null' }] };
 };
 
-/** Convert a SchemaDefinition into a standards-compliant JSON Schema object. */
+/**
+ * Converts the builder model into JSON Schema.
+ *
+ * Object definitions always emit `additionalProperties: false` so the schema
+ * remains aligned with the editor's explicit field list.
+ */
 export const definitionToJsonSchema = (definition: SchemaDefinition): JSONSchema.JSONSchema => {
   switch (definition.type) {
     case 'string':
@@ -114,7 +121,12 @@ export const definitionToJsonSchema = (definition: SchemaDefinition): JSONSchema
   }
 };
 
-/** Convert a JSON Schema object back into the builder's internal model. */
+/**
+ * Converts JSON Schema back into the builder model.
+ *
+ * Unsupported or lossy cases intentionally fall back to simple defaults
+ * instead of preserving unsupported JSON Schema features in the editor model.
+ */
 export const jsonSchemaToDefinition = (schema: JSONSchema._JSONSchema): SchemaDefinition => {
   if (typeof schema === 'boolean') {
     return { type: 'string' };
@@ -218,7 +230,7 @@ export const jsonSchemaToDefinition = (schema: JSONSchema._JSONSchema): SchemaDe
   }
 };
 
-/** Create a default `SchemaDefinition` for a given type. */
+/** Creates the initial editable builder state for a newly selected schema type. */
 export const createDefaultDefinition = (type: SchemaType): SchemaDefinition => {
   switch (type) {
     case 'string':
@@ -242,7 +254,7 @@ export const createDefaultDefinition = (type: SchemaType): SchemaDefinition => {
   }
 };
 
-/** Create a default `PropertyDescriptor` with a given name and `type: 'string'`. */
+/** Creates a required string property descriptor for bootstrapping object definitions in the editor. */
 export const createDefaultProperty = (name: string): PropertyDescriptor => ({
   name,
   required: true,

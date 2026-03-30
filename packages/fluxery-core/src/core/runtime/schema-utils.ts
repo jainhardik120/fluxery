@@ -9,7 +9,10 @@ import type {
 } from './types';
 import type { NodeEvent } from '../../types';
 
-/** An empty resolved object schema with no properties. Used as a fallback. */
+/**
+ * Canonical empty object schema used when a node/input/event schema is absent
+ * or cannot be represented as an object shape.
+ */
 export const EMPTY_OBJECT_SCHEMA: ResolvedObjectSchema = {
   type: 'object',
   properties: {},
@@ -58,6 +61,10 @@ const normalizeProperties = (
  * Converts a `NodeSchemaLike` (Zod type or raw JSON Schema) into a normalised
  * `ResolvedObjectSchema` with `type: 'object'`. Returns the empty object schema
  * if the input is `undefined`, a boolean, or not object-shaped.
+ *
+ * This intentionally narrows non-object schemas to the empty-object fallback
+ * because the runtime resolves node inputs, outputs, and event payloads as
+ * named properties rather than scalar values.
  */
 export const toObjectSchema = (schema: NodeSchemaLike | undefined): ResolvedObjectSchema => {
   if (schema === undefined || typeof schema === 'boolean') {
@@ -89,7 +96,10 @@ export const toObjectSchema = (schema: NodeSchemaLike | undefined): ResolvedObje
   };
 };
 
-/** Converts a map of `NodeEvent` definitions into `NodeEventSchemaLike` form (Zod/JSON-Schema agnostic). */
+/**
+ * Converts public `NodeEvent` definitions into the runtime's schema-like shape
+ * without forcing immediate Zod-to-JSON-Schema conversion.
+ */
 export const toEventSchemaLike = (
   events: Record<string, NodeEvent> | undefined,
 ): Record<string, NodeEventSchemaLike> | undefined => {
@@ -107,7 +117,10 @@ export const toEventSchemaLike = (
   );
 };
 
-/** Fully resolves event schemas by converting each event's data to a `ResolvedObjectSchema`. */
+/**
+ * Fully resolves event schemas by converting each event payload into a
+ * normalized object schema.
+ */
 export const toResolvedEvents = (
   events: Record<string, NodeEventSchemaLike> | undefined,
 ): Record<string, ResolvedNodeEventSchema> | undefined => {
@@ -361,7 +374,8 @@ const validateJsonSchemaValue = (
  * Validates `value` against `schema` without throwing.
  *
  * Supports both Zod schemas (via `safeParse`) and plain JSON Schema objects
- * (via a built-in structural validator).
+ * (via a built-in structural validator). An `undefined` schema is treated as
+ * permissive passthrough so callers can omit optional runtime validation.
  */
 export const safeParseSchema = (
   schema: NodeSchemaLike | undefined,
@@ -401,7 +415,12 @@ export const safeParseSchema = (
   };
 };
 
-/** Parses `value` against `schema` and throws with `errorPrefix` on failure. */
+/**
+ * Parses `value` against `schema` and throws a prefixed error on failure.
+ *
+ * This is the runtime-friendly wrapper used by handlers that want a single
+ * exception path instead of a discriminated parse result.
+ */
 export const parseSchemaOrThrow = <T>(
   schema: NodeSchemaLike | undefined,
   value: unknown,
@@ -414,7 +433,7 @@ export const parseSchemaOrThrow = <T>(
   return parsed.data as T;
 };
 
-/** Retrieves a single property's JSON Schema from a resolved object schema. */
+/** Retrieves a single property's JSON Schema from a resolved object schema by handle/property name. */
 export const getSchemaProperty = (
   schema: ResolvedObjectSchema | undefined,
   propertyName: string,

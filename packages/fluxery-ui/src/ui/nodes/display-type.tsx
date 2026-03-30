@@ -28,10 +28,14 @@ const DisplayType = ({ schema }: { schema: JSONSchema }) => {
 /**
  * Generates tooltip content for an input handle, showing type and configured value.
  *
+ * When an input is configured inline rather than connected via an edge, the tooltip
+ * includes the serialized value so the canvas can explain why the handle is not
+ * currently connectable.
+ *
  * @param propSchema - The JSON schema for the input property.
  * @param configuredValue - The currently configured value, if any.
  * @param isConfigured - Whether the input is configured via inline value (not edge).
- * @returns A React element with type information and optional configured value.
+ * @returns A React element with type information and, when applicable, the inline value.
  */
 export const getInputTooltipContent = (
   propSchema: JSONSchema | undefined,
@@ -59,6 +63,9 @@ export const getInputTooltipContent = (
 /**
  * Generates tooltip content for an output handle, showing its JSON schema type.
  *
+ * Missing schemas fall back to an empty schema object so callers can render a
+ * stable tooltip even when node schema resolution is partial.
+ *
  * @param propSchema - The JSON schema for the output property.
  * @returns A React element with type information.
  */
@@ -70,7 +77,10 @@ export const getOutputTooltipContent = (propSchema: JSONSchema | undefined): Rea
   );
 };
 
-/** Generates tooltip content for the execution success handle (boolean output). */
+/**
+ * Generates tooltip content for the synthetic execution-success handle used by
+ * conditional routing edges.
+ */
 export const getExecutionSuccessTooltipContent = (): React.ReactElement => {
   return (
     <div className="space-y-1">

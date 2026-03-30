@@ -24,6 +24,10 @@ const DEFAULT_OUTPUT_SCHEMA: ResolvedObjectSchema = {
   additionalProperties: false,
 };
 
+/**
+ * Expands the configured merge output schema into per-input handles such as
+ * `<inputId>__<fieldName>`.
+ */
 const buildMergeInputSchema = (
   outputSchema: ResolvedObjectSchema,
   inputs: { id: string }[],
@@ -51,6 +55,10 @@ const buildMergeInputSchema = (
   };
 };
 
+/**
+ * Resolves the configured merge output schema and falls back to an empty object shape when the
+ * node has not been configured yet.
+ */
 const getMergeOutputSchema = (context: NodeSchemaResolutionContext): ResolvedObjectSchema => {
   const configuredSchema = getSchemaFromConfiguration(context.node, MERGE_OUTPUT_SCHEMA_KEY);
   if (configuredSchema === undefined) {
@@ -59,6 +67,10 @@ const getMergeOutputSchema = (context: NodeSchemaResolutionContext): ResolvedObj
   return toObjectSchema(configuredSchema);
 };
 
+/**
+ * Chooses which configured input triggered execution by preferring the first input that satisfies
+ * all required fields, then falling back to the first input that provided any field.
+ */
 const selectMergeInputId = (
   inputs: { id: string }[],
   outputSchema: ResolvedObjectSchema,
@@ -88,6 +100,16 @@ const selectMergeInputId = (
   return null;
 };
 
+/**
+ * Node handler for a UI-configured merge node that runs when any predecessor completes.
+ *
+ * The node configuration defines both the expected output object shape and the list of logical
+ * inputs. Each logical input is expanded into concrete handles with {@link buildMergeHandleId}.
+ * At execution time the handler selects the first configured input whose submitted values satisfy
+ * the resolved schema and returns those values under the output field names. Execution throws when
+ * no logical inputs are configured, when no predecessor provided any merge values, or when a
+ * required output field is missing from the winning input.
+ */
 export class MergeAnyNodeHandler<Context extends object> extends WorkflowNodeHandler<Context> {
   override getInputSchema(context: NodeSchemaResolutionContext): z.core.JSONSchema._JSONSchema {
     const outputSchema = getMergeOutputSchema(context);

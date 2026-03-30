@@ -9,6 +9,9 @@ type JsonSchema = JSONSchema.JSONSchema;
  * This handles the full range of JSON Schema constructs that Zod v4 emits:
  *   objects, arrays, tuples, unions (anyOf/oneOf), enums, const, nullable,
  *   $ref / $defs, optional properties, record types, and all primitives.
+ *
+ * Unresolvable `$ref`s and underspecified schemas intentionally degrade to
+ * `unknown` so editor integrations stay usable instead of throwing.
  */
 export const jsonSchemaToTypeString = (
   root: JSONSchema._JSONSchema,

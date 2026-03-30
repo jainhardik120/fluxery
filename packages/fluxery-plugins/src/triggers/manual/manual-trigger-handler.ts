@@ -21,6 +21,12 @@ const TRIGGER_CATEGORY = 'trigger';
 const MANUAL_TRIGGER_PLUGIN_NAME = 'manual-trigger';
 const PAYLOAD_SCHEMA_KEY = 'payloadSchema';
 
+/**
+ * Workflow entry-node handler for user-initiated manual runs.
+ *
+ * It persists the node's payload schema through the paired `manual-trigger` plugin so host apps can
+ * validate ad-hoc run payloads before dispatching them back into the workflow runtime.
+ */
 export class ManualTriggerNodeHandler<
   Context extends { trigger: { type: string; id: string; data?: JsonObject | null } },
 > extends WorkflowNodeHandler<Context> {

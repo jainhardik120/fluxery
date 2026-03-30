@@ -7,6 +7,9 @@ import { z } from 'zod';
 
 const CATEGORY = 'Array Operations';
 
+/**
+ * Built-in array node schemas for common immutable collection operations.
+ */
 export const ArrayNodeSchemas = defineNodeSchemaRegistry({
   length: defineNodeSchema({
     input: z.object({ array: z.array(z.unknown()) }),
@@ -131,6 +134,12 @@ export const ArrayNodeSchemas = defineNodeSchemaRegistry({
   }),
 });
 
+/**
+ * Runtime implementations for {@link ArrayNodeSchemas}.
+ *
+ * Operations return new arrays instead of mutating the input, and `average` throws for empty
+ * arrays because there is no numeric result to return.
+ */
 export const ArrayNodeFunctions = defineNodeFunctions<typeof ArrayNodeSchemas>({
   length: (input) => ({ result: input.array.length }),
   push: (input) => ({ result: [...input.array, input.value] }),

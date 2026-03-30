@@ -58,6 +58,13 @@ const CodeEditorSpecialField = ({ value, onChange, context }: FluxerySpecialFiel
   );
 };
 
+/**
+ * Special field registration for the dialog-based code editor used by {@link RunCodeNodeHandler}.
+ *
+ * The hosting node configuration should provide `fieldConfig.inputSchemaField` and
+ * `fieldConfig.outputSchemaField` so the editor can derive the generated `__InputType` and
+ * `__OutputType` helpers from sibling schema fields.
+ */
 export const codeEditorSpecialField = {
   codeEditor: {
     type: 'editor',

@@ -128,6 +128,13 @@ const manualTriggerHTTPPlugin = <
     },
   });
 
+/**
+ * Creates the manual trigger integration pair: a tRPC API for saving trigger metadata plus the
+ * `/trigger/manual` HTTP endpoint used to start ad-hoc runs.
+ *
+ * `preCheck` can enforce host-specific authorization and add execution context before
+ * `triggerCallback` dispatches the run.
+ */
 export const manualTriggerPlugin = <
   Context extends JsonObject = JsonObject,
   TriggerExtraContext extends JsonObject = JsonObject,

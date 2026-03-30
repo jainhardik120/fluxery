@@ -5,8 +5,10 @@ import * as React from 'react';
  */
 
 /**
- * A custom hook that converts a callback to a ref to avoid triggering re-renders when passed as a
- * prop or avoid re-executing effects when passed as a dependency
+ * Returns a stable function identity that always calls the latest `callback`.
+ *
+ * This is useful when a consumer needs to pass callbacks through props or
+ * effect dependencies without re-subscribing on every render.
  */
 const useCallbackRef = <T extends (...args: never[]) => unknown>(callback: T | undefined): T => {
   const callbackRef = React.useRef(callback);

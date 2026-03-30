@@ -7,6 +7,9 @@ import { z } from 'zod';
 
 const CATEGORY = 'String Operations';
 
+/**
+ * Built-in string manipulation node schemas.
+ */
 export const StringNodeSchemas = defineNodeSchemaRegistry({
   concatenate: defineNodeSchema({
     input: z.object({
@@ -161,6 +164,12 @@ export const StringNodeSchemas = defineNodeSchemaRegistry({
   }),
 });
 
+/**
+ * Runtime implementations for {@link StringNodeSchemas}.
+ *
+ * `repeat` throws when `count` is negative because JavaScript string repetition requires a
+ * non-negative length.
+ */
 export const StringNodeFunctions = defineNodeFunctions<typeof StringNodeSchemas>({
   concatenate: (input) => ({ result: input.strings.join(input.separator ?? '') }),
   toUpperCase: (input) => ({ result: input.value.toUpperCase() }),

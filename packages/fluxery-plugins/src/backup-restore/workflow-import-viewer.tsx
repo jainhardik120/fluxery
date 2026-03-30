@@ -62,6 +62,12 @@ const getNodeConnections = (nodeId: string, workflowData: WorkflowData) => {
   return { incoming, outgoing };
 };
 
+/**
+ * Standalone viewer for PNG exports created by {@link ExportImageButton}.
+ *
+ * It extracts the embedded `WorkflowData` metadata client-side and renders a read-only inspection UI
+ * without needing a live Fluxery editor instance.
+ */
 export const WorkflowImportViewer = () => {
   const [workflowData, setWorkflowData] = useState<WorkflowData | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);

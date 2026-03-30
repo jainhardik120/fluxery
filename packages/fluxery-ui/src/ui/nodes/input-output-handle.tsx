@@ -10,7 +10,9 @@ import { LabeledHandle } from './labeled-handle';
  *
  * Derives a human-readable label from `propName`, positions the handle based on
  * `type` (left for input, right for output), and triggers a React Flow internal
- * update when `connectable` changes.
+ * update when `connectable` changes. That forced `useUpdateNodeInternals()` call is
+ * important because React Flow caches handle geometry; without it, hiding or showing
+ * a handle after configuration changes can leave stale connection hitboxes behind.
  *
  * @param propName - The schema property name (also used as the handle ID).
  * @param title - Optional override for the displayed label.

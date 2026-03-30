@@ -16,6 +16,8 @@ Install the required peers in your app as well: `react`, `react-dom`, `@xyflow/r
 - `@fluxery/ui/fluxery`
 - `@fluxery/ui/styles.css`
 
+The root entrypoint exports the providers, editor shell components, sidebar/schema helpers, and the `jsonEditorSpecialField` helper. `@fluxery/ui/fluxery` is a focused subpath that re-exports only the shell components from `src/ui/fluxery.tsx`.
+
 ## Example
 
 ```tsx

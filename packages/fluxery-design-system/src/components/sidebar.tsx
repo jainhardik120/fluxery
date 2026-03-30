@@ -41,6 +41,11 @@ type SidebarContextProps = {
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
 
+/**
+ * Returns the shared sidebar state and control callbacks.
+ *
+ * Must be used within `SidebarProvider`.
+ */
 const useSidebar = () => {
   const context = React.useContext(SidebarContext);
   if (context === null) {
@@ -50,6 +55,10 @@ const useSidebar = () => {
   return context;
 };
 
+/**
+ * Owns desktop/mobile sidebar state, persists desktop openness to a cookie, and
+ * registers the `Cmd/Ctrl+B` keyboard shortcut for toggling.
+ */
 const SidebarProvider = ({
   defaultOpen = true,
   open: openProp,
@@ -149,6 +158,12 @@ const SidebarProvider = ({
   );
 };
 
+/**
+ * Responsive sidebar shell.
+ *
+ * On mobile it renders through the shared `Sheet` component; on desktop it
+ * supports fixed, floating, inset, icon-collapse, and fully off-canvas modes.
+ */
 const Sidebar = ({
   side = 'left',
   variant = 'sidebar',
@@ -251,6 +266,7 @@ const Sidebar = ({
   );
 };
 
+/** Compact button that toggles the nearest `SidebarProvider` state. */
 const SidebarTrigger = ({ className, onClick, ...props }: React.ComponentProps<typeof Button>) => {
   const { toggleSidebar } = useSidebar();
 
@@ -455,6 +471,11 @@ const sidebarMenuButtonVariants = cva(
   },
 );
 
+/**
+ * Primary interactive menu item for sidebar navigation.
+ *
+ * Tooltip content only renders while the desktop sidebar is collapsed.
+ */
 const SidebarMenuButton = ({
   asChild = false,
   isActive = false,

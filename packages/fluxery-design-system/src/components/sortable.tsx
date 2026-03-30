@@ -124,6 +124,13 @@ const getSortableIndex = (data: unknown): number => {
   return 0;
 };
 
+/**
+ * Accessible drag-and-drop root built on top of `@dnd-kit`.
+ *
+ * Object arrays must provide `getItemValue` so the sortable ids remain stable
+ * across reorders. When `onMove` is omitted, the component applies `arrayMove`
+ * and emits the reordered collection through `onValueChange`.
+ */
 const SortableRoot = <T,>(props: SortableRootProps<T>) => {
   const {
     value,
@@ -337,6 +344,7 @@ interface SortableContentProps extends React.ComponentPropsWithoutRef<'div'> {
   withoutSlot?: boolean;
 }
 
+/** Declares the sortable items container and wires the chosen sorting strategy. */
 const SortableContent = React.forwardRef<HTMLDivElement, SortableContentProps>(
   (props, forwardedRef) => {
     const { strategy: strategyProp, asChild, withoutSlot, children, ...contentProps } = props;
@@ -389,6 +397,11 @@ interface SortableItemProps extends React.ComponentPropsWithoutRef<'div'> {
   disabled?: boolean;
 }
 
+/**
+ * Registers a draggable item with the surrounding sortable context.
+ *
+ * `value` must match one of the ids produced by the root `value` array.
+ */
 const SortableItem = React.forwardRef<HTMLDivElement, SortableItemProps>((props, forwardedRef) => {
   const { value, style, asHandle, asChild, disabled, className, ...itemProps } = props;
 
@@ -483,6 +496,7 @@ interface SortableItemHandleProps extends React.ComponentPropsWithoutRef<'button
   asChild?: boolean;
 }
 
+/** Optional drag handle for a `SortableItem` when dragging should not start from the whole row. */
 const SortableItemHandle = React.forwardRef<HTMLButtonElement, SortableItemHandleProps>(
   (props, forwardedRef) => {
     const { asChild, disabled, className, ...itemHandleProps } = props;
@@ -545,6 +559,11 @@ interface SortableOverlayProps extends Omit<
   children?: ((params: { value: UniqueIdentifier }) => React.ReactNode) | React.ReactNode;
 }
 
+/**
+ * Portal-based drag preview for the active sortable item.
+ *
+ * When no `container` is supplied it renders into `document.body` after mount.
+ */
 const SortableOverlay = (props: SortableOverlayProps) => {
   const { container: containerProp, children, ...overlayProps } = props;
 

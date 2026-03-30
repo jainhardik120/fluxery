@@ -9,6 +9,12 @@ import {
   type ReactNode,
 } from 'react';
 
+/**
+ * Normalized tab registration payload stored by the sidebar context.
+ *
+ * Declarative tabs and factory-created tabs are both converted into this shape
+ * before the sidebar renders its tab chrome.
+ */
 export type FluxerySidebarRegisteredTab = {
   autoSelectController?: ReactNode;
   contentClassName?: string;
@@ -57,7 +63,13 @@ export const useFluxerySidebar = () => {
   return context;
 };
 
-/** Internal provider that manages sidebar tab state. */
+/**
+ * Internal provider that tracks registered tabs and resolves the active tab id.
+ *
+ * When tabs self-register, `availableTabs` is derived from registration order after
+ * sorting by `order`. If nothing has registered yet, the provider falls back to the
+ * optional `availableTabs` prop so consumers can reason about tab availability early.
+ */
 export const SidebarProvider = ({
   children,
   defaultTab,
@@ -141,7 +153,9 @@ export const SidebarProvider = ({
  * Hook that automatically switches to a sidebar tab when the selection key changes.
  *
  * Useful for tabs like "Info" that should activate when a node is selected.
- * The tab switch only fires when `autoSelectKey` changes to a truthy value.
+ * The tab switch only fires when `autoSelectKey` changes to a truthy value. It does
+ * not repeatedly force selection while the key stays stable, which lets users switch
+ * away manually until the underlying selection state changes again.
  *
  * @param tabId - The ID of the tab to auto-select.
  * @param autoSelectKey - A key that triggers selection when it changes. Pass `null`, `undefined`, or `false` to disable.

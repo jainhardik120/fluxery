@@ -69,6 +69,15 @@ interface UseDataTableProps<TData>
   startTransition?: React.TransitionStartFunction;
 }
 
+/**
+ * Builds a TanStack table instance whose pagination, sorting, and filter state
+ * stay synchronized with the URL query string via `nuqs`.
+ *
+ * The returned table is configured for manual pagination, sorting, and
+ * filtering so consumers can fetch server-backed rows from the current query
+ * state. Filterable column ids should be stable because they are used as query
+ * parameter keys.
+ */
 export const useDataTable = <TData>(props: UseDataTableProps<TData>) => {
   const {
     columns,

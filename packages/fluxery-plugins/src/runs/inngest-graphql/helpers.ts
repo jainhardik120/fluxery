@@ -26,6 +26,10 @@ import type { GraphQLClient } from 'graphql-request';
 const parseDateSafe = (dateString: unknown) =>
   z.coerce.date().nullable().catch(null).parse(dateString);
 
+/**
+ * Fetches workflow runs from Inngest and normalizes timestamp fields into `Date` instances when
+ * they are present.
+ */
 export const getRuns = async (client: GraphQLClient, startTime: Date, celQuery: string) => {
   const variables: GetRunsQueryVariables = {
     appIDs: null,
@@ -58,6 +62,12 @@ export const getRuns = async (client: GraphQLClient, startTime: Date, celQuery: 
     .filter((run): run is NonNullable<typeof run> => run !== undefined);
 };
 
+/**
+ * Derives the editor-facing node status from Inngest trace spans for a specific workflow node.
+ *
+ * The helper inspects both execution spans and completion/failure emission spans so the UI can
+ * distinguish waiting, running, retrying, failing, failed, and completed states.
+ */
 export const getNodeRunStatus = (
   runData: GetRunQuery['run'] | WorkflowRunData | undefined,
   nodeId: string,
@@ -133,6 +143,9 @@ export const getNodeRunStatus = (
   };
 };
 
+/**
+ * Loads a trace result payload by output id from the Inngest GraphQL API.
+ */
 export const getTraceResult = async (client: GraphQLClient, traceId: string) => {
   const variables: GetTraceResultQueryVariables = {
     traceID: traceId,
@@ -159,6 +172,13 @@ const getEventV2Payload = async (client: GraphQLClient, eventId: string) => {
   return result.eventV2;
 };
 
+/**
+ * Expands Inngest run data into the richer `NodeRunDetails` shape consumed by Fluxery tooltips and
+ * node decorations.
+ *
+ * Depending on the node state, this may resolve failure metadata, retry errors, or the successful
+ * node output payload from separate trace results.
+ */
 export const getNodeOutputFromRunData = async (
   client: GraphQLClient,
   runData: GetRunQuery['run'],
@@ -243,6 +263,9 @@ export const getNodeOutputFromRunData = async (
   };
 };
 
+/**
+ * Fetches a single Inngest run including the trace tree used by the runs sidebar.
+ */
 export const getRunData = async (client: GraphQLClient, runId: string) => {
   const variables: GetRunQueryVariables = {
     runID: runId,
@@ -252,6 +275,11 @@ export const getRunData = async (client: GraphQLClient, runId: string) => {
   return result.run;
 };
 
+/**
+ * Looks up the first function run associated with an Inngest event id.
+ *
+ * Returns `null` when the event cannot be found or when it has not produced any function runs yet.
+ */
 export const getFunctionRunFromEvent = async (client: GraphQLClient, eventId: string) => {
   try {
     const data = await client.request<GetEventWithRunsQuery, GetEventWithRunsQueryVariables>(

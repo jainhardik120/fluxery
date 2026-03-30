@@ -1,5 +1,11 @@
 'use client';
 
+/**
+ * Public root entrypoint for `@fluxery/ui`.
+ *
+ * Re-exports the editor providers, shell components, sidebar helpers, schema-aware
+ * form primitives, and selected utility types that make up the supported package surface.
+ */
 export {
   FluxeryProvider,
   PluginTRPCProvider,

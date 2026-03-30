@@ -5,6 +5,9 @@ import { type FluxeryBlockTemplate } from './block-utils';
 
 const blockIdSchema = z.string().min(1);
 
+/**
+ * Lightweight block library record shown in block pickers before the full template is fetched.
+ */
 export type FluxeryBlockLibraryItem = {
   blockId: string;
   name: string;
@@ -23,6 +26,12 @@ type BlocksPluginHandlers = {
   listBlocks: (params: { ctx: ApiRequestContext }) => Promise<FluxeryBlockLibraryItem[]>;
 };
 
+/**
+ * Creates the tRPC plugin that backs the reusable block library UI.
+ *
+ * Host apps own persistence for block templates and uploads; the callbacks bridge the editor to
+ * those storage concerns without hard-coding a backend.
+ */
 export const blocksPlugin = (handlers: BlocksPluginHandlers, hooks?: ApiHooks<ApiRequestContext>) =>
   defineTrpcPlugin({
     name: 'blocks',

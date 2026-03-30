@@ -1,5 +1,11 @@
 import type { Edge, Node, WorkflowData } from '@fluxery/core';
 
+/**
+ * Produces the portable workflow payload used by the JSON exporter and the PNG metadata exporter.
+ *
+ * Only editor-relevant node and edge fields are retained so the snapshot can be downloaded and later
+ * re-imported without carrying runtime-only state.
+ */
 export const serializeWorkflowData = (nodes: Node[], edges: Edge[]): WorkflowData => {
   return {
     nodes: nodes.map((node) => ({

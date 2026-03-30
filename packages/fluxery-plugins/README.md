@@ -1,6 +1,7 @@
 # @fluxery/plugins
 
-Optional Fluxery features published as focused subpath modules.
+Optional Fluxery features published as focused subpath modules. Import the specific subpaths you
+use; this package does not expose a root entrypoint.
 
 ## Install
 
@@ -14,6 +15,7 @@ Install the required peers in your app as well: `react`, `react-dom`, `@xyflow/r
 
 - `@fluxery/plugins/ai`
 - `@fluxery/plugins/backup-restore`
+- `@fluxery/plugins/blocks`
 - `@fluxery/plugins/code-runner`
 - `@fluxery/plugins/cron-builder`
 - `@fluxery/plugins/layout`

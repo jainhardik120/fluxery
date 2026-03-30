@@ -15,6 +15,10 @@ const CronBuilderSpecialField = ({ value, onChange }: FluxerySpecialFieldRendere
   );
 };
 
+/**
+ * Special field registration for the dialog-based cron expression builder used by
+ * {@link CronTriggerNodeHandler} configuration.
+ */
 export const cronBuilderSpecialField = {
   cronBuilder: {
     type: 'editor',

@@ -13,13 +13,23 @@ export type JsonObject = {
   [key: string]: JsonValue | undefined;
 };
 
-/** A workflow graph node extending React Flow's node type with an optional configuration payload. */
+/**
+ * Workflow graph node shape shared across Fluxery packages.
+ *
+ * The `data.configuration` object is the canonical store for per-node static
+ * inputs that are later merged with upstream execution data by runtime helpers.
+ */
 export type Node = XYNode<{
   configuration?: Record<string, unknown> | null;
   [key: string]: unknown;
 }>;
 
-/** A workflow graph edge (alias for React Flow's edge type). */
+/**
+ * Workflow graph edge shape shared across Fluxery packages.
+ *
+ * Fluxery uses handle IDs on edges to distinguish data flow, trigger flow, and
+ * event-derived payload routing.
+ */
 export type Edge = XYEdge<{
   [key: string]: unknown;
 }>;
@@ -42,7 +52,12 @@ export type DependencyInfo = {
   conditional?: unknown;
 };
 
-/** Discriminated union representing the result of executing a single node. */
+/**
+ * Discriminated union representing the stored result of executing a single node.
+ *
+ * Event emissions use the same shape but are keyed separately via
+ * `buildNodeEventId(nodeId, eventName)`.
+ */
 export type ExecutionResult =
   | {
       id: string;
@@ -55,7 +70,7 @@ export type ExecutionResult =
       error: string;
     };
 
-/** Summary of a workflow run including its lifecycle timestamps. */
+/** Summary of a workflow run including coarse lifecycle timestamps. */
 export type WorkflowRun = {
   id: string;
   status: string;
@@ -64,7 +79,12 @@ export type WorkflowRun = {
   endedAt: Date | null;
 };
 
-/** Detailed tracing data for a workflow run, including per-node span information. */
+/**
+ * Trace-oriented workflow run payload with nested per-node span data.
+ *
+ * Timestamp fields may already be deserialized `Date` instances or raw strings,
+ * depending on which transport layer produced the payload.
+ */
 export type WorkflowRunData = {
   status?: string;
   trace?: {
@@ -96,7 +116,10 @@ export const NodeRunStatus = {
 /** The string literal union of all possible node run statuses. */
 export type NodeRunStatus = (typeof NodeRunStatus)[keyof typeof NodeRunStatus];
 
-/** Definition of a node event (side-channel output) with a description and Zod data schema. */
+/**
+ * Definition of a node event emitted as a side-channel output in addition to a
+ * node's main `output` payload.
+ */
 export type NodeEvent = {
   description: string;
   data: z.ZodObject;
@@ -140,15 +163,28 @@ export type NodeSchema<I extends z.ZodObject = z.ZodObject, O extends z.ZodObjec
 /** Registry of node schemas keyed by node type name. */
 export type NodeSchemas = Record<string, NodeSchema>;
 
-/** Maps event names to their emitter keys. Resolves to `Record<string, never>` when no events are defined. */
+/**
+ * Maps event names to runtime emitter IDs exposed to a node function.
+ *
+ * Resolves to `Record<string, never>` when the node schema does not declare any events.
+ */
 export type NodeEventEmitters<E extends Record<string, NodeEvent> | undefined> =
   E extends Record<string, NodeEvent> ? { [EventName in keyof E]: string } : Record<string, never>;
 
-/** Logger interface passed to node functions during workflow execution. */
+/**
+ * Logger interface passed to node functions during workflow execution.
+ *
+ * Only `info` is required. Other levels are optional so consumers can wire the
+ * runtime to minimal or fully featured logging implementations.
+ */
 export interface WorkflowLogger {
+  /** Logs routine execution information. */
   info: (...args: unknown[]) => void;
+  /** Logs non-fatal warnings. */
   warn?: (...args: unknown[]) => void;
+  /** Logs failures or unexpected runtime errors. */
   error?: (...args: unknown[]) => void;
+  /** Logs verbose debugging details when available. */
   debug?: (...args: unknown[]) => void;
 }
 
@@ -158,6 +194,10 @@ export interface WorkflowLogger {
  * @typeParam S - The full node schemas registry.
  * @typeParam K - The specific node type key.
  * @typeParam Context - Application-specific execution context.
+ *
+ * Inputs are parsed from the node schema before invocation. The returned value
+ * is expected to match the node's output schema and may be used to feed
+ * downstream node inputs.
  */
 export type NodeFunction<S extends NodeSchemas, K extends keyof S, Context extends object> = (
   input: z.output<S[K]['input']>,
@@ -172,7 +212,7 @@ export type NodeFunctions<S extends NodeSchemas, Context extends object> = {
   [K in keyof S]: NodeFunction<S, K, Context>;
 };
 
-/** Detailed information about a single node's execution within a workflow run. */
+/** Detailed execution metadata captured for a single node run, including retry/failure state. */
 export type NodeRunDetails = {
   /** Current status of the node execution. */
   nodeStatus: NodeRunStatus;
@@ -194,14 +234,14 @@ export type NodeRunDetails = {
   output?: unknown;
 };
 
-/** Handle ID used for trigger (execution order) connections. */
+/** Reserved handle ID used for trigger edges that control execution order instead of carrying data. */
 export const TriggerHandle = 'trigger';
-/** Handle ID for the boolean "execution success" output on every node. */
+/** Reserved handle ID for the boolean "execution success" output that routing helpers can target. */
 export const ExecutionSuccessHandle = '__executionSuccess__';
-/** Edge type used for conditional routing based on output values. */
+/** Edge type identifier used by conditional routing UI/runtime integrations. */
 export const ConditionalEdgeType = 'conditionalEdge';
 
-/** Client-side configuration for connecting to a plugin's API endpoint. */
+/** Client-side base configuration for talking to plugin-backed API handlers. */
 export type PluginClientConfig = {
   /** The TRPC endpoint path (e.g. `'/trpc'`). */
   endpoint: string;

@@ -10,16 +10,6 @@ import { cn } from '../lib/utils';
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: '', dark: '.dark' } as const;
 
-export type ChartConfig = {
-  [k in string]: {
-    label?: React.ReactNode;
-    icon?: React.ComponentType;
-  } & (
-    | { color?: string; theme?: never }
-    | { color?: never; theme: Record<keyof typeof THEMES, string> }
-  );
-};
-
 type ChartContextProps = {
   config: ChartConfig;
 };
@@ -36,6 +26,27 @@ const useChart = () => {
   return context;
 };
 
+/**
+ * Shared config for Fluxery chart labels, icons, and colors.
+ *
+ * Each series can provide a single color or theme-specific color tokens that
+ * `ChartContainer` will expose as CSS variables.
+ */
+export type ChartConfig = {
+  [k in string]: {
+    label?: React.ReactNode;
+    icon?: React.ComponentType;
+  } & (
+    | { color?: string; theme?: never }
+    | { color?: never; theme: Record<keyof typeof THEMES, string> }
+  );
+};
+
+/**
+ * Provides chart config context, injects per-series CSS variables, and wraps
+ * Recharts in a responsive container. Tooltip and legend helpers in this file
+ * must be rendered beneath this component.
+ */
 const ChartContainer = ({
   id,
   className,
@@ -67,6 +78,7 @@ const ChartContainer = ({
   );
 };
 
+/** Injects the CSS custom properties derived from `ChartConfig` for each theme. */
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   const colorConfig = Object.entries(config).filter(([, config]) => config.theme || config.color);
 
@@ -98,6 +110,12 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
 
+/**
+ * Default tooltip body for charts rendered inside `ChartContainer`.
+ *
+ * It resolves labels and optional icons from `ChartConfig`, so payload keys
+ * should match the config keys used by the surrounding chart.
+ */
 const ChartTooltipContent = ({
   active,
   payload,
@@ -236,6 +254,9 @@ const ChartTooltipContent = ({
 
 const ChartLegend = RechartsPrimitive.Legend;
 
+/**
+ * Default legend body that reads series labels and icons from `ChartConfig`.
+ */
 const ChartLegendContent = ({
   className,
   hideIcon = false,

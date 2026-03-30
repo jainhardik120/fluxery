@@ -23,6 +23,8 @@ import type { z } from 'zod';
  *
  * Subclass this to define dynamic schema resolution, custom execution logic,
  * and lifecycle callbacks (onNodeAdded/Removed/Updated) for a node type.
+ * `createNodeRuntime` prefers a registered handler over the static `NodeSchema`
+ * registry, so handlers are the extension point for graph-aware behaviour.
  */
 export abstract class WorkflowNodeHandler<Context extends object> {
   /** Returns the input schema for this node given the current graph context. */
@@ -62,7 +64,12 @@ export abstract class WorkflowNodeHandler<Context extends object> {
   /** Returns a custom React component for rendering this node inside the canvas. */
   getRenderer?(): React.ComponentType<{ nodeId: string }>;
 
-  /** Executes the node's logic with the given input/context. Override to implement runtime behaviour. */
+  /**
+   * Executes the node's logic with the given input/context.
+   *
+   * The base implementation always throws so subclasses must either override
+   * this method or provide a separate runtime function through `createNodeRuntime`.
+   */
   execute(_args: NodeExecutionArgs<Context>): MaybePromise<NodeOutput> {
     throw new Error('Node execution is not implemented for this node type');
   }
@@ -87,7 +94,9 @@ export abstract class WorkflowNodeHandler<Context extends object> {
  * Default node handler backed by a static {@link NodeSchema} and an optional runtime function.
  *
  * Used automatically by `createNodeRuntime` for node types that do not provide
- * a custom `WorkflowNodeHandler`.
+ * a custom `WorkflowNodeHandler`. It validates input before execution and
+ * validates output before returning so static schema definitions stay enforced
+ * at runtime.
  */
 export class BasicInputOutputNodeHandler<
   Context extends object,

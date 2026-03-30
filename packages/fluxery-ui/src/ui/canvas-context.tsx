@@ -14,6 +14,13 @@ type FluxeryCanvasContextValue = {
 
 const FluxeryCanvasContext = createContext<FluxeryCanvasContextValue | null>(null);
 
+/**
+ * Overrides portions of the canvas configuration consumed by {@link FluxeryCore}.
+ *
+ * Nested providers merge with their parent value instead of replacing it outright:
+ * `flowView` and `onNodeDoubleClick` fall back to the nearest parent, while
+ * `nodeTypes` are shallow-merged so local overrides can add or replace custom nodes.
+ */
 export const FluxeryCanvasProvider = ({
   children,
   value,
@@ -58,6 +65,12 @@ export const FluxeryCanvasProvider = ({
   );
 };
 
+/**
+ * Reads the nearest canvas override registered through {@link FluxeryCanvasProvider}.
+ *
+ * Returns `null` when no override has been registered, which lets consumers layer
+ * optional canvas customizations on top of the base editor state.
+ */
 export const useFluxeryCanvas = () => {
   return useContext(FluxeryCanvasContext);
 };

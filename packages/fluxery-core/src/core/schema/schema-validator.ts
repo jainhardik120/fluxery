@@ -5,6 +5,10 @@ import type { JSONSchema } from 'zod/v4/core';
  *
  * Returns `true` if every value valid under `schemaA` would also be valid
  * under `schemaB`. Used by the connection validator to enforce type-safe edges.
+ *
+ * The comparison is intentionally structural rather than exhaustive: it covers
+ * the JSON Schema shapes Fluxery emits and consumes for node input/output
+ * handles, including unions, enums, const values, objects, arrays, and record-like shapes.
  */
 export const isJsonSchemaSubset = (
   schemaA_: JSONSchema._JSONSchema,

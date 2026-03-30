@@ -177,6 +177,13 @@ const PropertyRow = ({
   );
 };
 
+/**
+ * Recursive property-list editor for object-shaped schema definitions.
+ *
+ * Renders each property row with name, required/nullability flags, and a nested
+ * schema editor. Nested object and array item definitions reuse this component,
+ * so updates always flow upward as a complete `PropertyDescriptor[]` snapshot.
+ */
 export const PropertyListEditor = ({
   properties,
   onChange,

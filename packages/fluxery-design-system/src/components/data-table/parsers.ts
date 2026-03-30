@@ -10,6 +10,10 @@ const sortingItemSchema = z.object({
   desc: z.boolean(),
 });
 
+/**
+ * Creates a `nuqs` parser for JSON-encoded array state while rejecting entries
+ * whose `id` values are not part of the current table column set.
+ */
 const createGenericParser = <T extends { id: string }>(
   schema: z.ZodArray<z.ZodTypeAny>,
   serializeValue: (value: T[]) => string,
@@ -47,6 +51,10 @@ const createGenericParser = <T extends { id: string }>(
   });
 };
 
+/**
+ * Returns a query-state parser for TanStack sorting state. When `columnIds` are
+ * provided, unknown sort keys are treated as invalid and ignored.
+ */
 export const getSortingStateParser = <TData>(columnIds?: string[] | Set<string>) => {
   return createGenericParser<ExtendedColumnSort<TData>>(
     z.array(sortingItemSchema),
@@ -66,8 +74,17 @@ const filterItemSchema = z.object({
   filterId: z.string(),
 });
 
+/**
+ * Shape of each advanced-filter item once it has been validated from the query
+ * string. `id` and `filterId` are both preserved because the UI tracks a stable
+ * filter row separately from the column key.
+ */
 export type FilterItemSchema = z.infer<typeof filterItemSchema>;
 
+/**
+ * Returns a query-state parser for advanced filter definitions. When
+ * `columnIds` are provided, filters targeting unknown columns are rejected.
+ */
 export const getFiltersStateParser = <TData>(columnIds?: string[] | Set<string>) => {
   return createGenericParser<ExtendedColumnFilter<TData>>(
     z.array(filterItemSchema),

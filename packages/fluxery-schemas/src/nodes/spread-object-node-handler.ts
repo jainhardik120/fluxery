@@ -8,9 +8,19 @@ import {
 
 import type { z } from 'zod';
 
+/**
+ * Node handler that exposes the properties of an incoming object as individual output handles.
+ *
+ * Schema resolution follows the connected `inputHandle` edge. At runtime, values that are not
+ * plain objects, including arrays and `null`, produce an empty output object instead of throwing.
+ * When no upstream object is connected, the resolved output schema is an empty object.
+ */
 export class SpreadObjectNodeHandler<Context extends object> extends WorkflowNodeHandler<Context> {
   private readonly inputHandle: string;
 
+  /**
+   * @param options.inputHandle Input handle expected to receive the source object.
+   */
   constructor({ inputHandle = 'object' }: { inputHandle?: string } = {}) {
     super();
     this.inputHandle = inputHandle;

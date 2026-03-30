@@ -134,6 +134,13 @@ If existing nodes are provided, you can connect to them by using their string id
 8. Ensure all handle names exactly match the property names defined in the node schemas.
 `;
 
+/**
+ * Registers the `/ai/generate-workflow` HTTP endpoint used by the editor's AI workflow generator.
+ *
+ * Pass the same `nodeSchemas` and optional `nodeHandlers` that back the live editor/runtime so the
+ * model is prompted with the actual node catalog, schema contracts, and event payloads available in
+ * the host app.
+ */
 export const aiPlugin = <Context extends object>({
   fastModel = gateway('xai/grok-4.1-fast-reasoning'),
   nodeSchemas,

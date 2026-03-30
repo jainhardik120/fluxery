@@ -145,6 +145,13 @@ const SidebarBlocksTabContent = () => {
   );
 };
 
+/**
+ * Sidebar tab that lists saved block templates and enables creating new blocks from the current
+ * canvas selection.
+ *
+ * This tab expects the editor to be wrapped in {@link BlocksProvider} so it can read block
+ * projection state and mutation helpers through {@link useBlocks}.
+ */
 export const SidebarBlocksTab = createFluxerySidebarTab({
   id: 'blocks',
   label: 'Blocks',

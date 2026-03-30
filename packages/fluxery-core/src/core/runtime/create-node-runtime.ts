@@ -39,8 +39,14 @@ const getStaticSchemaSource = (
 /**
  * Creates a {@link NodeRuntime} for the given graph.
  *
- * The runtime caches resolved schemas and guards against circular resolution.
- * When a cycle is detected the static `NodeSchema` is used as a fallback.
+ * Registered `nodeHandlers` take precedence over static schemas. When no custom
+ * handler exists for a known node type, the runtime synthesizes a
+ * `BasicInputOutputNodeHandler` from the static `NodeSchema` plus any matching
+ * `nodeFunctions` entry.
+ *
+ * Resolved schema sources and fully normalized schemas are cached by node ID.
+ * Circular schema resolution is guarded by falling back to the static
+ * `NodeSchema` for the node currently being resolved.
  */
 export const createNodeRuntime = <Context extends object>({
   nodes,

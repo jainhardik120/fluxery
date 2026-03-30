@@ -33,14 +33,18 @@ type ResolveNodeSchemaArgs<Context extends object> = {
  * Resolves the schema state for a selected node, categorizing its inputs.
  *
  * Computes which inputs are connected via edges, configured inline, or available
- * for configuration. Useful for building custom node configuration UIs.
+ * for configuration. Inputs with an incoming edge are treated as satisfied by the
+ * graph and excluded from the configuration buckets, which mirrors how the sidebar
+ * decides whether to show an inline field editor for a property.
  *
  * @typeParam Context - Application-specific context type.
  * @param args.selectedNode - The ID of the selected node, or `null`.
  * @param args.nodeRuntime - The node runtime for schema resolution.
  * @param args.nodes - All nodes in the current workflow.
  * @param args.edges - All edges in the current workflow.
- * @returns An object containing the resolved schema, categorized inputs, node edges, and configuration.
+ * @returns An object containing the resolved schema, categorized inputs, node edges,
+ * and a normalized configuration record (empty object when the selected node has no
+ * object-like `data.configuration` payload).
  */
 export const resolveNodeSchemaState = <Context extends object>({
   selectedNode,
@@ -110,6 +114,8 @@ export const resolveNodeSchemaState = <Context extends object>({
  * Hook that returns memoized schema state for a selected node.
  *
  * Wraps {@link resolveNodeSchemaState} with `useMemo` for use in React components.
+ * This is a derived read helper only; it does not subscribe to external stores
+ * beyond the `nodes`, `edges`, and runtime references you pass in.
  *
  * @typeParam Context - Application-specific context type.
  * @param options.id - The selected node ID, or `null`.

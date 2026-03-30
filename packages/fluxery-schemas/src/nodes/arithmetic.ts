@@ -21,6 +21,11 @@ const defineBasicSingleOperatorOperationNodeSchema = (description: string) =>
     description,
   });
 
+/**
+ * Built-in arithmetic node schemas keyed by node type.
+ *
+ * Pair this registry with {@link ArithmeticNodeFunctions} when bootstrapping a runtime or editor.
+ */
 export const ArithmeticNodeSchemas = defineNodeSchemaRegistry({
   add: defineBasicDualOperatorOperationNodeSchema('Adds two numbers'),
   subtract: defineBasicDualOperatorOperationNodeSchema(
@@ -63,6 +68,12 @@ export const ArithmeticNodeSchemas = defineNodeSchemaRegistry({
   }),
 });
 
+/**
+ * Runtime implementations for {@link ArithmeticNodeSchemas}.
+ *
+ * Throws when callers divide or modulo by zero, request the square root of a negative number, or
+ * ask for the min/max of an empty array.
+ */
 export const ArithmeticNodeFunctions = defineNodeFunctions<typeof ArithmeticNodeSchemas>({
   add: (input) => ({ result: input.a + input.b }),
   subtract: (input) => ({ result: input.a - input.b }),

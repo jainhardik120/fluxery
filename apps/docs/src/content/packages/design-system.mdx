@@ -1,72 +1,79 @@
 ---
 title: design-system
-description: Shared components, hooks, utilities, and the global CSS layer used by Fluxery UI packages.
+description: Shared Fluxery components, hooks, utilities, and the global Tailwind CSS layer.
 ---
 
 # `@fluxery/design-system`
 
-`@fluxery/design-system` is the shared UI foundation for Fluxery. It publishes component subpaths, reusable hooks and utilities, and the global stylesheet that supplies the design tokens and precompiled utilities used by `@fluxery/ui` and `@fluxery/schemas`.
+`@fluxery/design-system` is Fluxery's shared React UI foundation. It publishes component, hook, and utility subpaths, plus the global CSS entrypoint that `@fluxery/ui`, `@fluxery/schemas`, and the demo app build on.
 
-Use this package when you are rendering Fluxery UI in a React app or when you want to reuse the same component primitives in your own surrounding interface.
+Use it when you want Fluxery's primitives in your own app shell or when you are wiring the editor packages and need their shared styling layer. It does not publish a root barrel and it does not provide editor providers, schemas, or backend integrations on its own.
 
 ## Install
 
 ```bash
-pnpm add @fluxery/design-system
+pnpm add @fluxery/design-system react react-dom lucide-react
 ```
 
-Install the required peers in your app as well:
+Add the optional peers only when you use the matching subpaths:
 
-- `react`
-- `react-dom`
-- `lucide-react`
+| Peer              | Needed for                                         |
+| ----------------- | -------------------------------------------------- |
+| `next-themes`     | Theme-aware components such as `components/sonner` |
+| `react-hook-form` | Form helpers exported from `components/form`       |
 
-Optional peers used by specific components:
+`lucide-react` is a required peer because many components render icons directly.
 
-- `next-themes`
-- `react-hook-form`
+## Package boundary
 
-## Public surface
+`@fluxery/design-system` is a subpath-only package. There is no published `@fluxery/design-system` root export, so consumers should import concrete files instead.
 
-`@fluxery/design-system` does not publish a root `@fluxery/design-system` entrypoint. Import from the published subpaths instead.
+| Export                                                 | Purpose                                                                                     |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `@fluxery/design-system/components/*`                  | React component subpaths, including nested files such as `components/data-table/data-table` |
+| `@fluxery/design-system/components/data-table/config`  | Canonical filter, operator, and sort metadata for the data-table helpers                    |
+| `@fluxery/design-system/components/data-table/format`  | Formatting helpers for data-table UI                                                        |
+| `@fluxery/design-system/components/data-table/parsers` | `nuqs` parsers for sorting and advanced filter state                                        |
+| `@fluxery/design-system/components/data-table/types`   | Shared TypeScript types for filter and sort metadata                                        |
+| `@fluxery/design-system/hooks/*`                       | Shared hooks such as `use-mobile` and `use-data-table`                                      |
+| `@fluxery/design-system/lib/*`                         | Reusable utilities such as `cn` and ref helpers                                             |
+| `@fluxery/design-system/globals.css`                   | Shared Tailwind v4 CSS, tokens, variants, and animation styles                              |
+| `@fluxery/design-system/postcss.config`                | Published PostCSS config used by the Fluxery app                                            |
 
-| Export                                           | Purpose                                                         |
-| ------------------------------------------------ | --------------------------------------------------------------- |
-| `@fluxery/design-system/components/*`            | UI primitives such as buttons, cards, badges, dialogs, and tabs |
-| `@fluxery/design-system/components/data-table/*` | Data table helpers and typed configuration utilities            |
-| `@fluxery/design-system/hooks/*`                 | Shared hooks                                                    |
-| `@fluxery/design-system/lib/*`                   | Small reusable utilities                                        |
-| `@fluxery/design-system/globals.css`             | Global stylesheet with tokens and precompiled utilities         |
-| `@fluxery/design-system/postcss.config`          | Published PostCSS config entrypoint                             |
+Reach for adjacent packages when you need more than primitives:
 
-## CSS entrypoint
+- Add `@fluxery/ui` for the editor shell, providers, and canvas components.
+- Add `@fluxery/schemas` for ready-made node schema registries.
+- Add `@fluxery/plugins` for optional sidebar tabs, triggers, and workflow tools.
 
-Import the package stylesheet once from your app entrypoint or root layout.
+## CSS setup
 
-```tsx
-import '@fluxery/design-system/globals.css';
-import './globals.css';
+Import `@fluxery/design-system/globals.css` once from your app's root stylesheet or entrypoint. If your app uses Tailwind v4 with PostCSS, the Fluxery app pattern is:
+
+```js
+// postcss.config.mjs
+export { default } from '@fluxery/design-system/postcss.config';
 ```
 
-Do not re-import `@fluxery/design-system/globals.css` through a Tailwind `@import` inside your own stylesheet. Fluxery publishes precompiled CSS here, and reprocessing it through the consumer Tailwind pipeline can strip package utilities that the editor depends on.
+```css
+/* src/app/globals.css */
+@import '@fluxery/design-system/globals.css';
+@source '../**/*.{ts,tsx}';
+```
 
-## How it fits into Fluxery
-
-- `@fluxery/ui` depends on this package for component styling and shared primitives.
-- `@fluxery/schemas` depends on the same CSS and component layer when rendering node UI.
-- Consumer apps can also import components directly for surrounding product UI, as shown in the demo app.
+`globals.css` already brings in Tailwind, `tw-animate-css`, design tokens, and the custom variants used by Fluxery components. Re-exporting `@fluxery/design-system/postcss.config` is a convenience, not a required package API contract, so keep your own equivalent Tailwind v4 PostCSS config if your app already has one.
 
 ## Minimal example
 
 ```tsx
-import '@fluxery/design-system/globals.css';
 import { Badge } from '@fluxery/design-system/components/badge';
 import { Button } from '@fluxery/design-system/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@fluxery/design-system/components/card';
+import { cn } from '@fluxery/design-system/lib/utils';
 
 export function PackageCard() {
   return (
-    <Card>
+    <Card className={cn('max-w-sm')}>
       <CardHeader>
         <Badge>Fluxery</Badge>
         <CardTitle>Design system primitives</CardTitle>
@@ -79,14 +86,99 @@ export function PackageCard() {
 }
 ```
 
+## Composition rules
+
+### Theme-aware toast UI
+
+The published `Toaster` component reads the current theme from `next-themes`. If you use `@fluxery/design-system/components/sonner`, mount it inside a `ThemeProvider`.
+
+```tsx
+import { ThemeProvider } from 'next-themes';
+import { Toaster } from '@fluxery/design-system/components/sonner';
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <ThemeProvider attribute="class">
+      {children}
+      <Toaster />
+    </ThemeProvider>
+  );
+}
+```
+
+This mirrors the Fluxery app, which renders `Toaster` inside its `ThemeProvider` in the root layout.
+
+### Form helpers
+
+`@fluxery/design-system/components/form` wraps `react-hook-form`. Only install and import it when your app already uses that library.
+
+```tsx
+import { useForm } from 'react-hook-form';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+} from '@fluxery/design-system/components/form';
+import { Input } from '@fluxery/design-system/components/input';
+
+export function TitleField() {
+  const form = useForm<{ title: string }>({ defaultValues: { title: '' } });
+
+  return (
+    <Form {...form}>
+      <FormField
+        control={form.control}
+        name="title"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Title</FormLabel>
+            <FormControl>
+              <Input {...field} />
+            </FormControl>
+          </FormItem>
+        )}
+      />
+    </Form>
+  );
+}
+```
+
+### Data-table helpers
+
+The package publishes table UI plus typed helpers for filter metadata, formatting, and query parsing. `DataTable` itself only needs a TanStack table instance plus a stable `getItemValue` function. `use-data-table` is the higher-level option when you want pagination, sorting, and filter state synchronized through `nuqs`.
+
+```tsx
+import { DataTable } from '@fluxery/design-system/components/data-table/data-table';
+import { DataTableToolbar } from '@fluxery/design-system/components/data-table/data-table-toolbar';
+import { useDataTable } from '@fluxery/design-system/hooks/use-data-table';
+
+const { table } = useDataTable({
+  data,
+  columns,
+  pageCount: 1,
+  shallow: false,
+});
+
+return (
+  <DataTable getItemValue={(item) => item.id} table={table}>
+    <DataTableToolbar table={table} />
+  </DataTable>
+);
+```
+
+In the Fluxery app, that hook runs under `NuqsAdapter`. If you already manage TanStack Table state another way, you can still use the published table components without `use-data-table`.
+
 ## Common pitfalls
 
-- Importing `@fluxery/design-system/globals.css` through a Tailwind stylesheet instead of directly from the app entrypoint.
-- Assuming the package has a root export. It is subpath-only.
-- Forgetting `lucide-react` when using components that render icons.
+- Importing `@fluxery/design-system` as if it had a root entrypoint.
+- Forgetting `@fluxery/design-system/globals.css` before rendering `@fluxery/ui` or schema-driven editor UI.
+- Using `components/sonner` without `next-themes` or `components/form` without `react-hook-form`.
+- Treating `use-data-table` as a standalone client-state hook without the surrounding `nuqs` URL-state integration.
 
 ## Related pages
 
 - [`@fluxery/ui`](/packages/ui)
 - [`@fluxery/schemas`](/packages/schemas)
-- [Architecture](/architecture)
+- [`Architecture`](/architecture)

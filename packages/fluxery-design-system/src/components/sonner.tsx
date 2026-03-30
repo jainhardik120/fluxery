@@ -10,6 +10,12 @@ import {
 import { useTheme } from 'next-themes';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 
+/**
+ * Fluxery-themed `sonner` toaster.
+ *
+ * Theme selection is delegated to `next-themes`, so consumers should mount the
+ * same theme provider used elsewhere in the app.
+ */
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = 'system' } = useTheme();
 

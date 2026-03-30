@@ -16,7 +16,12 @@ export const getNodeConfiguration = (node: Node | null): JsonObject => {
   return hasObjectConfiguration(node?.data.configuration) ? node.data.configuration : {};
 };
 
-/** Reads a JSON Schema value stored in the node's configuration under `key`. */
+/**
+ * Reads a JSON Schema-like value stored in the node's configuration under `key`.
+ *
+ * Only boolean schemas and object-shaped schemas are accepted; other primitive
+ * configuration values are ignored because they cannot describe a schema.
+ */
 export const getSchemaFromConfiguration = (
   node: Node,
   key: string,
@@ -38,7 +43,8 @@ export const getSchemaFromConfiguration = (
 /**
  * Resolves the JSON Schema of a source property referenced by an edge.
  *
- * Handles both regular output handles and event handles (identified by `###` separator).
+ * Handles both regular output handles and event handles (identified by `###`
+ * separator) against the current runtime-resolved source node schema.
  */
 export const getSourcePropertySchema = (
   edge: Edge,

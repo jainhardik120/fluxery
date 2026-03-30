@@ -10,6 +10,7 @@ import { Separator } from './separator';
 
 import { cn } from '../lib/utils';
 
+/** Semantic wrapper for a group of related form controls. */
 const FieldSet = ({ className, ...props }: React.ComponentProps<'fieldset'>) => (
   <fieldset
     className={cn(
@@ -21,6 +22,7 @@ const FieldSet = ({ className, ...props }: React.ComponentProps<'fieldset'>) => 
   />
 );
 
+/** Legend/label text for a `FieldSet`, with size variants for compact layouts. */
 const FieldLegend = ({
   className,
   variant = 'legend',
@@ -37,6 +39,7 @@ const FieldLegend = ({
   />
 );
 
+/** Vertical stack for multiple `Field` rows or checkbox/radio collections. */
 const FieldGroup = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div
     className={cn(
@@ -63,6 +66,12 @@ const fieldVariants = cva('data-[invalid=true]:text-destructive gap-2 group/fiel
   },
 });
 
+/**
+ * Core layout primitive for a label/control/description cluster.
+ *
+ * Orientation can switch between stacked, inline, and responsive two-column
+ * layouts without changing the child structure.
+ */
 const Field = ({
   className,
   orientation = 'vertical',
@@ -77,6 +86,7 @@ const Field = ({
   />
 );
 
+/** Content column for descriptions, errors, and secondary field metadata. */
 const FieldContent = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div
     className={cn('group/field-content flex flex-1 flex-col gap-0.5 leading-snug', className)}
@@ -85,6 +95,7 @@ const FieldContent = ({ className, ...props }: React.ComponentProps<'div'>) => (
   />
 );
 
+/** Label wrapper that adapts styling for nested selectable controls. */
 const FieldLabel = ({ className, ...props }: React.ComponentProps<typeof Label>) => (
   <Label
     className={cn(
@@ -97,6 +108,7 @@ const FieldLabel = ({ className, ...props }: React.ComponentProps<typeof Label>)
   />
 );
 
+/** Compact title row used inside `FieldLabel` or `FieldContent`. */
 const FieldTitle = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div
     className={cn(
@@ -108,6 +120,7 @@ const FieldTitle = ({ className, ...props }: React.ComponentProps<'div'>) => (
   />
 );
 
+/** Secondary helper text for a field, including inline link styling. */
 const FieldDescription = ({ className, ...props }: React.ComponentProps<'p'>) => (
   <p
     className={cn(
@@ -121,6 +134,7 @@ const FieldDescription = ({ className, ...props }: React.ComponentProps<'p'>) =>
   />
 );
 
+/** Visual separator between field sections, with optional centered content. */
 const FieldSeparator = ({
   children,
   className,
@@ -149,6 +163,10 @@ const FieldSeparator = ({
   </div>
 );
 
+/**
+ * Renders either explicit error content or a de-duplicated list derived from
+ * validation error objects.
+ */
 const FieldError = ({
   className,
   children,

@@ -145,8 +145,13 @@ const validateNodeInputs = (
  * - Dangling edge references
  * - Unsatisfied required inputs
  *
- * Returns a discriminated union: `{ valid: true, dependencyMap, asyncDependencyMap }`
- * on success, or `{ valid: false, errors }` on failure.
+ * `nodeHandlers` are considered part of the known node-type registry, so
+ * dynamic handler-backed nodes validate even when they are not present in the
+ * static `nodeSchemas` map. `asyncDependencyMap` captures the nearest upstream
+ * async barriers for each node and is empty when no async node types are supplied.
+ *
+ * Returns `{ valid: true, dependencyMap, asyncDependencyMap }` on success, or
+ * `{ valid: false, errors }` on failure.
  */
 export const validateWorkflow = <Context extends object>(
   nodes: Node[],

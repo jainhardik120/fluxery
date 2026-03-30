@@ -46,6 +46,10 @@ const eventTriggerTRPCPlugin = <ExtraContext extends JsonObject>(
     },
   });
 
+/**
+ * Creates the tRPC plugin used by {@link EventTriggerNodeHandler} to persist which workflow node is
+ * listening to which application event.
+ */
 export const eventTriggerPlugin = <ExtraContext extends JsonObject = JsonObject>(
   callbacks: PluginCallbacks<ExtraContext>,
   hooks?: ApiHooks,

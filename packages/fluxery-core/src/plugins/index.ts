@@ -13,7 +13,7 @@ export type ApiRequestContext = {
   setResponseHeader: (key: string, value: string) => MaybePromise<void>;
 };
 
-/** Payload passed to API hook callbacks. */
+/** Payload passed to TRPC lifecycle hooks for a single procedure invocation. */
 export type ApiHookPayload<Ctx extends object> = {
   ctx: Ctx;
   path: string;
@@ -21,7 +21,12 @@ export type ApiHookPayload<Ctx extends object> = {
   input: unknown;
 };
 
-/** Lifecycle hooks that run before/after API calls and on errors. */
+/**
+ * Lifecycle hooks for TRPC procedure execution.
+ *
+ * These hooks are applied by `createApiHandler` to TRPC plugins only. HTTP
+ * plugins are routed directly to their handlers and do not pass through this hook layer.
+ */
 export type ApiHooks<Ctx extends object = ApiRequestContext> = {
   /** Called before the procedure executes. */
   preCall?: (payload: ApiHookPayload<Ctx>) => MaybePromise<void>;
@@ -76,7 +81,7 @@ export type HttpRequestContext = {
   fullPath: string;
   /** The request's URL pathname. */
   pathname: string;
-  /** Returns the URL path segment after the plugin's matched prefix. */
+  /** Returns the URL path segment after the matched prefix, without a leading slash. */
   getRemainingPath: () => string;
 };
 
@@ -85,6 +90,9 @@ export type HttpHandler = (request: Request, context: HttpRequestContext) => May
 
 /**
  * An HTTP-based API plugin that mounts a handler at a specific path.
+ *
+ * The path is resolved relative to `createApiHandler({ basePath })`. When
+ * multiple HTTP plugins overlap, the longest matching path prefix wins.
  *
  * @typeParam Path - The string literal path prefix for the plugin.
  */
@@ -295,8 +303,10 @@ const resolveHttpMethodHandler = (
 /**
  * Creates a unified API request handler that routes to TRPC and HTTP plugins.
  *
- * TRPC plugins are merged into a single router. HTTP plugins are matched by path
- * prefix (longest match wins). Duplicate names/paths throw at initialization.
+ * TRPC plugins are merged into a single router and receive global/plugin-scoped
+ * `ApiHooks`. HTTP plugins are matched by path prefix (longest match wins) and
+ * bypass the TRPC hook layer entirely. Duplicate names or resolved HTTP paths
+ * throw during initialization.
  *
  * @param opts.basePath - The base URL path for the API (e.g. `'/api'`).
  * @param opts.plugins - Array of API plugins (TRPC and/or HTTP), optionally nested.

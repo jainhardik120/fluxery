@@ -7,6 +7,9 @@ import { z } from 'zod';
 
 const CATEGORY = 'Logic Operations';
 
+/**
+ * Built-in schemas for boolean composition and inversion.
+ */
 export const LogicNodeSchemas = defineNodeSchemaRegistry({
   and: defineNodeSchema({
     input: z.object({ values: z.array(z.boolean()) }),
@@ -52,6 +55,9 @@ export const LogicNodeSchemas = defineNodeSchemaRegistry({
   }),
 });
 
+/**
+ * Runtime implementations for {@link LogicNodeSchemas}.
+ */
 export const LogicNodeFunctions = defineNodeFunctions<typeof LogicNodeSchemas>({
   and: (input) => ({ result: input.values.every((v) => v) }),
   or: (input) => ({ result: input.values.some((v) => v) }),

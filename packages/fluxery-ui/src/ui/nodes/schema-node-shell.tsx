@@ -21,10 +21,15 @@ import { useFlow } from '../flow-context';
  * Renders a node shell with a header (including trigger/success handles), content area,
  * and a tooltip showing run details when a workflow run is selected. Border color
  * changes based on `NodeRunStatus` (green for completed, red for failed, etc.).
+ * The shell expects to run inside both `FluxeryProvider` and a React Flow node render,
+ * because it reads run presentation state from `useFlow()` and the current node id
+ * from `useNodeId()`.
  *
  * @param title - The display title rendered in the node header.
  * @param className - Additional CSS classes applied to the node container.
- * @param showTriggerHandle - Whether to show the trigger (target) handle on the left. Defaults to `true`.
+ * @param showTriggerHandle - Whether to show the trigger (target) handle on the left.
+ * Defaults to `true`. Disable this for nodes that should not accept trigger-style
+ * control-flow edges.
  * @param children - Content rendered inside the node body.
  *
  * @example
@@ -83,6 +88,7 @@ export const SchemaNodeShell = ({
       <Tooltip
         open={tooltipDisplayed}
         onOpenChange={(open) => {
+          // Run-detail tooltips are only meaningful while a workflow run is selected.
           if (selectedRunId === undefined && open) {
             return;
           }

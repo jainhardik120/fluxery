@@ -9,6 +9,7 @@ import { Button, buttonVariants } from './button';
 
 import { cn } from '../lib/utils';
 
+/** Root wrapper used to attach Fluxery slot metadata around `react-day-picker`. */
 const CalendarRoot = ({
   className,
   rootRef,
@@ -17,6 +18,7 @@ const CalendarRoot = ({
   return <div ref={rootRef} className={cn(className)} data-slot="calendar" {...props} />;
 };
 
+/** Maps Day Picker navigation orientations onto the Fluxery icon set. */
 const CalendarChevron = ({
   className,
   orientation,
@@ -33,6 +35,7 @@ const CalendarChevron = ({
   return <ChevronDownIcon className={cn('size-4', className)} {...props} />;
 };
 
+/** Week-number cell that matches the calendar's fixed square cell sizing. */
 const CalendarWeekNumber = ({ children, ...props }: React.ComponentProps<'td'>) => {
   return (
     <td {...props}>
@@ -43,6 +46,12 @@ const CalendarWeekNumber = ({ children, ...props }: React.ComponentProps<'td'>) 
   );
 };
 
+/**
+ * Fluxery-styled wrapper around `react-day-picker`.
+ *
+ * It swaps in the package button primitives, default class mappings, and
+ * caption/dropdown formatting while still accepting native Day Picker props.
+ */
 const Calendar = ({
   className,
   classNames,
@@ -161,6 +170,10 @@ const Calendar = ({
   );
 };
 
+/**
+ * Custom day button used by `Calendar` to keep range, single-select, and focus
+ * states aligned with the design-system button tokens.
+ */
 const CalendarDayButton = ({
   className,
   day,

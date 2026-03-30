@@ -6,6 +6,11 @@ import { FileJson } from 'lucide-react';
 
 import { serializeWorkflowData } from './workflow-data-utils';
 
+/**
+ * Downloads the current editor workflow as a readable JSON snapshot.
+ *
+ * This component is browser-only and expects to run inside a `useFlow()` context.
+ */
 export const ExportJsonButton = ({
   fileName,
   ...props

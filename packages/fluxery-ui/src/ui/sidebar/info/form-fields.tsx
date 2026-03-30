@@ -312,7 +312,9 @@ const SpecialEditorField = ({
  * Renders a special field input based on the special field configuration.
  *
  * Supports two modes: `'options'` renders a select dropdown, and `'editor'`
- * renders a custom editor component (inline or in a dialog).
+ * renders a custom editor component (inline or in a dialog). Unknown field keys
+ * intentionally render nothing so schema authors can opt into special fields
+ * without breaking consumers that have not registered the corresponding renderer.
  *
  * @param specialFields - Registry of special field configurations.
  * @param specialField - The key identifying which special field config to use.
@@ -452,7 +454,9 @@ const InputField = ({
  * Renders an array field with add/remove item controls.
  *
  * Each array item is rendered using `InputField` derived from the item schema.
- * Provides callbacks for item-level changes, additions, and deletions.
+ * Provides callbacks for item-level changes, additions, and deletions. New items
+ * are expected to be seeded by the caller so the field stays agnostic to schema-
+ * specific defaults beyond the item editor it renders.
  *
  * @param propName - The property name used to derive the display title.
  * @param value - The current array of values.
@@ -562,7 +566,9 @@ export const ArrayField = ({
  * Renders a single form field with a label, input, and optional remove button.
  *
  * Automatically selects the appropriate input type based on the JSON schema
- * (string, number, boolean, object, or special field).
+ * (string, number, boolean, object, or special field). Schemas without a concrete
+ * `type` are skipped entirely because this form renderer does not attempt to
+ * interpret unions or polymorphic JSON Schema branches.
  *
  * @param propName - The property name used to derive the display title.
  * @param value - The current field value.
@@ -629,11 +635,15 @@ export const RegularField = ({
  *
  * Iterates over the schema's properties and renders each as the appropriate
  * field type (regular, array, or special). Handles add/remove/update for
- * all field types including nested arrays.
+ * all field types including nested arrays. The renderer is intentionally narrow:
+ * it supports top-level object schemas and array item schemas that resolve to
+ * object-like JSON Schema nodes, and falls back to explanatory empty states for
+ * unsupported or missing payload definitions.
  *
  * @param schema - The JSON schema object definition. Must have `type: 'object'`.
  * @param value - The current configuration record.
- * @param onChange - Callback when any field value changes, receiving the updated record.
+ * @param onChange - Callback when any field value changes, receiving the updated
+ * record. Field removal is represented by setting a property to `undefined`.
  * @param specialFields - Optional registry of special field configurations.
  *
  * @example

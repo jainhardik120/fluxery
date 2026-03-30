@@ -13,6 +13,13 @@ import { TypeScriptExecutor } from './typescript-executor';
 
 import type { z } from 'zod';
 
+/**
+ * Workflow node handler that executes user-authored JavaScript or TypeScript in a sandboxed
+ * QuickJS runtime.
+ *
+ * The node's input and output schemas are read from sibling configuration fields at execution time,
+ * and the evaluated code must return an object that satisfies the configured output schema.
+ */
 export class RunCodeNodeHandler<Context extends object> extends WorkflowNodeHandler<Context> {
   private readonly codeField: string;
   private readonly inputSchemaField: string;

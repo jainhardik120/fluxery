@@ -12,7 +12,12 @@ import {
   TriggerHandle,
 } from '../../types';
 
-/** Builds a composite event result ID from a node ID and event name (format: `nodeId###eventName`). */
+/**
+ * Builds the synthetic result-map key used for event emissions.
+ *
+ * This key format matches `isEventHandle` parsing and keeps event payloads
+ * distinct from the main execution result stored under the node ID itself.
+ */
 export const buildNodeEventId = (nodeId: string, eventName: string): `${string}###${string}` => {
   return `${nodeId}###${eventName}`;
 };
@@ -25,6 +30,9 @@ export const isExecutionSuccessHandle = (handleId: string | undefined): boolean 
 /**
  * Assembles the runtime input record for a node by merging its static
  * configuration with data from upstream execution results.
+ *
+ * Trigger edges do not contribute values. Event handles read from the
+ * event-specific execution result keyed by `buildNodeEventId`.
  */
 export const buildNodeInput = (
   node: Node,
@@ -208,24 +216,24 @@ export const isEventHandle = (
   };
 };
 
-/** Identity helper for defining a type-safe `NodeSchema`. */
+/** Identity helper for defining a type-safe `NodeSchema` without widening literal metadata. */
 export const defineNodeSchema = <I extends z.ZodObject, O extends z.ZodObject>(
   schema: NodeSchema<I, O>,
 ) => {
   return schema;
 };
 
-/** Identity helper for defining a type-safe node schema registry. */
+/** Identity helper for defining a node schema registry while preserving literal node-type keys. */
 export const defineNodeSchemaRegistry = <S extends NodeSchemas>(schemas: S) => {
   return schemas;
 };
 
-/** Identity helper for defining a type-safe node function map. */
+/** Identity helper for defining node functions that stay aligned with a schema registry's input/output types. */
 export const defineNodeFunctions = <S extends NodeSchemas, Context extends object = object>(
   fnMap: NodeFunctions<S, Context>,
 ) => fnMap;
 
-/** Identity helper for defining a type-safe node handler registry. */
+/** Identity helper for defining a node handler registry keyed by node type. */
 export const defineNodeHandlerRegistry = <Context extends object = object>(
   registry: NodeHandlerRegistry<Context>,
 ) => registry;

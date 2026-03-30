@@ -55,6 +55,8 @@ const FluxeryProviderBody = <Context extends object>({
  *
  * Wraps children with a configured TRPC client scoped to a specific plugin endpoint.
  * Use this when you need standalone TRPC access outside of the full `FluxeryProvider`.
+ * The TRPC client is created once from the initial `pluginContext`; changing the
+ * prop later does not rebuild the client for existing descendants.
  *
  * @example
  * ```tsx
@@ -87,6 +89,11 @@ export const PluginTRPCProvider = ({
  *
  * Sets up React Flow, TanStack Query, and TRPC contexts required by all Fluxery
  * components. Wrap your entire editor UI with this provider.
+ *
+ * The provider creates one TRPC client per mounted instance using the initial
+ * `pluginContext`, and reuses either the supplied `queryClient` or the shared
+ * singleton from {@link getQueryClient}. Changing `pluginContext` after mount does
+ * not recreate the TRPC client automatically.
  *
  * @typeParam Context - Application-specific context type passed to node handlers.
  *
@@ -173,6 +180,8 @@ export const getTRPCPluginAPIs = <Plugin extends TrpcApiPlugin>(
  * @typeParam Plugin - The TRPC plugin type to retrieve APIs for.
  * @param name - The registered name of the plugin.
  * @returns An object containing the typed `client` proxy for the plugin's router.
+ * The wrapper object keeps this hook's return shape stable if more helpers need to
+ * be added alongside the client in the future.
  *
  * @example
  * ```tsx

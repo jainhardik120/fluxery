@@ -101,6 +101,14 @@ const cronTriggerHTTPPlugin = <ExtraContext extends JsonObject>(
     },
   });
 
+/**
+ * Creates the cron trigger integration pair: a tRPC management API plus the `/trigger/cron` HTTP
+ * endpoint used by external schedulers.
+ *
+ * Host apps are responsible for persisting schedules in `saveTrigger`, exposing active schedules to
+ * schedulers via `listActiveTriggers`, and authenticating or enriching inbound cron callbacks in
+ * `preCheck`.
+ */
 export const cronTriggerPlugin = <ExtraContext extends JsonObject = JsonObject>(
   callbacks: PluginCallbacks<ExtraContext>,
   hooks?: ApiHooks,

@@ -9,11 +9,13 @@ import { Button } from './button';
 
 import { cn } from '../lib/utils';
 
+/** Public Embla API exposed through `setApi` and `useCarousel()`. */
 type CarouselApi = UseEmblaCarouselType[1];
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>;
 type CarouselOptions = UseCarouselParameters[0];
 type CarouselPlugin = UseCarouselParameters[1];
 
+/** Shared configuration for the compound carousel primitives. */
 type CarouselProps = {
   opts?: CarouselOptions;
   plugins?: CarouselPlugin;
@@ -32,6 +34,11 @@ type CarouselContextProps = {
 
 const CarouselContext = React.createContext<CarouselContextProps | null>(null);
 
+/**
+ * Returns the shared Embla carousel state and imperative controls.
+ *
+ * Must be used within `Carousel`.
+ */
 const useCarousel = () => {
   const context = React.useContext(CarouselContext);
 
@@ -42,6 +49,10 @@ const useCarousel = () => {
   return context;
 };
 
+/**
+ * Fluxery wrapper around Embla that wires orientation, arrow-key navigation,
+ * and previous/next button state into context for its compound children.
+ */
 const Carousel = ({
   orientation = 'horizontal',
   opts,
@@ -145,6 +156,7 @@ const Carousel = ({
   );
 };
 
+/** Overflow viewport that receives the Embla ref from the surrounding carousel. */
 const CarouselContent = ({ className, ...props }: React.ComponentProps<'div'>) => {
   const { carouselRef, orientation } = useCarousel();
 
@@ -158,6 +170,7 @@ const CarouselContent = ({ className, ...props }: React.ComponentProps<'div'>) =
   );
 };
 
+/** Single carousel slide with orientation-aware spacing. */
 const CarouselItem = ({ className, ...props }: React.ComponentProps<'div'>) => {
   const { orientation } = useCarousel();
 
@@ -176,6 +189,7 @@ const CarouselItem = ({ className, ...props }: React.ComponentProps<'div'>) => {
   );
 };
 
+/** Previous-slide button bound to the current carousel context. */
 const CarouselPrevious = ({
   className,
   variant = 'outline',
@@ -206,6 +220,7 @@ const CarouselPrevious = ({
   );
 };
 
+/** Next-slide button bound to the current carousel context. */
 const CarouselNext = ({
   className,
   variant = 'outline',

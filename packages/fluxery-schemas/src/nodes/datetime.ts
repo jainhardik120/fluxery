@@ -15,6 +15,9 @@ const MS_PER_MINUTE = MS_PER_SECOND * SECONDS_PER_MINUTE;
 const MS_PER_HOUR = MS_PER_MINUTE * MINUTES_PER_HOUR;
 const MS_PER_DAY = MS_PER_HOUR * HOURS_PER_DAY;
 
+/**
+ * Built-in date and time node schemas that operate on Unix timestamps in milliseconds.
+ */
 export const DateTimeNodeSchemas = defineNodeSchemaRegistry({
   getCurrentTime: defineNodeSchema({
     input: z.object({}),
@@ -202,6 +205,14 @@ export const DateTimeNodeSchemas = defineNodeSchemaRegistry({
   }),
 });
 
+/**
+ * Runtime implementations for {@link DateTimeNodeSchemas}.
+ *
+ * All timestamps are milliseconds since the Unix epoch. `getInvokeTime` reads
+ * `context.invokeTimestamp`, and the field extractors use the host environment's local timezone.
+ * `parseFromISO` throws when the input cannot be parsed into a valid date, and `formatToISO`
+ * inherits `Date#toISOString()` behavior for invalid timestamps.
+ */
 export const DateTimeNodeFunctions = defineNodeFunctions<
   typeof DateTimeNodeSchemas,
   { invokeTimestamp: Date }

@@ -183,6 +183,12 @@ const applyValuesToNodes = (
     };
   });
 
+/**
+ * Projects the raw workflow into block-aware canvas state and exposes block editing actions.
+ *
+ * Wrap the editor surface with this provider before rendering block sidebar tabs, projected block
+ * nodes, or calling {@link useBlocks}.
+ */
 export const BlocksProvider = ({ children }: { children: React.ReactNode }) => {
   const {
     workflow,
@@ -787,6 +793,9 @@ export const BlocksProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+/**
+ * Reads the block projection state created by {@link BlocksProvider}.
+ */
 export const useBlocks = () => {
   const context = useContext(BlocksContext);
   if (context === null) {

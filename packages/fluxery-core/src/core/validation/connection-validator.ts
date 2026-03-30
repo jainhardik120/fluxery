@@ -9,9 +9,11 @@ import { isEventHandle } from '../utils';
 /**
  * Validates whether a proposed connection (edge) between two nodes is type-safe.
  *
- * Checks that the source output property's schema is a valid subset of the
- * target input property's schema, the target handle is not already connected,
- * and the handle is not already statically configured.
+ * Trigger connections are treated as control-flow edges and only require a
+ * valid source node/type. Data connections additionally check that the source
+ * output property's schema is a valid subset of the target input property's
+ * schema, the target handle is not already connected, and the handle is not
+ * already statically configured on the target node.
  */
 export const validateConnection = <Context extends object>(
   edge: Connection | Edge,

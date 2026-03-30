@@ -19,8 +19,10 @@ const setRef = <T>(ref: PossibleRef<T>, value: T) => {
 };
 
 /**
- * A utility to compose multiple refs together
- * Accepts callback refs and RefObject(s)
+ * Composes multiple refs into a single callback ref.
+ *
+ * Supports both object refs and callback refs, including React 19 callback-ref
+ * cleanup functions when a consumer returns one.
  */
 const composeRefs =
   <T>(...refs: PossibleRef<T>[]): React.RefCallback<T> =>
@@ -52,10 +54,7 @@ const composeRefs =
     }
   };
 
-/**
- * A custom hook that composes multiple refs
- * Accepts callback refs and RefObject(s)
- */
+/** Memoized hook form of `composeRefs` for use inside React components. */
 const useComposedRefs = <T>(...refs: PossibleRef<T>[]): React.RefCallback<T> =>
   React.useCallback(composeRefs(...refs), refs);
 

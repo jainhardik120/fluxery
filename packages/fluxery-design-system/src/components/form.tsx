@@ -19,6 +19,10 @@ import type * as LabelPrimitive from '@radix-ui/react-label';
 
 import { cn } from '../lib/utils';
 
+/**
+ * Re-export of `react-hook-form`'s provider so Fluxery form primitives can
+ * share one import path.
+ */
 const Form = FormProvider;
 
 type FormFieldContextValue<
@@ -30,6 +34,10 @@ type FormFieldContextValue<
 
 const FormFieldContext = React.createContext<FormFieldContextValue>({} as FormFieldContextValue);
 
+/**
+ * Wraps `react-hook-form`'s `Controller` and exposes the field name to sibling
+ * Fluxery form primitives through context.
+ */
 const FormField = <
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
@@ -44,6 +52,12 @@ const FormField = <
   );
 };
 
+/**
+ * Returns the generated ids and validation state used by `FormLabel`,
+ * `FormControl`, `FormDescription`, and `FormMessage`.
+ *
+ * Must be called within both `FormField` and `FormItem`.
+ */
 const useFormField = () => {
   const fieldContext = React.useContext(FormFieldContext);
   const itemContext = React.useContext(FormItemContext);
@@ -69,6 +83,7 @@ type FormItemContextValue = {
 
 const FormItemContext = React.createContext<FormItemContextValue>({} as FormItemContextValue);
 
+/** Groups a field's label, control, description, and message under one shared id. */
 const FormItem = ({ className, ...props }: React.ComponentProps<'div'>) => {
   const id = React.useId();
 
@@ -93,6 +108,7 @@ const FormLabel = ({ className, ...props }: React.ComponentProps<typeof LabelPri
   );
 };
 
+/** Injects the accessibility attributes derived from the current form field state. */
 const FormControl = ({ ...props }: React.ComponentProps<typeof Slot>) => {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
 

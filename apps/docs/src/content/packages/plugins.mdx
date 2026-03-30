@@ -5,101 +5,226 @@ description: Optional Fluxery feature modules published as focused subpath expor
 
 # `@fluxery/plugins`
 
-`@fluxery/plugins` is an opt-in package set published through subpath exports only. It lets you add product features such as AI-assisted generation, backup and restore, run history, trigger routing, auto-layout, cron helpers, and code execution without forcing every integration to ship the same feature bundle.
+`@fluxery/plugins` is a bundle of optional Fluxery features published as subpath exports. Use it to add editor affordances such as auto-layout, backup and restore, block libraries, run history, trigger management, and AI-assisted workflow generation without baking every feature into every app.
 
-There is no root `@fluxery/plugins` entrypoint. Import only the subpaths you need.
+There is no `@fluxery/plugins` root entrypoint. Import the exact subpaths you need.
 
 ## Install
 
+Install the package and the peers declared in its published contract:
+
 ```bash
-pnpm add @fluxery/plugins @fluxery/ui @fluxery/design-system
+pnpm add @fluxery/plugins @fluxery/ui @fluxery/design-system @tanstack/react-query @xyflow/react inngest lucide-react zod react react-dom
 ```
 
-Install the base peers required by the published contract:
+If you use the AI exports, add the optional AI peers as well:
 
-- `react`
-- `react-dom`
-- `@xyflow/react`
-- `@tanstack/react-query`
-- `lucide-react`
-- `zod`
+```bash
+pnpm add ai @ai-sdk/react
+```
 
-Optional peers for the AI module:
+## Subpath Dependency Notes
 
-- `ai`
-- `@ai-sdk/react`
+The package declares one shared peer set, but the heaviest requirements come from a few specific subpaths:
 
-## Public subpaths
+- `@fluxery/plugins/ai` adds the optional AI peers `ai` and `@ai-sdk/react`.
+- `@fluxery/plugins/triggers` is the reason `inngest` is a package peer. The trigger node handlers import `NonRetriableError` from `inngest`.
+- `@fluxery/plugins/runs` pairs with an Inngest-backed GraphQL endpoint through `runsPlugin({ inngestBaseUrl })`, but it does not import the `inngest` package directly.
+- `@fluxery/plugins/blocks`, `@fluxery/plugins/runs`, and trigger UI exports use `@tanstack/react-query`.
+- `@fluxery/plugins/blocks`, parts of `@fluxery/plugins/triggers`, and `ExportImageButton` from `@fluxery/plugins/backup-restore` rely on the editor's `@xyflow/react` setup.
 
-| Subpath           | What it contains                                   | Typical role             |
-| ----------------- | -------------------------------------------------- | ------------------------ |
-| `/ai`             | `aiPlugin`, generation UI, and generation schema   | UI + server integration  |
-| `/backup-restore` | export and import helpers for workflow data        | mostly client-side       |
-| `/code-runner`    | TypeScript execution helpers and code editor UI    | runtime + UI             |
-| `/cron-builder`   | cron UI and special field helpers                  | UI helper                |
-| `/layout`         | auto-layout actions such as `AutoLayoutButton`     | UI helper                |
-| `/runs`           | run history plugin, helpers, and `SidebarRunsTab`  | UI + backend integration |
-| `/triggers`       | trigger extraction, synchronization, route helpers | backend integration      |
-| `/styles.css`     | shared plugin UI stylesheet                        | styling                  |
+## What This Package Exports
 
-## CSS setup
+| Subpath                           | Main exports                                                                                                                                                  | Boundary                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `@fluxery/plugins/ai`             | `aiPlugin`, `GenerateWithAIButton`                                                                                                                            | HTTP plugin + UI                 |
+| `@fluxery/plugins/backup-restore` | `ExportImageButton`, `ExportJsonButton`, `WorkflowImportViewer`                                                                                               | UI                               |
+| `@fluxery/plugins/blocks`         | `blocksPlugin`, `BlocksProvider`, `useBlocks`, `SidebarBlocksTab`, `SidebarBlockInfoTab`                                                                      | tRPC plugin + UI                 |
+| `@fluxery/plugins/code-runner`    | `RunCodeNodeHandler`, `codeEditorSpecialField`                                                                                                                | Runtime + UI                     |
+| `@fluxery/plugins/cron-builder`   | `cronBuilderSpecialField`                                                                                                                                     | UI                               |
+| `@fluxery/plugins/layout`         | `AutoLayoutButton`                                                                                                                                            | UI                               |
+| `@fluxery/plugins/runs`           | `runsPlugin`, `RunsCanvasProvider`, `SidebarRunsTab`, `getFunctionRunFromEvent`                                                                               | tRPC plugin + UI                 |
+| `@fluxery/plugins/triggers`       | `cronTriggerPlugin`, `defineEventTriggerPlugin`, `eventTriggerPlugin`, `httpTriggerPlugin`, `manualTriggerPlugin`, `WorkflowRunButton`, trigger node handlers | HTTP/tRPC plugins + UI + runtime |
+| `@fluxery/plugins/styles.css`     | shared plugin stylesheet                                                                                                                                      | Styling                          |
 
-If you render plugin-provided UI, import the shared stylesheet once:
+## CSS
+
+Import the stylesheet once if you render plugin UI:
 
 ```tsx
 import '@fluxery/plugins/styles.css';
 ```
 
-In Next.js consumer apps, prefer importing it from the app entrypoint or root layout alongside the other Fluxery styles.
+The app example imports it from the editor client entry so all plugin buttons, dialogs, and sidebar tabs share the same styles.
 
-## How it fits into Fluxery
+## Minimal UI Composition
 
-- `@fluxery/ui` provides the editor shell these modules plug into.
-- `@fluxery/core` provides the HTTP plugin framework and workflow runtime contract.
-- `@fluxery/inngest` often pairs with `/runs` and `/triggers` when the backend uses Inngest.
+Use UI exports inside a `@fluxery/ui` editor shell:
 
-## Minimal example
-
-```ts
+```tsx
+import '@fluxery/plugins/styles.css';
+import { GenerateWithAIButton } from '@fluxery/plugins/ai';
+import { BlocksProvider, SidebarBlocksTab } from '@fluxery/plugins/blocks';
 import { AutoLayoutButton } from '@fluxery/plugins/layout';
-import { runsPlugin } from '@fluxery/plugins/runs';
-import {
-  createHttpWorkflowTriggerRouteHandler,
-  syncWorkflowTriggersWithCallbacks,
-} from '@fluxery/plugins/triggers';
+import { RunsCanvasProvider, SidebarRunsTab } from '@fluxery/plugins/runs';
+import { WorkflowRunButton } from '@fluxery/plugins/triggers';
 ```
 
-## Real composition pattern
+These components do not replace `FluxeryProvider`, `FluxerySidebar`, or the base editor layout from `@fluxery/ui`. They extend that shell.
 
-The production app composes multiple plugin modules together:
+`BlocksProvider` and `RunsCanvasProvider` are provider-level integrations, not just leaf widgets. Wrap the editor surface with them before rendering the matching sidebar tabs or run presentation UI.
+
+## End-To-End Editor Wiring
+
+The app integration uses one shared plugin base path for both the editor shell and the plugin HTTP and tRPC routes:
+
+```tsx
+const pluginContext = {
+  baseUrl: getBaseUrl(),
+  endpoint: '/api/plugins',
+};
+
+const triggerContext = {
+  workflowId,
+};
+
+<WorkflowRunButton pluginContext={pluginContext} triggerContext={triggerContext} />
+<FluxeryProvider pluginContext={pluginContext} queryClient={queryClient} {...rest}>
+  <BlocksProvider>
+    <RunsCanvasProvider selectedRunId={runId}>
+      <SidebarNodesTab Footer={<GenerateWithAIButton apiRoute="/api/plugins/ai" />} />
+      <SidebarBlocksTab />
+      <SidebarRunsTab celQuery={celQuery} selectedRunId={runId} setRunId={setRunId} />
+    </RunsCanvasProvider>
+  </BlocksProvider>
+</FluxeryProvider>
+```
+
+Two details are easy to miss:
+
+- `GenerateWithAIButton` expects the base AI route, then calls `apiRoute + '/generate-workflow'`.
+- `WorkflowRunButton` expects both `pluginContext` and a `triggerContext` object that matches the `contextSchema` enforced by your `manualTriggerPlugin`.
+
+## Runtime And Special-Field Setup
+
+Some plugin exports only work when you register both the runtime handlers and the matching editor fields:
 
 ```ts
-import { createAPI } from '@fluxery/core';
-import { inngestPlugin } from '@fluxery/inngest';
-import { aiPlugin } from '@fluxery/plugins/ai';
-import { runsPlugin } from '@fluxery/plugins/runs';
+import { RunCodeNodeHandler, codeEditorSpecialField } from '@fluxery/plugins/code-runner';
+import { cronBuilderSpecialField } from '@fluxery/plugins/cron-builder';
+import {
+  CronTriggerNodeHandler,
+  EventTriggerNodeHandler,
+  HttpTriggerNodeHandler,
+  ManualTriggerNodeHandler,
+  eventTriggerSpecialField,
+} from '@fluxery/plugins/triggers';
 
-const { handler } = createAPI({
-  endpoint: '/api/plugins',
+const nodeHandlers = {
+  'trigger-manual': new ManualTriggerNodeHandler(),
+  'trigger-cron': new CronTriggerNodeHandler(),
+  'trigger-event': new EventTriggerNodeHandler(eventDefinitions),
+  'trigger-http': new HttpTriggerNodeHandler(),
+  'run-code': new RunCodeNodeHandler(),
+};
+
+const specialFields = {
+  ...cronBuilderSpecialField,
+  ...codeEditorSpecialField,
+  ...eventTriggerSpecialField,
+};
+```
+
+Pass both objects into `FluxeryProvider`. If you register the node handlers without the special fields, the editor will miss the custom UI needed to configure those nodes. If you register the special fields without the matching handlers, the workflow can render but not execute correctly.
+
+## Server Composition Rules
+
+Server-facing exports plug into the `@fluxery/core` plugin system, not directly into React components:
+
+```ts
+import { aiPlugin } from '@fluxery/plugins/ai';
+import { blocksPlugin } from '@fluxery/plugins/blocks';
+import { runsPlugin } from '@fluxery/plugins/runs';
+import { manualTriggerPlugin } from '@fluxery/plugins/triggers';
+
+const plugins = [
+  aiPlugin({ nodeSchemas, nodeHandlers }),
+  blocksPlugin({ getBlockDefinition, getUploadUrl, listBlocks }),
+  runsPlugin({ inngestBaseUrl }),
+  ...manualTriggerPlugin({
+    contextSchema,
+    listTriggers,
+    saveTrigger,
+    deleteTrigger,
+    preCheck,
+    triggerCallback,
+  }),
+];
+```
+
+Composition details that matter:
+
+- `aiPlugin` registers the `/ai` HTTP routes and needs the same `nodeSchemas` and optional `nodeHandlers` your editor uses.
+- `runsPlugin` is a tRPC plugin for the runs sidebar and expects an `inngestBaseUrl` that exposes the Inngest GraphQL API it queries.
+- `blocksPlugin` only provides the API shape. Your app still owns storage, uploads, and block persistence.
+- `manualTriggerPlugin`, `httpTriggerPlugin`, and `cronTriggerPlugin` return two plugins each: one tRPC plugin and one HTTP endpoint plugin. Spread their return values when composing them.
+- `eventTriggerPlugin` is different: it returns only one tRPC plugin for saving trigger metadata. Use `defineEventTriggerPlugin` separately in your app code when you need to dispatch real events into matching workflows.
+
+## Route Path Contract
+
+The client examples in this package assume your server mounts the plugin handler at the same base path:
+
+```ts
+const { handler } = createApiHandler({
+  basePath: '/api/plugins',
   plugins: [
-    runsPlugin({ inngestBaseUrl: 'https://example.inngest.com' }),
-    inngestPlugin(inngest, [workflowAutomation]),
-    aiPlugin({ nodeHandlers, nodeSchemas }),
+    createBlocksApiPlugin(),
+    createRunsApiPlugin(),
+    createAiApiPlugin(),
+    createManualTriggerApiPlugin(),
+    createCronTriggerApiPlugin(),
+    createEventTriggerApiPlugin(),
+    createHttpTriggerApiPlugin(),
   ],
-  createContext: ({ req, resHeaders }) => ({ req, resHeaders }),
 });
 ```
 
-This snippet shows plugin composition only. The surrounding app still needs to define `inngest`, `workflowAutomation`, `nodeHandlers`, and `nodeSchemas`.
+Keep these values aligned:
 
-## Common pitfalls
+- `createApiHandler({ basePath })` on the server
+- `pluginContext.endpoint` passed to `FluxeryProvider` and `WorkflowRunButton`
+- `apiRoute` passed to `GenerateWithAIButton`
 
-- Trying to import `@fluxery/plugins` from the package root. Use subpaths only.
-- Using a UI module such as `/runs` without wiring the backend route or external service it expects.
-- Forgetting `@fluxery/plugins/styles.css` when rendering plugin UI.
-- Assuming every plugin is client-side only. Some modules are intentionally split across UI and server callbacks.
+If those paths drift apart, the UI can render correctly while plugin fetches and trigger actions fail at runtime.
 
-## Related pages
+## Package Boundaries
+
+`@fluxery/plugins` does not provide the base editor or provider layer. Use it with:
+
+- `@fluxery/ui` for the editor shell and client plugin context
+- `@fluxery/core` for server plugin registration and runtime contracts
+- `@fluxery/inngest` when your backend wiring also needs the Inngest adapter package
+
+The package also does not store block definitions, trigger metadata, or trigger tokens for you. Those responsibilities stay in the host app through callback-based plugin APIs.
+
+## Common Patterns
+
+`/code-runner` is intentionally split across runtime and UI. Register `RunCodeNodeHandler` in your node handlers and include `codeEditorSpecialField` in your special field map so the node can both execute code and render its editor.
+
+`/triggers` mixes different layers in one subpath. The trigger node handlers run in workflow execution and import `inngest`, while `WorkflowRunButton` is a client-side launcher that talks to the manual trigger HTTP endpoint.
+
+`/blocks`, `/backup-restore`, and `/layout` are easier to adopt incrementally because they expose reusable UI pieces. `/runs`, `/triggers`, and `/ai` need backend wiring as well.
+
+## Pitfalls
+
+- Do not import `@fluxery/plugins` from the package root. No root export is published.
+- Do not forget `@fluxery/plugins/styles.css` when you render plugin UI.
+- Do not treat every trigger helper the same. `eventTriggerPlugin` returns one tRPC plugin, while `manualTriggerPlugin`, `httpTriggerPlugin`, and `cronTriggerPlugin` return plugin pairs.
+- Do not use `GenerateWithAIButton` without also registering the `/ai` plugin routes it calls.
+- Do not let `createApiHandler({ basePath })`, `pluginContext.endpoint`, and `GenerateWithAIButton apiRoute` drift apart.
+- Do not expect `/runs` to work without an Inngest base URL and a server that can answer the GraphQL queries used by the sidebar.
+
+## Related Pages
 
 - [`@fluxery/ui`](/packages/ui)
 - [`@fluxery/core`](/packages/core)

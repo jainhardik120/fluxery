@@ -6,10 +6,12 @@ import { SuperJSON } from 'superjson';
  *
  * Includes a logger link (development only), and a split link that routes
  * subscriptions through SSE and regular queries/mutations through batched HTTP.
- * Uses SuperJSON for serialization.
+ * Uses SuperJSON for serialization and tags HTTP requests with
+ * `x-trpc-source: nextjs-react`, which downstream servers can use for diagnostics.
  *
  * @param baseUrl - The base URL for the API server.
- * @param endpoint - The TRPC endpoint path (appended to `baseUrl`).
+ * @param endpoint - The TRPC endpoint path appended to `baseUrl` for both HTTP and
+ * subscription traffic.
  * @returns An array of TRPC links.
  */
 export const createTRPCLinks = (baseUrl: string, endpoint: string) => [

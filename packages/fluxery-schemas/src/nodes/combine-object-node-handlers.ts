@@ -12,10 +12,21 @@ import {
 
 import type { z } from 'zod';
 
+/**
+ * Node handler that collects all non-trigger inputs into a single object output.
+ *
+ * The optional configured base schema is merged with schemas inferred from incoming edges, and any
+ * connected handle becomes required in the resolved input schema. Execution returns a shallow copy
+ * of the resolved input object under `outputHandle`.
+ */
 export class CombineObjectNodeHandler<Context extends object> extends WorkflowNodeHandler<Context> {
   private readonly outputHandle: string;
   private readonly inputSchemaField: string;
 
+  /**
+   * @param options.outputHandle Output property name that will receive the combined input object.
+   * @param options.inputSchemaField Node configuration key used to read the optional base schema.
+   */
   constructor({
     outputHandle = 'result',
     inputSchemaField = 'inputSchema',
@@ -28,6 +39,10 @@ export class CombineObjectNodeHandler<Context extends object> extends WorkflowNo
     this.inputSchemaField = inputSchemaField;
   }
 
+  /**
+   * Builds the effective input schema by combining the configured base object schema with schemas
+   * from all connected non-trigger input handles.
+   */
   private getCombinedInputSchema(context: NodeSchemaResolutionContext): ResolvedObjectSchema {
     const configuredInputSchema = toObjectSchema(
       getSchemaFromConfiguration(context.node, this.inputSchemaField),

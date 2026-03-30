@@ -5,6 +5,9 @@ import {
 } from '@fluxery/core/utils';
 import { z } from 'zod';
 
+/**
+ * Built-in schema pack for network requests performed through `fetch`.
+ */
 export const HttpNodeSchemas = defineNodeSchemaRegistry({
   httpRequest: defineNodeSchema({
     input: z.object({
@@ -30,6 +33,15 @@ export const HttpNodeSchemas = defineNodeSchemaRegistry({
   }),
 });
 
+/**
+ * Runtime implementations for {@link HttpNodeSchemas}.
+ *
+ * `input.url` must be accepted by the runtime `URL` constructor. The request defaults to
+ * `Content-Type: application/json` unless callers override it in `headers`, appends any provided
+ * query params, only sends `body` for `POST`, `PUT`, and `PATCH`, parses JSON responses when the
+ * content type advertises JSON, and aborts with a timeout error when `timeout` is greater than
+ * zero.
+ */
 export const HttpNodeFunctions = defineNodeFunctions<typeof HttpNodeSchemas>({
   httpRequest: async (input) => {
     const url = new URL(input.url);

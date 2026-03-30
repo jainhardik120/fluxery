@@ -10,6 +10,12 @@ import extract from 'png-chunks-extract';
 
 import { serializeWorkflowData } from './workflow-data-utils';
 
+/**
+ * Captures the current canvas as a PNG and embeds the serialized workflow in a `WorkflowData`
+ * `tEXt` chunk so the image can be previewed and later re-imported.
+ *
+ * This component depends on browser DOM APIs and a mounted React Flow canvas.
+ */
 export const ExportImageButton = ({
   fileName,
   ...props

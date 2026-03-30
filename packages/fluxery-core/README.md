@@ -23,12 +23,17 @@ pnpm add @fluxery/core
 ## Example
 
 ```ts
-import { validateWorkflow, type WorkflowData } from '@fluxery/core';
+import {
+  defineNodeSchemaRegistry,
+  validateWorkflow,
+  type WorkflowData,
+} from '@fluxery/core';
 
 const workflow: WorkflowData = {
   edges: [],
   nodes: [],
 };
 
-const result = validateWorkflow(workflow.nodes, workflow.edges, nodeSchemas, asyncNodeTypes);
+const nodeSchemas = defineNodeSchemaRegistry({});
+const result = validateWorkflow(workflow.nodes, workflow.edges, nodeSchemas);
 ```

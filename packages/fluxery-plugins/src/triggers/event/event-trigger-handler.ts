@@ -21,6 +21,9 @@ import type { EventTriggerPlugin } from './event-trigger-plugin';
 
 const TRIGGER_CATEGORY = 'trigger';
 
+/**
+ * Declares an application event that can be wired to workflow start nodes.
+ */
 export type EventTriggerDefinition<TSchema extends z.ZodObject = z.ZodObject> = {
   dataSchema: TSchema;
   description?: string;
@@ -42,6 +45,13 @@ const matchesEventTriggerNode = (triggerId: string, nodeId: string): boolean => 
   return triggerId === `event:${nodeId}` || triggerId.endsWith(`:${nodeId}`);
 };
 
+/**
+ * Workflow entry-node handler for application events registered through
+ * {@link defineEventTriggerPlugin}.
+ *
+ * The selected event determines the node's output schema and is synchronized to the paired
+ * `event-trigger` persistence plugin on add, update, and removal.
+ */
 export class EventTriggerNodeHandler<
   Context extends {
     trigger: {

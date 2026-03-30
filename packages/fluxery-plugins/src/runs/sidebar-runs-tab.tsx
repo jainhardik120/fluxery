@@ -312,6 +312,13 @@ const SidebarRunsTabContent = (props: SidebarRunsTabProps) => {
   return <RunsList workflowRuns={workflowRuns} onRunSelect={props.setRunId} />;
 };
 
+/**
+ * Sidebar tab that polls Inngest for workflow runs, lets users select a run, and switches the
+ * editor into the corresponding run-inspection presentation state.
+ *
+ * The host app must register the `runs` plugin and provide a CEL query that scopes runs to the
+ * current workflow.
+ */
 export const SidebarRunsTab: FluxerySidebarTabComponent<SidebarRunsTabProps> =
   createFluxerySidebarTab<SidebarRunsTabProps>({
     id: 'runs',

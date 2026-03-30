@@ -66,6 +66,10 @@ const EventTriggerSelectorField = ({
   );
 };
 
+/**
+ * Special field registration for selecting one of the app-defined event trigger definitions and
+ * previewing its payload shape.
+ */
 export const eventTriggerSpecialField = {
   eventTriggerSelector: {
     type: 'editor',

@@ -19,6 +19,12 @@ import type { z } from 'zod';
 
 const TRIGGER_CATEGORY = 'trigger';
 
+/**
+ * Workflow entry-node handler for token-authenticated HTTP/webhook runs.
+ *
+ * The paired `http-trigger` plugin manages secret tokens, while this handler only activates when
+ * the runtime trigger context resolves to the current node id.
+ */
 export class HttpTriggerNodeHandler<
   Context extends { trigger: { type: string; id: string; data?: JsonObject | null } },
 > extends WorkflowNodeHandler<Context> {

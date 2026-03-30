@@ -7,6 +7,7 @@ import { Separator } from './separator';
 
 import { cn } from '../lib/utils';
 
+/** Stack container for a list of item rows. */
 const ItemGroup = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div
     className={cn(
@@ -19,6 +20,7 @@ const ItemGroup = ({ className, ...props }: React.ComponentProps<'div'>) => (
   />
 );
 
+/** Horizontal rule between adjacent item rows. */
 const ItemSeparator = ({ className, ...props }: React.ComponentProps<typeof Separator>) => (
   <Separator
     className={cn('my-2', className)}
@@ -50,6 +52,12 @@ const itemVariants = cva(
   },
 );
 
+/**
+ * Generic container for dense summary rows, cards, or menu-like content blocks.
+ *
+ * `asChild` lets consumers swap the outer element while preserving package
+ * sizing and variant tokens.
+ */
 const Item = ({
   className,
   variant = 'default',
@@ -86,6 +94,7 @@ const itemMediaVariants = cva(
   },
 );
 
+/** Leading media slot for icons, avatars, or thumbnails inside an `Item`. */
 const ItemMedia = ({
   className,
   variant = 'default',
@@ -99,6 +108,7 @@ const ItemMedia = ({
   />
 );
 
+/** Flexible body column for item titles, descriptions, and extra metadata. */
 const ItemContent = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div
     className={cn(
@@ -110,6 +120,7 @@ const ItemContent = ({ className, ...props }: React.ComponentProps<'div'>) => (
   />
 );
 
+/** Primary title row for an item. */
 const ItemTitle = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div
     className={cn(
@@ -121,6 +132,7 @@ const ItemTitle = ({ className, ...props }: React.ComponentProps<'div'>) => (
   />
 );
 
+/** Secondary descriptive text for an item row. */
 const ItemDescription = ({ className, ...props }: React.ComponentProps<'p'>) => (
   <p
     className={cn(
@@ -132,10 +144,12 @@ const ItemDescription = ({ className, ...props }: React.ComponentProps<'p'>) => 
   />
 );
 
+/** Inline action area for buttons or trailing controls. */
 const ItemActions = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div className={cn('flex items-center gap-2', className)} data-slot="item-actions" {...props} />
 );
 
+/** Top row layout for item content with separated leading and trailing areas. */
 const ItemHeader = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div
     className={cn('flex basis-full items-center justify-between gap-2', className)}
@@ -144,6 +158,7 @@ const ItemHeader = ({ className, ...props }: React.ComponentProps<'div'>) => (
   />
 );
 
+/** Bottom row layout for supporting metadata or follow-up actions. */
 const ItemFooter = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div
     className={cn('flex basis-full items-center justify-between gap-2', className)}

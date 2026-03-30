@@ -30,6 +30,13 @@ type WorkflowValidationFailure = {
 };
 
 type WorkflowValidationResult = WorkflowValidationSuccess | WorkflowValidationFailure;
+
+/**
+ * Application-provided workflow lookup used by {@link automation}.
+ *
+ * Returning `null` for `workflowChart` is treated as a terminal integration
+ * failure and converted into a `NonRetriableError`.
+ */
 type GetWorkflowData<Params> = (params: Params) => Promise<{ workflowChart: WorkflowData | null }>;
 
 const encodeEventName = (eventName: string) => {
@@ -46,6 +53,11 @@ const generateEventName = (context: ExecutionContext, ...parts: string[]) => {
   return encodeEventName(base);
 };
 
+/**
+ * Loads the workflow definition for the current trigger and normalizes fetch
+ * failures into `NonRetriableError` so Inngest does not retry on bad lookup
+ * inputs or missing workflow data.
+ */
 const fetchWorkflow = async <Params>(params: Params, getWorkflowData: GetWorkflowData<Params>) => {
   try {
     const { workflowChart } = await getWorkflowData(params);
@@ -60,6 +72,11 @@ const fetchWorkflow = async <Params>(params: Params, getWorkflowData: GetWorkflo
   }
 };
 
+/**
+ * Validates the workflow graph against the provided schemas and runtime
+ * handlers, while first marking async node executors so the core validator can
+ * calculate the correct dependency map.
+ */
 const runWorkflowValidation = <
   S extends NodeSchemas,
   FContext extends object,
@@ -170,6 +187,13 @@ const buildWaitStepId = (
   return base;
 };
 
+/**
+ * Stores the resolved payload for an event dependency in the shared result map.
+ *
+ * Missing events, unknown schemas, and schema-parse failures are all converted
+ * into synthetic failed execution results so downstream dependency checks can
+ * short-circuit consistently.
+ */
 const processEventDependencyData = <Context extends ExecutionContext>(
   eventData: EventPayload | null,
   dep: DependencyInfo,
@@ -220,6 +244,10 @@ const processEventDependencyData = <Context extends ExecutionContext>(
   }
 };
 
+/**
+ * Executes a single node once its dependencies have been satisfied and
+ * publishes the event names that downstream nodes must wait on.
+ */
 const executeNode = async <Context extends ExecutionContext>(
   node: Node,
   dependencies: DependencyInfo[],
@@ -264,6 +292,27 @@ const executeNode = async <Context extends ExecutionContext>(
   };
 };
 
+/**
+ * Executes a validated Fluxery workflow inside an Inngest function handler.
+ *
+ * The helper fetches workflow data, validates the graph before any node runs,
+ * then coordinates node execution by waiting for upstream completion and event
+ * signals through Inngest steps. Nodes with dependency mode `all` wait for
+ * every dependency; nodes with dependency mode `any` race eligible upstream
+ * sources and execute from the first successful branch.
+ *
+ * @typeParam S - Registry of node schemas available to the workflow.
+ * @typeParam FunctionContext - Extra context injected into node functions from the triggering event.
+ * @typeParam HandlerContext - Extra context injected into custom node handlers from the triggering event.
+ * @typeParam Params - Parameters derived from the triggering event and used to load workflow data.
+ * @param context - Inngest function context, including `event`, `step`, `runId`, and Fluxery's logger.
+ * @param nodeSchemas - Node schema registry used for validation and event parsing.
+ * @param nodeFunctions - Default node executors keyed by node type.
+ * @param getParams - Maps `event.data` into the lookup parameters expected by `getWorkflowData`.
+ * @param getWorkflowData - Loads the workflow graph for this execution.
+ * @param options.nodeHandlers - Optional custom runtime handlers that can override dependency behavior.
+ * @returns Execution results keyed by node ID, plus synthetic event result IDs for resolved event dependencies.
+ */
 export const automation = async <
   S extends NodeSchemas,
   FunctionContext extends JsonObject,
@@ -394,6 +443,9 @@ export const automation = async <
       waiters.set(sourceNodeId, Promise.race([waitForSource, waitForMerge]));
     }
 
+    // Each candidate source waits for both its own completion and a shared
+    // merge signal. The first source that satisfies every dependency emits the
+    // merge event so the remaining contenders can stop waiting.
     const pendingSources = new Set(sourceNodeIds);
     while (pendingSources.size > 0) {
       const pendingWaiters = Array.from(pendingSources)
@@ -542,6 +594,13 @@ export const automation = async <
   };
 };
 
+/**
+ * Infers the event payload shape required to trigger an automated workflow.
+ *
+ * The helper removes the execution-managed fields injected by this package
+ * (`runId`, `eventId`, and `invokeTimestamp`) from both node-function and
+ * node-handler contexts, leaving only the application data callers must send.
+ */
 export type InferContext<T, H, S extends NodeSchemas> = (T extends NodeFunctions<S, infer C>
   ? Omit<C, keyof ExecutionContext>
   : never) &

@@ -121,6 +121,13 @@ const httpTriggerHTTPPlugin = <ExtraContext extends JsonObject>(
     },
   });
 
+/**
+ * Creates the HTTP trigger integration pair: a tRPC token-management API plus the
+ * `/trigger/http` webhook endpoint that starts workflows.
+ *
+ * `preCheck` is the host app's authentication and lookup hook. It must validate the incoming token
+ * and return the `nodeId` that should receive the trigger along with any extra execution context.
+ */
 export const httpTriggerPlugin = <ExtraContext extends JsonObject = JsonObject>(
   callbacks: PluginCallbacks<ExtraContext>,
   hooks?: ApiHooks,

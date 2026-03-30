@@ -97,6 +97,7 @@ export type FluxeryFlowViewProps = {
   isValidConnection: (edge: Connection | Edge) => boolean;
 };
 
+/** Mutable workflow graph state exposed for advanced integrations. */
 export type FluxeryWorkflowState = {
   edges: Edge[];
   nodes: Node[];
@@ -195,9 +196,9 @@ export type FluxeryProviderProps<
   ExtraContext extends JsonObject = JsonObject,
 > = {
   children: React.ReactNode;
-  /** Initial workflow data to populate the graph with on mount. */
+  /** Initial workflow data used to seed local editor state on mount. Later prop changes do not reset the graph. */
   initialData?: WorkflowData;
-  /** Callback fired whenever the workflow data changes (node/edge additions, updates, deletions). */
+  /** Callback fired after local workflow state changes (node/edge additions, updates, deletions). */
   onDataChange?: (data: WorkflowData) => void;
   /** Custom layout engine. Defaults to dagre if not provided. */
   layoutEngine?: LayoutEngine;
@@ -213,7 +214,7 @@ export type FluxeryProviderProps<
   specialFields?: FluxerySpecialFields;
   /** Plugin configuration containing the TRPC base URL and endpoint. */
   pluginContext: PluginClientConfig;
-  /** Application-specific extra context data accessible via `useFlow().extras`. */
+  /** JSON-serializable application context exposed at `useFlow().extras` and forwarded to node handlers. */
   extras: ExtraContext;
 };
 
@@ -222,7 +223,7 @@ export type PluginTRPCProviderProps = {
   children: React.ReactNode;
   /** Plugin configuration containing the TRPC base URL and endpoint. */
   pluginContext: PluginClientConfig;
-  /** Custom TanStack Query client. A shared singleton is created if omitted. */
+  /** Custom TanStack Query client. A shared singleton is created if omitted. This provider exposes TRPC hooks only, not editor state. */
   queryClient?: QueryClient;
 };
 

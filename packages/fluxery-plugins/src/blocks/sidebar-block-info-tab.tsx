@@ -387,6 +387,12 @@ const SidebarBlockInfoTabContent = () => {
   );
 };
 
+/**
+ * Sidebar tab that inspects and edits the currently selected block instance or scoped block.
+ *
+ * It reads block-derived inputs, outputs, and config metadata from {@link useBlocks}, so it should
+ * only be used inside a {@link BlocksProvider} tree.
+ */
 export const SidebarBlockInfoTab = createFluxerySidebarTab({
   id: 'info',
   label: 'Info',

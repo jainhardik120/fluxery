@@ -9,13 +9,25 @@ import {
   getTraceResult,
 } from './inngest-graphql/helpers';
 
-let inngestGraphQLClientSingleton: GraphQLClient | undefined;
+const inngestGraphQLClients = new Map<string, GraphQLClient>();
 
 const getInngestGraphQLClient = (inngestBaseUrl: string) => {
-  inngestGraphQLClientSingleton ??= new GraphQLClient(`${inngestBaseUrl}/v0/gql`);
-  return inngestGraphQLClientSingleton;
+  const existingClient = inngestGraphQLClients.get(inngestBaseUrl);
+  if (existingClient !== undefined) {
+    return existingClient;
+  }
+
+  const client = new GraphQLClient(`${inngestBaseUrl}/v0/gql`);
+  inngestGraphQLClients.set(inngestBaseUrl, client);
+  return client;
 };
 
+/**
+ * Creates the tRPC plugin used by the editor's runs sidebar to query Inngest execution history.
+ *
+ * The host app must point `inngestBaseUrl` at an Inngest dev server or API that exposes the GraphQL
+ * endpoints consumed by the run detail helpers in this package.
+ */
 export const runsPlugin = ({ inngestBaseUrl }: { inngestBaseUrl: string }, hooks?: ApiHooks) =>
   defineTrpcPlugin({
     name: 'runs',

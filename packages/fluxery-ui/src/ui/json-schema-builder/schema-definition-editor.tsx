@@ -45,10 +45,12 @@ const SchemaTypeSelector = ({
   </Select>
 );
 
-// ---------------------------------------------------------------------------
-// EnumEditor — edit a list of string values
-// ---------------------------------------------------------------------------
-
+/**
+ * Editor for enum schema variants backed by a list of string values.
+ *
+ * Keeps at least one value in the list so the surrounding schema definition
+ * remains representable while the user is editing.
+ */
 export const EnumEditor = ({
   values,
   onChange,
@@ -104,10 +106,12 @@ export const EnumEditor = ({
   );
 };
 
-// ---------------------------------------------------------------------------
-// LiteralEditor — edit a const value
-// ---------------------------------------------------------------------------
-
+/**
+ * Editor for literal schema definitions.
+ *
+ * Switching the literal type resets the stored value to a sensible default for
+ * that type so the enclosing schema never carries an invalid mixed-type literal.
+ */
 export const LiteralEditor = ({
   value,
   onChange,
@@ -170,10 +174,12 @@ export const LiteralEditor = ({
   );
 };
 
-// ---------------------------------------------------------------------------
-// UnionEditor — edit variants of a union (anyOf)
-// ---------------------------------------------------------------------------
-
+/**
+ * Editor for union schema definitions.
+ *
+ * Each variant is edited through a nested {@link SchemaDefinitionEditor}. Like the
+ * enum editor, this keeps at least one variant present to avoid empty union shapes.
+ */
 export const UnionEditor = ({
   variants,
   onChange,
@@ -236,10 +242,13 @@ export const UnionEditor = ({
   );
 };
 
-// ---------------------------------------------------------------------------
-// SchemaDefinitionEditor — recursive editor for any SchemaDefinition
-// ---------------------------------------------------------------------------
-
+/**
+ * Minimal schema-definition type switcher used throughout the JSON schema builder.
+ *
+ * Selecting a new schema type replaces the current value with a fresh default
+ * definition from `createDefaultDefinition`, which prevents stale fields from a
+ * previous type leaking into the new definition shape.
+ */
 export const SchemaDefinitionEditor = ({
   value,
   onChange,

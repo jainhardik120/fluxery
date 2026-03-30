@@ -48,7 +48,10 @@ const SidebarCore = ({ children }: { children: React.ReactNode }) => {
  *
  * Renders a fixed-width sidebar with tabbed navigation. Accepts `FluxerySidebarTab`
  * elements or components created via `createFluxerySidebarTab` as children.
- * Tabs are automatically sorted by `order` and the first tab is selected by default.
+ * Tabs are automatically sorted by `order` and the first registered tab becomes the
+ * fallback selection. Children are still rendered once in a hidden container so
+ * declarative tabs can register themselves with the sidebar context before the tab
+ * chrome is built.
  *
  * @example
  * ```tsx
