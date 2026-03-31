@@ -15,10 +15,10 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/react": "^3.0.143",
-    "@aws-sdk/client-s3": "^3.1020.0",
-    "@aws-sdk/client-ses": "^3.1020.0",
-    "@aws-sdk/s3-request-presigner": "^3.1020.0",
+    "@ai-sdk/react": "^3.0.144",
+    "@aws-sdk/client-s3": "^3.1021.0",
+    "@aws-sdk/client-ses": "^3.1021.0",
+    "@aws-sdk/s3-request-presigner": "^3.1021.0",
     "@better-auth/passkey": "^1.5.6",
     "@fluxery/design-system": "workspace:*",
     "@fluxery/core": "workspace:*",
@@ -39,7 +39,7 @@
     "@vercel/functions": "^3.4.3",
     "@vercel/otel": "^2.1.1",
     "@xyflow/react": "^12.10.2",
-    "ai": "^6.0.141",
+    "ai": "^6.0.142",
     "better-auth": "^1.5.6",
     "drizzle-kit": "1.0.0-beta.15-90d1d1a",
     "drizzle-orm": "1.0.0-beta.15-859cf75",
