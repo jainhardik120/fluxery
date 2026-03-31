@@ -52,7 +52,7 @@
   },
   "peerDependencies": {
     "@fluxery/design-system": "workspace:*",
-    "@tanstack/react-query": "^5.95.2",
+    "@tanstack/react-query": "^5.0.0",
     "@trpc/client": "^11.10.0",
     "@trpc/tanstack-react-query": "^11.10.0",
     "@xyflow/react": "^12.0.0",
