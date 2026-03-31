@@ -6,6 +6,8 @@ export enum NodeType {
   CustomInput = 'custom-input',
   GenerateTicket = 'generate-ticket',
   RunCode = 'run-code',
+  JsonEmail = 'json-email',
+  SendEmail = 'send-email',
   SpreadObject = 'spread-object',
   CombineObject = 'combine-object',
   MergeAny = 'merge-any',
@@ -17,4 +19,5 @@ export enum NodeCategory {
   Math = 'Arithmetic',
   Date = 'Date & Time',
   Custom = 'Custom',
+  Email = 'Email',
 }

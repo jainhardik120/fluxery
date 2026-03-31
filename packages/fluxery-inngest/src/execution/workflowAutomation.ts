@@ -48,6 +48,151 @@ type ExecutionContext = {
   invokeTimestamp: Date;
 };
 
+const LOG_MAX_DEPTH = 4;
+const LOG_MAX_ARRAY_ITEMS = 10;
+const LOG_MAX_OBJECT_KEYS = 20;
+const LOG_MAX_STRING_LENGTH = 240;
+const ASCII_BACKSPACE = 0x08;
+const ASCII_VERTICAL_TAB = 0x0b;
+const ASCII_FORM_FEED = 0x0c;
+const ASCII_SHIFT_OUT = 0x0e;
+const ASCII_UNIT_SEPARATOR = 0x1f;
+const ASCII_DELETE = 0x7f;
+const C1_CONTROL_END = 0x9f;
+const NO_BREAK_SPACE = 0x00a0;
+const ZERO_WIDTH_SPACE = 0x200b;
+const RIGHT_TO_LEFT_MARK = 0x200f;
+const WORD_JOINER = 0x2060;
+const ZERO_WIDTH_NO_BREAK_SPACE = 0xfeff;
+
+const isNormalizedLogChar = (char: string): boolean => {
+  const codePoint = char.codePointAt(0);
+  if (codePoint === undefined) {
+    return false;
+  }
+
+  return (
+    (codePoint >= 0x00 && codePoint <= ASCII_BACKSPACE) ||
+    codePoint === ASCII_VERTICAL_TAB ||
+    codePoint === ASCII_FORM_FEED ||
+    (codePoint >= ASCII_SHIFT_OUT && codePoint <= ASCII_UNIT_SEPARATOR) ||
+    (codePoint >= ASCII_DELETE && codePoint <= C1_CONTROL_END) ||
+    codePoint === NO_BREAK_SPACE ||
+    (codePoint >= ZERO_WIDTH_SPACE && codePoint <= RIGHT_TO_LEFT_MARK) ||
+    codePoint === WORD_JOINER ||
+    codePoint === ZERO_WIDTH_NO_BREAK_SPACE
+  );
+};
+
+const summarizeLogString = (value: string): string => {
+  let normalizedCharCount = 0;
+  const normalized = Array.from(value)
+    .map((char) => {
+      if (!isNormalizedLogChar(char)) {
+        return char;
+      }
+
+      normalizedCharCount += 1;
+      return char === '\u00A0' ? ' ' : '';
+    })
+    .join('')
+    .replace(/\r\n?/g, '\n');
+
+  const truncated = normalized.length > LOG_MAX_STRING_LENGTH;
+  const preview = truncated ? `${normalized.slice(0, LOG_MAX_STRING_LENGTH)}...` : normalized;
+  if (!truncated && normalizedCharCount === 0) {
+    return preview;
+  }
+
+  const annotations: string[] = [];
+  if (truncated) {
+    annotations.push(`${value.length} chars`);
+  }
+  if (normalizedCharCount > 0) {
+    annotations.push(`${normalizedCharCount} non-printable chars normalized`);
+  }
+
+  return `${preview} [${annotations.join(', ')}]`;
+};
+
+const summarizeLogValue = (value: unknown, depth = 0, seen = new WeakSet<object>()): unknown => {
+  if (typeof value === 'string') {
+    return summarizeLogString(value);
+  }
+
+  if (
+    value === null ||
+    value === undefined ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+  ) {
+    return value;
+  }
+
+  if (typeof value === 'bigint') {
+    return `${value.toString()}n`;
+  }
+
+  if (typeof value === 'function') {
+    return `[Function ${value.name === '' ? 'anonymous' : value.name}]`;
+  }
+
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
+  if (Array.isArray(value)) {
+    if (depth >= LOG_MAX_DEPTH) {
+      return `[Array(${value.length})]`;
+    }
+
+    const items = value
+      .slice(0, LOG_MAX_ARRAY_ITEMS)
+      .map((item) => summarizeLogValue(item, depth + 1, seen));
+    if (value.length > LOG_MAX_ARRAY_ITEMS) {
+      items.push(`[${value.length - LOG_MAX_ARRAY_ITEMS} more items]`);
+    }
+    return items;
+  }
+
+  if (typeof value === 'object') {
+    if (seen.has(value)) {
+      return '[Circular]';
+    }
+
+    if (depth >= LOG_MAX_DEPTH) {
+      return '[Object]';
+    }
+
+    if (value instanceof Error) {
+      return {
+        name: value.name,
+        message: summarizeLogString(value.message),
+        stack:
+          value.stack === undefined || value.stack === ''
+            ? undefined
+            : summarizeLogString(value.stack),
+      };
+    }
+
+    seen.add(value);
+
+    const entries = Object.entries(value as Record<string, unknown>);
+    const summary: Record<string, unknown> = {};
+    for (const [key, entryValue] of entries.slice(0, LOG_MAX_OBJECT_KEYS)) {
+      summary[key] = summarizeLogValue(entryValue, depth + 1, seen);
+    }
+    if (entries.length > LOG_MAX_OBJECT_KEYS) {
+      summary.__truncatedKeys = `${entries.length - LOG_MAX_OBJECT_KEYS} more keys`;
+    }
+
+    seen.delete(value);
+    return summary;
+  }
+
+  return String(value);
+};
+
 const generateEventName = (context: ExecutionContext, ...parts: string[]) => {
   const base = `${context.eventId}-${parts.join('-')}`;
   return encodeEventName(base);
@@ -276,7 +421,7 @@ const executeNode = async <Context extends ExecutionContext>(
       return [event, generateEventName(context, nodeId, event)];
     }),
   );
-  logger.info(`Executing node ${nodeId} (${nodeType}) with input:`, input);
+  logger.info(`Executing node ${nodeId} (${nodeType}) with input:`, summarizeLogValue(input));
   const output = await nodeHandler.execute({
     node,
     input,
@@ -284,7 +429,7 @@ const executeNode = async <Context extends ExecutionContext>(
     events: eventMap,
     logger,
   });
-  logger.info(`Node ${nodeId} completed successfully with output:`, output);
+  logger.info(`Node ${nodeId} completed successfully with output:`, summarizeLogValue(output));
   return {
     id: nodeId,
     success: true,

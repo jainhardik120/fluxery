@@ -1,8 +1,10 @@
 import { ExecutionSuccessHandle, TriggerHandle, type Edge, type Node } from '@fluxery/core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { automation } from '../execution/workflowAutomation';
+
+const LONG_HTML_REPEAT_COUNT = 400;
 
 const createNode = (id: string, type: string): Node => ({
   id,
@@ -151,5 +153,66 @@ describe('workflowAutomation execution success handle', () => {
       success: true,
       data: { done: true },
     });
+  });
+
+  it('sanitizes and truncates logged node payloads before writing them to the runtime logger', async () => {
+    const logger = {
+      info: vi.fn(),
+    };
+    const paddedHtml = `<div>Join Fluxery\u00A0\u200C\u200B\u200D\u200E\u200F\uFEFF ${'x'.repeat(LONG_HTML_REPEAT_COUNT)}</div>`;
+
+    await automation(
+      {
+        ...baseContext,
+        logger,
+        step: new FakeStep(),
+      } as never,
+      {
+        start: {
+          input: z.object({}),
+          output: z.object({
+            html: z.string(),
+            text: z.string(),
+          }),
+          category: 'test',
+          description: 'Start node',
+        },
+      },
+      {
+        start: async () => ({
+          html: paddedHtml,
+          text: 'Hello world',
+        }),
+      },
+      () => ({}),
+      async () => ({
+        workflowChart: {
+          nodes: [createNode('start', 'start')],
+          edges: [],
+        },
+      }),
+    );
+
+    const outputCall = logger.info.mock.calls.find(([message]) => {
+      return String(message).includes('Node start completed successfully with output');
+    });
+
+    const loggedPayload = outputCall?.[1] as
+      | {
+          html?: string;
+          text?: string;
+        }
+      | undefined;
+
+    expect(loggedPayload).toBeDefined();
+    expect(typeof loggedPayload?.html).toBe('string');
+    expect(loggedPayload?.text).toBe('Hello world');
+
+    const loggedOutputHtml = String(loggedPayload?.html);
+
+    expect(loggedOutputHtml).toContain('Join Fluxery');
+    expect(loggedOutputHtml).toContain('non-printable chars normalized');
+    expect(loggedOutputHtml).toContain('chars');
+    expect(loggedOutputHtml).not.toMatch(/[\u00A0\u200B-\u200F\u2060\uFEFF]/u);
   });
 });

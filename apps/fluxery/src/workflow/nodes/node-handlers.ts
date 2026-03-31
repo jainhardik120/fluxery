@@ -1,5 +1,6 @@
 import { defineNodeHandlerRegistry } from '@fluxery/core/utils';
 import { RunCodeNodeHandler } from '@fluxery/plugins/code-runner';
+import { JsonEmailNodeHandler, SendEmailNodeHandler } from '@fluxery/plugins/email';
 import {
   CronTriggerNodeHandler,
   EventTriggerNodeHandler,
@@ -11,6 +12,8 @@ import {
   MergeAnyNodeHandler,
   SpreadObjectNodeHandler,
 } from '@fluxery/schemas';
+
+import { sendSESEmailContent } from '@/lib/send-email';
 
 import { NodeType } from './node-types';
 
@@ -27,6 +30,10 @@ export const nodeHandlers = defineNodeHandlerRegistry<{
   };
 }>({
   [NodeType.RunCode]: new RunCodeNodeHandler(),
+  [NodeType.JsonEmail]: new JsonEmailNodeHandler(),
+  [NodeType.SendEmail]: new SendEmailNodeHandler({
+    sendEmail: sendSESEmailContent,
+  }),
   [NodeType.SpreadObject]: new SpreadObjectNodeHandler(),
   [NodeType.CombineObject]: new CombineObjectNodeHandler(),
   [NodeType.MergeAny]: new MergeAnyNodeHandler(),

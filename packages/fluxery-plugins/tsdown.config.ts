@@ -71,6 +71,7 @@ export default defineConfig([
       'backup-restore/index': 'src/backup-restore/index.ts',
       'code-runner/index': 'src/code-runner/index.ts',
       'cron-builder/index': 'src/cron-builder/index.ts',
+      'email/index': 'src/email/index.ts',
       'layout/index': 'src/layout/index.ts',
       'runs/index': 'src/runs/index.ts',
       'triggers/index': 'src/triggers/index.ts',

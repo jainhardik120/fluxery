@@ -25,6 +25,7 @@
     "./blocks": "./src/blocks/index.ts",
     "./code-runner": "./src/code-runner/index.ts",
     "./cron-builder": "./src/cron-builder/index.ts",
+    "./email": "./src/email/index.ts",
     "./layout": "./src/layout/index.ts",
     "./runs": "./src/runs/index.ts",
     "./styles.css": "./src/styles.css",
@@ -53,6 +54,10 @@
         "import": "./dist/cron-builder/index.js",
         "types": "./dist/cron-builder/index.d.ts"
       },
+      "./email": {
+        "import": "./dist/email/index.js",
+        "types": "./dist/email/index.d.ts"
+      },
       "./layout": {
         "import": "./dist/layout/index.js",
         "types": "./dist/layout/index.d.ts"
@@ -74,6 +79,7 @@
     "@fluxery/core": "workspace:*",
     "@fluxery/ui": "workspace:*",
     "@graphql-typed-document-node/core": "^3.2.0",
+    "@json-render/react-email": "^0.16.0",
     "@monaco-editor/react": "^4.7.0",
     "cronstrue": "^3.14.0",
     "date-fns": "^4.1.0",

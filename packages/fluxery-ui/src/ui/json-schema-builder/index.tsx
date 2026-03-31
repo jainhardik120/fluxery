@@ -4,8 +4,13 @@ import { JsonSchemaBuilder } from './json-schema-builder';
 
 import type { FluxerySpecialFieldRendererProps, FluxerySpecialFields } from '../flow-types';
 
-const InternalJsonSchemaBuilderField = ({ value, onChange }: FluxerySpecialFieldRendererProps) => {
-  const schemaValue = toObjectSchema(value as NodeSchemaLike | undefined);
+const InternalJsonSchemaBuilderField = ({
+  value,
+  onChange,
+  context,
+}: FluxerySpecialFieldRendererProps) => {
+  const defaultValue = context?.field?.fieldConfig?.defaultValue as NodeSchemaLike | undefined;
+  const schemaValue = toObjectSchema((value as NodeSchemaLike | undefined) ?? defaultValue);
   return (
     <JsonSchemaBuilder
       maxHeight="360px"
