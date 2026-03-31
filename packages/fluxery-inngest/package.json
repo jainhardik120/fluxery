@@ -37,7 +37,7 @@
     "@fluxery/core": "workspace:*"
   },
   "peerDependencies": {
-    "inngest": "^3.52.6",
+    "inngest": "^4.1.0",
     "zod": ">=4.0.0"
   },
   "devDependencies": {

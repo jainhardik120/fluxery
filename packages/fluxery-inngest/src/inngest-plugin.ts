@@ -13,24 +13,19 @@ import type { Inngest, InngestFunction } from 'inngest';
  * @param functions - Inngest functions to serve from the mounted route.
  * @returns A Fluxery HTTP plugin that can be composed into the host API handler.
  */
-export const inngestPlugin = (inngest: Inngest.Like, functions: InngestFunction.Like[]) =>
-  defineHttpPlugin({
+export const inngestPlugin = (inngest: Inngest.Like, functions: InngestFunction.Like[]) => {
+  const handler = serve({
+    client: inngest,
+    functions,
+  });
+  type NextHandlerRequest = Parameters<typeof handler.GET>[0];
+
+  return defineHttpPlugin({
     path: '/inngest',
     handler: {
-      // @ts-ignore - the types are a bit off for this, but it works fine in practice
-      GET: serve({
-        client: inngest,
-        functions: functions,
-      }).GET,
-      // @ts-ignore - the types are a bit off for this, but it works fine in practice
-      PUT: serve({
-        client: inngest,
-        functions: functions,
-      }).PUT,
-      // @ts-ignore - the types are a bit off for this, but it works fine in practice
-      POST: serve({
-        client: inngest,
-        functions: functions,
-      }).POST,
+      GET: (request) => handler.GET(request as NextHandlerRequest, undefined),
+      PUT: (request) => handler.PUT(request as NextHandlerRequest, undefined),
+      POST: (request) => handler.POST(request as NextHandlerRequest, undefined),
     },
   });
+};

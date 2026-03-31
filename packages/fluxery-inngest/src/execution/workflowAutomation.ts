@@ -473,7 +473,6 @@ export const automation = async <
     Inngest<{
       id: string;
     }>,
-    string,
     {
       logger: WorkflowLogger;
     }
@@ -570,7 +569,7 @@ export const automation = async <
           event: generateEventName(contextData, sourceNodeId),
           timeout: '1y',
         })
-        .then((eventData) => ({
+        .then((eventData: EventPayload | null) => ({
           kind: 'source' as const,
           sourceNodeId,
           eventData,
@@ -617,7 +616,7 @@ export const automation = async <
       });
 
       await Promise.all(
-        eventDeps.map(({ dep, eventName }) =>
+        eventDeps.map(({ dep, eventName }: { dep: DependencyInfo; eventName: string }) =>
           step
             .waitForEvent(
               buildWaitStepId(contextData, dep.sourceNodeId, node.id, `event-${eventName}`),
@@ -626,7 +625,7 @@ export const automation = async <
                 timeout: '1y',
               },
             )
-            .then((eventData) => {
+            .then((eventData: EventPayload | null) => {
               processEventDependencyData(eventData, dep, eventName, nodeRuntime, resultMap);
               return eventData;
             }),
@@ -649,7 +648,7 @@ export const automation = async <
   };
 
   await Promise.all(
-    workflowChart.nodes.map(async (node) => {
+    nodes.map(async (node: Node) => {
       const nodeId = node.id;
       const dependencies = dependencyMap[nodeId] ?? [];
       const dependencyMode = getDependencyModeForNode(node);
@@ -666,10 +665,12 @@ export const automation = async <
             });
             return;
           }
-          executionDependencies = dependencies.filter((dep) => dep.sourceNodeId === winnerSourceId);
+          executionDependencies = dependencies.filter(
+            (dep: DependencyInfo) => dep.sourceNodeId === winnerSourceId,
+          );
         } else {
           await Promise.all(
-            dependencies.map((dep) =>
+            dependencies.map((dep: DependencyInfo) =>
               step.waitForEvent(
                 buildWaitStepId(contextData, dep.sourceNodeId, nodeId, 'completion'),
                 {
@@ -680,13 +681,13 @@ export const automation = async <
             ),
           );
 
-          const eventDeps = dependencies.flatMap((dep) => {
+          const eventDeps = dependencies.flatMap((dep: DependencyInfo) => {
             const event = isEventHandle(dep.sourceHandle);
             return event.isEvent ? [{ dep, eventName: event.eventName }] : [];
           });
 
           await Promise.all(
-            eventDeps.map(({ dep, eventName }) =>
+            eventDeps.map(({ dep, eventName }: { dep: DependencyInfo; eventName: string }) =>
               step
                 .waitForEvent(
                   buildWaitStepId(contextData, dep.sourceNodeId, nodeId, `event-${eventName}`),
@@ -695,13 +696,13 @@ export const automation = async <
                     timeout: '1y',
                   },
                 )
-                .then((eventData) => {
+                .then((eventData: EventPayload | null) => {
                   processEventDependencyData(eventData, dep, eventName, nodeRuntime, resultMap);
                   return eventData;
                 }),
             ),
           );
-          const hasDependencyFailure = dependencies.some((dep) =>
+          const hasDependencyFailure = dependencies.some((dep: DependencyInfo) =>
             checkDependencyFailure(dep, resultMap),
           );
           if (hasDependencyFailure) {

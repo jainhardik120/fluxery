@@ -20,12 +20,26 @@ const eventName = `workflow-automation${devSuffix}`;
 export const inngest = new Inngest({
   id: appId,
   logger: logger,
+  baseUrl: env.INNGEST_BASE_URL,
+  eventKey: process.env['INNGEST_EVENT_KEY'],
+  signingKey: process.env['INNGEST_SIGNING_KEY'],
+  servePath: '/api/plugins/inngest',
+  checkpointing: {
+    maxRuntime: '50s',
+  },
 });
 
-export const workflowAutomation = inngest.createFunction(
-  { id: functionId, retries: 2 },
-  { event: eventName },
-  async (context) => {
+type WorkflowAutomation = ReturnType<Inngest.CreateFunction<typeof inngest>>;
+type WorkflowAutomationContext = Parameters<typeof automation>[0];
+
+export const workflowAutomation: WorkflowAutomation = inngest.createFunction(
+  {
+    id: functionId,
+    retries: 2,
+    optimizeParallelism: false,
+    triggers: [{ event: eventName }],
+  },
+  async (context: WorkflowAutomationContext) => {
     return automation(
       context,
       nodeSchemas,

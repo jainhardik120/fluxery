@@ -22,8 +22,7 @@ import { automation, inngestPlugin } from '@fluxery/inngest';
 const workflowRoutePlugin = inngestPlugin(inngest, functions);
 
 const workflowAutomation = inngest.createFunction(
-  { id: 'trigger-workflow' },
-  { event: 'workflow-automation' },
+  { id: 'trigger-workflow', triggers: [{ event: 'workflow-automation' }] },
   async (context) =>
     automation(
       context,
